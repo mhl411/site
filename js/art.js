@@ -43,7 +43,7 @@ const SNAP = {packs:{}, busts:{}};
 
 function packHTML(pk){
   return `<div class="pack t-${pk.theme}"><div class="pk-body">
-    <div class="pk-bg"></div><div class="pk-light"></div>
+    <div class="pk-bg"></div><div class="pk-word">${pk.name}</div><div class="pk-light"></div>
     <img class="pk-art" alt="" src="${SNAP.packs[pk.id]||""}">
     <div class="pk-holo"></div><div class="pk-glare"></div>
     <div class="pk-top"><span>PITCHPULL</span><span>${pk.tag}</span></div>

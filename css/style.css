@@ -84,32 +84,37 @@ main{max-width:1240px;margin:0 auto;padding:36px max(4vw,16px)}
 .buy:disabled{background:#2a313f;color:#7d879a;cursor:not-allowed;transform:none;box-shadow:none}
 .buy.big{width:auto;padding:14px 32px;font-size:16px}
 
-/* ================= Pack (foil pouch, rendered player) ================= */
+/* ================= Pack (colourful foil pouch, rendered player) ================= */
 .pack{width:170px;height:244px;position:relative;transform-style:preserve-3d;will-change:transform;
-  filter:drop-shadow(0 26px 30px rgba(0,0,0,.6)) drop-shadow(0 0 18px color-mix(in srgb,var(--glow) 35%,transparent))}
-.pk-body{position:absolute;inset:0;clip-path:var(--crimp);overflow:hidden;border-radius:4px}
+  filter:drop-shadow(0 26px 30px rgba(0,0,0,.6)) drop-shadow(0 0 22px color-mix(in srgb,var(--glow) 45%,transparent))}
+.pk-body{position:absolute;inset:0;clip-path:var(--crimp);overflow:hidden;border-radius:4px;container-type:inline-size}
 .pk-bg{position:absolute;inset:0;background:
-  repeating-linear-gradient(0deg,rgba(255,255,255,.08) 0 1px,transparent 1px 4px) top/100% 6% no-repeat,
-  repeating-linear-gradient(0deg,rgba(255,255,255,.08) 0 1px,transparent 1px 4px) bottom/100% 6% no-repeat,
-  repeating-linear-gradient(90deg,rgba(255,255,255,.018) 0 1px,transparent 1px 3px),
-  linear-gradient(165deg,var(--p1),#06080d 55%,var(--p3))}
-.pk-bg::after{content:"";position:absolute;inset:5px;border:1px solid color-mix(in srgb,var(--glow) 55%,transparent);clip-path:var(--crimp)}
-.pk-light{position:absolute;left:50%;top:-10%;width:90%;height:90%;translate:-50% 0;
-  background:conic-gradient(from 160deg at 50% 0,transparent,color-mix(in srgb,var(--glow) 45%,transparent) 18deg,transparent 40deg);filter:blur(6px);opacity:.9}
-.pk-art{position:absolute;left:0;right:0;bottom:15%;width:100%;height:auto;filter:drop-shadow(0 0 14px color-mix(in srgb,var(--glow) 40%,transparent))}
-.pk-top{position:absolute;top:8%;left:9%;right:9%;display:flex;justify-content:space-between;font:600 11px/1 var(--display);letter-spacing:3px;text-transform:uppercase;color:rgba(255,255,255,.75)}
-.pk-top span:last-child{color:var(--glow)}
-.pk-name{position:absolute;bottom:7.5%;left:0;right:0;text-align:center;line-height:1;padding-top:8px}
-.pk-name::before{content:"";position:absolute;top:0;left:30%;right:30%;height:1px;background:var(--glow)}
-.pk-name b{display:block;font:700 24px/1 var(--display);text-transform:uppercase;letter-spacing:1.5px}
-.pk-name small{display:block;margin-top:4px;font-size:9.5px;font-weight:600;letter-spacing:3px;text-transform:uppercase;color:rgba(255,255,255,.6)}
-.pk-glare{position:absolute;inset:0;background:radial-gradient(circle at var(--mx,30%) var(--my,15%),rgba(255,255,255,.28),transparent 45%);mix-blend-mode:overlay}
-.pk-holo{position:absolute;inset:0;opacity:var(--holo,0);mix-blend-mode:color-dodge;
+  radial-gradient(120% 70% at 50% 38%,var(--c2) 0%,transparent 60%),
+  linear-gradient(155deg,var(--c1) 0%,var(--c2) 45%,var(--c3) 100%)}
+.pk-bg::before{content:"";position:absolute;inset:-30%;background:repeating-conic-gradient(from 0deg at 50% 42%,rgba(255,255,255,.16) 0 5deg,transparent 5deg 14deg);
+  mask:radial-gradient(closest-side at 50% 42%,#000,transparent);animation:spinA 40s linear infinite}
+.pk-bg::after{content:"";position:absolute;inset:0;background:
+  radial-gradient(circle,rgba(255,255,255,.22) 1px,transparent 1.6px) 0 0/7px 7px,
+  linear-gradient(115deg,transparent 30%,rgba(255,255,255,.28) 31%,transparent 40%,transparent 62%,rgba(255,255,255,.14) 63%,transparent 70%);
+  mask:linear-gradient(160deg,#000 0%,transparent 55%)}
+.pk-word{position:absolute;left:-4%;right:-4%;top:18%;text-align:center;font:900 italic 30cqw/0.85 var(--display);text-transform:uppercase;
+  color:transparent;-webkit-text-stroke:1px rgba(255,255,255,.35);letter-spacing:-1px;word-break:break-word}
+.pk-light{position:absolute;left:50%;top:-8%;width:110%;height:95%;translate:-50% 0;
+  background:conic-gradient(from 160deg at 50% 0,transparent,rgba(255,255,255,.5) 18deg,transparent 40deg);filter:blur(8px);opacity:.7}
+.pk-art{position:absolute;left:-4%;right:-4%;bottom:15%;width:108%;height:auto;filter:drop-shadow(0 8px 14px rgba(0,0,0,.45)) drop-shadow(0 0 10px rgba(255,255,255,.25))}
+.pk-top{position:absolute;top:7.5%;left:8%;right:8%;display:flex;justify-content:space-between;align-items:center;font:700 11px/1 var(--display);letter-spacing:2.5px;text-transform:uppercase;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.4)}
+.pk-top span:last-child{background:#fff;color:var(--c3);padding:3px 6px;border-radius:3px;letter-spacing:1.5px}
+.pk-name{position:absolute;bottom:0;left:0;right:0;text-align:center;line-height:1;padding:12px 0 13%;
+  background:linear-gradient(transparent,rgba(0,0,0,.55) 35%,rgba(0,0,0,.75))}
+.pk-name b{display:block;font:900 italic 27px/1 var(--display);text-transform:uppercase;letter-spacing:.5px;color:#fff;text-shadow:0 2px 0 var(--c3),0 0 18px var(--glow)}
+.pk-name small{display:block;margin-top:5px;font-size:9.5px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:rgba(255,255,255,.85)}
+.pk-glare{position:absolute;inset:0;background:radial-gradient(circle at var(--mx,30%) var(--my,15%),rgba(255,255,255,.4),transparent 45%);mix-blend-mode:overlay}
+.pk-holo{position:absolute;inset:0;opacity:var(--holo,.18);mix-blend-mode:color-dodge;
   background:linear-gradient(115deg,#ff6ad5,#c774e8 15%,#ad8cff 30%,#8795e8 45%,#94d0ff 60%,#9ef7c9 75%,#fffa9e 90%);background-size:300% 300%;background-position:var(--mx,50%) var(--my,50%)}
-.t-bronze{--p1:#3a1f10;--p3:#24120a;--glow:#ff9e5e}
-.t-gold{--p1:#3d2c05;--p3:#2a1e02;--glow:#ffd76a;--holo:.06}
-.t-premium{--p1:#04281c;--p3:#02160f;--glow:#19f5a6;--holo:.1}
-.t-legend{--p1:#22123d;--p3:#120a22;--glow:#fff1c1;--holo:.16}
+.t-bronze{--c1:#ffb14a;--c2:#ff5a1f;--c3:#5a0f3a;--glow:#ff8a3d;--holo:.12}
+.t-gold{--c1:#fff2a8;--c2:#ffbf1f;--c3:#c0306a;--glow:#ffd23f;--holo:.18}
+.t-premium{--c1:#5ffbf1;--c2:#00b3ff;--c3:#1b1464;--glow:#19f5a6;--holo:.22}
+.t-legend{--c1:#ffd6f5;--c2:#c04dff;--c3:#2a0a5e;--glow:#ffb8f0;--holo:.32}
 
 /* ================= Player card ================= */
 .card{--c:#e9c46a;--g:#ffd76a;width:180px;height:260px;position:relative;flex:none;transform-style:preserve-3d;will-change:transform;

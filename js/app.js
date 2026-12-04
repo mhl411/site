@@ -9,7 +9,7 @@ const save = () => { try { localStorage.setItem("pp_state", JSON.stringify(state
 
 /* ---------- boot: 3D stadium + rendered player images ---------- */
 await document.fonts.ready.catch(() => {});
-const themeGlow = {bronze:"#ff9e5e", gold:"#ffd76a", premium:"#19f5a6", legend:"#fff1c1"};
+const themeGlow = {bronze:"#ff8a3d", gold:"#ffd23f", premium:"#19f5a6", legend:"#ffb8f0"};
 Object.assign(SNAP, renderSnapshots(PACKS.map(p => ({...p, glow: themeGlow[p.theme]})), RARITY));
 let stadium;
 try { stadium = new Stadium($("#scene")); } catch(e) { document.body.classList.add("no3d"); console.warn(e); }
@@ -108,9 +108,9 @@ function fxLoop(){
 const SHOTS = {
   pack:    {pos:[0,7,36],     tgt:[0,6,-20],  fov:45},
   drones:  {pos:[0,4,31],     tgt:[0,20,-8],  fov:45},
-  tunnel:  {pos:[0,1.6,25],   tgt:[0,1.9,40], fov:40},
-  closeup: {pos:[0,1.75,27.4],tgt:[0,1.7,40], fov:38},
-  wide:    {pos:[0,3,7],      tgt:[0,13,40],  fov:56}
+  tunnel:  {pos:[0,1.6,33],   tgt:[0,2,50],   fov:42},
+  follow:  {pos:[0,1.7,30.5], tgt:[0,1.9,46], fov:42},
+  wide:    {pos:[0,2.6,28],   tgt:[0,10,52],  fov:60}
 };
 function shot(name, dur=2.4, ease="power2.inOut"){
   const s = SHOTS[name], c = stadium.camera; stadium.mode = "cine";
@@ -206,26 +206,32 @@ async function startOpening(pack){
     await wait(1600); if (skipped()) return;
     await caption("Club", best.club.n, 1800); if (skipped()) return;
 
-    // 5. Tunnel: smoke, spotlights converge, player walks out, pyro.
-    stadium.formText(String(best.ovr), R.glow, {x:0, y:33, z:52}, 40, true); stadium.smokeOn = true;
+    // 5. Tunnel: smoke, lights come on, the player walks out of the tunnel, pyro at the mouth.
+    stadium.formText(String(best.ovr), R.glow, {x:0, y:27, z:62}, 40, true); stadium.smokeOn = true;
     shot("tunnel", 2.6);
-    stadium.spotFocus = {x:0, y:0, z:36};
-    T(gsap.to(stadium, {tunnelLight:1, duration:2, delay:1}));
-    await wait(2700); if (skipped()) return;
-    stadium.startWalk(R.glow);
-    await wait(1600); if (skipped()) return;
-    stadium.pyroOn = true; flash(.25, .6);
-    await wait(2300); if (skipped()) return;
+    stadium.spotFocus = {x:0, y:0, z:42};
+    T(gsap.to(stadium, {tunnelLight:1, duration:1.6, delay:.8}));
+    await wait(2500); if (skipped()) return;
+    const gk = best.pos === "GK";
+    stadium.startWalk(R.glow, {kit: gk ? "#19f5a6" : best.club.c[0], kit2: best.club.c[1], sock: gk ? "#19f5a6" : best.club.c[0],
+      skin: best.look.skin, hair: best.look.hair, hairStyle: best.look.style % 3, gloves: gk});
+    shot("follow", 7.5, "sine.inOut");
+    T(gsap.to(stadium, {keyLight:1, duration:3, delay:2.5}));
+    await wait(4700); if (skipped()) return;
+    stadium.pyroOn = true; flash(.2, .6);
+    for (let i=0;i<60 && stadium.walking;i++){ await wait(250); if (skipped()) return; }
+    await wait(500); if (skipped()) return;
     shot("wide", 3, "power2.inOut");
     await wait(3400); if (skipped()) return;
     stadium.pyroOn = false;
-    for (let i=0;i<5;i++) setTimeout(() => stadium.firework(i%2 ? R.glow : "#ffffff", -30+i*15, 32+Math.random()*10, 55+Math.random()*10), i*180);
+    for (let i=0;i<5;i++) setTimeout(() => stadium.firework(i%2 ? R.glow : "#ffffff", -30+i*15, 34+Math.random()*10, 62+Math.random()*8), i*180);
     flash(.85, 1.1);
   } else {
     for (let i=0;i<3;i++) setTimeout(() => stadium.firework(R.glow, -20+i*20, 22, -20), i*200);
   }
 
   // 6. The card.
+  gsap.set("#reveal", {x: R.walkout && innerWidth > 900 ? innerWidth*.24 : 0});
   $("#reveal").innerHTML = `<div class="cardwrap">${cardHTML(best)}</div>
     <div class="reveal-info"><small>${R.label} · ${best.club.n}</small><b>${splitChars(best.name)}</b></div>
     <button class="btn primary continue">Continue</button>`;
@@ -249,8 +255,8 @@ async function startOpening(pack){
 
 function resetScene(){
   stadium.pyroOn = false; stadium.smokeOn = false; stadium.flagWave = false; stadium.spotFocus = null; stadium.walking = false;
-  stadium.player.visible = false; stadium.dronesOn = false; stadium.drones.geometry.attributes.color.array.fill(0); stadium.drones.geometry.attributes.color.needsUpdate = true;
-  gsap.to(stadium, {flood:1, showLevel:0, tunnelLight:0, duration:1});
+  stadium.removePlayer(); stadium.dronesOn = false; stadium.drones.geometry.attributes.color.array.fill(0); stadium.drones.geometry.attributes.color.needsUpdate = true;
+  gsap.to(stadium, {flood:1, showLevel:0, tunnelLight:0, keyLight:0, duration:1});
 }
 function stopRun(){ if (run){ run.tweens.forEach(t => t.kill()); run.untilt && run.untilt(); } gsap.set(stage, {scale:1, x:0, y:0}); gsap.set("#caption", {opacity:0}); }
 function showResults(){
