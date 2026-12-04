@@ -51,7 +51,7 @@ export function OrderModal({ draft, order, onConfirm, onClose, points }) {
   const cur = order ? stageIndex(order, now) : -1, finished = order && cur === STAGES.length - 1;
   const [copied, setCopied] = useState(false);
   const rows = o ? [
-    ["Platform", o.platform], ["Delivery", o.modeLabel], ["Coins", fmt(o.coins)], ["Bonus", o.bonus ? `+${fmt(o.bonus)} (+${o.bonusPct}%)` : "—"],
+    ["Platform", o.platform], ["Delivery", o.modeLabel], ["Coins", fmt(o.coins)], ["Bonus", o.bonus ? `+${fmt(o.bonus)} (+${o.bonusPct}%)` : "—"], ...(o.wheelBonus ? [["Wheel bonus", `+${fmt(o.wheelBonus)}`]] : []),
     ...(o.promo ? [["Promo " + o.promo, `−${fmt(o.discount)} pts`]] : []),
   ] : [];
   return (

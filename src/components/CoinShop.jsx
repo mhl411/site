@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Gamepad2, Gamepad, Monitor, Zap, Sparkles, TicketPercent, Clock, Check, Coins, ShieldCheck, Info } from "lucide-react";
+import { Disc3, Lock, Gamepad2, Gamepad, Monitor, Zap, Sparkles, TicketPercent, Clock, Check, Coins, ShieldCheck, Info } from "lucide-react";
 import { CoinStack, CoinPouch, CoinChest } from "./CoinArt.jsx";
 import { Boot, Ball } from "./FootballArt.jsx";
 import { PointsIcon } from "./Icons.jsx";
 import { fmt } from "../data.js";
+import { WheelModal } from "./BonusWheel.jsx";
 
 // Coin Shop: exchange demo points for demo coins inside the simulator. No real money anywhere.
 const PLATFORMS = [
@@ -24,7 +25,8 @@ const PRESETS = [
   { k: 5000, art: <CoinChest className="h-20" />, badge: "+10% BONUS" },
 ];
 const MIN = 100, MAX = 10000, STEP = 50;
-const PROMOS = { START: 5 };
+const PROMOS = { START: 5, LUCKY5: 5, SPIN10: 10, VIP20: 20 };
+const WHEEL_MIN = 1000;
 export const volumeBonus = k => (k >= 5000 ? 10 : k >= 2000 ? 7 : k >= 1000 ? 5 : k >= 500 ? 2 : 0);
 const snap = k => Math.min(MAX, Math.max(MIN, Math.round(k / STEP) * STEP));
 const kLabel = k => (k >= 1000 ? `${+(k / 1000).toFixed(2)}M` : `${k}K`);
@@ -46,21 +48,25 @@ const Num = ({ v, className = "" }) => (
   </AnimatePresence>
 );
 
-export default function CoinShop({ points, onCreateOrder, onTopUp }) {
+export default function CoinShop({ points, onCreateOrder, onTopUp, orderCount = 0 }) {
+  const [wheel, setWheel] = useState(null), [spinUsed, setSpinUsed] = useState(false), [wheelBonus, setWheelBonus] = useState(0);
+  useEffect(() => { setSpinUsed(false); setWheelBonus(0); }, [orderCount]);
   const [platform, setPlatform] = useState("ps"), [mode, setMode] = useState("instant"), [k, setK] = useState(1000);
   const [text, setText] = useState(fmt(1000 * 1000)), [promo, setPromo] = useState(""), [applied, setApplied] = useState(null), [promoErr, setPromoErr] = useState(false);
   useEffect(() => setText(fmt(k * 1000)), [k]);
 
   const P = PLATFORMS.find(p => p.id === platform), M = MODES.find(m => m.id === mode);
   const base = Math.ceil((P.rate * k) / 100), disc = applied ? Math.round(base * PROMOS[applied] / 100) : 0, price = base - disc;
-  const bonusPct = volumeBonus(k) + M.extra, bonus = Math.round(k * 1000 * bonusPct / 100), total = k * 1000 + bonus;
+  const bonusPct = volumeBonus(k) + M.extra, bonus = Math.round(k * 1000 * bonusPct / 100), total = k * 1000 + bonus + wheelBonus;
+  const unlocked = k >= WHEEL_MIN;
+  const applyPrize = pr => { if (pr.coins) setWheelBonus(pr.coins); if (pr.code) { setPromo(pr.code); setApplied(pr.code); setPromoErr(false); } };
   const enough = points >= price, pct = ((k - MIN) / (MAX - MIN)) * 100;
 
   const commitText = () => { const n = parseInt(text.replace(/\D/g, ""), 10); setK(snap(isNaN(n) ? MIN : n / 1000)); setText(fmt(snap(isNaN(n) ? MIN : n / 1000) * 1000)); };
   const applyPromo = () => { const c = promo.trim().toUpperCase(); if (PROMOS[c]) { setApplied(c); setPromoErr(false); } else { setApplied(null); setPromoErr(!!c); } };
   const buy = () => {
     if (!enough) return onTopUp();
-    onCreateOrder({ platform: P.label, platformId: P.id, mode: M.id, modeLabel: M.label, eta: M.eta, coins: k * 1000, bonus, bonusPct, total, promo: applied, discount: disc, base, price });
+    onCreateOrder({ platform: P.label, platformId: P.id, mode: M.id, modeLabel: M.label, eta: M.eta, coins: k * 1000, bonus, bonusPct, total, promo: applied, discount: disc, base, price, wheelBonus });
   };
 
   return (
@@ -72,6 +78,7 @@ export default function CoinShop({ points, onCreateOrder, onTopUp }) {
             <div className="flex items-center gap-1.5 font-display text-xl font-black text-[#F59E0B]"><Coins className="h-4 w-4" /><Num v={fmt(total)} /></div>
             <div className="flex items-center gap-1 text-xs text-slate-400"><PointsIcon className="h-3.5 w-3.5" /><Num v={fmt(price)} /> pts{applied && <span className="ml-1 text-[#10B981]">−{PROMOS[applied]}%</span>}{bonusPct > 0 && <span className="ml-1 text-[#10B981]">+{bonusPct}% bonus</span>}</div>
           </div>
+          <button onClick={() => setWheel(unlocked && !spinUsed ? "real" : "demo")} aria-label="Bonus wheel" className={`grid h-12 w-12 shrink-0 place-items-center rounded-xl border ${unlocked && !spinUsed ? "animate-pulse border-[#F59E0B] bg-[#F59E0B]/15 text-[#F59E0B]" : "border-white/10 text-slate-400"}`}><Disc3 className="h-5 w-5" /></button>
           <motion.button onClick={buy} whileTap={{ scale: .96 }} className={`h-12 shrink-0 rounded-xl px-5 font-display text-lg font-bold uppercase tracking-wider ${enough ? "bg-[#10B981] text-black shadow-[0_8px_24px_-8px_#10B981]" : "border border-dashed border-[#F59E0B]/50 text-[#F59E0B]"}`}>{enough ? "Create order" : "Top up"}</motion.button>
         </div>
       </div>
@@ -180,7 +187,9 @@ export default function CoinShop({ points, onCreateOrder, onTopUp }) {
                   <div key={a} className="flex justify-between gap-3"><dt className="text-slate-400">{a}</dt><dd className="text-right font-semibold"><Num v={b} /></dd></div>
                 ))}
                 <div className="flex justify-between gap-3"><dt className="flex items-center gap-1.5 text-slate-400"><Sparkles className="h-3.5 w-3.5 text-[#10B981]" />Bonus {bonusPct > 0 && `(+${bonusPct}%)`}</dt><dd className="font-semibold text-[#10B981]"><Num v={bonus ? `+${fmt(bonus)}` : "—"} /></dd></div>
+                {wheelBonus > 0 && <div className="flex justify-between gap-3"><dt className="flex items-center gap-1.5 text-slate-400"><Disc3 className="h-3.5 w-3.5 text-[#F59E0B]" />Wheel bonus</dt><dd className="font-semibold text-[#F59E0B]">+{fmt(wheelBonus)}</dd></div>}
               </dl>
+              <WheelBar k={k} unlocked={unlocked} used={spinUsed} onSpin={() => setWheel("real")} onDemo={() => setWheel("demo")} />
               <div className="my-4 h-px bg-white/[.07]" />
               <div className="flex items-end justify-between">
                 <span className="text-sm text-slate-400">You get</span>
@@ -222,6 +231,28 @@ export default function CoinShop({ points, onCreateOrder, onTopUp }) {
             </div>
           </div>
         </motion.aside>
+      </div>
+      <WheelModal open={!!wheel} demo={wheel === "demo"} onClose={() => setWheel(null)}
+        onSpun={() => wheel === "real" && setSpinUsed(true)} onApply={applyPrize} />
+    </div>
+  );
+}
+
+function WheelBar({ k, unlocked, used, onSpin, onDemo }) {
+  const pct = Math.min(100, (k / WHEEL_MIN) * 100);
+  return (
+    <div className="mt-4 rounded-xl border border-[#F59E0B]/25 bg-gradient-to-br from-[#F59E0B]/[.08] to-transparent p-3">
+      <div className="flex items-center gap-2 text-xs font-semibold">
+        {unlocked ? <Disc3 className="h-4 w-4 animate-spin-slower text-[#F59E0B]" /> : <Lock className="h-3.5 w-3.5 text-slate-400" />}
+        <span className={unlocked ? "text-[#fcd34d]" : "text-slate-300"}>{unlocked ? (used ? "Bonus wheel used for this order" : "Bonus wheel unlocked!") : `Add ${fmt(WHEEL_MIN - k)}K more coins to unlock the Bonus Wheel`}</span>
+      </div>
+      <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-white/[.07]">
+        <motion.div className="h-full rounded-full bg-gradient-to-r from-[#b45309] via-[#F59E0B] to-[#fde68a]" animate={{ width: `${pct}%` }} transition={{ type: "spring", stiffness: 120, damping: 20 }} />
+      </div>
+      <div className="mt-3 flex gap-2">
+        {unlocked && !used && <motion.button onClick={onSpin} whileTap={{ scale: .96 }} animate={{ boxShadow: ["0 0 0 0 rgba(245,158,11,.6)", "0 0 0 10px rgba(245,158,11,0)"] }} transition={{ repeat: Infinity, duration: 1.4 }}
+          className="flex-1 rounded-lg bg-gradient-to-r from-[#fde68a] to-[#F59E0B] py-2 text-xs font-black uppercase tracking-wider text-black">Spin the bonus wheel</motion.button>}
+        <button onClick={onDemo} className={`${unlocked && !used ? "" : "flex-1"} rounded-lg border border-white/10 px-3 py-2 text-xs font-semibold text-slate-300 hover:bg-white/5`}>Test spin (demo)</button>
       </div>
     </div>
   );
