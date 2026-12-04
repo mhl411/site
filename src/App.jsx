@@ -18,6 +18,7 @@ import { PACKS, START, fmt } from "./data.js";
 import { CoinIcon, PointsIcon } from "./components/Icons.jsx";
 import { Ball } from "./components/FootballArt.jsx";
 import PenaltyGame from "./components/PenaltyGame.jsx";
+import ArcadeHub from "./components/ArcadeHub.jsx";
 
 const load = () => { try { return JSON.parse(localStorage.getItem("pp_store_v3")) || null; } catch { return null; } };
 
@@ -115,6 +116,14 @@ export default function App() {
               <div className="mt-6 grid gap-6 lg:grid-cols-2"><TaxCalculator /><Faq /></div>
               <div className="mt-6"><CoinInfo history={s.history || []} players={s.players} /></div>
             </motion.div>
+          ) : view === "arcade" ? (
+            <motion.div key="arcade" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+              <ArcadeHub coins={s.coins} history={s.arcade || []}
+                onSpend={n => setS(v => ({ ...v, coins: v.coins - n }))}
+                onWin={n => setS(v => ({ ...v, coins: v.coins + n }))}
+                onAddDemo={() => doTopUp("coins", 500000)}
+                onRecord={e => setS(v => ({ ...v, arcade: [e, ...(v.arcade || [])].slice(0, 20) }))} />
+            </motion.div>
           ) : (
             <motion.div key="club" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
               <Club owned={s.owned} players={s.players} onOpen={open} onSell={sell} />
@@ -150,7 +159,7 @@ export default function App() {
 
       <footer className="relative mt-10 overflow-hidden border-t border-white/[.06] pb-8 pt-10 text-center text-xs text-slate-500">
         <div className="absolute inset-x-0 bottom-0 h-40 bg-[repeating-linear-gradient(90deg,rgba(22,101,52,.22)_0_80px,rgba(21,128,61,.16)_80px_160px)] [mask-image:linear-gradient(to_top,#000,transparent)]" />
-        <div className="relative px-4"><PenaltyGame onReward={n => setS(v => ({ ...v, coins: v.coins + n }))} /></div>
+        {view !== "arcade" && <div className="relative px-4"><PenaltyGame onReward={n => setS(v => ({ ...v, coins: v.coins + n }))} /></div>}
         <p className="relative mx-auto mt-6 max-w-3xl px-4">PITCHPULL is an independent fan-made simulator. Not an official EA store and not affiliated with Electronic Arts or any game publisher. No real money is accepted or paid out.</p>
       </footer>
     </div>

@@ -1,7 +1,7 @@
 import { motion, AnimatePresence } from "framer-motion";
 import { CoinIcon, PointsIcon, ClubIcon, StoreIcon } from "./Icons.jsx";
 import { fmt } from "../data.js";
-import { Coins } from "lucide-react";
+import { Coins, Gamepad2 } from "lucide-react";
 
 function Currency({ icon, value, label, onAdd, tint }) {
   return (
@@ -24,6 +24,7 @@ export default function Header({ view, setView, coins, points, clubCount, packCo
   const nav = [
     { id: "store", label: "Store", icon: <StoreIcon /> },
     { id: "coins", label: "Coin Shop", icon: <Coins className="h-[18px] w-[18px]" /> },
+    { id: "arcade", label: "Arcade", icon: <Gamepad2 className="h-[18px] w-[18px]" /> },
     { id: "club", label: "Club", icon: <ClubIcon />, badge: clubCount + packCount },
   ];
   return (
@@ -42,12 +43,12 @@ export default function Header({ view, setView, coins, points, clubCount, packCo
         <nav className="order-3 flex w-full gap-1 rounded-xl border border-white/10 bg-white/[.03] p-1 sm:order-none sm:ml-6 sm:w-auto">
           {nav.map(n => (
             <button key={n.id} onClick={() => setView(n.id)}
-              className={`relative flex flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-lg px-3 py-2.5 text-sm font-semibold sm:px-5 transition-colors sm:flex-none ${view === n.id ? "text-white" : "text-slate-400 hover:text-slate-200"}`}>
+              className={`relative flex flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-lg px-1.5 py-2.5 text-[13px] font-semibold sm:px-5 sm:text-sm transition-colors sm:flex-none ${view === n.id ? "text-white" : "text-slate-400 hover:text-slate-200"}`}>
               {view === n.id && (
                 <motion.span layoutId="navPill" className="absolute inset-0 rounded-lg border border-white/15 bg-gradient-to-b from-white/[.14] to-white/[.04] shadow-[0_0_20px_-6px_rgba(25,245,166,.6)]"
                   transition={{ type: "spring", stiffness: 420, damping: 34 }} />
               )}
-              <span className="relative flex items-center gap-2">{n.icon}{n.label}
+              <span className="relative flex items-center gap-1.5 sm:gap-2"><span className="hidden min-[420px]:inline-flex">{n.icon}</span>{n.label}
                 {n.badge > 0 && <span className="rounded-md bg-neon-mint/15 px-1.5 text-xs text-neon-mint">{n.badge}</span>}</span>
             </button>
           ))}

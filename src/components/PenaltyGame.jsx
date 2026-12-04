@@ -42,7 +42,9 @@ function Keeper({ className = "" }) {
 
 const load = () => { try { return JSON.parse(localStorage.getItem("pp_penalty")) || { goals: 0, shots: 0, best: 0 }; } catch { return { goals: 0, shots: 0, best: 0 }; } };
 
-export default function PenaltyGame({ onReward }) {
+// arcade = { active, onShot(goal) }: a paid 5-shot series run by ArcadeHub. The keeper is sharper there
+// (reads the shot about half the time) and the footer stats/rewards are off.
+export default function PenaltyGame({ onReward, arcade }) {
   const area = useRef(null);
   const ball = useAnimationControls(), keeper = useAnimationControls(), net = useAnimationControls();
   const [aim, setAim] = useState(null), [drag, setDrag] = useState(null), [busy, setBusy] = useState(false), [result, setResult] = useState(null);
@@ -54,7 +56,7 @@ export default function PenaltyGame({ onReward }) {
   const canShoot = p => p && p.y < G.b && p.y > -5;
 
   const shoot = async p => {
-    if (busy || !canShoot(p)) return;
+    if (busy || !canShoot(p) || (arcade && !arcade.active)) return;
     setBusy(true); setAim(null); setDrag(null); setResult(null);
     // the ball goes exactly where the shot line ends
     const tx = p.x, ty = p.y;
@@ -63,12 +65,17 @@ export default function PenaltyGame({ onReward }) {
     if (u < 0 || u > 1) outcome = "wide"; else if (v < 0) outcome = "miss";
     else if (u < .015 || u > .985 || v < .025) outcome = "post";
     // keeper picks a side and height
-    const r = Math.random(), col = r < .4 ? "L" : r < .6 ? "C" : "R", row = Math.random() < .5 ? "high" : "low";
+    let r = Math.random(), col = r < .4 ? "L" : r < .6 ? "C" : "R", row = Math.random() < .5 ? "high" : "low";
+    if (arcade) {
+      const lane = u < .42 ? "L" : u > .58 ? "R" : "C", others = ["L", "C", "R"].filter(x => x !== lane);
+      col = Math.random() < .5 ? lane : others[Math.random() < .5 ? 0 : 1];
+      const h = v < .5 ? "high" : "low"; row = Math.random() < .65 ? h : (h === "high" ? "low" : "high");
+    }
     if (!outcome) {
       const inCol = col === "L" ? u < .42 : col === "R" ? u > .58 : u > .3 && u < .7;
       const inRow = col === "C" ? true : row === "high" ? v < .6 : v > .4;
       const corner = (u < .13 || u > .87) && v < .28;
-      outcome = inCol && inRow && !(corner && Math.random() < .55) ? "saved" : "goal";
+      outcome = inCol && inRow && !(corner && Math.random() < (arcade ? .15 : .55)) ? "saved" : "goal";
     }
     const W = p.w, H = p.h, px = x => ((x - BALL.x) / 100) * W, py = y => ((y - BALL.y) / 100) * H;
     // keeper dive
@@ -86,9 +93,12 @@ export default function PenaltyGame({ onReward }) {
     setResult(outcome); if (goal) setBurst(b => b + 1);
     const ns = goal ? streak + 1 : 0;
     setStreak(ns);
-    setStats(s => ({ goals: s.goals + (goal ? 1 : 0), shots: s.shots + 1, best: Math.max(s.best, ns) }));
-    if (goal) onReward?.(REWARD * (ns >= 5 ? 3 : ns >= 3 ? 2 : 1));
+    if (!arcade) {
+      setStats(s => ({ goals: s.goals + (goal ? 1 : 0), shots: s.shots + 1, best: Math.max(s.best, ns) }));
+      if (goal) onReward?.(REWARD * (ns >= 5 ? 3 : ns >= 3 ? 2 : 1));
+    }
     setTimeout(() => {
+      if (arcade) arcade.onShot(goal);
       ball.set({ x: 0, y: 0, scale: 1, rotate: 0 }); keeper.start({ x: 0, y: 0, rotate: 0, scale: 1, transition: { duration: .3 } });
       setBusy(false); setResult(null);
     }, 1700);
@@ -98,7 +108,7 @@ export default function PenaltyGame({ onReward }) {
   const mult = streak >= 5 ? 3 : streak >= 3 ? 2 : 1;
   return (
     <div className="relative mx-auto w-full max-w-[560px]">
-      <div className="mb-3 flex items-end justify-between gap-3 px-1 text-left">
+      {!arcade && <div className="mb-3 flex items-end justify-between gap-3 px-1 text-left">
         <div>
           <div className="font-display text-2xl font-black uppercase italic leading-none text-white">Penalty <span className="text-neon-mint">Shoot-out</span></div>
           <div className="mt-1 text-[11px] text-slate-400">Drag a shot line into the goal and release, or just click a spot. The ball follows the line exactly. +{REWARD} coins per goal, x2 from 3 in a row, x3 from 5.</div>
@@ -108,7 +118,7 @@ export default function PenaltyGame({ onReward }) {
             <div key={k} className="rounded-lg border border-white/10 bg-black/40 px-2.5 py-1"><div className="text-[9px] font-semibold uppercase tracking-[.16em] text-slate-500">{k}</div><div className="font-display text-lg font-bold leading-none text-white">{v}</div></div>
           ))}
         </div>
-      </div>
+      </div>}
       <div ref={area}
         onPointerDown={e => { if (busy) return; e.currentTarget.setPointerCapture(e.pointerId); setDrag(pos(e)); }}
         onPointerMove={e => { if (busy) return; const p = pos(e); if (drag) setDrag(p); else setAim(canShoot(p) ? p : null); }}
@@ -161,7 +171,7 @@ export default function PenaltyGame({ onReward }) {
             <motion.div key={result} className="pointer-events-none absolute inset-x-0 top-[30%] text-center" initial={{ scale: 2.4, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ opacity: 0, y: -20 }} transition={{ type: "spring", stiffness: 380, damping: 18 }}>
               <div className={`font-display text-[clamp(34px,8vw,64px)] font-black uppercase italic leading-none ${result === "goal" ? "text-neon-mint" : "text-white"}`}
                 style={{ textShadow: result === "goal" ? "0 0 24px #19f5a6, 3px 4px 0 #000" : "3px 4px 0 #000" }}>{label}</div>
-              {result === "goal" && <div className="mt-1 font-display text-xl font-bold text-amber-300" style={{ textShadow: "2px 2px 0 #000" }}>+{fmt(REWARD * mult)} coins{mult > 1 ? ` · x${mult} streak` : ""}</div>}
+              {result === "goal" && !arcade && <div className="mt-1 font-display text-xl font-bold text-amber-300" style={{ textShadow: "2px 2px 0 #000" }}>+{fmt(REWARD * mult)} coins{mult > 1 ? ` · x${mult} streak` : ""}</div>}
             </motion.div>
           )}
         </AnimatePresence>
@@ -177,7 +187,10 @@ export default function PenaltyGame({ onReward }) {
             </motion.div>
           )}
         </AnimatePresence>
-        {!busy && !aim && stats.shots === 0 && (
+        {arcade && !arcade.active && !busy && arcade.idleText && (
+          <div className="pointer-events-none absolute inset-0 grid place-items-center bg-black/45"><div className="rounded-xl border border-white/15 bg-black/60 px-5 py-3 text-center font-display text-lg font-bold uppercase tracking-[.18em] text-white">{arcade.idleText}</div></div>
+        )}
+        {!arcade && !busy && !aim && stats.shots === 0 && (
           <motion.div className="pointer-events-none absolute inset-x-0 top-[33%] text-center font-display text-lg font-bold uppercase tracking-[.2em] text-white/80" animate={{ opacity: [.4, 1, .4] }} transition={{ duration: 2, repeat: Infinity }}>Drag a line · release to shoot</motion.div>
         )}
       </div>

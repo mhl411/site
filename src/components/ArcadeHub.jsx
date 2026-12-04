@@ -1,0 +1,220 @@
+import { useRef, useState } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import { Plus, Lock, Trophy as TrophyIcon, History, Info, Play, RotateCcw } from "lucide-react";
+import { Ball, Goal, Trophy, Boot } from "./FootballArt.jsx";
+import { CoinIcon } from "./Icons.jsx";
+import PenaltyGame from "./PenaltyGame.jsx";
+import { fmt } from "../data.js";
+
+export const STAKES = [10000, 25000, 50000, 100000, 250000];
+const short = n => (n >= 1e6 ? `${n / 1e6}M` : `${n / 1000}K`);
+
+// Penalty Shootout payouts by goals out of 5 (multiplier of the stake).
+// With the arcade keeper a well-placed top-corner shot scores ~72%, which gives a return of ~96% of stakes.
+export const PENALTY_PAYOUT = { 5: 2.5, 4: 1, 3: .3, 2: 0, 1: 0, 0: 0 };
+const SHOTS = 5;
+
+function PlinkoArt({ className = "" }) {
+  return (
+    <svg viewBox="0 0 80 80" className={className} aria-hidden="true">
+      {[0, 1, 2, 3, 4].map(r => Array.from({ length: r + 2 }, (_, i) => <circle key={`${r}-${i}`} cx={40 - (r + 1) * 6 + i * 12} cy={14 + r * 11} r="2.6" fill="#e2e8f0" opacity=".85" />))}
+      {[0, 1, 2, 3, 4, 5].map(i => <rect key={i} x={5 + i * 12} y="68" width="10" height="7" rx="2" fill={["#f43f5e", "#f59e0b", "#19f5a6", "#19f5a6", "#f59e0b", "#f43f5e"][i]} opacity=".85" />)}
+      <circle cx="46" cy="30" r="4.5" fill="#fff" stroke="#111827" strokeWidth="1.2" />
+    </svg>
+  );
+}
+function CrossbarArt({ className = "" }) {
+  return (
+    <svg viewBox="0 0 80 80" className={className} aria-hidden="true">
+      <path d="M8 66 V20 H72 V66" fill="none" stroke="#f8fafc" strokeWidth="5" strokeLinejoin="round" />
+      <path d="M10 22 H70" stroke="#fcd34d" strokeWidth="2" strokeDasharray="3 3" />
+      <circle cx="52" cy="20" r="7" fill="#fff" stroke="#111827" strokeWidth="1.5" /><path d="M52 15 l3 3 -1.5 4 h-3 L49 18 Z" fill="#111827" />
+      {[0, 1, 2].map(i => <path key={i} d={`M${44 - i * 6} ${10 - i} l-5 -4`} stroke="#fcd34d" strokeWidth="2" strokeLinecap="round" />)}
+    </svg>
+  );
+}
+
+const GAMES = [
+  { id: "penalty", name: "Penalty Shootout", ru: "Серия пенальти", desc: "5 shots, beat the keeper", art: <div className="relative w-full"><Goal className="w-full" /><Ball className="absolute bottom-[-6%] left-1/2 w-[22%] -translate-x-1/2" /></div>, accent: "#19f5a6", ready: true },
+  { id: "crossbar", name: "Crossbar Challenge", ru: "Удар в перекладину", desc: "Hit the bar, not the net", art: <CrossbarArt className="w-full" />, accent: "#fcd34d" },
+  { id: "plinko", name: "Pitch Plinko", ru: "Футбольный Плинко", desc: "Drop the ball through the pegs", art: <PlinkoArt className="w-full" />, accent: "#22d3ee" },
+  { id: "shuffle", name: "Trophy Shuffle", ru: "Кубки и Золотой мяч", desc: "Track the golden ball", art: <Trophy className="w-full" />, accent: "#f59e0b" },
+  { id: "power", name: "Power Shot 99", ru: "Удар на силу", desc: "Stop the meter at 99", art: <Boot className="w-full" />, accent: "#a855f7" },
+];
+
+export default function ArcadeHub({ coins, history = [], onSpend, onWin, onAddDemo, onRecord }) {
+  const [stake, setStake] = useState(25000), [game, setGame] = useState("penalty");
+  const [series, setSeries] = useState(null); // { stake, shots: [bool], done }
+  const G = GAMES.find(g => g.id === game);
+  const active = !!series && !series.done;
+
+  const start = () => {
+    if (active || stake > coins) return;
+    onSpend(stake);
+    setSeries({ stake, shots: [], done: false });
+  };
+  const ref = useRef(null); ref.current = series;
+  const onShot = goal => {
+    const s = ref.current;
+    if (!s || s.done) return;
+    const shots = [...s.shots, goal];
+    if (shots.length < SHOTS) { setSeries({ ...s, shots }); return; }
+    const goals = shots.filter(Boolean).length, mult = PENALTY_PAYOUT[goals], payout = Math.round(s.stake * mult);
+    const next = { ...s, shots, done: true, goals, mult, payout };
+    ref.current = next; setSeries(next);
+    if (payout) onWin(payout);
+    onRecord({ game: "penalty", stake: s.stake, score: `${goals}/${SHOTS}`, mult, payout, at: Date.now() });
+  };
+
+  return (
+    <div className="space-y-6">
+      {/* top bar: balance + stake */}
+      <section className="relative overflow-hidden rounded-2xl border border-white/[.08] bg-[#11151f]/90 p-5 sm:p-7">
+        <div className="pointer-events-none absolute -right-20 -top-24 h-72 w-72 rounded-full bg-[radial-gradient(circle,rgba(25,245,166,.18),transparent_65%)]" />
+        <div className="relative flex flex-wrap items-end justify-between gap-6">
+          <div>
+            <div className="text-[11px] font-semibold uppercase tracking-[.3em] text-neon-mint">Arcade Hub</div>
+            <h1 className="font-display text-5xl font-black uppercase italic leading-none sm:text-6xl">Football <span className="bg-gradient-to-r from-neon-mint to-cyan-300 bg-clip-text text-transparent">Arcade</span></h1>
+            <p className="mt-2 max-w-xl text-sm text-slate-400">Quick skill games for demo coins. Pick a stake, it's taken from your balance when a round starts, and win bonus coins back.</p>
+          </div>
+          <div className="flex flex-wrap items-center gap-3">
+            <div className="flex items-center gap-3 rounded-xl border border-amber-300/25 bg-black/40 px-4 py-2.5">
+              <CoinIcon className="h-8 w-8" />
+              <div className="leading-none"><div className="text-[10px] font-semibold uppercase tracking-[.2em] text-slate-400">Balance</div>
+                <AnimatePresence mode="popLayout" initial={false}><motion.div key={coins} initial={{ y: -8, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 8, opacity: 0 }} className="font-display text-2xl font-bold tabular-nums text-amber-200">{fmt(coins)}</motion.div></AnimatePresence>
+              </div>
+            </div>
+            <button onClick={onAddDemo} className="flex h-[52px] items-center gap-1.5 rounded-xl border border-dashed border-amber-300/50 px-4 text-sm font-semibold text-amber-200 hover:bg-amber-300/10"><Plus className="h-4 w-4" />Add demo coins</button>
+          </div>
+        </div>
+        <div className="relative mt-6">
+          <div className="mb-2 text-xs font-semibold uppercase tracking-[.2em] text-slate-400">Stake per round</div>
+          <div className="flex flex-wrap gap-2">
+            {STAKES.map(v => {
+              const on = stake === v, poor = v > coins;
+              return (
+                <button key={v} disabled={active} onClick={() => setStake(v)}
+                  className={`relative min-w-[76px] rounded-xl border px-4 py-2.5 font-display text-xl font-bold transition disabled:cursor-not-allowed ${on ? "border-neon-mint bg-neon-mint/15 text-white shadow-[0_0_20px_-6px_#19f5a6]" : "border-white/10 bg-white/[.03] text-slate-300 hover:border-white/25"} ${poor ? "opacity-45" : ""}`}>
+                  {short(v)}
+                  {on && <motion.span layoutId="stakeDot" className="absolute -top-1 right-2 h-2 w-2 rounded-full bg-neon-mint" />}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* game menu */}
+      <section className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+        {GAMES.map(g => {
+          const on = game === g.id;
+          return (
+            <motion.button key={g.id} onClick={() => !active && setGame(g.id)} whileHover={{ y: -3 }} disabled={active && !on}
+              className={`group relative overflow-hidden rounded-2xl border p-3 text-left transition disabled:opacity-50 ${on ? "bg-white/[.07]" : "border-white/[.08] bg-[#11151f]/80 hover:border-white/20"}`}
+              style={on ? { borderColor: g.accent, boxShadow: `0 0 0 1px ${g.accent}55, 0 16px 40px -20px ${g.accent}` } : undefined}>
+              <div className="relative mx-auto grid h-24 w-28 place-items-center">
+                <div className="absolute inset-0 rounded-full opacity-40 blur-xl" style={{ background: `radial-gradient(closest-side, ${g.accent}, transparent)` }} />
+                <div className="relative w-24">{g.art}</div>
+              </div>
+              <div className="mt-2 font-display text-lg font-bold uppercase leading-tight">{g.name}</div>
+              <div className="text-[11px] text-slate-400">{g.desc}</div>
+              {!g.ready && <span className="absolute right-2 top-2 flex items-center gap-1 rounded-md bg-black/60 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-slate-300"><Lock className="h-3 w-3" />Soon</span>}
+            </motion.button>
+          );
+        })}
+      </section>
+
+      {/* game area */}
+      {G.ready ? (
+        <section className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
+          <div className="min-w-0 rounded-2xl border border-white/[.08] bg-[#0d1119]/90 p-4 sm:p-6">
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <div className="font-display text-3xl font-black uppercase italic leading-none">Penalty <span className="text-neon-mint">Shootout</span></div>
+                <div className="mt-1 text-xs text-slate-400">Drag a shot line into the goal and release. The keeper reads about half of all shots.</div>
+              </div>
+              <div className="flex items-center gap-1.5" aria-label="Shots">
+                {Array.from({ length: SHOTS }, (_, i) => {
+                  const r = series?.shots[i];
+                  return <motion.span key={i} initial={false} animate={{ scale: r === undefined ? 1 : [1.4, 1] }}
+                    className={`grid h-8 w-8 place-items-center rounded-full border-2 text-sm font-black ${r === true ? "border-neon-mint bg-neon-mint text-black" : r === false ? "border-rose-500 bg-rose-500/20 text-rose-300" : active && i === series.shots.length ? "border-white text-white" : "border-white/20 text-slate-500"}`}>{r === true ? "✓" : r === false ? "✕" : i + 1}</motion.span>;
+                })}
+              </div>
+            </div>
+            <div className="relative">
+              <PenaltyGame arcade={{ active, onShot, idleText: series?.done ? null : stake > coins ? "Not enough coins" : `Start a round · ${short(stake)}` }} />
+              <AnimatePresence>
+                {series?.done && (
+                  <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="absolute inset-0 z-10 grid place-items-center rounded-2xl bg-black/60">
+                    <motion.div initial={{ scale: .7, y: 20 }} animate={{ scale: 1, y: 0 }} transition={{ type: "spring", stiffness: 260, damping: 18 }} className="text-center">
+                      <div className="text-xs font-semibold uppercase tracking-[.3em] text-slate-300">You scored</div>
+                      <div className="font-display text-7xl font-black italic leading-none text-white">{series.goals}<span className="text-slate-500">/{SHOTS}</span></div>
+                      <div className={`mt-2 font-display text-3xl font-bold ${series.payout ? "text-amber-300" : "text-slate-400"}`}>{series.payout ? `+${fmt(series.payout)} coins · x${series.mult}` : "No win this time"}</div>
+                      <div className="mt-5 flex justify-center gap-2">
+                        <button onClick={() => { setSeries(null); }} className="flex items-center gap-1.5 rounded-xl border border-white/15 px-4 py-2.5 text-sm font-semibold text-slate-200 hover:bg-white/10"><RotateCcw className="h-4 w-4" />Close</button>
+                        <button onClick={() => { setSeries(null); setTimeout(start, 0); }} disabled={stake > coins} className="flex items-center gap-1.5 rounded-xl bg-neon-mint px-5 py-2.5 font-display text-lg font-bold uppercase tracking-wider text-black disabled:opacity-40"><Play className="h-4 w-4" />Again · {short(stake)}</button>
+                      </div>
+                    </motion.div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
+            {!active && !series?.done && (
+              <button onClick={stake > coins ? onAddDemo : start}
+                className={`mt-4 flex h-14 w-full items-center justify-center gap-2 rounded-xl font-display text-xl font-bold uppercase tracking-[.14em] ${stake > coins ? "border border-dashed border-amber-300/50 text-amber-200" : "bg-neon-mint text-black shadow-[0_12px_36px_-12px_#19f5a6] hover:brightness-110"}`}>
+                {stake > coins ? "Not enough coins · Add demo coins" : <><Play className="h-5 w-5" />Start round · {fmt(stake)} coins</>}
+              </button>
+            )}
+            {active && <div className="mt-4 text-center text-sm text-slate-400">Shot {series.shots.length + 1} of {SHOTS} · stake {fmt(series.stake)} coins</div>}
+          </div>
+
+          <aside className="space-y-4">
+            <div className="rounded-2xl border border-white/[.08] bg-[#11151f]/90 p-5">
+              <div className="mb-3 flex items-center gap-2 font-display text-xl font-bold uppercase"><TrophyIcon className="h-5 w-5 text-amber-300" />Payouts</div>
+              <ul className="space-y-1.5 text-sm">
+                {[5, 4, 3, 2].map(gl => (
+                  <li key={gl} className={`flex items-center justify-between rounded-lg px-3 py-1.5 ${series?.done && (series.goals === gl || (gl === 2 && series.goals < 2)) ? "bg-neon-mint/15 ring-1 ring-neon-mint/50" : "bg-white/[.03]"}`}>
+                    <span>{gl === 2 ? "0–2 goals" : `${gl} goals`}</span>
+                    <span className={PENALTY_PAYOUT[gl] ? "font-bold text-amber-200" : "text-slate-500"}>{PENALTY_PAYOUT[gl] ? `x${PENALTY_PAYOUT[gl]} · ${fmt(Math.round(stake * PENALTY_PAYOUT[gl]))}` : "—"}</span>
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-3 flex gap-1.5 text-[11px] leading-relaxed text-slate-500"><Info className="mt-px h-3.5 w-3.5 shrink-0" />Precise top-corner shots score most often, but hit the post if you aim too close. Over many rounds a good shooter gets back about 96% of stakes.</p>
+            </div>
+            <div className="rounded-2xl border border-white/[.08] bg-[#11151f]/90 p-5 text-[12px] leading-relaxed text-slate-400">
+              Arcade coins are the same free demo currency as the rest of PITCHPULL. They have no real value, can't be bought with money and can't be cashed out.
+            </div>
+          </aside>
+        </section>
+      ) : (
+        <section className="grid place-items-center rounded-2xl border border-dashed border-white/15 bg-[#0d1119]/70 px-6 py-16 text-center">
+          <div className="w-28 opacity-80">{G.art}</div>
+          <div className="mt-4 font-display text-3xl font-black uppercase italic">{G.name}</div>
+          <p className="mt-1 text-sm text-slate-400">{G.desc}. Coming in the next update.</p>
+        </section>
+      )}
+
+      {/* recent rounds */}
+      <section className="rounded-2xl border border-white/[.08] bg-[#11151f]/90 p-5">
+        <div className="mb-3 flex items-center gap-2 font-display text-xl font-bold uppercase"><History className="h-5 w-5 text-cyan-300" />Last rounds</div>
+        {history.length ? (
+          <ul className="grid gap-2 sm:grid-cols-5">
+            {history.slice(0, 5).map(h => {
+              const g = GAMES.find(x => x.id === h.game), net = h.payout - h.stake;
+              return (
+                <motion.li key={h.at} layout initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} className="rounded-xl border border-white/[.07] bg-black/30 px-3 py-2.5">
+                  <div className="flex items-center justify-between text-[11px] text-slate-400"><span className="truncate">{g?.name}</span><span>{new Date(h.at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</span></div>
+                  <div className="mt-1 flex items-baseline justify-between gap-2">
+                    <span className="font-display text-2xl font-bold">{h.score}</span>
+                    <span className={`text-sm font-bold ${net > 0 ? "text-neon-mint" : net === 0 ? "text-slate-300" : "text-rose-400"}`}>{net > 0 ? "+" : net === 0 ? "±" : ""}{fmt(net)}</span>
+                  </div>
+                  <div className="text-[11px] text-slate-500">Stake {short(h.stake)} · x{h.mult}</div>
+                </motion.li>
+              );
+            })}
+          </ul>
+        ) : <p className="text-sm text-slate-500">No rounds yet. Your last 5 results will show here.</p>}
+      </section>
+    </div>
+  );
+}
