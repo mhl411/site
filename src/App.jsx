@@ -19,6 +19,8 @@ import { CoinIcon, PointsIcon } from "./components/Icons.jsx";
 import { Ball } from "./components/FootballArt.jsx";
 import PenaltyGame from "./components/PenaltyGame.jsx";
 import ArcadeHub from "./components/ArcadeHub.jsx";
+import WeeklyCup from "./components/WeeklyCup.jsx";
+import { seasonOf, seasonById, standings, CUP_PRIZES, roundXp } from "./cup.js";
 
 const load = () => { try { return JSON.parse(localStorage.getItem("pp_store_v3")) || null; } catch { return null; } };
 
@@ -65,6 +67,18 @@ export default function App() {
     setS(v => ({ ...v, coins: v.coins + gain, players: v.players.filter(p => !set.has(p.uid)) }));
     setToast({ kind: "sell", n: sold.length, gain });
   };
+  // Weekly Arcade Cup: XP per round, prizes when a season ends (or on the demo "end now" button)
+  const cup = s.cup && s.cup.season === seasonOf().id ? s.cup : { season: seasonOf().id, xp: 0, rounds: 0 };
+  const finishSeason = (c, t) => {
+    const me = standings(seasonById(c.season), c.xp, t).find(p => p.you), prize = c.rounds ? CUP_PRIZES[me.rank - 1] : null;
+    setS(v => ({ ...v, coins: v.coins + (prize?.coins || 0), vip: v.vip || !!prize?.vip, codes: prize?.code ? [...new Set([...(v.codes || []), prize.code])] : v.codes,
+      freeSpins: (v.freeSpins || 0) + (prize?.spins || 0), cup: { season: seasonOf().id, xp: 0, rounds: 0 } }));
+    setToast({ kind: "cup", rank: me.rank, prize });
+  };
+  useEffect(() => {
+    const check = () => { if (s.cup && s.cup.season !== seasonOf().id) finishSeason(s.cup, seasonById(s.cup.season).end); };
+    check(); const i = setInterval(check, 60000); return () => clearInterval(i);
+  }, [s.cup?.season]);
   const doTopUp = (kind, amount) => { setS(v => ({ ...v, [kind]: v[kind] + amount })); setToast({ kind: "topup", currency: kind, gain: amount }); };
   const clubKeys = new Set(s.players.map(cardKey));
   useEffect(() => { document.body.style.overflow = opening ? "hidden" : ""; }, [opening]);
@@ -111,7 +125,7 @@ export default function App() {
             </motion.div>
           ) : view === "coins" ? (
             <motion.div key="coins" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-              <CoinShop points={s.points} orderCount={orders[0]?.id} onTopUp={() => setTopUp(true)} onCreateOrder={d => setOrderDraft({ ...d, id: newOrderId() })} />
+              <CoinShop points={s.points} orderCount={orders[0]?.id} vip={!!s.vip} codes={s.codes || []} freeSpins={s.freeSpins || 0} onUseFreeSpin={() => setS(v => ({ ...v, freeSpins: Math.max(0, (v.freeSpins || 0) - 1) }))} onTopUp={() => setTopUp(true)} onCreateOrder={d => setOrderDraft({ ...d, id: newOrderId() })} />
               <div className="mt-6"><OrdersPanel orders={orders} onOpen={setViewOrder} onClear={() => setS(v => ({ ...v, orders: (v.orders || []).filter(o => !o.credited) }))} /></div>
               <div className="mt-6 grid gap-6 lg:grid-cols-2"><TaxCalculator /><Faq /></div>
               <div className="mt-6"><CoinInfo history={s.history || []} players={s.players} /></div>
@@ -122,7 +136,11 @@ export default function App() {
                 onSpend={n => setS(v => ({ ...v, coins: v.coins - n }))}
                 onWin={n => setS(v => ({ ...v, coins: v.coins + n }))}
                 onAddDemo={() => doTopUp("coins", 500000)}
-                onRecord={e => setS(v => ({ ...v, arcade: [e, ...(v.arcade || [])].slice(0, 20) }))} />
+                onRecord={e => setS(v => {
+                  const c = v.cup && v.cup.season === seasonOf().id ? v.cup : { season: seasonOf().id, xp: 0, rounds: 0 };
+                  return { ...v, arcade: [e, ...(v.arcade || [])].slice(0, 20), cup: { ...c, xp: c.xp + roundXp(e), rounds: c.rounds + 1 } };
+                })}
+                cup={<WeeklyCup xp={cup.xp} rounds={cup.rounds} onEndSeason={() => finishSeason(cup, Date.now())} />} />
             </motion.div>
           ) : (
             <motion.div key="club" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
@@ -141,6 +159,9 @@ export default function App() {
               <span className="text-sm"><b className="font-semibold">{toast.pack.name}</b> added to your club · −{fmt(toast.price)}</span>
               <button onClick={() => { open(toast.uid); setToast(null); }} className="ml-2 rounded-md bg-neon-mint px-3 py-1 text-xs font-bold uppercase tracking-wider text-black hover:brightness-110">Open now</button>
               <button onClick={() => { setView("club"); setToast(null); }} className="text-sm font-semibold text-slate-300 hover:underline">Club</button>
+            </>) : toast.kind === "cup" ? (<>
+              <span className="text-xl">🏆</span>
+              <span className="text-sm">Weekly Arcade Cup finished · you placed <b>#{toast.rank}</b>{toast.prize ? <> · <b className="text-amber-200">+{fmt(toast.prize.coins)} coins</b>{toast.prize.vip ? " + VIP 15% off" : toast.prize.code ? ` + code ${toast.prize.code}` : toast.prize.spins ? ` + ${toast.prize.spins} free spins` : ""}</> : " · outside the top 10, no prize this time"}</span>
             </>) : (<>
               {toast.currency === "points" ? <PointsIcon className="h-6 w-6" /> : <CoinIcon className="h-6 w-6" />}
               <span className="text-sm">{toast.kind === "sell" ? <>Sold <b>{toast.n}</b> card{toast.n > 1 ? "s" : ""}</> : toast.kind === "exchange" ? "Order completed" : "Balance topped up"} · <b className={toast.currency === "points" ? "text-sky-200" : "text-amber-200"}>+{fmt(toast.gain)}</b></span>

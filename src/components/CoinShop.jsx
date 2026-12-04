@@ -25,7 +25,8 @@ const PRESETS = [
   { k: 5000, art: <CoinChest className="h-20" />, badge: "+10% BONUS" },
 ];
 const MIN = 100, MAX = 10000, STEP = 50;
-const PROMOS = { START: 5, LUCKY5: 5, SPIN10: 10, VIP20: 20 };
+const PROMOS = { START: 5, LUCKY5: 5, SPIN10: 10, VIP20: 20, CUP10: 10 };
+const LOCKED_CODES = ["CUP10"]; // only valid once earned in the Weekly Arcade Cup
 const WHEEL_MIN = 1000;
 export const volumeBonus = k => (k >= 5000 ? 10 : k >= 2000 ? 7 : k >= 1000 ? 5 : k >= 500 ? 2 : 0);
 const snap = k => Math.min(MAX, Math.max(MIN, Math.round(k / STEP) * STEP));
@@ -48,7 +49,7 @@ const Num = ({ v, className = "" }) => (
   </AnimatePresence>
 );
 
-export default function CoinShop({ points, onCreateOrder, onTopUp, orderCount = 0 }) {
+export default function CoinShop({ points, onCreateOrder, onTopUp, orderCount = 0, vip = false, codes = [], freeSpins = 0, onUseFreeSpin }) {
   const [wheel, setWheel] = useState(null), [spinUsed, setSpinUsed] = useState(false), [wheelBonus, setWheelBonus] = useState(0);
   useEffect(() => { setSpinUsed(false); setWheelBonus(0); }, [orderCount]);
   const [platform, setPlatform] = useState("ps"), [mode, setMode] = useState("instant"), [k, setK] = useState(1000);
@@ -56,17 +57,17 @@ export default function CoinShop({ points, onCreateOrder, onTopUp, orderCount = 
   useEffect(() => setText(fmt(k * 1000)), [k]);
 
   const P = PLATFORMS.find(p => p.id === platform), M = MODES.find(m => m.id === mode);
-  const base = Math.ceil((P.rate * k) / 100), disc = applied ? Math.round(base * PROMOS[applied] / 100) : 0, price = base - disc;
+  const base = Math.ceil((P.rate * k) / 100), vipDisc = vip ? Math.round(base * .15) : 0, disc = applied ? Math.round((base - vipDisc) * PROMOS[applied] / 100) : 0, price = base - vipDisc - disc;
   const bonusPct = volumeBonus(k) + M.extra, bonus = Math.round(k * 1000 * bonusPct / 100), total = k * 1000 + bonus + wheelBonus;
   const unlocked = k >= WHEEL_MIN;
   const applyPrize = pr => { if (pr.coins) setWheelBonus(pr.coins); if (pr.code) { setPromo(pr.code); setApplied(pr.code); setPromoErr(false); } };
   const enough = points >= price, pct = ((k - MIN) / (MAX - MIN)) * 100;
 
   const commitText = () => { const n = parseInt(text.replace(/\D/g, ""), 10); setK(snap(isNaN(n) ? MIN : n / 1000)); setText(fmt(snap(isNaN(n) ? MIN : n / 1000) * 1000)); };
-  const applyPromo = () => { const c = promo.trim().toUpperCase(); if (PROMOS[c]) { setApplied(c); setPromoErr(false); } else { setApplied(null); setPromoErr(!!c); } };
+  const applyPromo = () => { const c = promo.trim().toUpperCase(); if (PROMOS[c] && (!LOCKED_CODES.includes(c) || codes.includes(c))) { setApplied(c); setPromoErr(false); } else { setApplied(null); setPromoErr(!!c); } };
   const buy = () => {
     if (!enough) return onTopUp();
-    onCreateOrder({ platform: P.label, platformId: P.id, mode: M.id, modeLabel: M.label, eta: M.eta, coins: k * 1000, bonus, bonusPct, total, promo: applied, discount: disc, base, price, wheelBonus });
+    onCreateOrder({ platform: P.label, platformId: P.id, mode: M.id, modeLabel: M.label, eta: M.eta, coins: k * 1000, bonus, bonusPct, total, promo: applied, discount: disc, vipDiscount: vipDisc, base, price, wheelBonus });
   };
 
   return (
@@ -189,7 +190,7 @@ export default function CoinShop({ points, onCreateOrder, onTopUp, orderCount = 
                 <div className="flex justify-between gap-3"><dt className="flex items-center gap-1.5 text-slate-400"><Sparkles className="h-3.5 w-3.5 text-[#10B981]" />Bonus {bonusPct > 0 && `(+${bonusPct}%)`}</dt><dd className="font-semibold text-[#10B981]"><Num v={bonus ? `+${fmt(bonus)}` : "—"} /></dd></div>
                 {wheelBonus > 0 && <div className="flex justify-between gap-3"><dt className="flex items-center gap-1.5 text-slate-400"><Disc3 className="h-3.5 w-3.5 text-[#F59E0B]" />Wheel bonus</dt><dd className="font-semibold text-[#F59E0B]">+{fmt(wheelBonus)}</dd></div>}
               </dl>
-              <WheelBar k={k} unlocked={unlocked} used={spinUsed} onSpin={() => setWheel("real")} onDemo={() => setWheel("demo")} />
+              <WheelBar k={k} unlocked={unlocked} used={spinUsed} free={freeSpins} onFree={() => setWheel("free")} onSpin={() => setWheel("real")} onDemo={() => setWheel("demo")} />
               <div className="my-4 h-px bg-white/[.07]" />
               <div className="flex items-end justify-between">
                 <span className="text-sm text-slate-400">You get</span>
@@ -213,7 +214,8 @@ export default function CoinShop({ points, onCreateOrder, onTopUp, orderCount = 
               </div>
 
               <div className="mt-5 space-y-1.5 text-sm">
-                {applied && <div className="flex justify-between text-slate-400"><span>Price</span><span className="line-through">{fmt(base)} pts</span></div>}
+                {vip && <div className="flex justify-between text-amber-300"><span>VIP status</span><span>−{fmt(vipDisc)} pts (15%)</span></div>}
+                {(applied || vip) && <div className="flex justify-between text-slate-400"><span>Price</span><span className="line-through">{fmt(base)} pts</span></div>}
                 {applied && <div className="flex justify-between text-[#10B981]"><span>Promo {applied}</span><span>−{fmt(disc)} pts</span></div>}
                 <div className="flex items-end justify-between">
                   <span className="text-slate-400">Total</span>
@@ -233,12 +235,12 @@ export default function CoinShop({ points, onCreateOrder, onTopUp, orderCount = 
         </motion.aside>
       </div>
       <WheelModal open={!!wheel} demo={wheel === "demo"} onClose={() => setWheel(null)}
-        onSpun={() => wheel === "real" && setSpinUsed(true)} onApply={applyPrize} />
+        onSpun={() => { if (wheel === "real") setSpinUsed(true); if (wheel === "free") onUseFreeSpin?.(); }} onApply={applyPrize} />
     </div>
   );
 }
 
-function WheelBar({ k, unlocked, used, onSpin, onDemo }) {
+function WheelBar({ k, unlocked, used, free = 0, onFree, onSpin, onDemo }) {
   const pct = Math.min(100, (k / WHEEL_MIN) * 100);
   return (
     <div className="mt-4 rounded-xl border border-[#F59E0B]/25 bg-gradient-to-br from-[#F59E0B]/[.08] to-transparent p-3">
@@ -253,6 +255,7 @@ function WheelBar({ k, unlocked, used, onSpin, onDemo }) {
         {unlocked && !used && <button onClick={onSpin} className="relative flex-1 rounded-lg bg-gradient-to-r from-[#fde68a] to-[#F59E0B] py-2 text-xs font-black uppercase tracking-wider text-black active:scale-[.97]">
           <motion.span className="pointer-events-none absolute inset-0 rounded-lg border-2 border-[#F59E0B]" style={{ willChange: "transform, opacity" }} animate={{ scale: [1, 1.12], opacity: [.8, 0] }} transition={{ repeat: Infinity, duration: 1.4, ease: "easeOut" }} />
           <span className="relative">Spin the bonus wheel</span></button>}
+        {free > 0 && <button onClick={onFree} className="flex-1 rounded-lg bg-gradient-to-r from-violet-300 to-fuchsia-400 py-2 text-xs font-black uppercase tracking-wider text-black">Free spin · {free} left</button>}
         <button onClick={onDemo} className={`${unlocked && !used ? "" : "flex-1"} rounded-lg border border-white/10 px-3 py-2 text-xs font-semibold text-slate-300 hover:bg-white/5`}>Test spin (demo)</button>
       </div>
     </div>

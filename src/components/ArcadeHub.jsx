@@ -135,7 +135,7 @@ function PenaltyPanel({ stake, coins, onSpend, onWin, onRecord, onAddDemo, onBus
   );
 }
 
-export default function ArcadeHub({ coins, history = [], onSpend, onWin, onAddDemo, onRecord }) {
+export default function ArcadeHub({ coins, history = [], onSpend, onWin, onAddDemo, onRecord, cup }) {
   const [stake, setStake] = useState(25000), [game, setGame] = useState("penalty");
   const G = GAMES.find(g => g.id === game);
   const [active, setActive] = useState(false), [muted, setMuted] = useMuted();
@@ -211,6 +211,8 @@ export default function ArcadeHub({ coins, history = [], onSpend, onWin, onAddDe
           <p className="mt-1 text-sm text-slate-400">{G.desc}. Coming in the next update.</p>
         </section>
       )}
+
+      {cup}
 
       {/* recent rounds */}
       <section className="rounded-2xl border border-white/[.08] bg-[#11151f]/90 p-5">
