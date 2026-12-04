@@ -26,14 +26,14 @@ export const NATIONS = [
 
 // Invented clubs: colours, crest shape and monogram.
 export const CLUBS = [
-  { id: "hcf", name: "Harbour City", mono: "HC", c1: "#0e3a8a", c2: "#f5c518", shape: "shield" },
-  { id: "nra", name: "Northridge Athletic", mono: "NA", c1: "#b91c1c", c2: "#ffffff", shape: "round" },
-  { id: "vmu", name: "Valmont United", mono: "VU", c1: "#111827", c2: "#22d3ee", shape: "diamond" },
-  { id: "spr", name: "Sporting Riverside", mono: "SR", c1: "#047857", c2: "#fde68a", shape: "shield" },
-  { id: "ost", name: "Ostrava Lions", mono: "OL", c1: "#7c2d12", c2: "#fbbf24", shape: "round" },
-  { id: "cel", name: "Celestia FC", mono: "CF", c1: "#5b21b6", c2: "#e9d5ff", shape: "shield" },
-  { id: "mrs", name: "Marisol Rovers", mono: "MR", c1: "#0369a1", c2: "#f8fafc", shape: "diamond" },
-  { id: "kng", name: "Kingsgate Town", mono: "KT", c1: "#1f2937", c2: "#f43f5e", shape: "round" },
+  { id: "hcf", name: "Harbour City", mono: "HC", c1: "#0e3a8a", c2: "#f5c518", shape: "shield", kit: "stripes", collar: "v" },
+  { id: "nra", name: "Northridge Athletic", mono: "NA", c1: "#b91c1c", c2: "#ffffff", shape: "round", kit: "hoops", collar: "crew" },
+  { id: "vmu", name: "Valmont United", mono: "VU", c1: "#111827", c2: "#22d3ee", shape: "diamond", kit: "sash", collar: "polo" },
+  { id: "spr", name: "Sporting Riverside", mono: "SR", c1: "#047857", c2: "#fde68a", shape: "shield", kit: "halves", collar: "crew" },
+  { id: "ost", name: "Ostrava Lions", mono: "OL", c1: "#7c2d12", c2: "#fbbf24", shape: "round", kit: "pinstripe", collar: "v" },
+  { id: "cel", name: "Celestia FC", mono: "CF", c1: "#5b21b6", c2: "#e9d5ff", shape: "shield", kit: "chevron", collar: "v" },
+  { id: "mrs", name: "Marisol Rovers", mono: "MR", c1: "#0369a1", c2: "#f8fafc", shape: "diamond", kit: "plain", collar: "polo" },
+  { id: "kng", name: "Kingsgate Town", mono: "KT", c1: "#1f2937", c2: "#f43f5e", shape: "round", kit: "stripes", collar: "crew" },
 ];
 
 export const POSITIONS = ["GK", "CB", "CB", "LB", "RB", "CDM", "CM", "CM", "CAM", "LW", "RW", "ST", "ST"];

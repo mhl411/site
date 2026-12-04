@@ -1,6 +1,7 @@
 import { motion, useMotionTemplate, useMotionValue } from "framer-motion";
 import useTilt from "./useTilt.js";
-import { Flag, Crest, Silhouette } from "./Emblems.jsx";
+import { Flag, Crest } from "./Emblems.jsx";
+import PlayerAvatar, { looksFor } from "./PlayerAvatar.jsx";
 import { RARITY, clubOf } from "../players.js";
 
 const W = 300, H = 440;
@@ -37,8 +38,8 @@ export default function PlayerCard({ p, w = 300, interactive = false, glow = tru
         {t.neon && <div className="absolute inset-0" style={{ clipPath: SHAPE, boxShadow: `inset 0 0 0 2px ${t.light}`, filter: `drop-shadow(0 0 6px ${t.light})` }} />}
 
         {/* player */}
-        <div className="absolute right-[-2px] top-[26px] w-[220px]" style={{ ...z(28), maskImage: "linear-gradient(to bottom, #000 78%, transparent 99%)", WebkitMaskImage: "linear-gradient(to bottom, #000 78%, transparent 99%)" }}>
-          <Silhouette club={p.club} rim={t.light} className="w-full drop-shadow-[0_12px_14px_rgba(0,0,0,.45)]" />
+        <div className="absolute right-[-14px] top-[10px] w-[242px]" style={z(28)}>
+          <PlayerAvatar {...looksFor(p, clubOf(p.club))} rim={t.neon ? t.light : null} className="w-full drop-shadow-[0_10px_12px_rgba(0,0,0,.4)]" />
         </div>
         {/* rating column */}
         <div className="absolute left-[24px] top-[30px] flex w-[66px] flex-col items-center" style={{ ...z(44), color: ink }}>
