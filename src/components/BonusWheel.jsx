@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { motion, AnimatePresence, animate, useMotionValue, useSpring, useTransform } from "framer-motion";
+import { motion, AnimatePresence, animate, useMotionValue, useSpring, useTransform, useVelocity } from "framer-motion";
 import Modal from "./Modal.jsx";
 import { fmt } from "../data.js";
 
@@ -9,7 +9,7 @@ export const PRIZES = [
   { id: "c50", label: "+50K", sub: "Coins", coins: 50000, weight: 30, tier: "Common", icon: "coin", fill: ["#2a303d", "#0f1218"], text: "#fcd34d" },
   { id: "c250", label: "+250K", sub: "Coins", coins: 250000, weight: 6, tier: "Rare", icon: "coin", fill: ["#fff3b0", "#d97706"], text: "#3b2300", shine: true },
   { id: "p5", label: "−5%", sub: "LUCKY5", code: "LUCKY5", weight: 25, tier: "Common", icon: "pct", fill: ["#1e40af", "#0b1f4d"], text: "#dbeafe" },
-  { id: "card", label: "+150K", sub: "Star voucher", coins: 150000, weight: 5, tier: "Rare", icon: "card", fill: ["#1a1a1a", "#000000"], text: "#fcd34d", stripes: true },
+  { id: "card", label: "+150K", sub: "Star voucher", short: "Voucher", coins: 150000, weight: 5, tier: "Rare", icon: "card", fill: ["#1a1a1a", "#000000"], text: "#fcd34d", stripes: true },
   { id: "c100", label: "+100K", sub: "Coins", coins: 100000, weight: 17, tier: "Medium", icon: "coin", fill: ["#10b981", "#064e3b"], text: "#ecfdf5" },
   { id: "jack", label: "+1M", sub: "Jackpot", coins: 1000000, weight: 1, tier: "Jackpot", icon: "crown", fill: ["#e11d48", "#4c0519"], text: "#fde68a", jackpot: true },
   { id: "p10", label: "−10%", sub: "SPIN10", code: "SPIN10", weight: 12, tier: "Medium", icon: "pct", fill: ["#7c3aed", "#2e1065"], text: "#ede9fe" },
@@ -35,30 +35,31 @@ function Icon({ type, color }) {
 // The wheel itself. Calls onResult(prizeIndex) once it stops.
 export function Wheel({ onResult, disabled, size = 420 }) {
   const rot = useMotionValue(0);
-  const [spinning, setSpinning] = useState(false), [win, setWin] = useState(null), [led, setLed] = useState(0);
-  // ticker kicks back when a pin passes under it, then springs back
-  const kick = useTransform(rot, r => { const d = ((r % SEG) + SEG) % SEG, dist = Math.min(d, SEG - d); return dist < 7 ? -(1 - dist / 7) * 28 : 0; });
-  const ticker = useSpring(kick, { stiffness: 900, damping: 12 });
-  useEffect(() => { const i = setInterval(() => setLed(x => x + 1), spinning ? 90 : win !== null ? 160 : 520); return () => clearInterval(i); }, [spinning, win]);
+  const [spinning, setSpinning] = useState(false), [win, setWin] = useState(null);
+  // Ticker: while the wheel is fast it rests on the pins at a steady angle (no per-frame flicker);
+  // once it slows down each pin flicks it and the spring brings it back.
+  const vel = useVelocity(rot);
+  const kick = useTransform([rot, vel], ([r, v]) => {
+    const speed = Math.abs(v);
+    if (speed > 240) return -Math.min(22, 10 + speed / 60);
+    const d = ((r % SEG) + SEG) % SEG, dist = Math.min(d, SEG - d);
+    return dist < 6 ? -(1 - dist / 6) * 24 : 0;
+  });
+  const ticker = useSpring(kick, { stiffness: 520, damping: 22, mass: .6 });
 
   const spin = async () => {
     if (spinning || disabled) return;
-    const i = pick(), turns = 5 + Math.floor(Math.random() * 3), jitter = (Math.random() - .5) * SEG * .5;
+    const i = pick(), turns = 5 + Math.floor(Math.random() * 2), jitter = (Math.random() - .5) * SEG * .5;
     const cur = rot.get(), want = -(i * SEG + SEG / 2) + jitter;
     const target = cur + turns * 360 + ((((want - cur) % 360) + 360) % 360);
     setSpinning(true); setWin(null);
-    await animate(rot, target, { duration: 6.2, ease: [.15, .85, .25, 1] });
+    await animate(rot, cur - 8, { duration: .28, ease: "easeOut" });
+    await animate(rot, target, { duration: 7.5, ease: [.4, .5, .25, 1] });
     setSpinning(false); setWin(i); onResult?.(i);
   };
 
   const gid = "bw";
-  return (
-    <div className="relative mx-auto aspect-square" style={{ width: `min(${size}px, 86vw)` }}>
-      {/* glow */}
-      <motion.div className="absolute -inset-6 rounded-full blur-2xl" animate={{ opacity: spinning ? [.5, .9, .5] : .45 }} transition={{ duration: .8, repeat: spinning ? Infinity : 0 }}
-        style={{ background: "radial-gradient(closest-side, rgba(245,158,11,.55), rgba(16,185,129,.18) 60%, transparent)" }} />
-      {/* rotating face */}
-      <motion.div className="absolute inset-0" style={{ rotate: rot }}>
+  const face = useMemo(() => (
         <svg viewBox="0 0 400 400" className="h-full w-full">
           <defs>
             {PRIZES.map((p, i) => (
@@ -77,7 +78,7 @@ export function Wheel({ onResult, disabled, size = 420 }) {
                 <g transform={`translate(${C} 62)`}><Icon type={p.icon} color={p.jackpot ? "#fcd34d" : p.text} /></g>
                 <text x={C} y="108" textAnchor="middle" fontFamily="Barlow Condensed, Impact, sans-serif" fontWeight="900" fontStyle="italic" fontSize="30" fill={p.text}
                   style={{ paintOrder: "stroke" }} stroke="#000" strokeOpacity=".35" strokeWidth="3">{p.label}</text>
-                <text x={C} y="126" textAnchor="middle" fontFamily="Inter, sans-serif" fontWeight="700" fontSize="10.5" letterSpacing="1.5" fill={p.text} opacity=".85">{p.sub.toUpperCase()}</text>
+                <text x={C} y="126" textAnchor="middle" fontFamily="Inter, sans-serif" fontWeight="700" fontSize="10.5" letterSpacing="1.5" fill={p.text} opacity=".85">{(p.short || p.sub).toUpperCase()}</text>
               </g>
             </g>
           ))}
@@ -91,24 +92,17 @@ export function Wheel({ onResult, disabled, size = 420 }) {
           {win !== null && <path d={arc(win * SEG, (win + 1) * SEG)} fill="none" stroke="#fff" strokeWidth="4" style={{ filter: "drop-shadow(0 0 8px #fff)" }} />}
           <circle cx={C} cy={C} r={R} fill="none" stroke="#000" strokeOpacity=".35" strokeWidth="6" />
         </svg>
+  ), [win]);
+  return (
+    <div className="relative mx-auto aspect-square" style={{ width: `min(${size}px, 86vw)` }}>
+      {/* glow */}
+      <motion.div className="absolute -inset-6 rounded-full blur-2xl" animate={{ opacity: spinning ? .75 : .45 }} transition={{ duration: .6 }}
+        style={{ background: "radial-gradient(closest-side, rgba(245,158,11,.55), rgba(16,185,129,.18) 60%, transparent)" }} />
+      {/* rotating face */}
+      <motion.div className="absolute inset-0" style={{ rotate: rot, willChange: "transform", backfaceVisibility: "hidden" }}>
+        {face}
       </motion.div>
-      {/* static rim with LEDs */}
-      <svg viewBox="0 0 400 400" className="pointer-events-none absolute inset-0 h-full w-full">
-        <defs>
-          <linearGradient id={`${gid}rim`} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#fff7d6" /><stop offset=".25" stopColor="#d4a017" /><stop offset=".5" stopColor="#7a4a06" /><stop offset=".75" stopColor="#f5c542" /><stop offset="1" stopColor="#5a3504" /></linearGradient>
-          <radialGradient id={`${gid}on`}><stop offset="0" stopColor="#fff" /><stop offset=".5" stopColor="#fde68a" /><stop offset="1" stopColor="#f59e0b" /></radialGradient>
-        </defs>
-        <circle cx={C} cy={C} r="187" fill="none" stroke="#0b0e14" strokeWidth="30" />
-        <circle cx={C} cy={C} r="187" fill="none" stroke={`url(#${gid}rim)`} strokeWidth="22" />
-        <circle cx={C} cy={C} r="176" fill="none" stroke="#3b2300" strokeWidth="2" />
-        <circle cx={C} cy={C} r="198" fill="none" stroke="#fde68a" strokeOpacity=".5" strokeWidth="1" />
-        {Array.from({ length: 16 }, (_, i) => { const [x, y] = pt(i * 22.5 + 11.25, 187), on = win !== null ? led % 2 === 0 : (i + led) % 2 === 0; return (
-          <g key={i}>
-            <circle cx={x} cy={y} r="6.5" fill="#1a1206" />
-            <circle cx={x} cy={y} r="5" fill={on ? `url(#${gid}on)` : "#5b4214"} style={on ? { filter: "drop-shadow(0 0 5px #fde68a)" } : undefined} />
-          </g>
-        ); })}
-      </svg>
+      <Rim spinning={spinning} won={win !== null} />
       {/* ticker */}
       <div className="absolute left-1/2 top-[-4.5%] z-10 w-[11%] -translate-x-1/2"><motion.div style={{ rotate: ticker, originY: .2 }}>
         <svg viewBox="0 0 44 64" className="w-full drop-shadow-[0_6px_6px_rgba(0,0,0,.6)]">
@@ -125,6 +119,31 @@ export function Wheel({ onResult, disabled, size = 420 }) {
         <span className="relative">{spinning ? "…" : "SPIN"}</span>
       </motion.button>
     </div>
+  );
+}
+
+// Static rim with its own LED clock, so blinking never re-renders the spinning face.
+function Rim({ spinning, won }) {
+  const gid = "bw", [led, setLed] = useState(0), win = won ? 1 : null;
+  useEffect(() => { const i = setInterval(() => setLed(x => x + 1), spinning ? 110 : won ? 160 : 520); return () => clearInterval(i); }, [spinning, won]);
+  return (
+      
+      <svg viewBox="0 0 400 400" className="pointer-events-none absolute inset-0 h-full w-full">
+        <defs>
+          <linearGradient id={`${gid}rim`} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#fff7d6" /><stop offset=".25" stopColor="#d4a017" /><stop offset=".5" stopColor="#7a4a06" /><stop offset=".75" stopColor="#f5c542" /><stop offset="1" stopColor="#5a3504" /></linearGradient>
+          <radialGradient id={`${gid}on`}><stop offset="0" stopColor="#fff" /><stop offset=".5" stopColor="#fde68a" /><stop offset="1" stopColor="#f59e0b" /></radialGradient>
+        </defs>
+        <circle cx={C} cy={C} r="187" fill="none" stroke="#0b0e14" strokeWidth="30" />
+        <circle cx={C} cy={C} r="187" fill="none" stroke={`url(#${gid}rim)`} strokeWidth="22" />
+        <circle cx={C} cy={C} r="176" fill="none" stroke="#3b2300" strokeWidth="2" />
+        <circle cx={C} cy={C} r="198" fill="none" stroke="#fde68a" strokeOpacity=".5" strokeWidth="1" />
+        {Array.from({ length: 16 }, (_, i) => { const [x, y] = pt(i * 22.5 + 11.25, 187), on = win !== null ? led % 2 === 0 : (i + led) % 2 === 0; return (
+          <g key={i}>
+            <circle cx={x} cy={y} r="6.5" fill="#1a1206" />
+            <circle cx={x} cy={y} r="5" fill={on ? `url(#${gid}on)` : "#5b4214"} style={on ? { filter: "drop-shadow(0 0 5px #fde68a)" } : undefined} />
+          </g>
+        ); })}
+      </svg>
   );
 }
 
