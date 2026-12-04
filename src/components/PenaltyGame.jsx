@@ -45,24 +45,22 @@ const load = () => { try { return JSON.parse(localStorage.getItem("pp_penalty"))
 export default function PenaltyGame({ onReward }) {
   const area = useRef(null);
   const ball = useAnimationControls(), keeper = useAnimationControls(), net = useAnimationControls();
-  const [aim, setAim] = useState(null), [busy, setBusy] = useState(false), [result, setResult] = useState(null);
+  const [aim, setAim] = useState(null), [drag, setDrag] = useState(null), [busy, setBusy] = useState(false), [result, setResult] = useState(null);
   const [stats, setStats] = useState(load), [streak, setStreak] = useState(0), [burst, setBurst] = useState(0);
   useEffect(() => { try { localStorage.setItem("pp_penalty", JSON.stringify(stats)); } catch {} }, [stats]);
 
   const pos = e => { const r = area.current.getBoundingClientRect(); return { x: ((e.clientX - r.left) / r.width) * 100, y: ((e.clientY - r.top) / r.height) * 100, w: r.width, h: r.height }; };
-  const inGoal = p => p.x > G.l - 4 && p.x < G.r + 4 && p.y > G.t - 6 && p.y < G.b;
+  const inGoal = p => p.x > G.l && p.x < G.r && p.y > G.t && p.y < G.b;
+  const canShoot = p => p && p.y < G.b && p.y > -5;
 
-  const shoot = async e => {
-    if (busy) return;
-    const p = pos(e);
-    if (!inGoal(p)) return;
-    setBusy(true); setAim(null); setResult(null);
-    // shot accuracy: a little random spread
-    const jx = (Math.random() - .5) * 7, jy = (Math.random() - .5) * 6;
-    const tx = p.x + jx, ty = p.y + jy;
+  const shoot = async p => {
+    if (busy || !canShoot(p)) return;
+    setBusy(true); setAim(null); setDrag(null); setResult(null);
+    // the ball goes exactly where the shot line ends
+    const tx = p.x, ty = p.y;
     const u = (tx - G.l) / (G.r - G.l), v = (ty - G.t) / (G.b - G.t);
     let outcome;
-    if (u < -.01 || u > 1.01 || v < -.02) outcome = "miss";
+    if (u < 0 || u > 1) outcome = "wide"; else if (v < 0) outcome = "miss";
     else if (u < .015 || u > .985 || v < .025) outcome = "post";
     // keeper picks a side and height
     const r = Math.random(), col = r < .4 ? "L" : r < .6 ? "C" : "R", row = Math.random() < .5 ? "high" : "low";
@@ -75,12 +73,12 @@ export default function PenaltyGame({ onReward }) {
     const W = p.w, H = p.h, px = x => ((x - BALL.x) / 100) * W, py = y => ((y - BALL.y) / 100) * H;
     // keeper dive
     const dir = col === "L" ? -1 : col === "R" ? 1 : 0;
-    keeper.start(dir ? { x: dir * W * .27, y: row === "high" ? -H * .07 : H * .03, rotate: dir * (row === "high" ? 62 : 82) } : { y: -H * .06, scale: 1.05 },
+    keeper.start(dir ? { x: dir * W * .25, y: row === "high" ? -H * .12 : -H * .01, rotate: dir * (row === "high" ? 58 : 84) } : { y: -H * .08, scale: 1.04 },
       { delay: .12, type: "spring", stiffness: 160, damping: 13 });
     // ball flight
-    const ex = outcome === "miss" ? tx + (tx - 50) * .5 : tx, ey = outcome === "miss" ? ty - 14 : ty;
-    await ball.start({ x: [0, px((50 + ex) / 2), px(ex)], y: [0, py(Math.min(BALL.y, ey) - 10), py(ey)], scale: [1, .75, .52], rotate: [0, 360, 720] },
-      { duration: .55, ease: ["easeOut", "easeIn"], times: [0, .5, 1] });
+    // misses keep travelling along the same line past the frame
+    const k = outcome === "miss" || outcome === "wide" ? 1.25 : 1, ex = BALL.x + (tx - BALL.x) * k, ey = BALL.y + (ty - BALL.y) * k;
+    await ball.start({ x: px(ex), y: py(ey), scale: .5, rotate: 540 }, { duration: .5, ease: [.25, .6, .4, 1] });
     if (outcome === "goal") { net.start({ scaleY: [1, 1.04, .98, 1], scaleX: [1, 1.02, 1], transition: { duration: .5 } }); ball.start({ y: py(ey) + H * .04, scale: .46, transition: { duration: .3 } }); }
     if (outcome === "saved") ball.start({ x: px(ex + (50 - ex) * .3 + (Math.random() - .5) * 30), y: py(BALL.y - 8), scale: .8, rotate: 1080, transition: { duration: .6, ease: "easeOut" } });
     if (outcome === "post") ball.start({ x: px(ex + (ex < 50 ? -12 : 12)), y: py(ey + 30), scale: .7, transition: { duration: .5, ease: "easeOut" } });
@@ -96,14 +94,14 @@ export default function PenaltyGame({ onReward }) {
     }, 1700);
   };
 
-  const label = { goal: "GOAL!", saved: "SAVED!", post: "OFF THE POST!", miss: "OVER THE BAR!" }[result];
+  const label = { goal: "GOAL!", saved: "SAVED!", post: "OFF THE POST!", miss: "OVER THE BAR!", wide: "WIDE!" }[result];
   const mult = streak >= 5 ? 3 : streak >= 3 ? 2 : 1;
   return (
     <div className="relative mx-auto w-full max-w-[560px]">
       <div className="mb-3 flex items-end justify-between gap-3 px-1 text-left">
         <div>
           <div className="font-display text-2xl font-black uppercase italic leading-none text-white">Penalty <span className="text-neon-mint">Shoot-out</span></div>
-          <div className="mt-1 text-[11px] text-slate-400">Aim in the goal and click to shoot. +{REWARD} coins per goal, x2 from 3 in a row, x3 from 5.</div>
+          <div className="mt-1 text-[11px] text-slate-400">Drag a shot line into the goal and release, or just click a spot. The ball follows the line exactly. +{REWARD} coins per goal, x2 from 3 in a row, x3 from 5.</div>
         </div>
         <div className="flex gap-2 text-center">
           {[["Goals", `${stats.goals}/${stats.shots}`], ["Streak", streak], ["Best", stats.best]].map(([k, v]) => (
@@ -111,8 +109,12 @@ export default function PenaltyGame({ onReward }) {
           ))}
         </div>
       </div>
-      <div ref={area} onPointerMove={e => !busy && setAim(inGoal(pos(e)) ? pos(e) : null)} onPointerLeave={() => setAim(null)} onClick={shoot}
-        className={`relative aspect-[560/430] w-full select-none overflow-hidden rounded-2xl ${busy ? "cursor-default" : "cursor-crosshair"}`} style={{ touchAction: "manipulation" }}>
+      <div ref={area}
+        onPointerDown={e => { if (busy) return; e.currentTarget.setPointerCapture(e.pointerId); setDrag(pos(e)); }}
+        onPointerMove={e => { if (busy) return; const p = pos(e); if (drag) setDrag(p); else setAim(canShoot(p) ? p : null); }}
+        onPointerUp={e => { if (busy || !drag) return; const p = pos(e); setDrag(null); canShoot(p) ? shoot(p) : setAim(null); }}
+        onPointerCancel={() => setDrag(null)} onPointerLeave={() => !drag && setAim(null)}
+        className={`relative aspect-[560/430] w-full select-none overflow-hidden rounded-2xl ${busy ? "cursor-default" : "cursor-crosshair"}`} style={{ touchAction: "none" }}>
         {/* turf */}
         <div className="absolute inset-x-0 bottom-0 top-[64%] bg-[repeating-linear-gradient(90deg,#14532d_0_12.5%,#166534_12.5%_25%)]" />
         <div className="absolute inset-x-0 bottom-0 top-[64%] bg-gradient-to-b from-black/50 to-transparent" />
@@ -126,16 +128,29 @@ export default function PenaltyGame({ onReward }) {
         {/* goal + net */}
         <motion.div animate={net} className="absolute left-0 top-0 w-full origin-top"><Goal className="w-full" /></motion.div>
         {/* keeper */}
-        <div className="absolute left-1/2 top-[17%] w-[24%] -translate-x-1/2">
+        <div className="absolute left-1/2 top-[40.5%] w-[17%] -translate-x-1/2">
           <motion.div animate={keeper} style={{ originY: 1 }}><Keeper className="w-full drop-shadow-[0_8px_10px_rgba(0,0,0,.5)]" /></motion.div>
         </div>
         {/* aim */}
-        {aim && !busy && (
-          <div className="pointer-events-none absolute -translate-x-1/2 -translate-y-1/2" style={{ left: `${aim.x}%`, top: `${aim.y}%` }}>
-            <div className="h-9 w-9 rounded-full border-2 border-neon-mint shadow-[0_0_12px_#19f5a6]" />
-            <div className="absolute left-1/2 top-1/2 h-1.5 w-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-neon-mint" />
-          </div>
-        )}
+        {(() => {
+          const t = drag || aim; if (!t || busy) return null;
+          const ok = inGoal(t), c = ok ? "#19f5a6" : canShoot(t) ? "#f59e0b" : "#f43f5e";
+          return (
+            <>
+              <svg className="pointer-events-none absolute inset-0 h-full w-full" viewBox="0 0 100 100" preserveAspectRatio="none">
+                <line x1={BALL.x} y1={BALL.y} x2={t.x} y2={t.y} stroke={c} strokeWidth="2.5" strokeDasharray="5 5" strokeLinecap="round" vectorEffect="non-scaling-stroke" style={{ filter: `drop-shadow(0 0 4px ${c})` }} />
+              </svg>
+              {[.2, .4, .6, .8].map(f => (
+                <div key={f} className="pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/40 bg-white/10"
+                  style={{ left: `${BALL.x + (t.x - BALL.x) * f}%`, top: `${BALL.y + (t.y - BALL.y) * f}%`, width: `${BALL.w * (1 - f * .5) * .8}%`, aspectRatio: "1" }} />
+              ))}
+              <div className="pointer-events-none absolute -translate-x-1/2 -translate-y-1/2" style={{ left: `${t.x}%`, top: `${t.y}%` }}>
+                <div className="h-9 w-9 rounded-full border-2" style={{ borderColor: c, boxShadow: `0 0 12px ${c}` }} />
+                <div className="absolute left-1/2 top-1/2 h-1.5 w-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full" style={{ background: c }} />
+              </div>
+            </>
+          );
+        })()}
         {/* ball */}
         <div className="absolute -translate-x-1/2 -translate-y-1/2" style={{ left: `${BALL.x}%`, top: `${BALL.y}%`, width: `${BALL.w}%` }}>
           <motion.div animate={ball}><Ball className="w-full" /></motion.div>
@@ -163,7 +178,7 @@ export default function PenaltyGame({ onReward }) {
           )}
         </AnimatePresence>
         {!busy && !aim && stats.shots === 0 && (
-          <motion.div className="pointer-events-none absolute inset-x-0 top-[33%] text-center font-display text-lg font-bold uppercase tracking-[.2em] text-white/80" animate={{ opacity: [.4, 1, .4] }} transition={{ duration: 2, repeat: Infinity }}>Aim here · click to shoot</motion.div>
+          <motion.div className="pointer-events-none absolute inset-x-0 top-[33%] text-center font-display text-lg font-bold uppercase tracking-[.2em] text-white/80" animate={{ opacity: [.4, 1, .4] }} transition={{ duration: 2, repeat: Infinity }}>Drag a line · release to shoot</motion.div>
         )}
       </div>
     </div>
