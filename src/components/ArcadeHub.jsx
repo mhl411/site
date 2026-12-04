@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import CrossbarGame from "./CrossbarGame.jsx";
+import PlinkoGame from "./PlinkoGame.jsx";
 import { motion, AnimatePresence } from "framer-motion";
 import { Plus, Lock, Trophy as TrophyIcon, History, Info, Play, RotateCcw } from "lucide-react";
 import { Ball, Goal, Trophy, Boot } from "./FootballArt.jsx";
@@ -38,7 +39,7 @@ function CrossbarArt({ className = "" }) {
 const GAMES = [
   { id: "penalty", name: "Penalty Shootout", ru: "Серия пенальти", desc: "5 shots, beat the keeper", art: <div className="relative w-full"><Goal className="w-full" /><Ball className="absolute bottom-[-6%] left-1/2 w-[22%] -translate-x-1/2" /></div>, accent: "#19f5a6", ready: true },
   { id: "crossbar", name: "Crossbar Challenge", ru: "Удар в перекладину", desc: "Hit the bar, not the net", art: <CrossbarArt className="w-full" />, accent: "#fcd34d", ready: true },
-  { id: "plinko", name: "Pitch Plinko", ru: "Футбольный Плинко", desc: "Drop the ball through the pegs", art: <PlinkoArt className="w-full" />, accent: "#22d3ee" },
+  { id: "plinko", name: "Pitch Plinko", ru: "Футбольный Плинко", desc: "Drop the ball through the pegs", art: <PlinkoArt className="w-full" />, accent: "#22d3ee", ready: true },
   { id: "shuffle", name: "Trophy Shuffle", ru: "Кубки и Золотой мяч", desc: "Track the golden ball", art: <Trophy className="w-full" />, accent: "#f59e0b" },
   { id: "power", name: "Power Shot 99", ru: "Удар на силу", desc: "Stop the meter at 99", art: <Boot className="w-full" />, accent: "#a855f7" },
 ];
@@ -195,7 +196,7 @@ export default function ArcadeHub({ coins, history = [], onSpend, onWin, onAddDe
       </section>
 
       {/* game area */}
-      {game === "penalty" ? <PenaltyPanel {...panel} /> : game === "crossbar" ? <CrossbarGame {...panel} /> : G.ready ? null : (
+      {game === "penalty" ? <PenaltyPanel {...panel} /> : game === "crossbar" ? <CrossbarGame {...panel} /> : game === "plinko" ? <PlinkoGame {...panel} /> : G.ready ? null : (
         <section className="grid place-items-center rounded-2xl border border-dashed border-white/15 bg-[#0d1119]/70 px-6 py-16 text-center">
           <div className="w-28 opacity-80">{G.art}</div>
           <div className="mt-4 font-display text-3xl font-black uppercase italic">{G.name}</div>
