@@ -23,7 +23,7 @@ function smokeTex(){
   return new THREE.CanvasTexture(c);
 }
 function pitchTex(){
-  const W = 2048, H = 1328, c = document.createElement("canvas"); c.width = W; c.height = H; const g = c.getContext("2d");
+  const W = 1536, H = 996, c = document.createElement("canvas"); c.width = W; c.height = H; const g = c.getContext("2d");
   const bands = 18;
   for (let i=0;i<bands;i++){ g.fillStyle = i%2 ? "#1d5a2b" : "#236a33"; g.fillRect(i*W/bands, 0, W/bands+1, H); }
   for (let i=0;i<9000;i++){ g.fillStyle = `rgba(${Math.random()<.5?"0,0,0":"255,255,255"},.035)`; g.fillRect(Math.random()*W, Math.random()*H, 3, 3); }
@@ -148,7 +148,7 @@ export function renderSnapshots(packs, rarities){
     cam.position.set(0, 1.72, 1.55); cam.lookAt(0, 1.62, 0);
     r.render(sc, cam); out.busts[k] = r.domElement.toDataURL("image/png");
   }
-  r.dispose();
+  r.dispose(); r.forceContextLoss();
   return out;
 }
 
@@ -161,7 +161,7 @@ export class Stadium {
     R.outputColorSpace = THREE.SRGBColorSpace;
     this.glow = glowTex();
     const S = this.scene = new THREE.Scene(); S.background = new THREE.Color(0x02040a); S.fog = new THREE.FogExp2(0x04070f, .0045);
-    this.camera = new THREE.PerspectiveCamera(45, 1, .1, 800);
+    this.camera = new THREE.PerspectiveCamera(45, 1, .5, 700);
     this.camTarget = new THREE.Vector3(); this.mode = "idle"; this.orbit = 0; this.t = 0;
     this.flood = 1; this.showLevel = 0; this.showColor = new THREE.Color("#ffffff"); this.tunnelLight = 0;
         this.composer = new EffectComposer(R);
@@ -169,8 +169,8 @@ export class Stadium {
     this.bloom = new UnrealBloomPass(new THREE.Vector2(512,512), .55, .45, .85); this.composer.addPass(this.bloom);
     this.composer.addPass(new OutputPass());
     this.build(); this.resize(); addEventListener("resize", () => this.resize());
-    canvas.addEventListener("webglcontextlost", e => { e.preventDefault(); document.body.classList.add("no3d"); });
-    canvas.addEventListener("webglcontextrestored", () => document.body.classList.remove("no3d"));
+    // If the browser drops the 3D context, switch to the flat background for good (no on/off flicker).
+    canvas.addEventListener("webglcontextlost", () => { this.lost = true; R.setAnimationLoop(null); document.body.classList.add("no3d"); console.warn("PITCHPULL: WebGL context lost, using flat background"); });
     this.useBloom = true; this.frames = 0; this.fpsT = 0; this.quality = 2;
     this.clock = new THREE.Clock(); R.setAnimationLoop(() => this.tick());
   }
@@ -182,7 +182,7 @@ export class Stadium {
     this.sun = new THREE.DirectionalLight(0xe8f2ff, 1.6); this.sun.position.set(30,80,20); S.add(this.sun);
     // pitch + surround
     const sur = new THREE.Mesh(new THREE.PlaneGeometry(140,100), new THREE.MeshStandardMaterial({color:0x173f20, roughness:1}));
-    sur.rotation.x = -Math.PI/2; sur.position.y = -.02; S.add(sur);
+    sur.rotation.x = -Math.PI/2; sur.position.y = -.25; S.add(sur);
     const pitch = new THREE.Mesh(new THREE.PlaneGeometry(115,78), new THREE.MeshStandardMaterial({map:pitchTex(), roughness:.92}));
     pitch.rotation.x = -Math.PI/2; S.add(pitch);
     // stands: oval bowl
@@ -237,11 +237,11 @@ export class Stadium {
     const tg = new THREE.Group(); tg.position.set(0,0,43.5); S.add(tg);
     const frameM = new THREE.MeshStandardMaterial({color:0x05070b, roughness:.9});
     const block = new THREE.Mesh(new THREE.BoxGeometry(16,7,4), frameM); block.position.y = 3.5; block.position.z = 1.2; tg.add(block);
-    this.tunnelGlow = new THREE.Mesh(new THREE.PlaneGeometry(6,4.2), new THREE.MeshBasicMaterial({color:0xffffff})); this.tunnelGlow.position.set(0,2.1,-.81); this.tunnelGlow.rotation.y = Math.PI; tg.add(this.tunnelGlow);
+    this.tunnelGlow = new THREE.Mesh(new THREE.PlaneGeometry(6,4.2), new THREE.MeshBasicMaterial({color:0xffffff})); this.tunnelGlow.position.set(0,2.1,-.9); this.tunnelGlow.rotation.y = Math.PI; tg.add(this.tunnelGlow);
     this.tunnelGlow.material.color.setScalar(.04);
     const tlab = document.createElement("canvas"); tlab.width = 512; tlab.height = 64; const tl = tlab.getContext("2d");
     tl.fillStyle = "#0d1118"; tl.fillRect(0,0,512,64); tl.fillStyle = "#dfe6f2"; tl.font = "600 34px sans-serif"; tl.textAlign = "center"; tl.fillText("PLAYERS ENTRANCE", 256, 44);
-    const lab = new THREE.Mesh(new THREE.PlaneGeometry(6,.75), new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(tlab)})); lab.position.set(0,5.1,-.82); lab.rotation.y = Math.PI; tg.add(lab);
+    const lab = new THREE.Mesh(new THREE.PlaneGeometry(6,.75), new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(tlab)})); lab.position.set(0,5.1,-.9); lab.rotation.y = Math.PI; tg.add(lab);
     this.tunnelBack = new THREE.PointLight(0xffffff, 0, 30, 1.5); this.tunnelBack.position.set(0,2.4,41.6); S.add(this.tunnelBack);
     // smoke
     const smT = smokeTex(); this.smoke = [];
