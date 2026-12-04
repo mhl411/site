@@ -1,0 +1,82 @@
+import { useEffect, useState } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import Background from "./components/Background.jsx";
+import Header from "./components/Header.jsx";
+import Featured from "./components/Featured.jsx";
+import PackCard from "./components/PackCard.jsx";
+import Club from "./components/Club.jsx";
+import { PACKS, START, fmt } from "./data.js";
+import { CoinIcon, PointsIcon } from "./components/Icons.jsx";
+
+const load = () => { try { return JSON.parse(localStorage.getItem("pp_store_v2")) || null; } catch { return null; } };
+
+export default function App() {
+  const [s, setS] = useState(() => load() || { coins: START.coins, points: START.points, owned: [], players: [] });
+  const [view, setView] = useState("store"), [tab, setTab] = useState("promo"), [toast, setToast] = useState(null);
+  useEffect(() => { try { localStorage.setItem("pp_store_v2", JSON.stringify(s)); } catch {} }, [s]);
+  useEffect(() => { if (!toast) return; const t = setTimeout(() => setToast(null), 2600); return () => clearTimeout(t); }, [toast]);
+
+  const buy = (pack, currency) => {
+    const price = currency === "coins" ? pack.coins : pack.points;
+    if (s[currency] < price) return;
+    setS(v => ({ ...v, [currency]: v[currency] - price, owned: [{ uid: Date.now() + Math.random(), id: pack.id, currency }, ...v.owned] }));
+    setToast({ pack, currency, price });
+  };
+  const tabs = [{ id: "promo", label: "Promo Packs" }, { id: "classic", label: "Classic Packs" }];
+  const list = PACKS.filter(p => p.tab === tab && !(tab === "promo" && p.id === "season-stars"));
+
+  return (
+    <div className="relative min-h-screen">
+      <Background />
+      <div className="bg-amber-950/70 px-4 py-1.5 text-center text-[12px] text-amber-200/90">Unofficial fan project, not affiliated with EA. All players and clubs are fictional. Coins and points are demo currency.</div>
+      <Header view={view} setView={setView} coins={s.coins} points={s.points} clubCount={s.players.length} packCount={s.owned.length}
+        addCoins={() => setS(v => ({ ...v, coins: v.coins + 100000 }))} addPoints={() => setS(v => ({ ...v, points: v.points + 1000 }))} />
+
+      <main className="mx-auto max-w-[1320px] px-4 pb-24 pt-8 sm:px-8">
+        <AnimatePresence mode="wait">
+          {view === "store" ? (
+            <motion.div key="store" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="space-y-10">
+              <div className="flex flex-wrap items-end justify-between gap-4 border-b border-white/[.08]">
+                <div className="flex gap-1">
+                  {tabs.map(t => (
+                    <button key={t.id} onClick={() => setTab(t.id)} className={`relative px-5 pb-4 pt-2 font-display text-2xl font-bold uppercase tracking-wide transition-colors ${tab === t.id ? "text-white" : "text-slate-500 hover:text-slate-300"}`}>
+                      {t.label}
+                      <span className="ml-2 align-middle text-sm text-slate-500">{PACKS.filter(p => p.tab === t.id).length}</span>
+                      {tab === t.id && <motion.span layoutId="tabLine" className="absolute inset-x-3 -bottom-px h-[3px] rounded-full bg-gradient-to-r from-neon-mint via-cyan-400 to-violet-500 shadow-[0_0_14px_rgba(34,211,238,.8)]" />}
+                    </button>
+                  ))}
+                </div>
+                <p className="pb-4 text-sm text-slate-400">Hover a pack to inspect it. Prices in demo coins or points.</p>
+              </div>
+              <AnimatePresence mode="wait">
+                <motion.div key={tab} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: .15 } }} className="space-y-10">
+                  {tab === "promo" && <Featured pack={PACKS[0]} coins={s.coins} points={s.points} onBuy={buy} />}
+                  <div className={`grid gap-6 sm:grid-cols-2 ${list.length > 2 ? "xl:grid-cols-3" : ""}`}>
+                    {list.map((p, i) => <PackCard key={p.id} pack={p} index={i} coins={s.coins} points={s.points} onBuy={buy} />)}
+                  </div>
+                </motion.div>
+              </AnimatePresence>
+            </motion.div>
+          ) : (
+            <motion.div key="club" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+              <Club owned={s.owned} players={s.players} />
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </main>
+
+      <AnimatePresence>
+        {toast && (
+          <motion.div initial={{ y: 80, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 80, opacity: 0 }} transition={{ type: "spring", stiffness: 300, damping: 26 }}
+            className="fixed bottom-6 left-1/2 z-50 flex -translate-x-1/2 items-center gap-3 rounded-xl border border-white/10 bg-ink-800/95 px-5 py-3 shadow-2xl">
+            {toast.currency === "coins" ? <CoinIcon className="h-6 w-6" /> : <PointsIcon className="h-6 w-6" />}
+            <span className="text-sm"><b className="font-semibold">{toast.pack.name}</b> added to your club · −{fmt(toast.price)}</span>
+            <button onClick={() => { setView("club"); setToast(null); }} className="ml-2 text-sm font-semibold text-neon-mint hover:underline">View</button>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      <footer className="border-t border-white/[.06] py-8 text-center text-xs text-slate-500">PITCHPULL is a fan-made pack store. Not an official EA store and not affiliated with Electronic Arts.</footer>
+    </div>
+  );
+}
