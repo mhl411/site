@@ -5,6 +5,8 @@ import Header from "./components/Header.jsx";
 import Featured from "./components/Featured.jsx";
 import PackCard from "./components/PackCard.jsx";
 import Club from "./components/Club.jsx";
+import PackOpening from "./opening/PackOpening.jsx";
+import { openPack } from "./players.js";
 import { PACKS, START, fmt } from "./data.js";
 import { CoinIcon, PointsIcon } from "./components/Icons.jsx";
 
@@ -12,16 +14,24 @@ const load = () => { try { return JSON.parse(localStorage.getItem("pp_store_v2")
 
 export default function App() {
   const [s, setS] = useState(() => load() || { coins: START.coins, points: START.points, owned: [], players: [] });
-  const [view, setView] = useState("store"), [tab, setTab] = useState("promo"), [toast, setToast] = useState(null);
+  const [view, setView] = useState("store"), [tab, setTab] = useState("promo"), [toast, setToast] = useState(null), [opening, setOpening] = useState(null);
   useEffect(() => { try { localStorage.setItem("pp_store_v2", JSON.stringify(s)); } catch {} }, [s]);
-  useEffect(() => { if (!toast) return; const t = setTimeout(() => setToast(null), 2600); return () => clearTimeout(t); }, [toast]);
+  useEffect(() => { if (!toast) return; const t = setTimeout(() => setToast(null), 5000); return () => clearTimeout(t); }, [toast]);
 
   const buy = (pack, currency) => {
     const price = currency === "coins" ? pack.coins : pack.points;
     if (s[currency] < price) return;
-    setS(v => ({ ...v, [currency]: v[currency] - price, owned: [{ uid: Date.now() + Math.random(), id: pack.id, currency }, ...v.owned] }));
-    setToast({ pack, currency, price });
+    const uid = Date.now() + Math.random();
+    setS(v => ({ ...v, [currency]: v[currency] - price, owned: [{ uid, id: pack.id, currency }, ...v.owned] }));
+    setToast({ pack, currency, price, uid });
   };
+  const byId = Object.fromEntries(PACKS.map(p => [p.id, p]));
+  const open = uid => { const o = s.owned.find(x => x.uid === uid); if (o) setOpening({ uid, pack: byId[o.id], players: openPack(o.id) }); };
+  const finish = players => {
+    setS(v => ({ ...v, owned: v.owned.filter(x => x.uid !== opening.uid), players: [...players, ...v.players] }));
+    setOpening(null); setView("club");
+  };
+  useEffect(() => { document.body.style.overflow = opening ? "hidden" : ""; }, [opening]);
   const tabs = [{ id: "promo", label: "Promo Packs" }, { id: "classic", label: "Classic Packs" }];
   const list = PACKS.filter(p => p.tab === tab && !(tab === "promo" && p.id === "season-stars"));
 
@@ -59,7 +69,7 @@ export default function App() {
             </motion.div>
           ) : (
             <motion.div key="club" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-              <Club owned={s.owned} players={s.players} />
+              <Club owned={s.owned} players={s.players} onOpen={open} />
             </motion.div>
           )}
         </AnimatePresence>
@@ -71,10 +81,13 @@ export default function App() {
             className="fixed bottom-6 left-1/2 z-50 flex -translate-x-1/2 items-center gap-3 rounded-xl border border-white/10 bg-ink-800/95 px-5 py-3 shadow-2xl">
             {toast.currency === "coins" ? <CoinIcon className="h-6 w-6" /> : <PointsIcon className="h-6 w-6" />}
             <span className="text-sm"><b className="font-semibold">{toast.pack.name}</b> added to your club · −{fmt(toast.price)}</span>
-            <button onClick={() => { setView("club"); setToast(null); }} className="ml-2 text-sm font-semibold text-neon-mint hover:underline">View</button>
+            <button onClick={() => { open(toast.uid); setToast(null); }} className="ml-2 rounded-md bg-neon-mint px-3 py-1 text-xs font-bold uppercase tracking-wider text-black hover:brightness-110">Open now</button>
+            <button onClick={() => { setView("club"); setToast(null); }} className="text-sm font-semibold text-slate-300 hover:underline">Club</button>
           </motion.div>
         )}
       </AnimatePresence>
+
+      <AnimatePresence>{opening && <PackOpening key={opening.uid} pack={opening.pack} players={opening.players} onFinish={finish} />}</AnimatePresence>
 
       <footer className="border-t border-white/[.06] py-8 text-center text-xs text-slate-500">PITCHPULL is a fan-made pack store. Not an official EA store and not affiliated with Electronic Arts.</footer>
     </div>

@@ -1,0 +1,72 @@
+import { motion, useMotionTemplate, useMotionValue } from "framer-motion";
+import useTilt from "./useTilt.js";
+import { Flag, Crest, Silhouette } from "./Emblems.jsx";
+import { RARITY, clubOf } from "../players.js";
+
+const W = 300, H = 440;
+// Chamfered card with a notch at the top. PITCHPULL's own shape.
+const SHAPE = "polygon(9% 0, 38% 0, 42% 2.2%, 58% 2.2%, 62% 0, 91% 0, 100% 6%, 100% 92%, 91% 100%, 9% 100%, 0 92%, 0 6%)";
+
+// A player card. Designed at 300x440 and scaled to `w`. Layers sit at different depths for parallax.
+export default function PlayerCard({ p, w = 300, interactive = false, glow = true, className = "" }) {
+  const t = RARITY[p.tier], s = w / W;
+  const tilt = useTilt({ baseY: 0, baseX: 0, max: 14 });
+  const fx = useMotionValue(30), fy = useMotionValue(20), zero = useMotionValue(0);
+  const gx = interactive ? tilt.gx : fx, gy = interactive ? tilt.gy : fy;
+  const glare = useMotionTemplate`radial-gradient(circle at ${gx}% ${gy}%, rgba(255,255,255,.55), rgba(255,255,255,.08) 30%, transparent 55%)`;
+  const holo = useMotionTemplate`linear-gradient(${gx}deg, transparent 20%, rgba(255,0,170,.35) 35%, rgba(0,255,230,.35) 48%, rgba(255,240,0,.3) 60%, transparent 75%)`;
+  const [m0, m1, m2, m3] = t.metal, dark = t.neon && p.tier === "star";
+  const ink = t.ink, sub = dark ? "rgba(238,249,255,.75)" : "rgba(0,0,0,.6)";
+  const z = d => ({ transform: `translateZ(${d}px)` });
+  return (
+    <div className={className} style={{ width: w, height: H * s, perspective: 1100 }} {...(interactive ? tilt.handlers : {})}>
+      <motion.div style={{ width: W, height: H, scale: s, originX: 0, originY: 0, rotateX: interactive ? tilt.rx : zero, rotateY: interactive ? tilt.ry : zero, transformStyle: "preserve-3d" }} className="relative">
+        {glow && <div className="absolute -inset-6 rounded-[40px] opacity-70 blur-2xl" style={{ background: `radial-gradient(closest-side, ${t.glow}, transparent)` }} />}
+        {/* frame + metal */}
+        <div className="absolute inset-0" style={{ clipPath: SHAPE, background: `linear-gradient(160deg, ${m3}, ${m1} 40%, ${m2})` }} />
+        <div className="absolute inset-[5px] overflow-hidden" style={{ clipPath: SHAPE, background: `linear-gradient(155deg, ${m0} 0%, ${m1} 34%, ${m2} 72%, ${m3} 100%)` }}>
+          <div className="brushed absolute inset-0 opacity-50" />
+          <div className="absolute inset-0" style={{ background: "repeating-linear-gradient(115deg, rgba(255,255,255,.08) 0 2px, transparent 2px 14px)" }} />
+          {t.neon && <div className="absolute inset-[-50%] animate-spin-slower" style={{ background: "repeating-conic-gradient(from 0deg at 62% 38%, rgba(255,255,255,.2) 0 5deg, transparent 5deg 15deg)" }} />}
+          <div className="absolute inset-x-0 top-0 h-[64%]" style={{ background: `radial-gradient(70% 70% at 64% 40%, ${dark ? t.light + "88" : "rgba(255,255,255,.55)"}, transparent 70%)` }} />
+          {t.neon && <motion.div className="absolute inset-0 mix-blend-color-dodge" style={{ backgroundImage: holo }} />}
+          <div className="absolute inset-x-0 bottom-0 h-[42%]" style={{ background: dark ? "linear-gradient(to top, rgba(5,8,30,.85), rgba(5,8,30,.35) 70%, transparent)" : "linear-gradient(to top, rgba(255,255,255,.35), transparent)" }} />
+          <motion.div className="absolute inset-0" style={{ backgroundImage: glare, mixBlendMode: "overlay" }} />
+        </div>
+        {/* edge neon line */}
+        {t.neon && <div className="absolute inset-0" style={{ clipPath: SHAPE, boxShadow: `inset 0 0 0 2px ${t.light}`, filter: `drop-shadow(0 0 6px ${t.light})` }} />}
+
+        {/* player */}
+        <div className="absolute right-[-2px] top-[26px] w-[220px]" style={{ ...z(28), maskImage: "linear-gradient(to bottom, #000 78%, transparent 99%)", WebkitMaskImage: "linear-gradient(to bottom, #000 78%, transparent 99%)" }}>
+          <Silhouette club={p.club} rim={t.light} className="w-full drop-shadow-[0_12px_14px_rgba(0,0,0,.45)]" />
+        </div>
+        {/* rating column */}
+        <div className="absolute left-[24px] top-[30px] flex w-[66px] flex-col items-center" style={{ ...z(44), color: ink }}>
+          <div className="font-display text-[68px] font-black leading-[.8]" style={{ textShadow: dark ? `0 0 16px ${t.light}` : "0 1px 0 rgba(255,255,255,.5)" }}>{p.rating}</div>
+          <div className="mt-1 font-display text-[24px] font-bold uppercase leading-none tracking-wide">{p.pos}</div>
+          <div className="my-2.5 h-[2px] w-11 rounded" style={{ background: sub }} />
+          <Flag id={p.nation} className="w-[42px] drop-shadow" />
+          <Crest id={p.club} className="mt-2.5 w-[38px] drop-shadow" />
+        </div>
+        {p.rare && !t.neon && <div className="absolute right-[22px] top-[22px] rounded-sm px-1.5 py-0.5 font-display text-[11px] font-bold uppercase tracking-[.2em]" style={{ ...z(40), background: ink, color: m0 }}>Rare</div>}
+        {/* name and stats */}
+        <div className="absolute inset-x-[20px] top-[262px]" style={{ ...z(36), color: ink }}>
+          <div className="text-center text-[11px] font-semibold uppercase tracking-[.3em]" style={{ color: sub }}>{p.first}</div>
+          <div className="truncate text-center font-display text-[38px] font-extrabold uppercase leading-[.95] tracking-wide">{p.name}</div>
+          <div className="mx-auto my-2 h-px w-[85%]" style={{ background: `linear-gradient(90deg, transparent, ${sub}, transparent)` }} />
+          <div className="grid grid-cols-3 gap-x-4 gap-y-0.5 px-3">
+            {p.stats.map(([k, v]) => (
+              <div key={k} className="flex items-baseline justify-center gap-1.5">
+                <span className="font-display text-[23px] font-bold leading-none">{v}</span>
+                <span className="text-[11px] font-semibold tracking-wider" style={{ color: sub }}>{k}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+        <div className="absolute inset-x-0 bottom-[12px] flex items-center justify-center gap-2 text-[9px] font-bold uppercase tracking-[.3em]" style={{ ...z(20), color: sub }}>
+          <span>{RARITY[p.tier].label}</span><span className="opacity-50">·</span><span>{clubOf(p.club)?.name}</span>
+        </div>
+      </motion.div>
+    </div>
+  );
+}

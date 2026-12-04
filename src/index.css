@@ -30,3 +30,13 @@ button:focus-visible { outline: 2px solid #19f5a6; outline-offset: 3px; }
 }
 .text-stroke { -webkit-text-stroke: 1px rgba(255,255,255,.25); color: transparent; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+/* moving grid for the opening tunnel */
+.tunnel-floor {
+  background-image: linear-gradient(var(--c) 1px, transparent 1px), linear-gradient(90deg, var(--c) 1px, transparent 1px);
+  background-size: 80px 80px; opacity: .35;
+  mask-image: linear-gradient(to top, #000 10%, transparent 90%);
+  animation: floor 0.9s linear infinite;
+}
+.origin-top.tunnel-floor { mask-image: linear-gradient(to bottom, #000 10%, transparent 90%); animation-direction: reverse; }
+@keyframes floor { to { background-position: 0 80px; } }
