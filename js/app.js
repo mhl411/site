@@ -279,4 +279,9 @@ $("#keepAll").onclick = keepAll;
 $("#sellAll").onclick = () => { state.coins += run.cards.reduce((s,p) => s+quickSell(p), 0); save(); closeOpening(); };
 
 renderStore(); moveInd(true);
+const liteBtn = $("#lite");
+const syncLite = () => liteBtn.textContent = "Graphics: " + (stadium && stadium.useBloom ? "High" : "Low");
+liteBtn.onclick = () => { if (!stadium) return; stadium.useBloom = !stadium.useBloom; stadium.checked = true;
+  try { localStorage.setItem("pp_lite", stadium.useBloom ? "0" : "1"); } catch(e) {} syncLite(); };
+setTimeout(syncLite, 2500);
 gsap.to("#boot", {opacity:0, duration:.8, delay:.3, onComplete: () => $("#boot").remove()});

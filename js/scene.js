@@ -4,6 +4,7 @@ import { EffectComposer } from "./vendor/three/postprocessing/EffectComposer.js"
 import { RenderPass } from "./vendor/three/postprocessing/RenderPass.js";
 import { UnrealBloomPass } from "./vendor/three/postprocessing/UnrealBloomPass.js";
 import { OutputPass } from "./vendor/three/postprocessing/OutputPass.js";
+import { ShaderPass } from "./vendor/three/postprocessing/ShaderPass.js";
 
 const rand = (a,b) => a + Math.random()*(b-a);
 const TAU = Math.PI*2;
@@ -156,7 +157,7 @@ export function renderSnapshots(packs, rarities){
 export class Stadium {
   constructor(canvas){
     this.canvas = canvas;
-    const R = this.renderer = new THREE.WebGLRenderer({canvas, antialias:true, powerPreference:"high-performance"});
+    const R = this.renderer = new THREE.WebGLRenderer({canvas, antialias:true});
     R.setPixelRatio(Math.min(devicePixelRatio, 1.5)); R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.05;
     R.outputColorSpace = THREE.SRGBColorSpace;
     this.glow = glowTex();
@@ -166,12 +167,20 @@ export class Stadium {
     this.flood = 1; this.showLevel = 0; this.showColor = new THREE.Color("#ffffff"); this.tunnelLight = 0;
         this.composer = new EffectComposer(R);
     this.composer.addPass(new RenderPass(S, this.camera));
+    // Guard: some GPUs produce NaN/Inf pixels; bloom would smear them into a black screen.
+    this.composer.addPass(new ShaderPass({uniforms:{tDiffuse:{value:null}},
+      vertexShader:`varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
+      fragmentShader:`uniform sampler2D tDiffuse; varying vec2 vUv;
+        void main(){ vec4 c = texture2D(tDiffuse, vUv);
+          if (any(isnan(c)) || any(isinf(c))) c = vec4(0.,0.,0.,1.);
+          gl_FragColor = clamp(c, 0., 16.); }`}));
     this.bloom = new UnrealBloomPass(new THREE.Vector2(512,512), .55, .45, .85); this.composer.addPass(this.bloom);
     this.composer.addPass(new OutputPass());
     this.build(); this.resize(); addEventListener("resize", () => this.resize());
     // If the browser drops the 3D context, switch to the flat background for good (no on/off flicker).
     canvas.addEventListener("webglcontextlost", () => { this.lost = true; R.setAnimationLoop(null); document.body.classList.add("no3d"); console.warn("PITCHPULL: WebGL context lost, using flat background"); });
-    this.useBloom = true; this.frames = 0; this.fpsT = 0; this.quality = 2;
+    this.useBloom = !/lite/.test(location.hash); try { if (localStorage.getItem("pp_lite")=="1") this.useBloom = false; } catch(e) {}
+    this.frames = 0; this.fpsT = 0; this.quality = 2;
     this.clock = new THREE.Clock(); R.setAnimationLoop(() => this.tick());
   }
   resize(){ const w = innerWidth, h = innerHeight; this.renderer.setSize(w,h,false); this.composer.setSize(w,h); this.camera.aspect = w/h; this.camera.updateProjectionMatrix(); }
@@ -349,6 +358,14 @@ export class Stadium {
       if (this.player.position.z <= 30.4){ this.walking = false; setPose(this.player, "stand"); } }
   }
 
+  // If post-processing renders a black frame on this GPU, fall back to plain rendering.
+  checkBlack(){
+    const gl = this.renderer.getContext(), w = gl.drawingBufferWidth, h = gl.drawingBufferHeight, px = new Uint8Array(4); let sum = 0;
+    for (const [x,y] of [[.5,.3],[.3,.25],[.7,.35],[.5,.5],[.2,.6],[.8,.6]]){ gl.readPixels(Math.floor(w*x), Math.floor(h*y), 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); sum += px[0]+px[1]+px[2]; }
+    this.blackCheck = sum;
+    if (sum < 30){ this.useBloom = false; console.warn("PITCHPULL: post-processing looked black, using plain rendering"); }
+  }
+
   /* ---------- per frame ---------- */
   tick(){
     const dt = Math.min(this.clock.getDelta(), .05); this.t += dt;
@@ -381,5 +398,6 @@ export class Stadium {
       if (fps < 40 && this.quality > 0){ this.quality--;
         if (this.quality === 1){ this.renderer.setPixelRatio(1); this.resize(); } else this.useBloom = false; } }
     if (this.useBloom) this.composer.render(); else this.renderer.render(this.scene, this.camera);
+    if (this.useBloom && this.mode === "idle" && this.t > 1.5 && !this.checked){ this.checked = true; this.checkBlack(); }
   }
 }
