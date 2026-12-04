@@ -1,8 +1,9 @@
 const $ = s => document.querySelector(s);
 const fmt = n => n.toLocaleString("ru-RU");
 const START_COINS = 50000;
-const state = JSON.parse(localStorage.getItem("pp_state") || "null") || {coins: START_COINS, club: []};
-const save = () => { localStorage.setItem("pp_state", JSON.stringify(state)); renderHeader(); };
+let state; try { state = JSON.parse(localStorage.getItem("pp_state")); } catch(e) {}
+state = state || {coins: START_COINS, club: []};
+const save = () => { try { localStorage.setItem("pp_state", JSON.stringify(state)); } catch(e) {} renderHeader(); };
 
 /* ---------- SVG: аватар и эмблема (всё рисуется кодом, без чужих ассетов) ---------- */
 function avatarSVG(p){
