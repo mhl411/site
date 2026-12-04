@@ -61,7 +61,7 @@ export default function CoinShop({ points, onExchange, onTopUp }) {
   const buy = () => {
     if (!enough) return onTopUp();
     if (phase !== "idle") return;
-    const finish = () => { onExchange({ price, total, platform: P.label }); setDone({ total }); setPhase("done"); setTimeout(() => { setPhase("idle"); setDone(null); }, 2600); };
+    const finish = () => { onExchange({ price, total, platform: P.label, mode: M.label }); setDone({ total }); setPhase("done"); setTimeout(() => { setPhase("idle"); setDone(null); }, 2600); };
     if (mode === "boost") { setPhase("delivering"); setTimeout(finish, 3000); } else finish();
   };
 

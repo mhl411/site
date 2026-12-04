@@ -6,6 +6,7 @@ import Featured from "./components/Featured.jsx";
 import PackCard from "./components/PackCard.jsx";
 import Club from "./components/Club.jsx";
 import CoinShop from "./components/CoinShop.jsx";
+import CoinInfo from "./components/CoinInfo.jsx";
 import PackOpening from "./opening/PackOpening.jsx";
 import { openPack, sellValue, cardKey } from "./odds.js";
 import OddsModal from "./components/OddsModal.jsx";
@@ -32,7 +33,8 @@ export default function App() {
   const byId = Object.fromEntries(PACKS.map(p => [p.id, p]));
   const open = uid => { const o = s.owned.find(x => x.uid === uid); if (o) setOpening({ uid, pack: byId[o.id], players: openPack(o.id) }); };
   const finish = players => {
-    setS(v => ({ ...v, owned: v.owned.filter(x => x.uid !== opening.uid), players: [...players, ...v.players] }));
+    setS(v => ({ ...v, owned: v.owned.filter(x => x.uid !== opening.uid), players: [...players, ...v.players],
+      history: [{ id: Date.now() + Math.random(), t: Date.now(), type: "pack", pack: opening.pack.name, best: `${players[0].rating} ${players[0].pos} ${players[0].name}` }, ...(v.history || [])].slice(0, 50) }));
     setOpening(null); setView("club");
   };
   const sell = uids => {
@@ -87,7 +89,8 @@ export default function App() {
           ) : view === "coins" ? (
             <motion.div key="coins" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
               <CoinShop points={s.points} onTopUp={() => setTopUp(true)}
-                onExchange={({ price, total }) => { setS(v => ({ ...v, points: v.points - price, coins: v.coins + total })); setToast({ kind: "exchange", currency: "coins", gain: total }); }} />
+                onExchange={({ price, total, platform, mode }) => { setS(v => ({ ...v, points: v.points - price, coins: v.coins + total, history: [{ id: Date.now() + Math.random(), t: Date.now(), type: "exchange", coins: total, price, platform, mode }, ...(v.history || [])].slice(0, 50) })); setToast({ kind: "exchange", currency: "coins", gain: total }); }} />
+              <div className="mt-6"><CoinInfo history={s.history || []} players={s.players} /></div>
             </motion.div>
           ) : (
             <motion.div key="club" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
