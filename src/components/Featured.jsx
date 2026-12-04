@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import PackBox from "./PackBox.jsx";
+import PackVisual from "./PackVisual.jsx";
 import useTilt from "./useTilt.js";
 import Countdown from "./Countdown.jsx";
 import BuyButtons from "./BuyButtons.jsx";
@@ -42,7 +42,7 @@ export default function Featured({ pack, coins, points, onBuy, onOdds, onTopUp }
         <div className="absolute bottom-10 h-8 w-64 rounded-[50%] bg-black/70 blur-lg" />
         <div className="absolute bottom-8 h-3 w-72 rounded-[50%] blur-lg" style={{ background: t.a, opacity: .6 }} />
         <motion.div animate={{ y: [0, -14, 0] }} transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}>
-          <PackBox pack={pack} w={250} h={362} depth={38} rx={rx} ry={ry} gx={gx} gy={gy} hovered />
+          <PackVisual pack={pack} w={250} rx={rx} ry={ry} gx={gx} gy={gy} hovered />
         </motion.div>
       </div>
     </motion.section>

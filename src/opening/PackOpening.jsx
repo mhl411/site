@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import PackBox from "../components/PackBox.jsx";
+import PackVisual from "../components/PackVisual.jsx";
 import PlayerCard from "../components/PlayerCard.jsx";
 import { Flag, Crest } from "../components/Emblems.jsx";
 import Tunnel from "./Tunnel.jsx";
@@ -65,7 +65,7 @@ export default function PackOpening({ pack, players, clubKeys, onFinish }) {
             <motion.div initial={{ scale: .45, y: 160, opacity: 0, rotateY: -30 }} animate={{ scale: 1.25, y: 0, opacity: 1, rotateY: 0 }} transition={{ type: "spring", stiffness: 90, damping: 14 }} style={{ perspective: 1000 }}>
               <motion.div animate={{ x: [0, ...shakeX, 0], rotate: [0, ...shakeR, 0] }} transition={{ delay: T.shake / 1000, duration: (T.burst - T.shake) / 1000, ease: "linear" }} className="relative">
                 <motion.div className="rounded-[14px]" initial={{ boxShadow: `0 0 0px 0px ${c1}` }} animate={{ boxShadow: [`0 0 0px 0px ${c1}`, `0 0 40px 6px ${c1}`, `0 0 140px 50px ${c1}`] }} transition={{ duration: T.burst / 1000, times: [0, .5, 1] }}>
-                  <PackBox pack={pack} w={220} h={319} depth={30} rx={4} ry={-12} hovered />
+                  <PackVisual pack={pack} w={220} rx={4} ry={-12} hovered />
                 </motion.div>
                 <Seams color={c1} />
               </motion.div>

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
-import PackBox from "./PackBox.jsx";
+import PackVisual from "./PackVisual.jsx";
 import useTilt from "./useTilt.js";
 import Countdown from "./Countdown.jsx";
 import BuyButtons from "./BuyButtons.jsx";
@@ -22,7 +22,7 @@ export default function PackCard({ pack, coins, points, onBuy, onOdds, onTopUp, 
         <div className="absolute bottom-6 left-1/2 h-6 w-48 -translate-x-1/2 rounded-[50%] bg-black/70 blur-md" />
         <div className="absolute bottom-4 left-1/2 h-2 w-56 -translate-x-1/2 rounded-[50%] blur-md" style={{ background: t.a, opacity: hover ? .7 : .35, transition: "opacity .4s" }} />
         <motion.div animate={{ y: hover ? -12 : 0, scale: hover ? 1.04 : 1 }} transition={{ type: "spring", stiffness: 220, damping: 18 }}>
-          <PackBox pack={pack} rx={rx} ry={ry} gx={gx} gy={gy} hovered={hover} />
+          <PackVisual pack={pack} w={200} rx={rx} ry={ry} gx={gx} gy={gy} hovered={hover} />
         </motion.div>
         <div className="absolute left-4 top-4 flex flex-col gap-1.5">
           <span className="w-fit rounded-md px-2 py-1 text-[10px] font-bold uppercase tracking-[.18em]" style={{ background: `${t.a}22`, color: t.a, boxShadow: `inset 0 0 0 1px ${t.a}55` }}>{pack.tier}</span>

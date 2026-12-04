@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import PackBox from "./PackBox.jsx";
+import PackVisual from "./PackVisual.jsx";
 import PlayerCard from "./PlayerCard.jsx";
 import { CoinIcon } from "./Icons.jsx";
 import { PACKS, fmt } from "../data.js";
@@ -39,7 +39,7 @@ export default function Club({ owned, players, onOpen, onSell }) {
             {owned.map((o, i) => (
               <motion.div key={o.uid} initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * .04 }}
                 className="flex flex-col items-center gap-3 rounded-2xl border border-white/10 bg-ink-900/70 p-5 [perspective:900px]">
-                <PackBox pack={byId[o.id]} w={120} h={174} depth={18} ry={-18} rx={4} />
+                <PackVisual pack={byId[o.id]} w={120} particles={false} />
                 <div className="text-center"><div className="font-display text-lg font-bold uppercase leading-none">{byId[o.id].name}</div>
                   <div className="mt-1 text-[11px] text-slate-500">Bought with {o.currency}</div></div>
                 <button onClick={() => onOpen(o.uid)} className="w-full rounded-lg py-2 font-display text-base font-bold uppercase tracking-[.2em] text-black transition hover:brightness-110 active:scale-[.97]" style={{ background: `linear-gradient(135deg, #fff, ${byId[o.id].theme.a})`, boxShadow: `0 8px 24px -10px ${byId[o.id].theme.a}` }}>Open</button>
