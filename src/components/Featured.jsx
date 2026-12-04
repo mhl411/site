@@ -3,8 +3,9 @@ import PackBox from "./PackBox.jsx";
 import useTilt from "./useTilt.js";
 import Countdown from "./Countdown.jsx";
 import BuyButtons from "./BuyButtons.jsx";
+import { OddsButton } from "./PackCard.jsx";
 
-export default function Featured({ pack, coins, points, onBuy }) {
+export default function Featured({ pack, coins, points, onBuy, onOdds, onTopUp }) {
   const { rx, ry, gx, gy, handlers } = useTilt({ baseY: -22, max: 14 });
   const t = pack.theme;
   return (
@@ -34,7 +35,7 @@ export default function Featured({ pack, coins, points, onBuy }) {
             <div key={k}><div className="text-[10px] font-semibold uppercase tracking-[.2em] text-slate-500">{k}</div><div className="font-display text-2xl font-bold" style={{ color: k === "Guaranteed" ? t.a : undefined }}>{v}</div></div>
           ))}
         </div>
-        <div className="max-w-md"><BuyButtons pack={pack} coins={coins} points={points} onBuy={onBuy} big /></div>
+        <div className="max-w-md space-y-3"><BuyButtons pack={pack} coins={coins} points={points} onBuy={onBuy} onTopUp={onTopUp} big /><OddsButton onClick={() => onOdds(pack)} color={t.a} /></div>
       </div>
 
       <div className="relative z-10 flex min-h-[420px] items-center justify-center [perspective:1200px]" {...handlers}>

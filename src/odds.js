@@ -1,0 +1,65 @@
+// Pack contents as weighted slots. Each slot draws one category by weight (in %),
+// then one player from that category. Odds shown in the store are computed from these tables.
+import DB from "./db/players.json";
+import { makePlayer } from "./players.js";
+
+export const CATEGORIES = {
+  legend:     { label: "Legend", note: "Rated 91–96", color: "#fde68a", pool: p => p.tier === "legend" },
+  star:       { label: "Season Star (promo)", note: "Rated 86–93", color: "#22d3ee", pool: p => p.tier === "star" },
+  gold84:     { label: "Rare Gold 84+", color: "#fcd34d", pool: p => p.tier === "gold" && p.rare && p.rating >= 84 },
+  goldRare:   { label: "Rare Gold 79–83", color: "#fbbf24", pool: p => p.tier === "gold" && p.rare && p.rating < 84 },
+  gold:       { label: "Gold 75–80", color: "#e5b62c", pool: p => p.tier === "gold" && !p.rare },
+  bronzeRare: { label: "Rare Bronze", color: "#fb923c", make: () => makePlayer("bronze", 58, 64, { rare: true }) },
+  bronze:     { label: "Bronze", color: "#c06a33", make: () => makePlayer("bronze", 50, 64) },
+};
+
+const rep = (n, slot) => Array.from({ length: n }, () => slot);
+export const SLOTS = {
+  "season-stars":     [{ star: 98.2, legend: 1.8 }, ...rep(2, { gold84: 100 }), ...rep(9, { gold: 70, goldRare: 28, star: 1.6, legend: .4 })],
+  "legend-guarantee": [{ legend: 100 }, ...rep(2, { gold84: 88, star: 12 })],
+  "matchday":         [{ star: 100 }, { gold84: 60, goldRare: 40 }, ...rep(5, { gold: 80, goldRare: 19, star: 1 })],
+  "bronze":           rep(12, { bronze: 92, bronzeRare: 8 }),
+  "gold-rare":        rep(12, { goldRare: 75, gold84: 23.5, star: 1.5 }),
+  "premium-gold":     [{ goldRare: 90, gold84: 9, star: 1 }, ...rep(11, { gold: 97, goldRare: 3 })],
+};
+
+// Chance that one opened pack holds at least one item of each category.
+export function packOdds(id) {
+  const slots = SLOTS[id], res = {};
+  for (const k of Object.keys(CATEGORIES)) {
+    const none = slots.reduce((acc, s) => acc * (1 - (s[k] || 0) / 100), 1);
+    if (none < 1) res[k] = 100 * (1 - none);
+  }
+  return Object.entries(res).sort((a, b) => b[1] - a[1]);
+}
+export const fmtPct = v => (v >= 99.995 ? "100" : (v >= 10 ? v.toFixed(1) : v.toFixed(2)).replace(/\.?0+$/, "")) + "%";
+
+const weighted = slot => { let x = Math.random() * 100; for (const [k, w] of Object.entries(slot)) { if ((x -= w) < 0) return k; } return Object.keys(slot)[0]; };
+let u = 0;
+const RANK = { legend: 4, star: 3, gold: 2, silver: 1, bronze: 0 };
+
+export function openPack(id) {
+  const picked = new Set();
+  const out = SLOTS[id].map(slot => {
+    const c = CATEGORIES[weighted(slot)];
+    if (c.make) return c.make();
+    const pool = DB.filter(c.pool), fresh = pool.filter(p => !picked.has(p.pid));
+    const p = (fresh.length ? fresh : pool)[Math.floor(Math.random() * (fresh.length ? fresh : pool).length)];
+    picked.add(p.pid);
+    return { ...p, uid: `${Date.now().toString(36)}${(u++).toString(36)}${Math.floor(Math.random() * 1e6).toString(36)}` };
+  });
+  return out.sort((a, b) => RANK[b.tier] - RANK[a.tier] || b.rating - a.rating || b.rare - a.rare);
+}
+
+// Quick-sell value in demo coins.
+export function sellValue(p) {
+  const r = p.rating;
+  if (p.tier === "legend") return 20000 + (r - 88) * 4000;
+  if (p.tier === "star") return 3000 + (r - 84) * 800;
+  if (p.tier === "gold") return p.rare ? 400 + (r - 75) * 60 : 150 + (r - 75) * 25;
+  if (p.tier === "silver") return p.rare ? 120 : 80;
+  return p.rare ? 60 : 25;
+}
+// Same card = same database player, or for generated bronze the same name, rating and position.
+export const cardKey = p => p.pid || `${p.name}-${p.rating}-${p.pos}-${p.tier}`;
+export const DB_SIZE = DB.length;

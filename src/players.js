@@ -52,7 +52,7 @@ const ri = (a, b) => Math.floor(rnd(a, b + 1));
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const clamp = (v, a = 30, b = 99) => Math.max(a, Math.min(b, Math.round(v)));
 
-function stats(pos, r) {
+export function stats(pos, r) {
   const w = { GK: [-25, -40, -10, -20, -45, -5], CB: [-8, -30, -12, -15, 4, 3], LB: [3, -22, -4, -2, -2, -6], RB: [3, -22, -4, -2, -2, -6],
     CDM: [-10, -12, 0, -4, 1, 2], CM: [-6, -6, 3, 0, -8, -4], CAM: [-2, -2, 3, 3, -30, -12], LW: [5, -3, -4, 3, -38, -14],
     RW: [5, -3, -4, 3, -38, -14], ST: [2, 3, -10, -2, -45, -2] }[pos];
@@ -65,33 +65,6 @@ export function makePlayer(tier, min, max, extra = {}) {
   const rating = ri(min, max), pos = pick(POSITIONS);
   return { uid: `${Date.now().toString(36)}${(n++).toString(36)}${ri(0, 1e6).toString(36)}`, name: pick(LAST), first: pick(FIRST),
     rating, pos, nation: pick(NATIONS).id, club: pick(CLUBS).id, tier, rare: !!extra.rare || tier === "star" || tier === "legend", stats: stats(pos, rating), ...extra };
-}
-
-const roll = p => Math.random() * 100 < p;
-// What each pack contains. Every item is a player for now.
-export function openPack(id) {
-  const out = [], add = (k, ...a) => { for (let i = 0; i < k; i++) out.push(makePlayer(...a)); };
-  switch (id) {
-    case "bronze": for (let i = 0; i < 12; i++) out.push(makePlayer("bronze", 52, 64, { rare: roll(8) })); break;
-    case "premium-gold": add(1, "gold", 76, 84, { rare: true }); add(11, "gold", 75, 81); break;
-    case "gold-rare":
-      if (roll(1.5)) add(1, "star", 85, 89); else add(1, "gold", 82, 86, { rare: true });
-      add(2, "gold", 78, 84, { rare: true }); add(9, "gold", 75, 82, { rare: true }); break;
-    case "matchday": add(1, "star", 84, 89); add(1, "gold", 80, 85, { rare: true }); add(5, "gold", 75, 82); break;
-    case "season-stars":
-      if (roll(1.8)) add(1, "legend", 89, 95); add(1, "star", 88, 93);
-      add(2, "gold", 84, 87, { rare: true }); while (out.length < 12) out.push(makePlayer("gold", 68, 82)); break;
-    case "legend-guarantee": add(1, "legend", 88, 96); add(2, "gold", 84, 88, { rare: true }); break;
-    default: add(5, "silver", 65, 74);
-  }
-  const seen = new Set();
-  for (const p of out) {
-    if (p.tier === "gold" && p.rating < 75) p.tier = "silver";
-    for (let k = 0; seen.has(p.name) && k < 20; k++) p.name = pick(LAST);
-    seen.add(p.name);
-  }
-  const rank = { legend: 4, star: 3, gold: 2, silver: 1, bronze: 0 };
-  return out.sort((a, b) => rank[b.tier] - rank[a.tier] || b.rating - a.rating || b.rare - a.rare);
 }
 
 export const nationOf = id => NATIONS.find(x => x.id === id);

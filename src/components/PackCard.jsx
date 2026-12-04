@@ -1,13 +1,13 @@
 import { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
 import PackBox from "./PackBox.jsx";
 import useTilt from "./useTilt.js";
 import Countdown from "./Countdown.jsx";
 import BuyButtons from "./BuyButtons.jsx";
 
-export default function PackCard({ pack, coins, points, onBuy, index }) {
+export default function PackCard({ pack, coins, points, onBuy, onOdds, onTopUp, index }) {
   const { rx, ry, gx, gy, handlers } = useTilt();
-  const [hover, setHover] = useState(false), [showOdds, setShowOdds] = useState(false);
+  const [hover, setHover] = useState(false);
   const t = pack.theme;
   return (
     <motion.article layout initial={{ opacity: 0, y: 40 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -20 }}
@@ -45,24 +45,20 @@ export default function PackCard({ pack, coins, points, onBuy, index }) {
             </div>
           ))}
         </div>
-        <button onClick={() => setShowOdds(o => !o)} className="flex items-center justify-between text-xs font-semibold uppercase tracking-[.16em] text-slate-400 hover:text-slate-200">
-          Pack odds <span className={`transition-transform ${showOdds ? "rotate-180" : ""}`}>▾</span>
-        </button>
-        <AnimatePresence initial={false}>
-          {showOdds && (
-            <motion.ul initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="-mt-2 space-y-1.5 overflow-hidden">
-              {pack.odds.map(([k, v]) => (
-                <li key={k} className="grid grid-cols-[1fr_90px_44px] items-center gap-2 text-xs text-slate-300">
-                  <span>{k}</span>
-                  <span className="h-1 overflow-hidden rounded bg-white/10"><motion.span initial={{ width: 0 }} animate={{ width: `${Math.max(3, v)}%` }} transition={{ duration: .8 }} className="block h-full rounded" style={{ background: t.a }} /></span>
-                  <b className="text-right font-semibold">{v}%</b>
-                </li>
-              ))}
-            </motion.ul>
-          )}
-        </AnimatePresence>
-        <div className="mt-auto"><BuyButtons pack={pack} coins={coins} points={points} onBuy={onBuy} /></div>
+        <OddsButton onClick={() => onOdds(pack)} color={t.a} />
+        <div className="mt-auto"><BuyButtons pack={pack} coins={coins} points={points} onBuy={onBuy} onTopUp={onTopUp} /></div>
       </div>
     </motion.article>
   );
 }
+
+// "Pack odds" button that opens the probability window.
+export const OddsButton = ({ onClick, color, className = "" }) => (
+  <button onClick={onClick} className={`group/odds flex w-full items-center justify-between rounded-lg border border-white/[.08] bg-white/[.03] px-3 py-2.5 text-xs font-semibold uppercase tracking-[.16em] text-slate-300 transition hover:border-white/20 hover:bg-white/[.06] hover:text-white ${className}`}>
+    <span className="flex items-center gap-2">
+      <svg viewBox="0 0 20 20" className="h-4 w-4" fill="none" stroke={color} strokeWidth="1.8"><circle cx="10" cy="10" r="7.5" /><path d="M10 9v5M10 6.2v.1" strokeLinecap="round" /></svg>
+      Pack probabilities
+    </span>
+    <span className="text-slate-500 transition-transform group-hover/odds:translate-x-0.5">›</span>
+  </button>
+);

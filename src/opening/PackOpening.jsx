@@ -6,6 +6,7 @@ import { Flag, Crest } from "../components/Emblems.jsx";
 import Tunnel from "./Tunnel.jsx";
 import Sparks from "./Sparks.jsx";
 import { RARITY, nationOf, clubOf } from "../players.js";
+import { cardKey } from "../odds.js";
 
 // Timeline in ms from the moment the overlay opens.
 export const T = { shake: 700, crack: 1100, burst: 2700, flag: 3500, rating: 4300, crest: 5100, reveal: 6400, cont: 7600 };
@@ -16,7 +17,7 @@ const SLAM = { type: "spring", stiffness: 420, damping: 22, mass: .9 };
 const shakeX = Array.from({ length: 30 }, (_, i) => (i % 2 ? 1 : -1) * (1 + i * .45));
 const shakeR = Array.from({ length: 30 }, (_, i) => (i % 2 ? -1 : 1) * (.3 + i * .09));
 
-export default function PackOpening({ pack, players, onFinish }) {
+export default function PackOpening({ pack, players, clubKeys, onFinish }) {
   const best = players[0], rt = RARITY[best.tier];
   const c1 = rt.light, c2 = rt.glow;
   const [step, setStep] = useState("charge"); // charge, flag, rating, crest, reveal, items
@@ -152,7 +153,7 @@ export default function PackOpening({ pack, players, onFinish }) {
       )}
 
       {/* stage 4: everything in the pack */}
-      {step === "items" && <Summary players={players} pack={pack} onFinish={onFinish} />}
+      {step === "items" && <Summary players={players} pack={pack} clubKeys={clubKeys} onFinish={onFinish} />}
 
       {/* skip */}
       {(charging || teaser) && (
@@ -187,7 +188,9 @@ const Shock = ({ color }) => (
     initial={{ scale: .3, opacity: 1 }} animate={{ scale: 3.2, opacity: 0 }} transition={{ duration: .8, ease: "easeOut" }} />
 );
 
-function Summary({ players, pack, onFinish }) {
+function Summary({ players, pack, clubKeys, onFinish }) {
+  const seen = new Set(clubKeys);
+  const dup = players.map(p => { const k = cardKey(p), d = seen.has(k); seen.add(k); return d; });
   const avg = Math.round(players.reduce((a, p) => a + p.rating, 0) / players.length);
   const rare = players.filter(p => p.rare).length;
   const vw = typeof window !== "undefined" ? window.innerWidth : 1200;
@@ -201,6 +204,7 @@ function Summary({ players, pack, onFinish }) {
           <div className="mt-3 flex justify-center gap-6 text-sm text-slate-300">
             <span><b className="font-display text-xl text-white">{players.length}</b> items</span>
             <span><b className="font-display text-xl text-white">{rare}</b> rare</span>
+            {dup.some(Boolean) && <span><b className="font-display text-xl text-orange-400">{dup.filter(Boolean).length}</b> duplicates</span>}
             <span>avg <b className="font-display text-xl text-white">{avg}</b></span>
           </div>
         </motion.div>
@@ -208,7 +212,8 @@ function Summary({ players, pack, onFinish }) {
           {players.map((p, i) => (
             <motion.div key={p.uid} initial={{ rotateY: 100, opacity: 0, y: 40 }} animate={{ rotateY: 0, opacity: 1, y: 0 }}
               transition={{ type: "spring", stiffness: 140, damping: 16, delay: .2 + i * .07 }} whileHover={{ y: -8, scale: 1.04 }}
-              className={i === 0 ? "relative" : ""}>
+              className="relative">
+              {dup[i] && <div className="absolute bottom-[-8px] left-1/2 z-10 -translate-x-1/2 whitespace-nowrap rounded-full bg-orange-500 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-[.2em] text-black">Duplicate</div>}
               {i === 0 && <div className="absolute -top-3 left-1/2 z-10 -translate-x-1/2 whitespace-nowrap rounded-full bg-white px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-[.2em] text-black">Best pull</div>}
               <PlayerCard p={p} w={w} glow={i === 0} interactive />
             </motion.div>

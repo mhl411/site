@@ -13,13 +13,13 @@ function Currency({ icon, value, label, onAdd, tint }) {
             className={`font-display text-[22px] font-bold tabular-nums ${tint}`}>{fmt(value)}</motion.div>
         </AnimatePresence>
       </div>
-      <button onClick={onAdd} aria-label={`Add demo ${label.toLowerCase()}`}
+      <button onClick={onAdd} aria-label="Top up balance" title="Top up balance (free)"
         className="ml-1 grid h-8 w-8 place-items-center rounded-lg bg-white/5 text-lg font-bold text-slate-300 transition hover:bg-neon-mint hover:text-ink-950">+</button>
     </div>
   );
 }
 
-export default function Header({ view, setView, coins, points, clubCount, packCount, addCoins, addPoints }) {
+export default function Header({ view, setView, coins, points, clubCount, packCount, onTopUp }) {
   const nav = [
     { id: "store", label: "Store", icon: <StoreIcon /> },
     { id: "club", label: "Club", icon: <ClubIcon />, badge: clubCount + packCount },
@@ -52,8 +52,12 @@ export default function Header({ view, setView, coins, points, clubCount, packCo
         </nav>
 
         <div className="ml-auto flex items-center gap-2">
-          <Currency label="Coins" value={coins} onAdd={addCoins} tint="text-amber-200" icon={<CoinIcon className="h-7 w-7 drop-shadow-[0_0_8px_rgba(252,211,77,.55)]" />} />
-          <Currency label="Points" value={points} onAdd={addPoints} tint="text-sky-200" icon={<PointsIcon className="h-7 w-7 drop-shadow-[0_0_8px_rgba(56,189,248,.55)]" />} />
+          <Currency label="Coins" value={coins} onAdd={onTopUp} tint="text-amber-200" icon={<CoinIcon className="h-7 w-7 drop-shadow-[0_0_8px_rgba(252,211,77,.55)]" />} />
+          <Currency label="Points" value={points} onAdd={onTopUp} tint="text-sky-200" icon={<PointsIcon className="h-7 w-7 drop-shadow-[0_0_8px_rgba(56,189,248,.55)]" />} />
+          <motion.button onClick={onTopUp} whileTap={{ scale: .95 }}
+            className={`hidden h-[50px] items-center gap-2 rounded-xl px-4 font-display text-base font-bold uppercase tracking-[.14em] transition md:flex ${coins < 15000 ? "bg-gradient-to-b from-amber-200 to-amber-500 text-black shadow-[0_0_24px_-4px_rgba(252,211,77,.8)]" : "border border-white/10 bg-white/[.04] text-slate-200 hover:bg-white/10"}`}>
+            <span className="text-xl leading-none">+</span> Top up
+          </motion.button>
         </div>
       </div>
     </header>

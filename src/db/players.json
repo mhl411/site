@@ -1,0 +1,1482 @@
+[
+ {
+  "pid": "p01",
+  "first": "Mateo",
+  "name": "Varela",
+  "rating": 91,
+  "pos": "RB",
+  "tier": "legend",
+  "rare": true,
+  "nation": "IE",
+  "club": "nra",
+  "stats": [
+   [
+    "PAC",
+    96
+   ],
+   [
+    "SHO",
+    65
+   ],
+   [
+    "PAS",
+    85
+   ],
+   [
+    "DRI",
+    90
+   ],
+   [
+    "DEF",
+    88
+   ],
+   [
+    "PHY",
+    82
+   ]
+  ]
+ },
+ {
+  "pid": "p02",
+  "first": "Luca",
+  "name": "Brandt",
+  "rating": 95,
+  "pos": "CM",
+  "tier": "legend",
+  "rare": true,
+  "nation": "IE",
+  "club": "mrs",
+  "stats": [
+   [
+    "PAC",
+    88
+   ],
+   [
+    "SHO",
+    91
+   ],
+   [
+    "PAS",
+    94
+   ],
+   [
+    "DRI",
+    99
+   ],
+   [
+    "DEF",
+    88
+   ],
+   [
+    "PHY",
+    88
+   ]
+  ]
+ },
+ {
+  "pid": "p03",
+  "first": "Kofi",
+  "name": "Moretti",
+  "rating": 95,
+  "pos": "CDM",
+  "tier": "legend",
+  "rare": true,
+  "nation": "SE",
+  "club": "cel",
+  "stats": [
+   [
+    "PAC",
+    88
+   ],
+   [
+    "SHO",
+    86
+   ],
+   [
+    "PAS",
+    99
+   ],
+   [
+    "DRI",
+    96
+   ],
+   [
+    "DEF",
+    99
+   ],
+   [
+    "PHY",
+    94
+   ]
+  ]
+ },
+ {
+  "pid": "p04",
+  "first": "Andrei",
+  "name": "Asante",
+  "rating": 95,
+  "pos": "RW",
+  "tier": "legend",
+  "rare": true,
+  "nation": "NG",
+  "club": "cel",
+  "stats": [
+   [
+    "PAC",
+    99
+   ],
+   [
+    "SHO",
+    88
+   ],
+   [
+    "PAS",
+    87
+   ],
+   [
+    "DRI",
+    99
+   ],
+   [
+    "DEF",
+    55
+   ],
+   [
+    "PHY",
+    80
+   ]
+  ]
+ },
+ {
+  "pid": "p05",
+  "first": "Tomas",
+  "name": "Lindqvist",
+  "rating": 91,
+  "pos": "ST",
+  "tier": "star",
+  "rare": true,
+  "nation": "SE",
+  "club": "spr",
+  "stats": [
+   [
+    "PAC",
+    91
+   ],
+   [
+    "SHO",
+    96
+   ],
+   [
+    "PAS",
+    78
+   ],
+   [
+    "DRI",
+    92
+   ],
+   [
+    "DEF",
+    50
+   ],
+   [
+    "PHY",
+    88
+   ]
+  ]
+ },
+ {
+  "pid": "p06",
+  "first": "Yuki",
+  "name": "Duvall",
+  "rating": 93,
+  "pos": "LB",
+  "tier": "star",
+  "rare": true,
+  "nation": "DE",
+  "club": "ost",
+  "stats": [
+   [
+    "PAC",
+    99
+   ],
+   [
+    "SHO",
+    73
+   ],
+   [
+    "PAS",
+    94
+   ],
+   [
+    "DRI",
+    93
+   ],
+   [
+    "DEF",
+    91
+   ],
+   [
+    "PHY",
+    90
+   ]
+  ]
+ },
+ {
+  "pid": "p07",
+  "first": "Rafael",
+  "name": "Kowal",
+  "rating": 93,
+  "pos": "CB",
+  "tier": "star",
+  "rare": true,
+  "nation": "UA",
+  "club": "ost",
+  "stats": [
+   [
+    "PAC",
+    84
+   ],
+   [
+    "SHO",
+    66
+   ],
+   [
+    "PAS",
+    83
+   ],
+   [
+    "DRI",
+    74
+   ],
+   [
+    "DEF",
+    98
+   ],
+   [
+    "PHY",
+    99
+   ]
+  ]
+ },
+ {
+  "pid": "p08",
+  "first": "Elias",
+  "name": "Hartvig",
+  "rating": 93,
+  "pos": "RB",
+  "tier": "star",
+  "rare": true,
+  "nation": "NG",
+  "club": "vmu",
+  "stats": [
+   [
+    "PAC",
+    96
+   ],
+   [
+    "SHO",
+    72
+   ],
+   [
+    "PAS",
+    90
+   ],
+   [
+    "DRI",
+    94
+   ],
+   [
+    "DEF",
+    93
+   ],
+   [
+    "PHY",
+    91
+   ]
+  ]
+ },
+ {
+  "pid": "p09",
+  "first": "Idris",
+  "name": "Navarro",
+  "rating": 92,
+  "pos": "LW",
+  "tier": "star",
+  "rare": true,
+  "nation": "DE",
+  "club": "vmu",
+  "stats": [
+   [
+    "PAC",
+    99
+   ],
+   [
+    "SHO",
+    87
+   ],
+   [
+    "PAS",
+    87
+   ],
+   [
+    "DRI",
+    99
+   ],
+   [
+    "DEF",
+    58
+   ],
+   [
+    "PHY",
+    81
+   ]
+  ]
+ },
+ {
+  "pid": "p10",
+  "first": "Noah",
+  "name": "Ferrante",
+  "rating": 89,
+  "pos": "RW",
+  "tier": "star",
+  "rare": true,
+  "nation": "EN",
+  "club": "ost",
+  "stats": [
+   [
+    "PAC",
+    92
+   ],
+   [
+    "SHO",
+    83
+   ],
+   [
+    "PAS",
+    89
+   ],
+   [
+    "DRI",
+    88
+   ],
+   [
+    "DEF",
+    50
+   ],
+   [
+    "PHY",
+    75
+   ]
+  ]
+ },
+ {
+  "pid": "p11",
+  "first": "Bruno",
+  "name": "Okafor",
+  "rating": 91,
+  "pos": "RB",
+  "tier": "star",
+  "rare": true,
+  "nation": "IT",
+  "club": "vmu",
+  "stats": [
+   [
+    "PAC",
+    99
+   ],
+   [
+    "SHO",
+    69
+   ],
+   [
+    "PAS",
+    83
+   ],
+   [
+    "DRI",
+    84
+   ],
+   [
+    "DEF",
+    84
+   ],
+   [
+    "PHY",
+    82
+   ]
+  ]
+ },
+ {
+  "pid": "p12",
+  "first": "Sami",
+  "name": "Silvan",
+  "rating": 90,
+  "pos": "CM",
+  "tier": "star",
+  "rare": true,
+  "nation": "ES",
+  "club": "nra",
+  "stats": [
+   [
+    "PAC",
+    84
+   ],
+   [
+    "SHO",
+    87
+   ],
+   [
+    "PAS",
+    97
+   ],
+   [
+    "DRI",
+    91
+   ],
+   [
+    "DEF",
+    82
+   ],
+   [
+    "PHY",
+    85
+   ]
+  ]
+ },
+ {
+  "pid": "p13",
+  "first": "Viktor",
+  "name": "Marchesi",
+  "rating": 89,
+  "pos": "ST",
+  "tier": "gold",
+  "rare": true,
+  "nation": "NG",
+  "club": "vmu",
+  "stats": [
+   [
+    "PAC",
+    88
+   ],
+   [
+    "SHO",
+    90
+   ],
+   [
+    "PAS",
+    82
+   ],
+   [
+    "DRI",
+    83
+   ],
+   [
+    "DEF",
+    46
+   ],
+   [
+    "PHY",
+    88
+   ]
+  ]
+ },
+ {
+  "pid": "p14",
+  "first": "Kai",
+  "name": "Reyes",
+  "rating": 87,
+  "pos": "GK",
+  "tier": "gold",
+  "rare": true,
+  "nation": "AR",
+  "club": "nra",
+  "stats": [
+   [
+    "DIV",
+    82
+   ],
+   [
+    "HAN",
+    68
+   ],
+   [
+    "KIC",
+    99
+   ],
+   [
+    "REF",
+    84
+   ],
+   [
+    "SPD",
+    63
+   ],
+   [
+    "POS",
+    99
+   ]
+  ]
+ },
+ {
+  "pid": "p15",
+  "first": "Dario",
+  "name": "Novaro",
+  "rating": 86,
+  "pos": "RW",
+  "tier": "gold",
+  "rare": true,
+  "nation": "NG",
+  "club": "spr",
+  "stats": [
+   [
+    "PAC",
+    87
+   ],
+   [
+    "SHO",
+    87
+   ],
+   [
+    "PAS",
+    85
+   ],
+   [
+    "DRI",
+    91
+   ],
+   [
+    "DEF",
+    52
+   ],
+   [
+    "PHY",
+    70
+   ]
+  ]
+ },
+ {
+  "pid": "p16",
+  "first": "Oskar",
+  "name": "Castell",
+  "rating": 85,
+  "pos": "CM",
+  "tier": "gold",
+  "rare": true,
+  "nation": "UA",
+  "club": "nra",
+  "stats": [
+   [
+    "PAC",
+    75
+   ],
+   [
+    "SHO",
+    75
+   ],
+   [
+    "PAS",
+    89
+   ],
+   [
+    "DRI",
+    87
+   ],
+   [
+    "DEF",
+    72
+   ],
+   [
+    "PHY",
+    78
+   ]
+  ]
+ },
+ {
+  "pid": "p17",
+  "first": "Thiago",
+  "name": "Ivers",
+  "rating": 89,
+  "pos": "CM",
+  "tier": "gold",
+  "rare": true,
+  "nation": "JP",
+  "club": "cel",
+  "stats": [
+   [
+    "PAC",
+    80
+   ],
+   [
+    "SHO",
+    86
+   ],
+   [
+    "PAS",
+    92
+   ],
+   [
+    "DRI",
+    86
+   ],
+   [
+    "DEF",
+    77
+   ],
+   [
+    "PHY",
+    89
+   ]
+  ]
+ },
+ {
+  "pid": "p18",
+  "first": "Malik",
+  "name": "Delmont",
+  "rating": 87,
+  "pos": "CM",
+  "tier": "gold",
+  "rare": true,
+  "nation": "AR",
+  "club": "cel",
+  "stats": [
+   [
+    "PAC",
+    79
+   ],
+   [
+    "SHO",
+    81
+   ],
+   [
+    "PAS",
+    86
+   ],
+   [
+    "DRI",
+    84
+   ],
+   [
+    "DEF",
+    80
+   ],
+   [
+    "PHY",
+    82
+   ]
+  ]
+ },
+ {
+  "pid": "p19",
+  "first": "Emil",
+  "name": "Achterberg",
+  "rating": 89,
+  "pos": "CM",
+  "tier": "gold",
+  "rare": true,
+  "nation": "SE",
+  "club": "vmu",
+  "stats": [
+   [
+    "PAC",
+    82
+   ],
+   [
+    "SHO",
+    84
+   ],
+   [
+    "PAS",
+    90
+   ],
+   [
+    "DRI",
+    92
+   ],
+   [
+    "DEF",
+    80
+   ],
+   [
+    "PHY",
+    82
+   ]
+  ]
+ },
+ {
+  "pid": "p20",
+  "first": "Joel",
+  "name": "Sorel",
+  "rating": 87,
+  "pos": "LW",
+  "tier": "gold",
+  "rare": true,
+  "nation": "IE",
+  "club": "spr",
+  "stats": [
+   [
+    "PAC",
+    91
+   ],
+   [
+    "SHO",
+    84
+   ],
+   [
+    "PAS",
+    81
+   ],
+   [
+    "DRI",
+    93
+   ],
+   [
+    "DEF",
+    54
+   ],
+   [
+    "PHY",
+    69
+   ]
+  ]
+ },
+ {
+  "pid": "p21",
+  "first": "Nico",
+  "name": "Quintana",
+  "rating": 88,
+  "pos": "RB",
+  "tier": "gold",
+  "rare": true,
+  "nation": "IT",
+  "club": "mrs",
+  "stats": [
+   [
+    "PAC",
+    91
+   ],
+   [
+    "SHO",
+    65
+   ],
+   [
+    "PAS",
+    85
+   ],
+   [
+    "DRI",
+    83
+   ],
+   [
+    "DEF",
+    82
+   ],
+   [
+    "PHY",
+    85
+   ]
+  ]
+ },
+ {
+  "pid": "p22",
+  "first": "Ilan",
+  "name": "Halvorsen",
+  "rating": 84,
+  "pos": "CM",
+  "tier": "gold",
+  "rare": true,
+  "nation": "DE",
+  "club": "hcf",
+  "stats": [
+   [
+    "PAC",
+    83
+   ],
+   [
+    "SHO",
+    78
+   ],
+   [
+    "PAS",
+    87
+   ],
+   [
+    "DRI",
+    83
+   ],
+   [
+    "DEF",
+    73
+   ],
+   [
+    "PHY",
+    83
+   ]
+  ]
+ },
+ {
+  "pid": "p23",
+  "first": "Arno",
+  "name": "Benali",
+  "rating": 83,
+  "pos": "CAM",
+  "tier": "gold",
+  "rare": true,
+  "nation": "UA",
+  "club": "nra",
+  "stats": [
+   [
+    "PAC",
+    82
+   ],
+   [
+    "SHO",
+    79
+   ],
+   [
+    "PAS",
+    84
+   ],
+   [
+    "DRI",
+    88
+   ],
+   [
+    "DEF",
+    57
+   ],
+   [
+    "PHY",
+    74
+   ]
+  ]
+ },
+ {
+  "pid": "p24",
+  "first": "Tiago",
+  "name": "Rocha",
+  "rating": 81,
+  "pos": "CDM",
+  "tier": "gold",
+  "rare": true,
+  "nation": "DE",
+  "club": "kng",
+  "stats": [
+   [
+    "PAC",
+    73
+   ],
+   [
+    "SHO",
+    73
+   ],
+   [
+    "PAS",
+    80
+   ],
+   [
+    "DRI",
+    79
+   ],
+   [
+    "DEF",
+    86
+   ],
+   [
+    "PHY",
+    81
+   ]
+  ]
+ },
+ {
+  "pid": "p25",
+  "first": "Leon",
+  "name": "Vidmar",
+  "rating": 83,
+  "pos": "RB",
+  "tier": "gold",
+  "rare": true,
+  "nation": "JP",
+  "club": "kng",
+  "stats": [
+   [
+    "PAC",
+    91
+   ],
+   [
+    "SHO",
+    65
+   ],
+   [
+    "PAS",
+    83
+   ],
+   [
+    "DRI",
+    80
+   ],
+   [
+    "DEF",
+    78
+   ],
+   [
+    "PHY",
+    73
+   ]
+  ]
+ },
+ {
+  "pid": "p26",
+  "first": "Marek",
+  "name": "Laurin",
+  "rating": 82,
+  "pos": "RW",
+  "tier": "gold",
+  "rare": true,
+  "nation": "FR",
+  "club": "nra",
+  "stats": [
+   [
+    "PAC",
+    87
+   ],
+   [
+    "SHO",
+    75
+   ],
+   [
+    "PAS",
+    81
+   ],
+   [
+    "DRI",
+    82
+   ],
+   [
+    "DEF",
+    47
+   ],
+   [
+    "PHY",
+    64
+   ]
+  ]
+ },
+ {
+  "pid": "p27",
+  "first": "Jonas",
+  "name": "Esposti",
+  "rating": 79,
+  "pos": "ST",
+  "tier": "gold",
+  "rare": true,
+  "nation": "UA",
+  "club": "nra",
+  "stats": [
+   [
+    "PAC",
+    80
+   ],
+   [
+    "SHO",
+    80
+   ],
+   [
+    "PAS",
+    73
+   ],
+   [
+    "DRI",
+    76
+   ],
+   [
+    "DEF",
+    31
+   ],
+   [
+    "PHY",
+    75
+   ]
+  ]
+ },
+ {
+  "pid": "p28",
+  "first": "Ruben",
+  "name": "Mensah",
+  "rating": 82,
+  "pos": "CM",
+  "tier": "gold",
+  "rare": true,
+  "nation": "SE",
+  "club": "nra",
+  "stats": [
+   [
+    "PAC",
+    79
+   ],
+   [
+    "SHO",
+    75
+   ],
+   [
+    "PAS",
+    87
+   ],
+   [
+    "DRI",
+    84
+   ],
+   [
+    "DEF",
+    77
+   ],
+   [
+    "PHY",
+    77
+   ]
+  ]
+ },
+ {
+  "pid": "p29",
+  "first": "Adem",
+  "name": "Torvik",
+  "rating": 83,
+  "pos": "RW",
+  "tier": "gold",
+  "rare": true,
+  "nation": "NG",
+  "club": "kng",
+  "stats": [
+   [
+    "PAC",
+    86
+   ],
+   [
+    "SHO",
+    82
+   ],
+   [
+    "PAS",
+    80
+   ],
+   [
+    "DRI",
+    85
+   ],
+   [
+    "DEF",
+    41
+   ],
+   [
+    "PHY",
+    71
+   ]
+  ]
+ },
+ {
+  "pid": "p30",
+  "first": "Felix",
+  "name": "Aldana",
+  "rating": 79,
+  "pos": "CM",
+  "tier": "gold",
+  "rare": true,
+  "nation": "FR",
+  "club": "kng",
+  "stats": [
+   [
+    "PAC",
+    77
+   ],
+   [
+    "SHO",
+    72
+   ],
+   [
+    "PAS",
+    80
+   ],
+   [
+    "DRI",
+    76
+   ],
+   [
+    "DEF",
+    73
+   ],
+   [
+    "PHY",
+    71
+   ]
+  ]
+ },
+ {
+  "pid": "p31",
+  "first": "Hugo",
+  "name": "Kessler",
+  "rating": 78,
+  "pos": "RB",
+  "tier": "gold",
+  "rare": false,
+  "nation": "FR",
+  "club": "kng",
+  "stats": [
+   [
+    "PAC",
+    81
+   ],
+   [
+    "SHO",
+    52
+   ],
+   [
+    "PAS",
+    71
+   ],
+   [
+    "DRI",
+    76
+   ],
+   [
+    "DEF",
+    78
+   ],
+   [
+    "PHY",
+    68
+   ]
+  ]
+ },
+ {
+  "pid": "p32",
+  "first": "Ivo",
+  "name": "Oyelaran",
+  "rating": 76,
+  "pos": "GK",
+  "tier": "gold",
+  "rare": false,
+  "nation": "PL",
+  "club": "cel",
+  "stats": [
+   [
+    "DIV",
+    68
+   ],
+   [
+    "HAN",
+    57
+   ],
+   [
+    "KIC",
+    84
+   ],
+   [
+    "REF",
+    75
+   ],
+   [
+    "SPD",
+    54
+   ],
+   [
+    "POS",
+    98
+   ]
+  ]
+ },
+ {
+  "pid": "p33",
+  "first": "Santi",
+  "name": "Brisco",
+  "rating": 76,
+  "pos": "CAM",
+  "tier": "gold",
+  "rare": false,
+  "nation": "NL",
+  "club": "ost",
+  "stats": [
+   [
+    "PAC",
+    71
+   ],
+   [
+    "SHO",
+    76
+   ],
+   [
+    "PAS",
+    77
+   ],
+   [
+    "DRI",
+    78
+   ],
+   [
+    "DEF",
+    46
+   ],
+   [
+    "PHY",
+    64
+   ]
+  ]
+ },
+ {
+  "pid": "p34",
+  "first": "Teo",
+  "name": "Falk",
+  "rating": 75,
+  "pos": "LB",
+  "tier": "gold",
+  "rare": false,
+  "nation": "SE",
+  "club": "cel",
+  "stats": [
+   [
+    "PAC",
+    78
+   ],
+   [
+    "SHO",
+    56
+   ],
+   [
+    "PAS",
+    71
+   ],
+   [
+    "DRI",
+    72
+   ],
+   [
+    "DEF",
+    78
+   ],
+   [
+    "PHY",
+    69
+   ]
+  ]
+ },
+ {
+  "pid": "p35",
+  "first": "Bas",
+  "name": "Montiel",
+  "rating": 77,
+  "pos": "ST",
+  "tier": "gold",
+  "rare": false,
+  "nation": "IT",
+  "club": "kng",
+  "stats": [
+   [
+    "PAC",
+    78
+   ],
+   [
+    "SHO",
+    77
+   ],
+   [
+    "PAS",
+    71
+   ],
+   [
+    "DRI",
+    79
+   ],
+   [
+    "DEF",
+    33
+   ],
+   [
+    "PHY",
+    77
+   ]
+  ]
+ },
+ {
+  "pid": "p36",
+  "first": "Caio",
+  "name": "Szabor",
+  "rating": 75,
+  "pos": "CB",
+  "tier": "gold",
+  "rare": false,
+  "nation": "EN",
+  "club": "hcf",
+  "stats": [
+   [
+    "PAC",
+    64
+   ],
+   [
+    "SHO",
+    44
+   ],
+   [
+    "PAS",
+    60
+   ],
+   [
+    "DRI",
+    62
+   ],
+   [
+    "DEF",
+    78
+   ],
+   [
+    "PHY",
+    79
+   ]
+  ]
+ },
+ {
+  "pid": "p37",
+  "first": "Lior",
+  "name": "Valcourt",
+  "rating": 80,
+  "pos": "RB",
+  "tier": "gold",
+  "rare": false,
+  "nation": "BR",
+  "club": "kng",
+  "stats": [
+   [
+    "PAC",
+    86
+   ],
+   [
+    "SHO",
+    53
+   ],
+   [
+    "PAS",
+    77
+   ],
+   [
+    "DRI",
+    73
+   ],
+   [
+    "DEF",
+    83
+   ],
+   [
+    "PHY",
+    70
+   ]
+  ]
+ },
+ {
+  "pid": "p38",
+  "first": "Remi",
+  "name": "Ndiaye-Brook",
+  "rating": 79,
+  "pos": "CM",
+  "tier": "gold",
+  "rare": false,
+  "nation": "BE",
+  "club": "cel",
+  "stats": [
+   [
+    "PAC",
+    76
+   ],
+   [
+    "SHO",
+    69
+   ],
+   [
+    "PAS",
+    79
+   ],
+   [
+    "DRI",
+    77
+   ],
+   [
+    "DEF",
+    67
+   ],
+   [
+    "PHY",
+    76
+   ]
+  ]
+ },
+ {
+  "pid": "p39",
+  "first": "Aron",
+  "name": "Petrakis",
+  "rating": 80,
+  "pos": "CM",
+  "tier": "gold",
+  "rare": false,
+  "nation": "BE",
+  "club": "spr",
+  "stats": [
+   [
+    "PAC",
+    75
+   ],
+   [
+    "SHO",
+    71
+   ],
+   [
+    "PAS",
+    81
+   ],
+   [
+    "DRI",
+    78
+   ],
+   [
+    "DEF",
+    76
+   ],
+   [
+    "PHY",
+    77
+   ]
+  ]
+ },
+ {
+  "pid": "p40",
+  "first": "Paulo",
+  "name": "Ostrander",
+  "rating": 80,
+  "pos": "CDM",
+  "tier": "gold",
+  "rare": false,
+  "nation": "NG",
+  "club": "ost",
+  "stats": [
+   [
+    "PAC",
+    67
+   ],
+   [
+    "SHO",
+    73
+   ],
+   [
+    "PAS",
+    78
+   ],
+   [
+    "DRI",
+    77
+   ],
+   [
+    "DEF",
+    77
+   ],
+   [
+    "PHY",
+    86
+   ]
+  ]
+ }
+]
