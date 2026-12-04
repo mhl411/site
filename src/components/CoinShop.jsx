@@ -250,8 +250,9 @@ function WheelBar({ k, unlocked, used, onSpin, onDemo }) {
         <motion.div className="h-full rounded-full bg-gradient-to-r from-[#b45309] via-[#F59E0B] to-[#fde68a]" animate={{ width: `${pct}%` }} transition={{ type: "spring", stiffness: 120, damping: 20 }} />
       </div>
       <div className="mt-3 flex gap-2">
-        {unlocked && !used && <motion.button onClick={onSpin} whileTap={{ scale: .96 }} animate={{ boxShadow: ["0 0 0 0 rgba(245,158,11,.6)", "0 0 0 10px rgba(245,158,11,0)"] }} transition={{ repeat: Infinity, duration: 1.4 }}
-          className="flex-1 rounded-lg bg-gradient-to-r from-[#fde68a] to-[#F59E0B] py-2 text-xs font-black uppercase tracking-wider text-black">Spin the bonus wheel</motion.button>}
+        {unlocked && !used && <button onClick={onSpin} className="relative flex-1 rounded-lg bg-gradient-to-r from-[#fde68a] to-[#F59E0B] py-2 text-xs font-black uppercase tracking-wider text-black active:scale-[.97]">
+          <motion.span className="pointer-events-none absolute inset-0 rounded-lg border-2 border-[#F59E0B]" style={{ willChange: "transform, opacity" }} animate={{ scale: [1, 1.12], opacity: [.8, 0] }} transition={{ repeat: Infinity, duration: 1.4, ease: "easeOut" }} />
+          <span className="relative">Spin the bonus wheel</span></button>}
         <button onClick={onDemo} className={`${unlocked && !used ? "" : "flex-1"} rounded-lg border border-white/10 px-3 py-2 text-xs font-semibold text-slate-300 hover:bg-white/5`}>Test spin (demo)</button>
       </div>
     </div>

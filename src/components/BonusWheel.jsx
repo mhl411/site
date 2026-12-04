@@ -33,6 +33,12 @@ function Icon({ type, color }) {
 }
 
 // The wheel itself. Calls onResult(prizeIndex) once it stops.
+// cubic-bezier(x1,y1,x2,y2) as a function of progress, same curve the browser uses.
+function bezier(x1, y1, x2, y2) {
+  const f = (a, b, t) => 3 * (1 - t) * (1 - t) * t * a + 3 * (1 - t) * t * t * b + t * t * t;
+  return x => { let lo = 0, hi = 1; for (let k = 0; k < 30; k++) { const m = (lo + hi) / 2; if (f(x1, x2, m) < x) lo = m; else hi = m; } return f(y1, y2, (lo + hi) / 2); };
+}
+
 export function Wheel({ onResult, disabled, size = 420 }) {
   const rot = useMotionValue(0);
   const [spinning, setSpinning] = useState(false), [win, setWin] = useState(null);
@@ -47,14 +53,34 @@ export function Wheel({ onResult, disabled, size = 420 }) {
   });
   const ticker = useSpring(kick, { stiffness: 520, damping: 22, mass: .6 });
 
+  const faceRef = useRef(null), angle = useRef(0);
   const spin = async () => {
     if (spinning || disabled) return;
     const i = pick(), turns = 5 + Math.floor(Math.random() * 2), jitter = (Math.random() - .5) * SEG * .5;
-    const cur = rot.get(), want = -(i * SEG + SEG / 2) + jitter;
+    const cur = angle.current, want = -(i * SEG + SEG / 2) + jitter;
     const target = cur + turns * 360 + ((((want - cur) % 360) + 360) % 360);
     setSpinning(true); setWin(null);
-    await animate(rot, cur - 8, { duration: .28, ease: "easeOut" });
-    await animate(rot, target, { duration: 7.5, ease: [.4, .5, .25, 1] });
+    // The spin runs as a Web Animation on the compositor thread, so React renders,
+    // blinking LEDs or a busy main thread can't make the wheel stutter.
+    const WIND = 280, MAIN = 7500, el = faceRef.current;
+    const anim = el.animate([
+      { transform: `rotate(${cur}deg)`, easing: "ease-out" },
+      { transform: `rotate(${cur - 8}deg)`, offset: WIND / (WIND + MAIN), easing: "cubic-bezier(.4,.5,.25,1)" },
+      { transform: `rotate(${target}deg)` },
+    ], { duration: WIND + MAIN, fill: "forwards" });
+    // The ticker follows the same curve on the main thread (only the ticker would notice a hiccup).
+    const ease = bezier(.4, .5, .25, 1), t0 = performance.now();
+    let raf;
+    const tick = () => {
+      const t = performance.now() - t0;
+      rot.set(t < WIND ? cur - 8 * Math.sin((t / WIND) * Math.PI / 2) : cur - 8 + (target - cur + 8) * ease(Math.min(1, (t - WIND) / MAIN)));
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    await anim.finished;
+    cancelAnimationFrame(raf);
+    el.style.transform = `rotate(${target}deg)`; anim.cancel();
+    angle.current = target; rot.set(target);
     setSpinning(false); setWin(i); onResult?.(i);
   };
 
@@ -97,14 +123,14 @@ export function Wheel({ onResult, disabled, size = 420 }) {
     <div className="relative mx-auto aspect-square" style={{ width: `min(${size}px, 86vw)` }}>
       {/* glow */}
       <motion.div className="absolute -inset-6 rounded-full blur-2xl" animate={{ opacity: spinning ? .75 : .45 }} transition={{ duration: .6 }}
-        style={{ background: "radial-gradient(closest-side, rgba(245,158,11,.55), rgba(16,185,129,.18) 60%, transparent)" }} />
+        style={{ willChange: "opacity", background: "radial-gradient(closest-side, rgba(245,158,11,.55), rgba(16,185,129,.18) 60%, transparent)" }} />
       {/* rotating face */}
-      <motion.div className="absolute inset-0" style={{ rotate: rot, willChange: "transform", backfaceVisibility: "hidden" }}>
+      <div ref={faceRef} className="absolute inset-0" style={{ transform: "rotate(0deg)", willChange: "transform", backfaceVisibility: "hidden" }}>
         {face}
-      </motion.div>
+      </div>
       <Rim spinning={spinning} won={win !== null} />
       {/* ticker */}
-      <div className="absolute left-1/2 top-[-4.5%] z-10 w-[11%] -translate-x-1/2"><motion.div style={{ rotate: ticker, originY: .2 }}>
+      <div className="absolute left-1/2 top-[-4.5%] z-10 w-[11%] -translate-x-1/2"><motion.div style={{ rotate: ticker, originY: .2, willChange: "transform" }}>
         <svg viewBox="0 0 44 64" className="w-full drop-shadow-[0_6px_6px_rgba(0,0,0,.6)]">
           <defs><linearGradient id={`${gid}tk`} x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#7a4a06" /><stop offset=".35" stopColor="#fff3c4" /><stop offset=".6" stopColor="#f5c542" /><stop offset="1" stopColor="#7a4a06" /></linearGradient></defs>
           <path d="M22 62 L4 20 A18 18 0 1 1 40 20 Z" fill={`url(#${gid}tk)`} stroke="#5a3504" strokeWidth="1.5" />
@@ -115,7 +141,7 @@ export function Wheel({ onResult, disabled, size = 420 }) {
       <motion.button onClick={spin} disabled={spinning || disabled} whileHover={!spinning && !disabled ? { scale: 1.06 } : {}} whileTap={!spinning && !disabled ? { scale: .94 } : {}}
         className="absolute inset-0 z-10 m-auto grid h-[24%] w-[24%] place-items-center rounded-full font-display text-[clamp(18px,4.5vw,28px)] font-black italic tracking-wider text-black disabled:cursor-not-allowed"
         style={{ background: "radial-gradient(circle at 35% 30%, #d1fae5, #10b981 45%, #065f46)", boxShadow: "0 0 0 5px #0b0e14, 0 0 0 9px #d4a017, inset 0 -6px 12px rgba(0,0,0,.35), inset 0 6px 10px rgba(255,255,255,.5)" }}>
-        {!spinning && !disabled && <motion.span className="absolute inset-0 rounded-full" animate={{ boxShadow: ["0 0 0 0 rgba(16,185,129,.7)", "0 0 0 18px rgba(16,185,129,0)"] }} transition={{ duration: 1.4, repeat: Infinity }} />}
+        {!spinning && !disabled && <motion.span className="absolute inset-0 rounded-full border-[3px] border-[#10b981]" style={{ willChange: "transform, opacity" }} animate={{ scale: [1, 1.35], opacity: [.8, 0] }} transition={{ duration: 1.4, repeat: Infinity, ease: "easeOut" }} />}
         <span className="relative">{spinning ? "…" : "SPIN"}</span>
       </motion.button>
     </div>
@@ -140,7 +166,8 @@ function Rim({ spinning, won }) {
         {Array.from({ length: 16 }, (_, i) => { const [x, y] = pt(i * 22.5 + 11.25, 187), on = win !== null ? led % 2 === 0 : (i + led) % 2 === 0; return (
           <g key={i}>
             <circle cx={x} cy={y} r="6.5" fill="#1a1206" />
-            <circle cx={x} cy={y} r="5" fill={on ? `url(#${gid}on)` : "#5b4214"} style={on ? { filter: "drop-shadow(0 0 5px #fde68a)" } : undefined} />
+            <circle cx={x} cy={y} r="5" fill={on ? `url(#${gid}on)` : "#5b4214"} />
+            <circle cx={x} cy={y} r="10" fill="#fde68a" opacity={on ? .28 : 0} />
           </g>
         ); })}
       </svg>

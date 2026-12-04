@@ -46,3 +46,10 @@ button:focus-visible { outline: 2px solid #19f5a6; outline-offset: 3px; }
 .gold-range::-webkit-slider-thumb { -webkit-appearance: none; width: 26px; height: 26px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff7d6, #F59E0B 55%, #b45309); border: 3px solid #0B0E14; box-shadow: 0 0 0 2px #F59E0B, 0 0 18px rgba(245,158,11,.7); transition: transform .15s; }
 .gold-range::-webkit-slider-thumb:hover { transform: scale(1.12); }
 .gold-range::-moz-range-thumb { width: 22px; height: 22px; border-radius: 50%; background: #F59E0B; border: 3px solid #0B0E14; box-shadow: 0 0 0 2px #F59E0B, 0 0 18px rgba(245,158,11,.7); }
+
+/* Background drift: pure transform keyframes, run on the compositor. */
+@keyframes pp-drift1 { 0%,100% { transform: translate(0,0) } 33% { transform: translate(120px,60px) } 66% { transform: translate(40px,140px) } }
+@keyframes pp-drift2 { 0%,100% { transform: translate(0,0) } 33% { transform: translate(-140px,90px) } 66% { transform: translate(-40px,-40px) } }
+@keyframes pp-drift3 { 0%,100% { transform: translateX(0) } 33% { transform: translateX(80px) } 66% { transform: translateX(-60px) } }
+@keyframes pp-sweep { 0% { transform: translateX(-40vw) rotate(20deg) } 78%,100% { transform: translateX(140vw) rotate(20deg) } }
+@media (prefers-reduced-motion: reduce) { [style*="pp-drift"], [style*="pp-sweep"] { animation: none !important } }
