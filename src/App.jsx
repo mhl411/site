@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import Background from "./components/Background.jsx";
 import Header from "./components/Header.jsx";
@@ -20,6 +20,12 @@ import { Ball } from "./components/FootballArt.jsx";
 import PenaltyGame from "./components/PenaltyGame.jsx";
 import ArcadeHub from "./components/ArcadeHub.jsx";
 import WeeklyCup from "./components/WeeklyCup.jsx";
+import AuthModal from "./components/AuthModal.jsx";
+import ProfileWidget from "./components/ProfileWidget.jsx";
+import Dashboard from "./components/Dashboard.jsx";
+import LinkAccounts from "./components/LinkAccounts.jsx";
+import Modal from "./components/Modal.jsx";
+import { useAuth, tierOf, WELCOME_BONUS, DAILY_BONUS, canClaimDaily } from "./auth.js";
 import { seasonOf, seasonById, standings, CUP_PRIZES, roundXp } from "./cup.js";
 
 const load = () => { try { return JSON.parse(localStorage.getItem("pp_store_v3")) || null; } catch { return null; } };
@@ -79,6 +85,26 @@ export default function App() {
     const check = () => { if (s.cup && s.cup.season !== seasonOf().id) finishSeason(s.cup, seasonById(s.cup.season).end); };
     check(); const i = setInterval(check, 60000); return () => clearInterval(i);
   }, [s.cup?.season]);
+  // ---- accounts ----
+  const auth = useAuth(), user = auth.user;
+  const afterOnboard = useRef(null);
+  const [authAsk, setAuthAsk] = useState(null), [onboard, setOnboard] = useState(false), [dashTab, setDashTab] = useState("overview");
+  const volume = orders.filter(o => o.credited).reduce((a, o) => a + o.total, 0);
+  const tier = tierOf(volume), personalPct = Math.max(user ? tier.discount : 0, s.vip ? 15 : 0);
+  const personalLabel = s.vip && 15 >= tier.discount ? "Cup VIP" : tier.name;
+  const needAuth = (reason, then) => { if (user) return then(); setAuthAsk({ reason, then }); };
+  const onAuthed = ({ isNew }) => {
+    if (isNew) { setS(v => ({ ...v, coins: v.coins + WELCOME_BONUS })); setToast({ kind: "topup", currency: "coins", gain: WELCOME_BONUS, label: "Welcome bonus" }); setOnboard(true); }
+    const then = authAsk?.then; setAuthAsk(null);
+    if (then) { if (isNew) afterOnboard.current = then; else setTimeout(then, 50); }
+  };
+  const claimDaily = () => needAuth("Sign in to claim your daily bonus.", () => {
+    if (user && !canClaimDaily(user)) return;
+    auth.update({ dailyAt: Date.now() }); setS(v => ({ ...v, coins: v.coins + DAILY_BONUS })); setToast({ kind: "topup", currency: "coins", gain: DAILY_BONUS, label: "Daily bonus" });
+  });
+  const closeOnboard = () => { setOnboard(false); const f = afterOnboard.current; afterOnboard.current = null; if (f) setTimeout(f, 250); };
+  const openDash = t => { setDashTab(t); setView("account"); window.scrollTo({ top: 0 }); };
+  useEffect(() => { if (view === "account" && !user) setView("store"); }, [view, user]);
   const doTopUp = (kind, amount) => { setS(v => ({ ...v, [kind]: v[kind] + amount })); setToast({ kind: "topup", currency: kind, gain: amount }); };
   const clubKeys = new Set(s.players.map(cardKey));
   useEffect(() => { document.body.style.overflow = opening ? "hidden" : ""; }, [opening]);
@@ -90,7 +116,8 @@ export default function App() {
       <Background />
       <div className="bg-amber-950/70 px-4 py-1.5 text-center text-[12px] text-amber-200/90">Independent fan-made interface, not affiliated with EA or any game publisher. Players and clubs are fictional. Coins and points are free demo currency with no real value.</div>
       <Header view={view} setView={setView} coins={s.coins} points={s.points} clubCount={s.players.length} packCount={s.owned.length}
-        onTopUp={() => setTopUp(true)} />
+        onTopUp={() => setTopUp(true)}
+        account={<ProfileWidget user={user} volume={volume} coins={s.coins} onSignIn={() => setAuthAsk({ reason: null })} onOpen={openDash} onDaily={claimDaily} onSignOut={() => { auth.signOut(); if (view === "account") setView("store"); }} />} />
 
       <main className="mx-auto max-w-[1320px] px-4 pb-24 pt-8 sm:px-8">
         <AnimatePresence mode="wait">
@@ -125,10 +152,17 @@ export default function App() {
             </motion.div>
           ) : view === "coins" ? (
             <motion.div key="coins" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-              <CoinShop points={s.points} orderCount={orders[0]?.id} vip={!!s.vip} codes={s.codes || []} freeSpins={s.freeSpins || 0} onUseFreeSpin={() => setS(v => ({ ...v, freeSpins: Math.max(0, (v.freeSpins || 0) - 1) }))} onTopUp={() => setTopUp(true)} onCreateOrder={d => setOrderDraft({ ...d, id: newOrderId() })} />
+              <CoinShop points={s.points} orderCount={orders[0]?.id} discountPct={personalPct} discountLabel={personalLabel} defaultPlatform={user?.gaming.primary || null} codes={s.codes || []} freeSpins={s.freeSpins || 0} onUseFreeSpin={() => setS(v => ({ ...v, freeSpins: Math.max(0, (v.freeSpins || 0) - 1) }))} onTopUp={() => setTopUp(true)} onCreateOrder={d => needAuth("Sign in to create an order.", () => setOrderDraft({ ...d, id: newOrderId() }))} />
               <div className="mt-6"><OrdersPanel orders={orders} onOpen={setViewOrder} onClear={() => setS(v => ({ ...v, orders: (v.orders || []).filter(o => !o.credited) }))} /></div>
               <div className="mt-6 grid gap-6 lg:grid-cols-2"><TaxCalculator /><Faq /></div>
               <div className="mt-6"><CoinInfo history={s.history || []} players={s.players} /></div>
+            </motion.div>
+          ) : view === "account" && user ? (
+            <motion.div key="account" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+              <Dashboard user={user} update={auth.update} tab={dashTab} setTab={setDashTab} orders={orders} stats={s.arcadeStats || {}} volume={volume} now={Date.now()} cupVip={!!s.vip}
+                onRepeat={o => setOrderDraft({ platform: o.platform, platformId: o.platformId, mode: o.mode, modeLabel: o.modeLabel, eta: o.eta, coins: o.coins, bonus: o.bonus, bonusPct: o.bonusPct, total: o.total - (o.wheelBonus || 0), promo: null, discount: 0, vipDiscount: o.vipDiscount, discountLabel: o.discountLabel, base: o.base, price: o.base - (o.vipDiscount || 0), wheelBonus: 0, id: newOrderId() })}
+                onReferralDemo={() => { auth.update(u => ({ ...u, referral: { ...u.referral, invited: u.referral.invited + 1, earned: u.referral.earned + 100000 } })); setS(v => ({ ...v, coins: v.coins + 100000 })); setToast({ kind: "topup", currency: "coins", gain: 100000, label: "Referral bonus" }); }}
+                onSignOut={() => { auth.signOut(); setView("store"); }} />
             </motion.div>
           ) : view === "arcade" ? (
             <motion.div key="arcade" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
@@ -138,7 +172,8 @@ export default function App() {
                 onAddDemo={() => doTopUp("coins", 500000)}
                 onRecord={e => setS(v => {
                   const c = v.cup && v.cup.season === seasonOf().id ? v.cup : { season: seasonOf().id, xp: 0, rounds: 0 };
-                  return { ...v, arcade: [e, ...(v.arcade || [])].slice(0, 20), cup: { ...c, xp: c.xp + roundXp(e), rounds: c.rounds + 1 } };
+                  const st = v.arcadeStats || { rounds: 0, wins: 0 };
+                  return { ...v, arcade: [e, ...(v.arcade || [])].slice(0, 20), cup: { ...c, xp: c.xp + roundXp(e), rounds: c.rounds + 1 }, arcadeStats: { rounds: st.rounds + 1, wins: st.wins + (e.payout > e.stake ? 1 : 0) } };
                 })}
                 cup={<WeeklyCup xp={cup.xp} rounds={cup.rounds} onEndSeason={() => finishSeason(cup, Date.now())} />} />
             </motion.div>
@@ -164,7 +199,7 @@ export default function App() {
               <span className="text-sm">Weekly Arcade Cup finished · you placed <b>#{toast.rank}</b>{toast.prize ? <> · <b className="text-amber-200">+{fmt(toast.prize.coins)} coins</b>{toast.prize.vip ? " + VIP 15% off" : toast.prize.code ? ` + code ${toast.prize.code}` : toast.prize.spins ? ` + ${toast.prize.spins} free spins` : ""}</> : " · outside the top 10, no prize this time"}</span>
             </>) : (<>
               {toast.currency === "points" ? <PointsIcon className="h-6 w-6" /> : <CoinIcon className="h-6 w-6" />}
-              <span className="text-sm">{toast.kind === "sell" ? <>Sold <b>{toast.n}</b> card{toast.n > 1 ? "s" : ""}</> : toast.kind === "exchange" ? "Order completed" : "Balance topped up"} · <b className={toast.currency === "points" ? "text-sky-200" : "text-amber-200"}>+{fmt(toast.gain)}</b></span>
+              <span className="text-sm">{toast.kind === "sell" ? <>Sold <b>{toast.n}</b> card{toast.n > 1 ? "s" : ""}</> : toast.kind === "exchange" ? "Order completed" : toast.label || "Balance topped up"} · <b className={toast.currency === "points" ? "text-sky-200" : "text-amber-200"}>+{fmt(toast.gain)}</b></span>
             </>)}
           </motion.div>
         )}
@@ -176,6 +211,19 @@ export default function App() {
       <OrderModal draft={orderDraft} order={viewOrder ? orders.find(o => o.id === viewOrder) : null} points={s.points} onConfirm={confirmOrder}
         onClose={() => { setOrderDraft(null); setViewOrder(null); }} />
       <OddsModal pack={oddsPack} onClose={() => setOddsPack(null)} />
+      <AuthModal open={!!authAsk} reason={authAsk?.reason} onClose={() => setAuthAsk(null)} onAuthed={onAuthed} />
+      <Modal open={onboard && !!user} onClose={closeOnboard} accent="#19f5a6" width={560} label="Link your gaming profile">
+        {user && <div className="p-6 sm:p-7">
+          <div className="text-[11px] font-semibold uppercase tracking-[.3em] text-neon-mint">Welcome, {user.nickname}</div>
+          <h3 className="font-display text-3xl font-black uppercase italic leading-tight">Link your gaming profile</h3>
+          <p className="mb-4 mt-1 text-sm text-slate-400">Pick your main platform and add your public ID. It will be pre-selected in the Coin Shop.</p>
+          <LinkAccounts user={user} update={auth.update} />
+          <div className="mt-5 flex justify-end gap-2">
+            <button onClick={closeOnboard} className="rounded-xl px-4 py-2.5 text-sm font-semibold text-slate-400 hover:text-white">Skip for now</button>
+            <button onClick={() => { auth.update({ onboarded: true }); closeOnboard(); }} className="rounded-xl bg-neon-mint px-5 py-2.5 text-sm font-bold text-black">Done</button>
+          </div>
+        </div>}
+      </Modal>
       <TopUpModal open={topUp} onClose={() => setTopUp(false)} onTopUp={doTopUp} coins={s.coins} points={s.points} />
 
       <footer className="relative mt-10 overflow-hidden border-t border-white/[.06] pb-8 pt-10 text-center text-xs text-slate-500">

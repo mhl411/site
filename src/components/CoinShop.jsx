@@ -49,15 +49,16 @@ const Num = ({ v, className = "" }) => (
   </AnimatePresence>
 );
 
-export default function CoinShop({ points, onCreateOrder, onTopUp, orderCount = 0, vip = false, codes = [], freeSpins = 0, onUseFreeSpin }) {
+export default function CoinShop({ points, onCreateOrder, onTopUp, orderCount = 0, discountPct = 0, discountLabel = "VIP", defaultPlatform = null, codes = [], freeSpins = 0, onUseFreeSpin }) {
   const [wheel, setWheel] = useState(null), [spinUsed, setSpinUsed] = useState(false), [wheelBonus, setWheelBonus] = useState(0);
   useEffect(() => { setSpinUsed(false); setWheelBonus(0); }, [orderCount]);
-  const [platform, setPlatform] = useState("ps"), [mode, setMode] = useState("instant"), [k, setK] = useState(1000);
+  useEffect(() => { if (defaultPlatform) setPlatform(defaultPlatform); }, [defaultPlatform]);
+  const [platform, setPlatform] = useState(defaultPlatform || "ps"), [mode, setMode] = useState("instant"), [k, setK] = useState(1000);
   const [text, setText] = useState(fmt(1000 * 1000)), [promo, setPromo] = useState(""), [applied, setApplied] = useState(null), [promoErr, setPromoErr] = useState(false);
   useEffect(() => setText(fmt(k * 1000)), [k]);
 
   const P = PLATFORMS.find(p => p.id === platform), M = MODES.find(m => m.id === mode);
-  const base = Math.ceil((P.rate * k) / 100), vipDisc = vip ? Math.round(base * .15) : 0, disc = applied ? Math.round((base - vipDisc) * PROMOS[applied] / 100) : 0, price = base - vipDisc - disc;
+  const base = Math.ceil((P.rate * k) / 100), vipDisc = discountPct ? Math.round(base * discountPct / 100) : 0, disc = applied ? Math.round((base - vipDisc) * PROMOS[applied] / 100) : 0, price = base - vipDisc - disc;
   const bonusPct = volumeBonus(k) + M.extra, bonus = Math.round(k * 1000 * bonusPct / 100), total = k * 1000 + bonus + wheelBonus;
   const unlocked = k >= WHEEL_MIN;
   const applyPrize = pr => { if (pr.coins) setWheelBonus(pr.coins); if (pr.code) { setPromo(pr.code); setApplied(pr.code); setPromoErr(false); } };
@@ -67,7 +68,7 @@ export default function CoinShop({ points, onCreateOrder, onTopUp, orderCount = 
   const applyPromo = () => { const c = promo.trim().toUpperCase(); if (PROMOS[c] && (!LOCKED_CODES.includes(c) || codes.includes(c))) { setApplied(c); setPromoErr(false); } else { setApplied(null); setPromoErr(!!c); } };
   const buy = () => {
     if (!enough) return onTopUp();
-    onCreateOrder({ platform: P.label, platformId: P.id, mode: M.id, modeLabel: M.label, eta: M.eta, coins: k * 1000, bonus, bonusPct, total, promo: applied, discount: disc, vipDiscount: vipDisc, base, price, wheelBonus });
+    onCreateOrder({ platform: P.label, platformId: P.id, mode: M.id, modeLabel: M.label, eta: M.eta, coins: k * 1000, bonus, bonusPct, total, promo: applied, discount: disc, vipDiscount: vipDisc, discountLabel, base, price, wheelBonus });
   };
 
   return (
@@ -214,8 +215,8 @@ export default function CoinShop({ points, onCreateOrder, onTopUp, orderCount = 
               </div>
 
               <div className="mt-5 space-y-1.5 text-sm">
-                {vip && <div className="flex justify-between text-amber-300"><span>VIP status</span><span>−{fmt(vipDisc)} pts (15%)</span></div>}
-                {(applied || vip) && <div className="flex justify-between text-slate-400"><span>Price</span><span className="line-through">{fmt(base)} pts</span></div>}
+                {vipDisc > 0 && <div className="flex justify-between text-amber-300"><span>{discountLabel}</span><span>−{fmt(vipDisc)} pts ({discountPct}%)</span></div>}
+                {(applied || vipDisc > 0) && <div className="flex justify-between text-slate-400"><span>Price</span><span className="line-through">{fmt(base)} pts</span></div>}
                 {applied && <div className="flex justify-between text-[#10B981]"><span>Promo {applied}</span><span>−{fmt(disc)} pts</span></div>}
                 <div className="flex items-end justify-between">
                   <span className="text-slate-400">Total</span>

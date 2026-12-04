@@ -52,7 +52,7 @@ export function OrderModal({ draft, order, onConfirm, onClose, points }) {
   const [copied, setCopied] = useState(false);
   const rows = o ? [
     ["Platform", o.platform], ["Delivery", o.modeLabel], ["Coins", fmt(o.coins)], ["Bonus", o.bonus ? `+${fmt(o.bonus)} (+${o.bonusPct}%)` : "—"], ...(o.wheelBonus ? [["Wheel bonus", `+${fmt(o.wheelBonus)}`]] : []),
-    ...(o.vipDiscount ? [["VIP status", `−${fmt(o.vipDiscount)} pts`]] : []),
+    ...(o.vipDiscount ? [[o.discountLabel || "VIP discount", `−${fmt(o.vipDiscount)} pts`]] : []),
     ...(o.promo ? [["Promo " + o.promo, `−${fmt(o.discount)} pts`]] : []),
   ] : [];
   return (
