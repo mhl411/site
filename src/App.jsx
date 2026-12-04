@@ -16,6 +16,7 @@ import OddsModal from "./components/OddsModal.jsx";
 import TopUpModal from "./components/TopUpModal.jsx";
 import { PACKS, START, fmt } from "./data.js";
 import { CoinIcon, PointsIcon } from "./components/Icons.jsx";
+import { Goal, CornerFlag, Ball } from "./components/FootballArt.jsx";
 
 const load = () => { try { return JSON.parse(localStorage.getItem("pp_store_v3")) || null; } catch { return null; } };
 
@@ -89,7 +90,7 @@ export default function App() {
                     </button>
                   ))}
                 </div>
-                <p className="pb-4 text-sm text-slate-400">Hover a pack to inspect it. Prices in demo coins or points.</p>
+                <p className="flex items-center gap-2 pb-4 text-sm text-slate-400"><motion.span className="inline-block w-6" animate={{ rotate: 360 }} transition={{ duration: 8, repeat: Infinity, ease: "linear" }}><Ball className="w-full" /></motion.span>Hover a pack to inspect it. Prices in demo coins or points.</p>
               </div>
               <AnimatePresence mode="wait">
                 <motion.div key={tab} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: .15 } }} className="space-y-10">
@@ -146,7 +147,18 @@ export default function App() {
       <OddsModal pack={oddsPack} onClose={() => setOddsPack(null)} />
       <TopUpModal open={topUp} onClose={() => setTopUp(false)} onTopUp={doTopUp} coins={s.coins} points={s.points} />
 
-      <footer className="border-t border-white/[.06] py-8 text-center text-xs text-slate-500">PITCHPULL is an independent fan-made simulator. Not an official EA store and not affiliated with Electronic Arts or any game publisher. No real money is accepted or paid out.</footer>
+      <footer className="relative mt-10 overflow-hidden border-t border-white/[.06] pb-8 pt-10 text-center text-xs text-slate-500">
+        <div className="absolute inset-x-0 bottom-0 h-40 bg-[repeating-linear-gradient(90deg,rgba(22,101,52,.22)_0_80px,rgba(21,128,61,.16)_80px_160px)] [mask-image:linear-gradient(to_top,#000,transparent)]" />
+        <div className="relative mx-auto flex max-w-[1000px] items-end justify-between px-6">
+          <CornerFlag className="w-10 sm:w-12" />
+          <div className="relative w-[min(360px,60vw)]">
+            <Goal className="w-full" />
+            <motion.div className="absolute -bottom-1 left-1/2 w-9" initial={{ x: -160, rotate: 0 }} whileInView={{ x: -18, rotate: 540 }} viewport={{ once: true }} transition={{ duration: 1.3, ease: [.2, .8, .3, 1] }}><Ball className="w-full" /></motion.div>
+          </div>
+          <CornerFlag className="w-10 -scale-x-100 sm:w-12" color="#a855f7" />
+        </div>
+        <p className="relative mx-auto mt-6 max-w-3xl px-4">PITCHPULL is an independent fan-made simulator. Not an official EA store and not affiliated with Electronic Arts or any game publisher. No real money is accepted or paid out.</p>
+      </footer>
     </div>
   );
 }

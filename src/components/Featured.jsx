@@ -3,6 +3,7 @@ import PackVisual from "./PackVisual.jsx";
 import useTilt from "./useTilt.js";
 import Countdown from "./Countdown.jsx";
 import BuyButtons from "./BuyButtons.jsx";
+import { Trophy, Ball } from "./FootballArt.jsx";
 import { OddsButton } from "./PackCard.jsx";
 
 export default function Featured({ pack, coins, points, onBuy, onOdds, onTopUp }) {
@@ -39,6 +40,12 @@ export default function Featured({ pack, coins, points, onBuy, onOdds, onTopUp }
       </div>
 
       <div className="relative z-10 flex min-h-[420px] items-center justify-center [perspective:1200px]" {...handlers}>
+        <motion.div className="pointer-events-none absolute bottom-6 left-[4%] w-24 sm:w-28" initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: .5, type: "spring", stiffness: 120, damping: 14 }}>
+          <Trophy className="w-full drop-shadow-[0_10px_20px_rgba(0,0,0,.6)]" />
+        </motion.div>
+        <motion.div className="pointer-events-none absolute bottom-8 right-[6%] w-16 sm:w-20" initial={{ x: 120, rotate: 0, opacity: 0 }} animate={{ x: 0, rotate: -360, opacity: 1 }} transition={{ delay: .6, duration: 1.4, ease: [.2, .8, .3, 1] }}>
+          <motion.div animate={{ y: [0, -18, 0] }} transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut", delay: 2 }}><Ball className="w-full" /></motion.div>
+        </motion.div>
         <div className="absolute bottom-10 h-8 w-64 rounded-[50%] bg-black/70 blur-lg" />
         <div className="absolute bottom-8 h-3 w-72 rounded-[50%] blur-lg" style={{ background: t.a, opacity: .6 }} />
         <motion.div animate={{ y: [0, -14, 0] }} transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}>

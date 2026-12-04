@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Gamepad2, Gamepad, Monitor, Zap, Sparkles, TicketPercent, Clock, Check, Coins, ShieldCheck, Info } from "lucide-react";
 import { CoinStack, CoinPouch, CoinChest } from "./CoinArt.jsx";
+import { Boot, Ball } from "./FootballArt.jsx";
 import { PointsIcon } from "./Icons.jsx";
 import { fmt } from "../data.js";
 
@@ -87,7 +88,11 @@ export default function CoinShop({ points, onCreateOrder, onTopUp }) {
             <h1 className="font-display text-[clamp(40px,5.4vw,72px)] font-black uppercase italic leading-[.9]">Coin <span className="bg-gradient-to-r from-[#fde68a] to-[#F59E0B] bg-clip-text text-transparent">Shop</span></h1>
             <p className="mt-3 text-[15px] leading-relaxed text-slate-400">Swap your demo points for coins to open more packs. Pick a platform, choose how much you want and watch the bonus grow with bigger orders.</p>
           </div>
-          <div className="flex items-end gap-2"><CoinStack stacks={[4, 7, 5]} className="h-28" /><CoinChest className="h-28" /></div>
+          <div className="relative flex items-end gap-2">
+            <Boot className="absolute -left-40 bottom-0 hidden w-44 -rotate-6 drop-shadow-[0_10px_16px_rgba(0,0,0,.6)] md:block" upper="#151A23" accent="#F59E0B" />
+            <CoinStack stacks={[4, 7, 5]} className="h-28" /><CoinChest className="h-28" />
+            <motion.div className="absolute -right-2 -top-10 w-14" animate={{ y: [0, -10, 0], rotate: [0, 20, 0] }} transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}><Ball className="w-full" /></motion.div>
+          </div>
         </div>
       </motion.div>
 

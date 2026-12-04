@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import PackVisual from "./PackVisual.jsx";
 import PlayerCard from "./PlayerCard.jsx";
 import { CoinIcon } from "./Icons.jsx";
+import { Scarf, Trophy, Whistle } from "./FootballArt.jsx";
 import { PACKS, fmt } from "../data.js";
 import { RARITY } from "../players.js";
 import { sellValue, cardKey, DB_SIZE } from "../odds.js";
@@ -28,6 +29,19 @@ export default function Club({ owned, players, onOpen, onSell }) {
 
   return (
     <div className="space-y-12">
+      <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} className="relative overflow-hidden rounded-3xl border border-white/[.06] bg-[linear-gradient(120deg,rgba(14,58,138,.35),rgba(10,14,26,.9)_55%)] px-6 py-7 sm:px-10">
+        <div className="flex flex-wrap items-center gap-6">
+          <Trophy className="w-20 drop-shadow-[0_10px_20px_rgba(0,0,0,.6)] sm:w-24" />
+          <div className="min-w-0 flex-1">
+            <div className="text-xs font-semibold uppercase tracking-[.3em] text-slate-400">Your trophy room</div>
+            <div className="font-display text-5xl font-black uppercase italic leading-none">My <span className="text-neon-mint">Club</span></div>
+            <div className="mt-2 text-sm text-slate-400">{players.length} cards · {owned.length} unopened packs</div>
+          </div>
+          <motion.div className="w-full max-w-[380px] origin-left" initial={{ rotate: -4, scaleX: .9, opacity: 0 }} animate={{ rotate: -3, scaleX: 1, opacity: 1 }} transition={{ type: "spring", stiffness: 120, damping: 12, delay: .2 }}>
+            <Scarf className="w-full drop-shadow-[0_8px_14px_rgba(0,0,0,.5)]" />
+          </motion.div>
+        </div>
+      </motion.div>
       <section>
         <div className="mb-6 flex items-end justify-between gap-4">
           <div><h2 className="font-display text-4xl font-bold uppercase tracking-wide">Unopened packs</h2>
@@ -109,4 +123,4 @@ export default function Club({ owned, players, onOpen, onSell }) {
     </div>
   );
 }
-const Empty = ({ text }) => <div className="rounded-2xl border border-dashed border-white/10 bg-white/[.02] px-6 py-14 text-center text-slate-400">{text}</div>;
+const Empty = ({ text }) => <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-white/10 bg-white/[.02] px-6 py-12 text-center text-slate-400"><Whistle className="w-20 opacity-80" />{text}</div>;
