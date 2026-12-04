@@ -11,7 +11,8 @@ const save = () => { try { localStorage.setItem("pp_state", JSON.stringify(state
 await document.fonts.ready.catch(() => {});
 const themeGlow = {bronze:"#ff9e5e", gold:"#ffd76a", premium:"#19f5a6", legend:"#fff1c1"};
 Object.assign(SNAP, renderSnapshots(PACKS.map(p => ({...p, glow: themeGlow[p.theme]})), RARITY));
-const stadium = new Stadium($("#scene"));
+let stadium;
+try { stadium = new Stadium($("#scene")); } catch(e) { document.body.classList.add("no3d"); console.warn(e); }
 window.__stadium = stadium;
 
 /* ---------- header ---------- */
@@ -174,7 +175,7 @@ async function startOpening(pack){
     .to(".seam", {scale:1, duration:1.5, ease:"power2.in"}, .2)
     .to(ov, {"--glow": R.glow, duration:.8}, .8)
     .to(".pwrap .pack", {filter:"brightness(1.5)", duration:1.3}, .4)
-    .to(stadium, {flood: R.walkout ? .35 : 1, duration:1.6}, 0);
+    .to(stadium, {flood: R.walkout ? .6 : 1, duration:1.6}, 0);
   await done(charge); if (skipped()) return;
   const tear = T(gsap.timeline());
   tear.to(".half.top", {y:-480, x:-80, rotation:-26, rotationX:50, opacity:0, duration:1, ease:"power3.out"}, 0)
@@ -186,7 +187,7 @@ async function startOpening(pack){
 
   if (R.walkout){
     // 3. Blackout. Phone lights in the crowd. Drones take off.
-    T(gsap.to(stadium, {flood:0, duration:1.2, ease:"power2.out"}));
+    T(gsap.to(stadium, {flood:.28, duration:1.2, ease:"power2.out"}));
     await wait(900); if (skipped()) return;
     stadium.showColor.set(R.glow); stadium.spotFocus = null;
     T(gsap.to(stadium, {showLevel:1, duration:1.5}));

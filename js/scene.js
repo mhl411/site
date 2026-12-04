@@ -148,7 +148,7 @@ export function renderSnapshots(packs, rarities){
     cam.position.set(0, 1.72, 1.55); cam.lookAt(0, 1.62, 0);
     r.render(sc, cam); out.busts[k] = r.domElement.toDataURL("image/png");
   }
-  r.dispose(); r.forceContextLoss();
+  r.dispose();
   return out;
 }
 
@@ -156,19 +156,22 @@ export function renderSnapshots(packs, rarities){
 export class Stadium {
   constructor(canvas){
     this.canvas = canvas;
-    const R = this.renderer = new THREE.WebGLRenderer({canvas, antialias:false, powerPreference:"high-performance"});
+    const R = this.renderer = new THREE.WebGLRenderer({canvas, antialias:true, powerPreference:"high-performance"});
     R.setPixelRatio(Math.min(devicePixelRatio, 1.5)); R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.05;
     R.outputColorSpace = THREE.SRGBColorSpace;
+    this.glow = glowTex();
     const S = this.scene = new THREE.Scene(); S.background = new THREE.Color(0x02040a); S.fog = new THREE.FogExp2(0x04070f, .0045);
     this.camera = new THREE.PerspectiveCamera(45, 1, .1, 800);
     this.camTarget = new THREE.Vector3(); this.mode = "idle"; this.orbit = 0; this.t = 0;
     this.flood = 1; this.showLevel = 0; this.showColor = new THREE.Color("#ffffff"); this.tunnelLight = 0;
-    this.glow = glowTex();
-    this.composer = new EffectComposer(R);
+        this.composer = new EffectComposer(R);
     this.composer.addPass(new RenderPass(S, this.camera));
-    this.bloom = new UnrealBloomPass(new THREE.Vector2(512,512), .7, .5, .82); this.composer.addPass(this.bloom);
+    this.bloom = new UnrealBloomPass(new THREE.Vector2(512,512), .55, .45, .85); this.composer.addPass(this.bloom);
     this.composer.addPass(new OutputPass());
     this.build(); this.resize(); addEventListener("resize", () => this.resize());
+    canvas.addEventListener("webglcontextlost", e => { e.preventDefault(); document.body.classList.add("no3d"); });
+    canvas.addEventListener("webglcontextrestored", () => document.body.classList.remove("no3d"));
+    this.useBloom = true; this.frames = 0; this.fpsT = 0; this.quality = 2;
     this.clock = new THREE.Clock(); R.setAnimationLoop(() => this.tick());
   }
   resize(){ const w = innerWidth, h = innerHeight; this.renderer.setSize(w,h,false); this.composer.setSize(w,h); this.camera.aspect = w/h; this.camera.updateProjectionMatrix(); }
@@ -192,18 +195,18 @@ export class Stadium {
     this.boards = new THREE.Mesh(new THREE.CylinderGeometry(63.5,63.5,1.1,96,1,true), new THREE.MeshBasicMaterial({map:adT, side:THREE.BackSide, color:0x8899aa}));
     this.boards.scale.z = .72; this.boards.position.y = .9; S.add(this.boards);
     // crowd
-    const N = 16000, pos = new Float32Array(N*3), col = new Float32Array(N*3), ph = new Float32Array(N);
+    const N = 9000, pos = new Float32Array(N*3), col = new Float32Array(N*3), ph = new Float32Array(N);
     const pal = [[.10,.13,.22],[.2,.08,.1],[.05,.16,.2],[.18,.18,.2],[.25,.2,.12],[.08,.1,.14]];
     for (let i=0;i<N;i++){ const t = Math.random(), a = Math.random()*TAU, r = 66.5+31.5*t, y = 3.9+22*t+.5;
       pos.set([Math.cos(a)*r, y, Math.sin(a)*r*.72], i*3); col.set(pal[i%pal.length], i*3); ph[i] = Math.random()*1000; }
     const cg = new THREE.BufferGeometry(); cg.setAttribute("position", new THREE.BufferAttribute(pos,3)); cg.setAttribute("color", new THREE.BufferAttribute(col,3)); cg.setAttribute("phase", new THREE.BufferAttribute(ph,1));
-    this.crowd = new THREE.Points(cg, new THREE.PointsMaterial({size:.42, vertexColors:true, sizeAttenuation:true})); S.add(this.crowd);
+    this.crowd = new THREE.Points(cg, new THREE.PointsMaterial({size:1.1, map:this.glow, transparent:true, opacity:.7, depthWrite:false, vertexColors:true, sizeAttenuation:true})); S.add(this.crowd);
     this.flashMat = new THREE.ShaderMaterial({transparent:true, depthWrite:false, blending:THREE.AdditiveBlending,
       uniforms:{time:{value:0}, phones:{value:0}, map:{value:this.glow}},
       vertexShader:`attribute float phase; uniform float time; uniform float phones; varying float vA;
-        void main(){ float f = pow(max(0., sin(time*1.7+phase)), 60.); f *= step(.8, fract(phase*.731));
+        void main(){ float f = pow(max(0., sin(time*1.7+phase)), 60.); f *= step(.95, fract(phase*.731));
           float p = phones*step(.93, fract(phase*.137))*(.35+.25*sin(time*2.+phase));
-          vA = max(f, p); vec4 mv = modelViewMatrix*vec4(position,1.); gl_PointSize = (.6 + 1.6*f + .7*p)*(170./-mv.z); gl_Position = projectionMatrix*mv; }`,
+          vA = max(f, p); vec4 mv = modelViewMatrix*vec4(position,1.); gl_PointSize = mv.z < -1. ? (.6 + 1.6*f + .7*p)*(170./-mv.z) : 0.; gl_Position = projectionMatrix*mv; }`,
       fragmentShader:`uniform sampler2D map; varying float vA; void main(){ vec4 t = texture2D(map, gl_PointCoord); gl_FragColor = vec4(vec3(1.,.97,.9)*t.rgb, t.a*vA); }`});
     S.add(new THREE.Points(cg, this.flashMat));
     // stars
@@ -372,6 +375,11 @@ export class Stadium {
       if (s.position.y > 6){ s.position.y = .5; } s.material.opacity += ((this.smokeOn ? s.userData.o : 0) - s.material.opacity)*dt*.8; });
     if (this.dronesOn) this.stepDrones(dt);
     this.stepWalk(dt); this.stepParticles(dt);
-    this.composer.render();
+    // adaptive quality: drop resolution, then bloom, if the device struggles
+    this.frames++; this.fpsT += this.clock.elapsedTime ? dt : 0;
+    if (this.fpsT > 2.5){ const fps = this.frames/this.fpsT; this.frames = 0; this.fpsT = 0;
+      if (fps < 40 && this.quality > 0){ this.quality--;
+        if (this.quality === 1){ this.renderer.setPixelRatio(1); this.resize(); } else this.useBloom = false; } }
+    if (this.useBloom) this.composer.render(); else this.renderer.render(this.scene, this.camera);
   }
 }
