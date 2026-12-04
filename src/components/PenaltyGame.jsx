@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence, useAnimationControls } from "framer-motion";
 import { Goal, Ball, CornerFlag } from "./FootballArt.jsx";
 import { fmt } from "../data.js";
+import { sfx } from "../sfx.js";
 
 // Penalty shoot-out mini game. Aim inside the goal and click or tap to shoot.
 // Geometry in % of the play area (560 x 430 design).
@@ -77,6 +78,7 @@ export default function PenaltyGame({ onReward, arcade }) {
       const corner = (u < .13 || u > .87) && v < .28;
       outcome = inCol && inRow && !(corner && Math.random() < (arcade ? .15 : .55)) ? "saved" : "goal";
     }
+    if (arcade) sfx.kick(.7);
     const W = p.w, H = p.h, px = x => ((x - BALL.x) / 100) * W, py = y => ((y - BALL.y) / 100) * H;
     // keeper dive
     const dir = col === "L" ? -1 : col === "R" ? 1 : 0;
@@ -90,6 +92,7 @@ export default function PenaltyGame({ onReward, arcade }) {
     if (outcome === "saved") ball.start({ x: px(ex + (50 - ex) * .3 + (Math.random() - .5) * 30), y: py(BALL.y - 8), scale: .8, rotate: 1080, transition: { duration: .6, ease: "easeOut" } });
     if (outcome === "post") ball.start({ x: px(ex + (ex < 50 ? -12 : 12)), y: py(ey + 30), scale: .7, transition: { duration: .5, ease: "easeOut" } });
     const goal = outcome === "goal";
+    if (arcade) { if (outcome === "post") sfx.post(); else if (goal) sfx.net(); }
     setResult(outcome); if (goal) setBurst(b => b + 1);
     const ns = goal ? streak + 1 : 0;
     setStreak(ns);

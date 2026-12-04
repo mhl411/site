@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Play, Trophy as TrophyIcon, Info } from "lucide-react";
 import { fmt } from "../data.js";
+import { sfx } from "../sfx.js";
 
 export const SHUFFLE_MODES = { 3: 2.5, 5: 4.2 };
 const SHUFFLE_MS = 2000;
@@ -73,7 +74,7 @@ export default function TrophyShuffle({ stake, coins, onSpend, onWin, onRecord, 
     const st = stake, p = Math.floor(Math.random() * n), ids = [...Array(n).keys()];
     round.current = { stake: st, n, mult };
     setPick(null); setRes(null); setOrder(ids); setPrize(p);
-    setPhase("reveal"); setLift(all(true));
+    setPhase("reveal"); setLift(all(true)); sfx.swish();
     await wait(1000);
     setLift({}); await wait(450);
     setPhase("shuffle");
@@ -84,7 +85,7 @@ export default function TrophyShuffle({ stake, coins, onSpend, onWin, onRecord, 
       const a = Math.floor(Math.random() * n); let b = Math.floor(Math.random() * (n - 1)); if (b >= a) b++;
       const next = [...cur]; [next[a], next[b]] = [next[b], next[a]]; cur = next;
       setSwap({ front: next[a], back: next[b], k: s });
-      setOrder(next);
+      setOrder(next); sfx.swish();
       await wait(step);
     }
     setSwap(null); setPhase("pick");
@@ -96,7 +97,7 @@ export default function TrophyShuffle({ stake, coins, onSpend, onWin, onRecord, 
     setPick(id); setLift({ [id]: true }); setPhase("result");
     await wait(650);
     setLift(all(true));
-    if (payout) onWin(payout);
+    if (payout) { onWin(payout); sfx.whistle(); } else sfx.lose();
     onRecord({ game: "shuffle", stake: st, score: win ? "Golden ball" : "Red card", mult: win ? m : 0, payout, at: Date.now() });
     setRes({ win, payout, mult: m, cups });
   };

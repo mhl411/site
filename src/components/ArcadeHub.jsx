@@ -2,12 +2,15 @@ import { useEffect, useRef, useState } from "react";
 import CrossbarGame from "./CrossbarGame.jsx";
 import PlinkoGame from "./PlinkoGame.jsx";
 import TrophyShuffle from "./TrophyShuffle.jsx";
+import PowerShot from "./PowerShot.jsx";
 import { motion, AnimatePresence } from "framer-motion";
-import { Plus, Lock, Trophy as TrophyIcon, History, Info, Play, RotateCcw } from "lucide-react";
+import { Plus, Lock, Volume2, VolumeX, Trophy as TrophyIcon, History, Info, Play, RotateCcw } from "lucide-react";
 import { Ball, Goal, Trophy, Boot } from "./FootballArt.jsx";
 import { CoinIcon } from "./Icons.jsx";
 import PenaltyGame from "./PenaltyGame.jsx";
 import { fmt } from "../data.js";
+import { sfx } from "../sfx.js";
+import { useMuted } from "../sfx.js";
 
 export const STAKES = [10000, 25000, 50000, 100000, 250000];
 const short = n => (n >= 1e6 ? `${n / 1e6}M` : `${n / 1000}K`);
@@ -42,7 +45,7 @@ const GAMES = [
   { id: "crossbar", name: "Crossbar Challenge", ru: "Удар в перекладину", desc: "Hit the bar, not the net", art: <CrossbarArt className="w-full" />, accent: "#fcd34d", ready: true },
   { id: "plinko", name: "Pitch Plinko", ru: "Футбольный Плинко", desc: "Drop the ball through the pegs", art: <PlinkoArt className="w-full" />, accent: "#22d3ee", ready: true },
   { id: "shuffle", name: "Trophy Shuffle", ru: "Кубки и Золотой мяч", desc: "Track the golden ball", art: <Trophy className="w-full" />, accent: "#f59e0b", ready: true },
-  { id: "power", name: "Power Shot 99", ru: "Удар на силу", desc: "Stop the meter at 99", art: <Boot className="w-full" />, accent: "#a855f7" },
+  { id: "power", name: "Power Shot 99", ru: "Удар на силу", desc: "Stop the meter at 99", art: <Boot className="w-full" />, accent: "#a855f7", ready: true },
 ];
 
 function PenaltyPanel({ stake, coins, onSpend, onWin, onRecord, onAddDemo, onBusy }) {
@@ -64,7 +67,7 @@ function PenaltyPanel({ stake, coins, onSpend, onWin, onRecord, onAddDemo, onBus
     const goals = shots.filter(Boolean).length, mult = PENALTY_PAYOUT[goals], payout = Math.round(s.stake * mult);
     const next = { ...s, shots, done: true, goals, mult, payout };
     ref.current = next; setSeries(next);
-    if (payout) onWin(payout);
+    if (payout) { onWin(payout); setTimeout(() => sfx.whistle(), 400); } else sfx.lose();
     onRecord({ game: "penalty", stake: s.stake, score: `${goals}/${SHOTS}`, mult, payout, at: Date.now() });
   };
 
@@ -135,7 +138,7 @@ function PenaltyPanel({ stake, coins, onSpend, onWin, onRecord, onAddDemo, onBus
 export default function ArcadeHub({ coins, history = [], onSpend, onWin, onAddDemo, onRecord }) {
   const [stake, setStake] = useState(25000), [game, setGame] = useState("penalty");
   const G = GAMES.find(g => g.id === game);
-  const [active, setActive] = useState(false);
+  const [active, setActive] = useState(false), [muted, setMuted] = useMuted();
   const panel = { stake, coins, onSpend, onWin, onRecord, onAddDemo, onBusy: setActive };
 
   return (
@@ -156,6 +159,10 @@ export default function ArcadeHub({ coins, history = [], onSpend, onWin, onAddDe
                 <AnimatePresence mode="popLayout" initial={false}><motion.div key={coins} initial={{ y: -8, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 8, opacity: 0 }} className="font-display text-2xl font-bold tabular-nums text-amber-200">{fmt(coins)}</motion.div></AnimatePresence>
               </div>
             </div>
+            <button onClick={() => setMuted(!muted)} aria-pressed={!muted} aria-label={muted ? "Turn sound on" : "Turn sound off"} title={muted ? "Sound off" : "Sound on"}
+              className={`grid h-[52px] w-[52px] place-items-center rounded-xl border transition ${muted ? "border-white/10 text-slate-500 hover:text-slate-300" : "border-neon-mint/40 bg-neon-mint/10 text-neon-mint"}`}>
+              {muted ? <VolumeX className="h-5 w-5" /> : <Volume2 className="h-5 w-5" />}
+            </button>
             <button onClick={onAddDemo} className="flex h-[52px] items-center gap-1.5 rounded-xl border border-dashed border-amber-300/50 px-4 text-sm font-semibold text-amber-200 hover:bg-amber-300/10"><Plus className="h-4 w-4" />Add demo coins</button>
           </div>
         </div>
@@ -197,7 +204,7 @@ export default function ArcadeHub({ coins, history = [], onSpend, onWin, onAddDe
       </section>
 
       {/* game area */}
-      {game === "penalty" ? <PenaltyPanel {...panel} /> : game === "crossbar" ? <CrossbarGame {...panel} /> : game === "plinko" ? <PlinkoGame {...panel} /> : game === "shuffle" ? <TrophyShuffle {...panel} /> : G.ready ? null : (
+      {game === "penalty" ? <PenaltyPanel {...panel} /> : game === "crossbar" ? <CrossbarGame {...panel} /> : game === "plinko" ? <PlinkoGame {...panel} /> : game === "shuffle" ? <TrophyShuffle {...panel} /> : game === "power" ? <PowerShot {...panel} /> : G.ready ? null : (
         <section className="grid place-items-center rounded-2xl border border-dashed border-white/15 bg-[#0d1119]/70 px-6 py-16 text-center">
           <div className="w-28 opacity-80">{G.art}</div>
           <div className="mt-4 font-display text-3xl font-black uppercase italic">{G.name}</div>

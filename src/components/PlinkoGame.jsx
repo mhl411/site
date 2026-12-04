@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Trophy as TrophyIcon, Info, CircleDot } from "lucide-react";
 import { Ball } from "./FootballArt.jsx";
 import { fmt } from "../data.js";
+import { sfx } from "../sfx.js";
 
 // 8 bounce rows -> 9 pockets. Each bounce is a fair left/right, so pocket k has probability C(8,k)/256.
 export const PLINKO_MULT = [8, 3, 1.5, .5, .2, .5, 1.5, 3, 8];
@@ -90,6 +91,7 @@ export default function PlinkoGame({ stake, coins, onSpend, onWin, onRecord, onA
 
     // peg glow when the ball touches it (compositor-only opacity/scale)
     hitAt.forEach(({ r, i, t: ht }) => setTimeout(() => {
+      sfx.peg(r);
       flash(pegs.current[`${r}-${i}`], [{ opacity: 1, transform: "scale(1.8)" }, { opacity: 0, transform: "scale(1)" }], { duration: 380, easing: "ease-out" });
     }, ht));
 
@@ -97,6 +99,7 @@ export default function PlinkoGame({ stake, coins, onSpend, onWin, onRecord, onA
     anim.finished.then(() => {
       flash(pockets.current[k], [{ transform: "translateY(0) scale(1)", filter: "brightness(1)" }, { transform: "translateY(4px) scale(1.08)", filter: "brightness(1.8)" }, { transform: "translateY(0) scale(1)", filter: "brightness(1)" }], { duration: 420, easing: "ease-out" });
       el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 250, fill: "forwards" }).finished.then(() => el.remove());
+      sfx.pocket(mult >= 1.5); if (mult >= 3) setTimeout(() => sfx.whistle(), 200);
       if (payout) onWin(payout);
       onRecord({ game: "plinko", stake: st, score: `x${mult}`, mult, payout, at: Date.now() + Math.random() });
       const id = Math.random();

@@ -3,6 +3,7 @@ import { motion, AnimatePresence, useAnimationControls } from "framer-motion";
 import { Play, Trophy as TrophyIcon, Info, Keyboard } from "lucide-react";
 import { Goal, Ball, CornerFlag } from "./FootballArt.jsx";
 import { fmt } from "../data.js";
+import { sfx } from "../sfx.js";
 
 // Meter zones, bottom = 0, top = 100.
 export const CB_ZONES = { goal: [0, 58], bar: [58, 64], over: [64, 100] };
@@ -45,25 +46,25 @@ export default function CrossbarGame({ stake, coins, onSpend, onWin, onRecord, o
     if (phase !== "aiming") return;
     const v = valueAt(performance.now()); stop.current = v; place(v);
     const zone = zoneOf(v), mult = CB_PAYOUT[zone], st = clock.current.stake, payout = Math.round(st * mult);
-    setPhase("flying");
+    setPhase("flying"); sfx.kick(.7);
     const r = scene.current.getBoundingClientRect(), W = r.width, H = r.height;
     const px = x => ((x - BALL.x) / 100) * W, py = y => ((y - BALL.y) / 100) * H;
     const tx = 30 + Math.random() * 40;
     if (zone === "goal") {
       const ty = 62 - (v / CB_ZONES.goal[1]) * 46;            // higher on the meter = higher in the net
       await ball.start({ x: px(tx), y: py(ty), scale: .48, rotate: 600 }, { duration: .55, ease: [.25, .6, .4, 1] });
-      ball.start({ y: py(ty + 4), scale: .45, transition: { duration: .3 } });
+      sfx.net(); ball.start({ y: py(ty + 4), scale: .45, transition: { duration: .3 } });
     } else if (zone === "bar") {
       const ty = BAR.t + BAR.h * .5 + 1.5;
       await ball.start({ x: px(tx), y: py(ty), scale: .5, rotate: 600 }, { duration: .5, ease: [.25, .6, .4, 1] });
-      shake.start({ x: [0, -10, 9, -7, 6, -3, 0], y: [0, 5, -4, 3, -2, 0], transition: { duration: .45 } });
+      sfx.post(); shake.start({ x: [0, -10, 9, -7, 6, -3, 0], y: [0, 5, -4, 3, -2, 0], transition: { duration: .45 } });
       barFx.start({ opacity: [0, 1, 0], scaleY: [1, 1.6, 1], transition: { duration: .6 } });
       ball.start({ x: [px(tx), px(tx + (tx < 50 ? -18 : 18))], y: [py(ty), py(-40)], scale: [.5, .62], rotate: 1400, transition: { duration: .9, ease: [.2, .8, .3, 1] } });
     } else {
       const ty = 2 - ((v - CB_ZONES.over[0]) / (100 - CB_ZONES.over[0])) * 30;
       await ball.start({ x: px(tx), y: py(ty - 25), scale: .4, rotate: 600, opacity: [1, 1, 0] }, { duration: .7, ease: [.25, .6, .4, 1] });
     }
-    if (payout) onWin(payout);
+    if (payout) { onWin(payout); setTimeout(() => sfx.whistle(), zone === "bar" ? 500 : 200); } else sfx.crowd();
     onRecord({ game: "crossbar", stake: st, score: zone === "goal" ? "Goal" : zone === "bar" ? "Bar!" : "Over", mult, payout, at: Date.now() });
     setRes({ zone, v, mult, payout, stake: st }); setPhase("done");
   };
