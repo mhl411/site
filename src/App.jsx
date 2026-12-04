@@ -9,6 +9,7 @@ import CoinShop from "./components/CoinShop.jsx";
 import CoinInfo from "./components/CoinInfo.jsx";
 import { OrderModal, OrdersPanel, useNow } from "./components/Orders.jsx";
 import { newOrderId, isDone } from "./orders.js";
+import { TaxCalculator, Faq, HelpChat } from "./components/Extras.jsx";
 import PackOpening from "./opening/PackOpening.jsx";
 import { openPack, sellValue, cardKey } from "./odds.js";
 import OddsModal from "./components/OddsModal.jsx";
@@ -109,6 +110,7 @@ export default function App() {
             <motion.div key="coins" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
               <CoinShop points={s.points} onTopUp={() => setTopUp(true)} onCreateOrder={d => setOrderDraft({ ...d, id: newOrderId() })} />
               <div className="mt-6"><OrdersPanel orders={orders} onOpen={setViewOrder} onClear={() => setS(v => ({ ...v, orders: (v.orders || []).filter(o => !o.credited) }))} /></div>
+              <div className="mt-6 grid gap-6 lg:grid-cols-2"><TaxCalculator /><Faq /></div>
               <div className="mt-6"><CoinInfo history={s.history || []} players={s.players} /></div>
             </motion.div>
           ) : (
@@ -122,7 +124,7 @@ export default function App() {
       <AnimatePresence>
         {toast && (
           <motion.div initial={{ y: 80, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 80, opacity: 0 }} transition={{ type: "spring", stiffness: 300, damping: 26 }}
-            className="fixed bottom-6 left-1/2 z-50 flex w-max max-w-[calc(100vw-2rem)] -translate-x-1/2 flex-wrap items-center gap-3 rounded-xl border border-white/10 bg-ink-800/95 px-5 py-3 shadow-2xl">
+            className="fixed bottom-24 left-1/2 z-50 flex w-max lg:bottom-6 max-w-[calc(100vw-2rem)] -translate-x-1/2 flex-wrap items-center gap-3 rounded-xl border border-white/10 bg-ink-800/95 px-5 py-3 shadow-2xl">
             {toast.kind === "buy" ? (<>
               {toast.currency === "coins" ? <CoinIcon className="h-6 w-6" /> : <PointsIcon className="h-6 w-6" />}
               <span className="text-sm"><b className="font-semibold">{toast.pack.name}</b> added to your club · −{fmt(toast.price)}</span>
@@ -138,6 +140,7 @@ export default function App() {
 
       <AnimatePresence>{opening && <PackOpening key={opening.uid} pack={opening.pack} players={opening.players} clubKeys={clubKeys} onFinish={finish} />}</AnimatePresence>
 
+      <HelpChat raised={view === "coins"} />
       <OrderModal draft={orderDraft} order={viewOrder ? orders.find(o => o.id === viewOrder) : null} points={s.points} onConfirm={confirmOrder}
         onClose={() => { setOrderDraft(null); setViewOrder(null); }} />
       <OddsModal pack={oddsPack} onClose={() => setOddsPack(null)} />

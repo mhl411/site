@@ -27,7 +27,7 @@ export default function Header({ view, setView, coins, points, clubCount, packCo
     { id: "club", label: "Club", icon: <ClubIcon />, badge: clubCount + packCount },
   ];
   return (
-    <header className="sticky top-0 z-30 border-b border-white/[.07] bg-ink-950/95">
+    <header className="relative top-0 z-30 sm:sticky border-b border-white/[.07] bg-ink-950/95">
       <div className="mx-auto flex max-w-[1320px] flex-wrap items-center gap-x-6 gap-y-3 px-4 py-3 sm:px-8">
         <div className="flex items-center gap-3">
           <div className="relative grid h-10 w-10 place-items-center rounded-xl bg-gradient-to-br from-neon-mint via-cyan-400 to-violet-500 shadow-[0_0_24px_-4px_rgba(34,211,238,.7)]">
@@ -42,7 +42,7 @@ export default function Header({ view, setView, coins, points, clubCount, packCo
         <nav className="order-3 flex w-full gap-1 rounded-xl border border-white/10 bg-white/[.03] p-1 sm:order-none sm:ml-6 sm:w-auto">
           {nav.map(n => (
             <button key={n.id} onClick={() => setView(n.id)}
-              className={`relative flex flex-1 items-center justify-center gap-2 rounded-lg px-5 py-2.5 text-sm font-semibold transition-colors sm:flex-none ${view === n.id ? "text-white" : "text-slate-400 hover:text-slate-200"}`}>
+              className={`relative flex flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-lg px-3 py-2.5 text-sm font-semibold sm:px-5 transition-colors sm:flex-none ${view === n.id ? "text-white" : "text-slate-400 hover:text-slate-200"}`}>
               {view === n.id && (
                 <motion.span layoutId="navPill" className="absolute inset-0 rounded-lg border border-white/15 bg-gradient-to-b from-white/[.14] to-white/[.04] shadow-[0_0_20px_-6px_rgba(25,245,166,.6)]"
                   transition={{ type: "spring", stiffness: 420, damping: 34 }} />

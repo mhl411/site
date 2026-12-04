@@ -63,7 +63,17 @@ export default function CoinShop({ points, onCreateOrder, onTopUp }) {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 pb-20 lg:pb-0">
+      {/* mobile: fixed bottom bar with the total */}
+      <div className="fixed inset-x-0 bottom-0 z-[70] border-t border-white/10 bg-[#0B0E14]/95 px-4 py-3 backdrop-blur-sm lg:hidden">
+        <div className="mx-auto flex max-w-xl items-center gap-3">
+          <div className="min-w-0 flex-1 leading-tight">
+            <div className="flex items-center gap-1.5 font-display text-xl font-black text-[#F59E0B]"><Coins className="h-4 w-4" /><Num v={fmt(total)} /></div>
+            <div className="flex items-center gap-1 text-xs text-slate-400"><PointsIcon className="h-3.5 w-3.5" /><Num v={fmt(price)} /> pts{applied && <span className="ml-1 text-[#10B981]">−{PROMOS[applied]}%</span>}{bonusPct > 0 && <span className="ml-1 text-[#10B981]">+{bonusPct}% bonus</span>}</div>
+          </div>
+          <motion.button onClick={buy} whileTap={{ scale: .96 }} className={`h-12 shrink-0 rounded-xl px-5 font-display text-lg font-bold uppercase tracking-wider ${enough ? "bg-[#10B981] text-black shadow-[0_8px_24px_-8px_#10B981]" : "border border-dashed border-[#F59E0B]/50 text-[#F59E0B]"}`}>{enough ? "Create order" : "Top up"}</motion.button>
+        </div>
+      </div>
       {/* hero strip */}
       <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="relative overflow-hidden rounded-3xl border border-white/[.06] bg-[#0B0E14] p-6 sm:p-10">
         <div className="absolute -right-24 -top-24 h-80 w-80 rounded-full bg-[#F59E0B]/20 blur-3xl" />
