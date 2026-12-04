@@ -5,6 +5,7 @@ import Header from "./components/Header.jsx";
 import Featured from "./components/Featured.jsx";
 import PackCard from "./components/PackCard.jsx";
 import Club from "./components/Club.jsx";
+import CoinShop from "./components/CoinShop.jsx";
 import PackOpening from "./opening/PackOpening.jsx";
 import { openPack, sellValue, cardKey } from "./odds.js";
 import OddsModal from "./components/OddsModal.jsx";
@@ -48,7 +49,7 @@ export default function App() {
   return (
     <div className="relative min-h-screen">
       <Background />
-      <div className="bg-amber-950/70 px-4 py-1.5 text-center text-[12px] text-amber-200/90">Unofficial fan project, not affiliated with EA. All players and clubs are fictional. Coins and points are demo currency.</div>
+      <div className="bg-amber-950/70 px-4 py-1.5 text-center text-[12px] text-amber-200/90">Independent fan-made interface, not affiliated with EA or any game publisher. Players and clubs are fictional. Coins and points are free demo currency with no real value.</div>
       <Header view={view} setView={setView} coins={s.coins} points={s.points} clubCount={s.players.length} packCount={s.owned.length}
         onTopUp={() => setTopUp(true)} />
 
@@ -83,6 +84,11 @@ export default function App() {
                 </motion.div>
               </AnimatePresence>
             </motion.div>
+          ) : view === "coins" ? (
+            <motion.div key="coins" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+              <CoinShop points={s.points} onTopUp={() => setTopUp(true)}
+                onExchange={({ price, total }) => { setS(v => ({ ...v, points: v.points - price, coins: v.coins + total })); setToast({ kind: "exchange", currency: "coins", gain: total }); }} />
+            </motion.div>
           ) : (
             <motion.div key="club" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
               <Club owned={s.owned} players={s.players} onOpen={open} onSell={sell} />
@@ -94,7 +100,7 @@ export default function App() {
       <AnimatePresence>
         {toast && (
           <motion.div initial={{ y: 80, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 80, opacity: 0 }} transition={{ type: "spring", stiffness: 300, damping: 26 }}
-            className="fixed bottom-6 left-1/2 z-50 flex -translate-x-1/2 items-center gap-3 rounded-xl border border-white/10 bg-ink-800/95 px-5 py-3 shadow-2xl">
+            className="fixed bottom-6 left-1/2 z-50 flex w-max max-w-[calc(100vw-2rem)] -translate-x-1/2 flex-wrap items-center gap-3 rounded-xl border border-white/10 bg-ink-800/95 px-5 py-3 shadow-2xl">
             {toast.kind === "buy" ? (<>
               {toast.currency === "coins" ? <CoinIcon className="h-6 w-6" /> : <PointsIcon className="h-6 w-6" />}
               <span className="text-sm"><b className="font-semibold">{toast.pack.name}</b> added to your club · −{fmt(toast.price)}</span>
@@ -102,7 +108,7 @@ export default function App() {
               <button onClick={() => { setView("club"); setToast(null); }} className="text-sm font-semibold text-slate-300 hover:underline">Club</button>
             </>) : (<>
               {toast.currency === "points" ? <PointsIcon className="h-6 w-6" /> : <CoinIcon className="h-6 w-6" />}
-              <span className="text-sm">{toast.kind === "sell" ? <>Sold <b>{toast.n}</b> card{toast.n > 1 ? "s" : ""}</> : "Balance topped up"} · <b className={toast.currency === "points" ? "text-sky-200" : "text-amber-200"}>+{fmt(toast.gain)}</b></span>
+              <span className="text-sm">{toast.kind === "sell" ? <>Sold <b>{toast.n}</b> card{toast.n > 1 ? "s" : ""}</> : toast.kind === "exchange" ? "Coins exchanged" : "Balance topped up"} · <b className={toast.currency === "points" ? "text-sky-200" : "text-amber-200"}>+{fmt(toast.gain)}</b></span>
             </>)}
           </motion.div>
         )}
@@ -113,7 +119,7 @@ export default function App() {
       <OddsModal pack={oddsPack} onClose={() => setOddsPack(null)} />
       <TopUpModal open={topUp} onClose={() => setTopUp(false)} onTopUp={doTopUp} coins={s.coins} points={s.points} />
 
-      <footer className="border-t border-white/[.06] py-8 text-center text-xs text-slate-500">PITCHPULL is a fan-made pack store. Not an official EA store and not affiliated with Electronic Arts.</footer>
+      <footer className="border-t border-white/[.06] py-8 text-center text-xs text-slate-500">PITCHPULL is an independent fan-made simulator. Not an official EA store and not affiliated with Electronic Arts or any game publisher. No real money is accepted or paid out.</footer>
     </div>
   );
 }

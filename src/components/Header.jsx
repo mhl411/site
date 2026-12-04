@@ -1,6 +1,7 @@
 import { motion, AnimatePresence } from "framer-motion";
 import { CoinIcon, PointsIcon, ClubIcon, StoreIcon } from "./Icons.jsx";
 import { fmt } from "../data.js";
+import { Coins } from "lucide-react";
 
 function Currency({ icon, value, label, onAdd, tint }) {
   return (
@@ -22,6 +23,7 @@ function Currency({ icon, value, label, onAdd, tint }) {
 export default function Header({ view, setView, coins, points, clubCount, packCount, onTopUp }) {
   const nav = [
     { id: "store", label: "Store", icon: <StoreIcon /> },
+    { id: "coins", label: "Coin Shop", icon: <Coins className="h-[18px] w-[18px]" /> },
     { id: "club", label: "Club", icon: <ClubIcon />, badge: clubCount + packCount },
   ];
   return (

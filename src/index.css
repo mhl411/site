@@ -40,3 +40,9 @@ button:focus-visible { outline: 2px solid #19f5a6; outline-offset: 3px; }
 }
 .origin-top.tunnel-floor { mask-image: linear-gradient(to bottom, #000 10%, transparent 90%); animation-direction: reverse; }
 @keyframes floor { to { background-position: 0 80px; } }
+
+/* Coin Shop slider */
+.gold-range { -webkit-appearance: none; appearance: none; height: 8px; border-radius: 999px; outline: none; cursor: pointer; }
+.gold-range::-webkit-slider-thumb { -webkit-appearance: none; width: 26px; height: 26px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff7d6, #F59E0B 55%, #b45309); border: 3px solid #0B0E14; box-shadow: 0 0 0 2px #F59E0B, 0 0 18px rgba(245,158,11,.7); transition: transform .15s; }
+.gold-range::-webkit-slider-thumb:hover { transform: scale(1.12); }
+.gold-range::-moz-range-thumb { width: 22px; height: 22px; border-radius: 50%; background: #F59E0B; border: 3px solid #0B0E14; box-shadow: 0 0 0 2px #F59E0B, 0 0 18px rgba(245,158,11,.7); }
