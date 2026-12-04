@@ -12,8 +12,8 @@ const PLATFORMS = [
   { id: "pc", label: "PC", icon: Monitor, rate: 118 },
 ];
 const MODES = [
-  { id: "instant", label: "Instant credit", badge: "Fast", desc: "Coins land in your wallet right away.", icon: Zap, eta: "Instant", extra: 0 },
-  { id: "boost", label: "Boosted delivery", badge: "+3% coins", desc: "Short delivery animation, 3% extra coins.", icon: Sparkles, eta: "~3 sec", extra: 3 },
+  { id: "instant", label: "Instant credit", badge: "Fast", desc: "Fast tracked delivery, coins land in seconds.", icon: Zap, eta: "~2 sec", extra: 0 },
+  { id: "boost", label: "Boosted delivery", badge: "+3% coins", desc: "Longer tracked delivery, 3% extra coins.", icon: Sparkles, eta: "~5 sec", extra: 3 },
 ];
 const PRESETS = [
   { k: 300, art: <CoinStack stacks={[3]} className="h-20" /> },
@@ -45,10 +45,9 @@ const Num = ({ v, className = "" }) => (
   </AnimatePresence>
 );
 
-export default function CoinShop({ points, onExchange, onTopUp }) {
+export default function CoinShop({ points, onCreateOrder, onTopUp }) {
   const [platform, setPlatform] = useState("ps"), [mode, setMode] = useState("instant"), [k, setK] = useState(1000);
   const [text, setText] = useState(fmt(1000 * 1000)), [promo, setPromo] = useState(""), [applied, setApplied] = useState(null), [promoErr, setPromoErr] = useState(false);
-  const [phase, setPhase] = useState("idle"), [done, setDone] = useState(null);
   useEffect(() => setText(fmt(k * 1000)), [k]);
 
   const P = PLATFORMS.find(p => p.id === platform), M = MODES.find(m => m.id === mode);
@@ -60,9 +59,7 @@ export default function CoinShop({ points, onExchange, onTopUp }) {
   const applyPromo = () => { const c = promo.trim().toUpperCase(); if (PROMOS[c]) { setApplied(c); setPromoErr(false); } else { setApplied(null); setPromoErr(!!c); } };
   const buy = () => {
     if (!enough) return onTopUp();
-    if (phase !== "idle") return;
-    const finish = () => { onExchange({ price, total, platform: P.label, mode: M.label }); setDone({ total }); setPhase("done"); setTimeout(() => { setPhase("idle"); setDone(null); }, 2600); };
-    if (mode === "boost") { setPhase("delivering"); setTimeout(finish, 3000); } else finish();
+    onCreateOrder({ platform: P.label, platformId: P.id, mode: M.id, modeLabel: M.label, eta: M.eta, coins: k * 1000, bonus, bonusPct, total, promo: applied, discount: disc, base, price });
   };
 
   return (
@@ -201,27 +198,13 @@ export default function CoinShop({ points, onExchange, onTopUp }) {
                 <div className="flex justify-between text-xs text-slate-500"><span className="flex items-center gap-1"><Clock className="h-3.5 w-3.5" />Delivery {M.eta}</span><span>Balance {fmt(points)} pts</span></div>
               </div>
 
-              <motion.button onClick={buy} whileTap={{ scale: .97 }} disabled={phase !== "idle"}
+              <motion.button onClick={buy} whileTap={{ scale: .97 }}
                 className={`relative mt-5 flex h-14 w-full items-center justify-center gap-2 overflow-hidden rounded-xl font-display text-xl font-bold uppercase tracking-[.14em] transition ${enough ? "bg-[#10B981] text-black shadow-[0_12px_36px_-12px_#10B981] hover:brightness-110" : "border border-dashed border-[#F59E0B]/50 bg-[#F59E0B]/[.06] text-[#F59E0B]"}`}>
-                {enough && phase === "idle" && <span className="absolute inset-y-0 left-0 w-1/3 animate-sheen bg-gradient-to-r from-transparent via-white/50 to-transparent" />}
-                {phase === "delivering" && <motion.span className="absolute inset-y-0 left-0 bg-white/30" initial={{ width: 0 }} animate={{ width: "100%" }} transition={{ duration: 3, ease: "linear" }} />}
-                <span className="relative">{phase === "delivering" ? "Delivering…" : phase === "done" ? "Done" : enough ? "Exchange now" : "Not enough points · Top up"}</span>
+                {enough && <span className="absolute inset-y-0 left-0 w-1/3 animate-sheen bg-gradient-to-r from-transparent via-white/50 to-transparent" />}
+                <span className="relative">{enough ? "Create order" : "Not enough points · Top up"}</span>
               </motion.button>
               <p className="mt-3 flex items-start gap-1.5 text-[11px] leading-relaxed text-slate-500"><Info className="mt-px h-3.5 w-3.5 shrink-0" />Simulator only. Points and coins are free demo currency with no real value and can't be bought or cashed out.</p>
             </div>
-            <AnimatePresence>
-              {phase === "done" && done && (
-                <motion.div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-[#151A23]/95" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-                  <motion.div initial={{ scale: 0, rotate: -90 }} animate={{ scale: 1, rotate: 0 }} transition={{ type: "spring", stiffness: 260, damping: 16 }} className="grid h-20 w-20 place-items-center rounded-full bg-[#10B981] shadow-[0_0_40px_#10B981]"><Check className="h-10 w-10 text-black" strokeWidth={3} /></motion.div>
-                  <div className="font-display text-3xl font-black text-[#F59E0B]">+{fmt(done.total)}</div>
-                  <div className="text-sm text-slate-300">coins added to your wallet</div>
-                  {Array.from({ length: 14 }, (_, i) => (
-                    <motion.span key={i} className="absolute h-3 w-3 rounded-full bg-gradient-to-b from-[#fde68a] to-[#F59E0B]" initial={{ x: 0, y: 0, opacity: 1 }}
-                      animate={{ x: Math.cos(i / 14 * Math.PI * 2) * 140, y: Math.sin(i / 14 * Math.PI * 2) * 140 - 40, opacity: 0 }} transition={{ duration: 1.1, ease: "easeOut" }} />
-                  ))}
-                </motion.div>
-              )}
-            </AnimatePresence>
           </div>
         </motion.aside>
       </div>

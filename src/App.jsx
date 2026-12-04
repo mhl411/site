@@ -7,6 +7,8 @@ import PackCard from "./components/PackCard.jsx";
 import Club from "./components/Club.jsx";
 import CoinShop from "./components/CoinShop.jsx";
 import CoinInfo from "./components/CoinInfo.jsx";
+import { OrderModal, OrdersPanel, useNow } from "./components/Orders.jsx";
+import { newOrderId, isDone } from "./orders.js";
 import PackOpening from "./opening/PackOpening.jsx";
 import { openPack, sellValue, cardKey } from "./odds.js";
 import OddsModal from "./components/OddsModal.jsx";
@@ -20,6 +22,23 @@ export default function App() {
   const [s, setS] = useState(() => load() || { coins: START.coins, points: START.points, owned: [], players: [] });
   const [view, setView] = useState("store"), [tab, setTab] = useState("promo"), [toast, setToast] = useState(null), [opening, setOpening] = useState(null);
   const [oddsPack, setOddsPack] = useState(null), [topUp, setTopUp] = useState(false);
+  const [orderDraft, setOrderDraft] = useState(null), [viewOrder, setViewOrder] = useState(null);
+  const orders = s.orders || [];
+  const now = useNow(orders.some(o => !o.credited), 250);
+  // credit coins once an order reaches "Completed"
+  useEffect(() => {
+    const due = orders.filter(o => !o.credited && isDone(o, now));
+    if (!due.length) return;
+    const ids = new Set(due.map(o => o.id)), gain = due.reduce((a, o) => a + o.total, 0);
+    setS(v => ({ ...v, coins: v.coins + gain, orders: (v.orders || []).map(o => (ids.has(o.id) ? { ...o, credited: true } : o)),
+      history: [...due.map(o => ({ id: o.id + "h", t: Date.now(), type: "exchange", coins: o.total, price: o.price, platform: o.platform, mode: o.modeLabel })), ...(v.history || [])].slice(0, 50) }));
+    setToast({ kind: "exchange", currency: "coins", gain });
+  }, [now]);
+  const confirmOrder = () => {
+    const d = orderDraft; if (!d || s.points < d.price) return;
+    setS(v => ({ ...v, points: v.points - d.price, orders: [{ ...d, created: Date.now(), credited: false }, ...(v.orders || [])].slice(0, 30) }));
+    setOrderDraft(null); setViewOrder(d.id);
+  };
   useEffect(() => { try { localStorage.setItem("pp_store_v3", JSON.stringify(s)); } catch {} }, [s]);
   useEffect(() => { if (!toast) return; const t = setTimeout(() => setToast(null), 5000); return () => clearTimeout(t); }, [toast]);
 
@@ -88,8 +107,8 @@ export default function App() {
             </motion.div>
           ) : view === "coins" ? (
             <motion.div key="coins" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-              <CoinShop points={s.points} onTopUp={() => setTopUp(true)}
-                onExchange={({ price, total, platform, mode }) => { setS(v => ({ ...v, points: v.points - price, coins: v.coins + total, history: [{ id: Date.now() + Math.random(), t: Date.now(), type: "exchange", coins: total, price, platform, mode }, ...(v.history || [])].slice(0, 50) })); setToast({ kind: "exchange", currency: "coins", gain: total }); }} />
+              <CoinShop points={s.points} onTopUp={() => setTopUp(true)} onCreateOrder={d => setOrderDraft({ ...d, id: newOrderId() })} />
+              <div className="mt-6"><OrdersPanel orders={orders} onOpen={setViewOrder} onClear={() => setS(v => ({ ...v, orders: (v.orders || []).filter(o => !o.credited) }))} /></div>
               <div className="mt-6"><CoinInfo history={s.history || []} players={s.players} /></div>
             </motion.div>
           ) : (
@@ -111,7 +130,7 @@ export default function App() {
               <button onClick={() => { setView("club"); setToast(null); }} className="text-sm font-semibold text-slate-300 hover:underline">Club</button>
             </>) : (<>
               {toast.currency === "points" ? <PointsIcon className="h-6 w-6" /> : <CoinIcon className="h-6 w-6" />}
-              <span className="text-sm">{toast.kind === "sell" ? <>Sold <b>{toast.n}</b> card{toast.n > 1 ? "s" : ""}</> : toast.kind === "exchange" ? "Coins exchanged" : "Balance topped up"} · <b className={toast.currency === "points" ? "text-sky-200" : "text-amber-200"}>+{fmt(toast.gain)}</b></span>
+              <span className="text-sm">{toast.kind === "sell" ? <>Sold <b>{toast.n}</b> card{toast.n > 1 ? "s" : ""}</> : toast.kind === "exchange" ? "Order completed" : "Balance topped up"} · <b className={toast.currency === "points" ? "text-sky-200" : "text-amber-200"}>+{fmt(toast.gain)}</b></span>
             </>)}
           </motion.div>
         )}
@@ -119,6 +138,8 @@ export default function App() {
 
       <AnimatePresence>{opening && <PackOpening key={opening.uid} pack={opening.pack} players={opening.players} clubKeys={clubKeys} onFinish={finish} />}</AnimatePresence>
 
+      <OrderModal draft={orderDraft} order={viewOrder ? orders.find(o => o.id === viewOrder) : null} points={s.points} onConfirm={confirmOrder}
+        onClose={() => { setOrderDraft(null); setViewOrder(null); }} />
       <OddsModal pack={oddsPack} onClose={() => setOddsPack(null)} />
       <TopUpModal open={topUp} onClose={() => setTopUp(false)} onTopUp={doTopUp} coins={s.coins} points={s.points} />
 

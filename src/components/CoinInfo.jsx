@@ -6,7 +6,7 @@ import { fmt } from "../data.js";
 // Info blocks under the Coin Shop calculator. Everything shown comes from the player's own saved activity.
 const card = "rounded-2xl border border-white/[.06] bg-[#151A23]";
 const FEATURES = [
-  { icon: Zap, title: "Instant credit", text: "Coins appear in your wallet the moment you confirm." },
+  { icon: Zap, title: "Tracked delivery", text: "Every order gets an ID and live status from creation to credit." },
   { icon: Gift, title: "Free demo currency", text: "Points top up for free whenever you run low." },
   { icon: ShieldCheck, title: "No real money", text: "Nothing to pay, no accounts or passwords asked." },
   { icon: HardDrive, title: "Saved on your device", text: "Wallet, club and history stay in this browser." },
@@ -14,13 +14,13 @@ const FEATURES = [
 const STEPS = {
   instant: [
     { icon: SlidersHorizontal, title: "Set your order", text: "Pick a platform and drag the slider or tap a preset." },
-    { icon: MousePointerClick, title: "Confirm", text: "Check the summary, add a promo code and press Exchange now." },
-    { icon: Wallet, title: "Coins land instantly", text: "Points are deducted and coins are credited right away." },
+    { icon: MousePointerClick, title: "Create and confirm", text: "Press Create order, check the summary with its order ID and confirm." },
+    { icon: Wallet, title: "Coins in about 2 seconds", text: "The order moves through processing and delivery, then coins are credited." },
   ],
   boost: [
     { icon: SlidersHorizontal, title: "Set your order", text: "Choose the amount. Boosted mode adds 3% to your volume bonus." },
-    { icon: Timer, title: "Watch the delivery", text: "A three second delivery bar runs on the summary card." },
-    { icon: Sparkles, title: "Collect the extra", text: "Coins plus the extra 3% are credited when the bar fills." },
+    { icon: Timer, title: "Track it live", text: "Follow each stage in the tracking window or in My orders, about 5 seconds." },
+    { icon: Sparkles, title: "Collect the extra", text: "Coins plus the extra 3% are credited when the order completes." },
   ],
 };
 const ago = t => { const s = Math.max(1, Math.round((Date.now() - t) / 1000)); return s < 60 ? `${s}s ago` : s < 3600 ? `${Math.round(s / 60)} min ago` : s < 86400 ? `${Math.round(s / 3600)} h ago` : `${Math.round(s / 86400)} d ago`; };
