@@ -35,7 +35,7 @@ export const ARCADE_ECONOMY_CONFIG = {
   // 1 / (1 - r): the chance to still be running at xM is then 0.90 / M, so locking in at any
   // target returns 90% of stakes over many rounds. (0.90 / (1 - r) on top of the 10% instant
   // whistle would return only 81%, so the numerator is 1.)
-  evolution: { instant: 0.10, instantMax: 1.05, cap: 50, doubleEveryS: 4, minAuto: 1.1 },
+  evolution: { instant: 0.10, instantMax: 1.05, cap: 50, minAuto: 1.1, curve: { c: 0.195, T: 3 } }, // x1.05 at 1 s, x2 at ~5.5 s, x4.5 at 10 s
 
   // Session cooldown: once a session is well ahead, jackpot chances ease down by up to 5% (relative),
   // ramping in between `from` and `full` net profit. It is shown to the player while active.
@@ -85,5 +85,5 @@ export function drawWhistle() {
 }
 // Chance that a round is still running at multiplier m (what a lock-in target at m wins).
 export const evoReach = m => (m <= 1 ? 1 : m > C.evolution.cap ? 0 : (1 - C.evolution.instant) / Math.max(1, m) + (m < C.evolution.instantMax ? C.evolution.instant * (C.evolution.instantMax - m) / (C.evolution.instantMax - 1) : 0));
-// Multiplier after t seconds of a round.
-export const evoAt = t => Math.exp((Math.LN2 / C.evolution.doubleEveryS) * t);
+// Multiplier after t seconds of a round: a slow start (t^2) that turns into steady exponential growth.
+export const evoAt = t => { const { c, T } = C.evolution.curve; return Math.exp(c * (t * t) / (t + T)); };
