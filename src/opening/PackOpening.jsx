@@ -8,7 +8,7 @@ import PlayerAvatar, { looksFor } from "../components/PlayerAvatar.jsx";
 import Sparks from "./Sparks.jsx";
 import { Button, Badge, useFocusTrap, useScrollLock, useMedia } from "../ui/index.js";
 import { ease, usePrefersReducedMotion } from "../motion.js";
-import { RARITY, nationOf, clubOf } from "../players.js";
+import { RARITY, clubOf, nationLabel, clubLabel } from "../players.js";
 import { cardKey, isWalkout, sellValue } from "../odds.js";
 import BuyButtons from "../components/BuyButtons.jsx";
 import { CoinIcon } from "../components/Icons.jsx";
@@ -171,8 +171,11 @@ export default function PackOpening({ pack, players, clubKeys, onFinish, preview
                 transition={{ duration: (T.reveal - T.burst) / 1000, ease: [0.25, 0.1, 0.25, 1], opacity: { duration: 1.2 } }}
                 style={{ maskImage: "linear-gradient(180deg, #000 55%, transparent 92%)", WebkitMaskImage: "linear-gradient(180deg, #000 55%, transparent 92%)" }}>
                 <div className="walkout-step">
-                  <PlayerAvatar {...looksFor(best, clubOf(best.club))} pose="crossed" className="w-full"
-                    style={{ filter: `brightness(0) drop-shadow(0 0 1px rgba(255,255,255,.85)) drop-shadow(0 0 16px ${c1}88)` }} />
+                  {best.cutout
+                    ? <img src={best.cutout} alt="" draggable={false} className="w-full"
+                        style={{ filter: `brightness(0) drop-shadow(0 0 1px rgba(255,255,255,.85)) drop-shadow(0 0 16px ${c1}88)` }} />
+                    : <PlayerAvatar {...looksFor(best, clubOf(best.club))} pose="crossed" className="w-full"
+                        style={{ filter: `brightness(0) drop-shadow(0 0 1px rgba(255,255,255,.85)) drop-shadow(0 0 16px ${c1}88)` }} />}
                 </div>
               </motion.div>
             </div>
@@ -180,7 +183,7 @@ export default function PackOpening({ pack, players, clubKeys, onFinish, preview
               {at("flag") && (
                 <motion.div layout transition={SPRING} className="relative">
                   <motion.div initial={{ scale: 1.25, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}>
-                    <Flag id={best.nation} className="w-[22vmin] max-w-[180px]" style={{ filter: "drop-shadow(0 12px 30px rgba(0,0,0,.7))" }} />
+                    <Flag id={best.nation} label={best.nationName} className="w-[22vmin] max-w-[180px]" style={{ filter: "drop-shadow(0 12px 30px rgba(0,0,0,.7))" }} />
                   </motion.div>
                 </motion.div>
               )}
@@ -195,15 +198,15 @@ export default function PackOpening({ pack, players, clubKeys, onFinish, preview
               {at("crest") && (
                 <motion.div layout transition={SPRING} className="relative">
                   <motion.div initial={{ scale: 1.25, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}>
-                    <Crest id={best.club} className="w-[18vmin] max-w-[150px]" style={{ filter: "drop-shadow(0 12px 30px rgba(0,0,0,.7))" }} />
+                    <Crest id={best.club} src={best.badge} className="w-[18vmin] max-w-[150px]" style={{ filter: "drop-shadow(0 12px 30px rgba(0,0,0,.7))" }} />
                   </motion.div>
                 </motion.div>
               )}
             </div>
             <div className="relative flex min-h-8 -translate-y-[12vh] flex-wrap items-center justify-center gap-x-4 gap-y-1 text-center text-[12px] font-medium uppercase tracking-[.5em] text-white/75 sm:text-[13px]">
-              {at("flag") && <motion.span layout initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>{nationOf(best.nation)?.name}</motion.span>}
+              {at("flag") && <motion.span layout initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>{nationLabel(best)}</motion.span>}
               {at("crest") && <motion.span layout initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} style={{ color: c1 }}>·</motion.span>}
-              {at("crest") && <motion.span layout initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>{clubOf(best.club)?.name}</motion.span>}
+              {at("crest") && <motion.span layout initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>{clubLabel(best)}</motion.span>}
             </div>
           </motion.div>
         )}

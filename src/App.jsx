@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import RouteLoader from "./components/RouteLoader.jsx";
+import { loadPlayers, cachedPlayers } from "./playerApiService.js";
 import { motion, AnimatePresence } from "framer-motion";
 import Background from "./components/Background.jsx";
 import Header, { Disclaimer } from "./components/Header.jsx";
@@ -18,7 +19,7 @@ import { OrderModal, OrdersPanel, useNow } from "./components/Orders.jsx";
 import { newOrderId, isDone } from "./orders.js";
 import { Faq, HelpChat } from "./components/Extras.jsx";
 import PackOpening from "./opening/PackOpening.jsx";
-import { openPack, sellValue, cardKey } from "./odds.js";
+import { openPack, sellValue, cardKey, setPool } from "./odds.js";
 import OddsModal from "./components/OddsModal.jsx";
 import TopUpModal from "./components/TopUpModal.jsx";
 import { PACKS, START, fmt, MILESTONE_GOAL, packById } from "./data.js";
@@ -42,6 +43,9 @@ export default function App() {
   const [s, setS] = useState(() => load() || { coins: START.coins, points: START.points, owned: [], players: [] });
   // tab switches run as transitions: the old screen stays interactive and, if the new one takes
   // a moment to render, the Z1-FUT loader shows (see RouteLoader)
+  // player data: cached real players right away, then a background fetch; local DB on any failure
+  const [playerSource, setPlayerSource] = useState(() => { const c = cachedPlayers(); if (c) setPool(c.players); return c?.source || "local"; });
+  useEffect(() => { let on = true; loadPlayers().then(r => { if (!on) return; setPool(r.players); setPlayerSource(r.source); }); return () => { on = false; }; }, []);
   const [switching, startSwitch] = useTransition();
   const [view, setViewNow] = useState("store"), [tab, setTabNow] = useState("promo");
   const [flash, setFlash] = useState(0);
@@ -357,6 +361,9 @@ export default function App() {
           <div className="max-w-prose">
             <div className="font-display text-[20px] font-bold tracking-[.1em] text-fg-1">Z1-<span className="text-brand">FUT</span></div>
             <p className="mt-2 text-small text-fg-3">Z1-FUT is an independent fan-made simulator. Not an official EA store and not affiliated with Electronic Arts or any game publisher. No real money is accepted or paid out.</p>
+            <p className="mt-2 text-[12px] text-fg-3">{playerSource === "thesportsdb"
+              ? <>Real player names, photos and club badges from <a href="https://www.thesportsdb.com" target="_blank" rel="noreferrer" className="link-underline hover:text-fg-2">TheSportsDB</a>. Ratings are Z1-FUT's own; promo and Legend cards are fictional.</>
+              : "Players and clubs are fictional (offline database)."}</p>
             <a href="#ui" className="link-underline mt-3 inline-block text-small text-fg-3 hover:text-fg-2">Design system (UI kit)</a>
           </div>
           <div className="flex flex-col items-center gap-2 lg:items-end">

@@ -1,0 +1,96 @@
+// Player data service.
+//
+// loadPlayers() resolves to { source, players } and never throws:
+//   - PLAYER_SOURCE "thesportsdb": fetches every REAL_ROSTER entry from TheSportsDB (player search,
+//     then the club for its badge), turns them into Z1-FUT cards and caches the result in
+//     localStorage for PLAYER_CACHE_DAYS, so packs don't spend the rate limit.
+//   - Anything fails (offline, blocked by an embedded preview, 429, bad JSON): the local fictional
+//     database is used, with no error on screen.
+// Requests are sequential and spaced to stay under the free key's 30 requests a minute.
+import LOCAL from "./db/players.json";
+import { PLAYER_SOURCE, THESPORTSDB_KEY, PLAYER_CACHE_DAYS, REAL_ROSTER } from "./config.js";
+import { stats } from "./players.js";
+
+const CACHE_KEY = "pp_player_api_v1";
+const BASE = `https://www.thesportsdb.com/api/v1/json/${THESPORTSDB_KEY}`;
+const GAP_MS = 2100;                       // ~28 requests a minute
+const TIMEOUT_MS = 6000;
+
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const local = () => ({ source: "local", players: LOCAL });
+
+async function getJson(url) {
+  const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), TIMEOUT_MS);
+  try {
+    const res = await fetch(url, { signal: ctl.signal });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return await res.json();
+  } finally { clearTimeout(t); }
+}
+
+function readCache() {
+  try {
+    const c = JSON.parse(localStorage.getItem(CACHE_KEY));
+    if (!c || c.source !== PLAYER_SOURCE || !Array.isArray(c.players) || !c.players.length) return null;
+    if (Date.now() - c.at > PLAYER_CACHE_DAYS * 864e5) return null;
+    return c;
+  } catch { return null; }
+}
+const writeCache = players => { try { localStorage.setItem(CACHE_KEY, JSON.stringify({ at: Date.now(), source: PLAYER_SOURCE, players })); } catch {} };
+
+// TheSportsDB player + team -> Z1-FUT card shape (the same fields as src/db/players.json).
+function toCard(entry, pl, team) {
+  const parts = (pl.strPlayer || entry.q.replace(/_/g, " ")).split(" ");
+  const name = parts.length > 1 ? parts.slice(1).join(" ") : parts[0], first = parts.length > 1 ? parts[0] : "";
+  const nationName = pl.strNationality || "";
+  return {
+    pid: `tsdb-${pl.idPlayer}`,
+    first, name,
+    rating: entry.rating, pos: entry.pos,
+    tier: "gold", rare: entry.rating >= 80,
+    nation: `n:${nationName.toLowerCase()}`, nationName,
+    club: `t:${pl.idTeam || pl.strTeam || "free"}`, clubName: team?.strTeam || pl.strTeam || "",
+    badge: team?.strBadge || null,
+    cutout: pl.strCutout || pl.strRender || null,
+    stats: stats(entry.pos, entry.rating),
+    real: true,
+  };
+}
+
+async function fromTheSportsDB() {
+  const out = [], teams = new Map();
+  for (const entry of REAL_ROSTER) {
+    const data = await getJson(`${BASE}/searchplayers.php?p=${encodeURIComponent(entry.q)}`);
+    await sleep(GAP_MS);
+    const pl = (data?.player || []).find(x => /soccer/i.test(x.strSport || "")) || data?.player?.[0];
+    if (!pl) continue;
+    let team = null;
+    if (pl.idTeam && !teams.has(pl.idTeam)) {
+      try { const t = await getJson(`${BASE}/lookupteam.php?id=${pl.idTeam}`); teams.set(pl.idTeam, t?.teams?.[0] || null); } catch { teams.set(pl.idTeam, null); }
+      await sleep(GAP_MS);
+    }
+    team = teams.get(pl.idTeam) || null;
+    out.push(toCard(entry, pl, team));
+  }
+  return out;
+}
+
+export function cachedPlayers() {
+  const c = PLAYER_SOURCE === "local" ? null : readCache();
+  return c ? { source: c.source, players: c.players } : null;
+}
+
+export async function loadPlayers() {
+  if (PLAYER_SOURCE === "local") return local();
+  const c = cachedPlayers();
+  if (c) return c;
+  try {
+    if (PLAYER_SOURCE === "thesportsdb") {
+      const players = await fromTheSportsDB();
+      if (!players.length) return local();
+      writeCache(players);
+      return { source: "thesportsdb", players };
+    }
+  } catch { /* network blocked, rate limited or bad data: fall back quietly */ }
+  return local();
+}

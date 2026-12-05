@@ -2,9 +2,19 @@ import { useId } from "react";
 import { nationOf, clubOf } from "../players.js";
 
 // Flag drawn from a small spec (see NATIONS). 3:2 ratio.
-export function Flag({ id, className = "", style }) {
-  const f = nationOf(id)?.f || { h: ["#666", "#999"] };
+export function Flag({ id, label, className = "", style }) {
   const cid = useId();
+  // real-player nation (from the API): a neutral plate with a three-letter code
+  if (!nationOf(id) && (label || id?.startsWith?.("n:"))) {
+    const code = (label || id.slice(2)).replace(/[^a-z]/gi, "").slice(0, 3).toUpperCase();
+    return (
+      <svg viewBox="0 0 60 40" className={className} style={style}>
+        <rect x=".5" y=".5" width="59" height="39" rx="3" fill="#0f172a" stroke="rgba(255,255,255,.45)" />
+        <text x="30" y="27" textAnchor="middle" fontFamily="Barlow Condensed, Impact, sans-serif" fontWeight="800" fontSize="20" fill="#f8fafc" letterSpacing="1.5">{code}</text>
+      </svg>
+    );
+  }
+  const f = nationOf(id)?.f || { h: ["#666", "#999"] };
   let body;
   if (f.v) body = f.v.map((c, i) => <rect key={i} x={(i * 60) / f.v.length} y="0" width={60 / f.v.length + .5} height="40" fill={c} />);
   else if (f.h) {
@@ -30,7 +40,9 @@ export function Flag({ id, className = "", style }) {
 }
 
 // Invented club crest: shield, round or diamond, club colours and a monogram.
-export function Crest({ id, className = "", style }) {
+export function Crest({ id, src, className = "", style }) {
+  // real club badge from the API
+  if (src) return <img src={src} alt="" loading="lazy" decoding="async" className={`${className} object-contain`} style={style} />;
   const c = clubOf(id) || { c1: "#333", c2: "#fff", mono: "?", shape: "round" };
   const gid = useId();
   const outer = { shield: "M50 4 L92 16 L88 62 Q82 90 50 108 Q18 90 12 62 L8 16 Z", round: null, diamond: "M50 2 L96 54 L50 108 L4 54 Z" }[c.shape];

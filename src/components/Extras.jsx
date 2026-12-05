@@ -8,7 +8,7 @@ import { useScrollState, useMedia } from "../ui/hooks.js";
 
 // FAQ accordion. Answers are reused by the help chat.
 export const FAQ = [
-  { q: "What is Z1-FUT?", a: "A free, fan-made pack opening simulator. Players and clubs are fictional, and it is not affiliated with EA or any game publisher.", k: ["what", "z1-fut", "z1", "about"] },
+  { q: "What is Z1-FUT?", a: "A free, fan-made pack opening simulator with its own ratings. It is not affiliated with EA or any game publisher.", k: ["what", "z1-fut", "z1", "about"] },
   { q: "Is any real money involved?", a: "No. Coins and points are demo currency. You can't buy them, sell them or cash them out, and you can top up points for free at any time.", k: ["money", "pay", "real", "price", "cost", "card"] },
   { q: "How long does a Coin Shop order take?", a: "Instant credit completes in about 2 seconds and Boosted delivery in about 5. You can follow every stage in My orders.", k: ["long", "time", "order", "delivery", "wait", "status"] },
   { q: "How do promo codes and bonuses work?", a: "START takes 5% off the points price. Volume bonuses add 2% from 500K, 5% from 1M, 7% from 2M and 10% from 5M, plus 3% in Boosted mode.", k: ["promo", "code", "bonus", "discount", "start"] },

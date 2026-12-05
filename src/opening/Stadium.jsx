@@ -18,7 +18,7 @@ function Stadium({ accent = "#ffffff", dim = false, letterbox = true }) {
 
   return (
     <motion.div aria-hidden="true" className="absolute inset-0 overflow-hidden bg-[#020306]"
-      initial={{ opacity: 0 }} animate={{ opacity: dim ? 0.4 : 1 }} transition={{ duration: 0.8 }}>
+      initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.8 }}>
       {/* sky: deep navy to black, a faint accent glow low over the pitch */}
       <div className="absolute inset-0" style={{ background: `radial-gradient(90% 55% at 50% 62%, ${accent}22, transparent 70%), linear-gradient(180deg, #05070d 0%, #0a0f1a 38%, #04060b 62%, #020306 100%)` }} />
 
@@ -57,6 +57,9 @@ function Stadium({ accent = "#ffffff", dim = false, letterbox = true }) {
         <div className="stadium-haze absolute inset-x-[-20%] top-[30%] h-[50%] opacity-60" style={{ background: "radial-gradient(40% 50% at 30% 50%, rgba(200,215,240,.10), transparent 70%), radial-gradient(35% 45% at 75% 60%, rgba(200,215,240,.08), transparent 70%)" }} />
         <div className="stadium-haze stadium-haze--slow absolute inset-x-[-20%] top-[45%] h-[45%] opacity-50" style={{ background: "radial-gradient(45% 50% at 60% 50%, rgba(220,230,255,.08), transparent 70%)" }} />
       </>}
+
+      {/* summary screen: the stadium steps back behind a dark veil */}
+      <motion.div className="absolute inset-0 bg-[#020306]" initial={false} animate={{ opacity: dim ? 0.6 : 0 }} transition={{ duration: 0.6 }} />
 
       {/* grain, vignette, letterbox */}
       <div className="noise stadium-grain pointer-events-none absolute inset-[-10%] opacity-[.10] mix-blend-overlay" />

@@ -1,6 +1,12 @@
 // Pack contents as weighted slots. Each slot draws one category by weight (in %),
 // then one player from that category. Odds shown in the store are computed from these tables.
 import DB from "./db/players.json";
+
+// The card pool packs draw from. Starts as the local database; App swaps in real players from
+// playerApiService when they load. A slot with no match in the pool uses the local database.
+let POOL = DB;
+export const setPool = players => { POOL = players?.length ? players : DB; };
+export const poolSource = () => (POOL === DB ? "local" : "api");
 import { makePlayer } from "./players.js";
 
 export const CATEGORIES = {
@@ -62,7 +68,7 @@ export function openPack(id) {
   const out = SLOTS[id].map(slot => {
     const c = CATEGORIES[weighted(slot)];
     if (c.make) return c.make();
-    const pool = DB.filter(c.pool), fresh = pool.filter(p => !picked.has(p.pid));
+    const pick = POOL.filter(c.pool), pool = pick.length ? pick : DB.filter(c.pool), fresh = pool.filter(p => !picked.has(p.pid));
     const p = (fresh.length ? fresh : pool)[Math.floor(Math.random() * (fresh.length ? fresh : pool).length)];
     picked.add(p.pid);
     return { ...p, uid: `${Date.now().toString(36)}${(u++).toString(36)}${Math.floor(Math.random() * 1e6).toString(36)}` };

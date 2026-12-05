@@ -24,7 +24,7 @@ export function Disclaimer() {
       <p className="mx-auto flex max-w-content items-center justify-center gap-2 px-4 py-1.5 text-center text-[12px] leading-snug text-fg-3 sm:px-8">
         <ShieldCheck className="hidden h-3.5 w-3.5 shrink-0 text-fg-3 sm:block" aria-hidden="true" />
         <span className="lg:hidden">Fan-made simulator · not affiliated with EA · demo currency only</span>
-        <span className="hidden lg:inline">Independent fan-made interface, not affiliated with EA or any game publisher. Players and clubs are fictional. Coins and points are free demo currency with no real value.</span>
+        <span className="hidden lg:inline">Independent fan-made interface, not affiliated with EA or any game publisher. Ratings are Z1-FUT's own. Coins and points are free demo currency with no real value.</span>
       </p>
     </div>
   );

@@ -69,6 +69,9 @@ export function makePlayer(tier, min, max, extra = {}) {
 
 export const nationOf = id => NATIONS.find(x => x.id === id);
 export const clubOf = id => CLUBS.find(x => x.id === id);
+// Display names that also work for real players from the API (nationName / clubName on the card).
+export const nationLabel = p => p?.nationName || nationOf(p?.nation)?.name || "";
+export const clubLabel = p => p?.clubName || clubOf(p?.club)?.name || "";
 
 // Invented leagues: four clubs each. Used by squad chemistry (same league = a link).
 export const LEAGUES = [

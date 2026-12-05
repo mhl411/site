@@ -2,7 +2,7 @@ import { motion, useMotionTemplate, useMotionValue } from "framer-motion";
 import useTilt from "./useTilt.js";
 import { Flag, Crest } from "./Emblems.jsx";
 import PlayerAvatar, { looksFor } from "./PlayerAvatar.jsx";
-import { RARITY, clubOf } from "../players.js";
+import { RARITY, clubOf, clubLabel } from "../players.js";
 
 const W = 300, H = 440;
 // Chamfered card with a notch at the top. Z1-FUT's own shape.
@@ -38,16 +38,25 @@ export default function PlayerCard({ p, w = 300, interactive = false, glow = tru
         {t.neon && <div className="absolute inset-0" style={{ clipPath: SHAPE, boxShadow: `inset 0 0 0 2px ${t.light}`, filter: `drop-shadow(0 0 6px ${t.light})` }} />}
 
         {/* player */}
-        <div className="absolute right-[-14px] top-[10px] w-[242px]" style={z(28)}>
-          <PlayerAvatar {...looksFor(p, clubOf(p.club))} rim={t.neon ? t.light : null} className="w-full drop-shadow-[0_10px_12px_rgba(0,0,0,.4)]" />
-        </div>
+        {p.cutout ? (
+          // real player: transparent cut-out portrait, fading out at the bottom into the card
+          <div className="absolute right-[2px] top-[18px] h-[250px] w-[214px]" style={z(28)}>
+            <img src={p.cutout} alt="" loading="lazy" decoding="async" draggable={false}
+              className="h-full w-full object-contain object-bottom drop-shadow-[0_10px_12px_rgba(0,0,0,.4)]"
+              style={{ maskImage: "linear-gradient(to bottom, black 75%, transparent 100%)", WebkitMaskImage: "linear-gradient(to bottom, black 75%, transparent 100%)" }} />
+          </div>
+        ) : (
+          <div className="absolute right-[-14px] top-[10px] w-[242px]" style={z(28)}>
+            <PlayerAvatar {...looksFor(p, clubOf(p.club))} rim={t.neon ? t.light : null} className="w-full drop-shadow-[0_10px_12px_rgba(0,0,0,.4)]" />
+          </div>
+        )}
         {/* rating column */}
         <div className="absolute left-[24px] top-[30px] flex w-[66px] flex-col items-center" style={{ ...z(44), color: ink }}>
           <div className="font-display text-[68px] font-black leading-[.8]" style={{ textShadow: dark ? `0 0 16px ${t.light}` : "0 1px 0 rgba(255,255,255,.5)" }}>{p.rating}</div>
           <div className="mt-1 font-display text-[24px] font-bold uppercase leading-none tracking-wide">{p.pos}</div>
           <div className="my-2.5 h-[2px] w-11 rounded" style={{ background: sub }} />
-          <Flag id={p.nation} className="w-[42px] drop-shadow" />
-          <Crest id={p.club} className="mt-2.5 w-[38px] drop-shadow" />
+          <Flag id={p.nation} label={p.nationName} className="w-[42px] drop-shadow" />
+          <Crest id={p.club} src={p.badge} className="mt-2.5 h-[40px] w-[38px] drop-shadow" />
         </div>
         {p.rare && !t.neon && <div className="absolute right-[22px] top-[22px] rounded-sm px-1.5 py-0.5 font-display text-[11px] font-bold uppercase tracking-[.2em]" style={{ ...z(40), background: ink, color: m0 }}>Rare</div>}
         {/* name and stats */}
@@ -65,7 +74,7 @@ export default function PlayerCard({ p, w = 300, interactive = false, glow = tru
           </div>
         </div>
         <div className="absolute inset-x-0 bottom-[12px] flex items-center justify-center gap-2 text-[9px] font-bold uppercase tracking-[.3em]" style={{ ...z(20), color: sub }}>
-          <span>{RARITY[p.tier].label}</span><span className="opacity-50">·</span><span>{clubOf(p.club)?.name}</span>
+          <span>{RARITY[p.tier].label}</span><span className="opacity-50">·</span><span className="max-w-[60%] truncate">{clubLabel(p)}</span>
         </div>
       </motion.div>
     </div>
