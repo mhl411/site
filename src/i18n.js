@@ -6,6 +6,7 @@
 import { useEffect, useState } from "react";
 import { TR, PACK_NAMES } from "./translations.js";
 import { PACKS } from "./data.js";
+import { setPageLang } from "./domI18n.js";
 
 export const LANGS = [
   { id: "en", label: "English", short: "EN", flag: "🇬🇧" },
@@ -47,9 +48,14 @@ export function setLang(id) {
   applyDocument();
   localizePacks();
   subs.forEach(f => f(id));
+  setPageLang(id);
 }
 
-export function initLang() { applyDocument(); localizePacks(); }
+export function initLang() {
+  applyDocument(); localizePacks();
+  // The page translator needs <body>; it runs after the first render has been scheduled.
+  if (lang !== "en") setTimeout(() => setPageLang(lang), 0);
+}
 
 // t("key", { n: 5 }) → string in the current language, falling back to English, then the key.
 export function t(key, vars) {

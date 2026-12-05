@@ -332,7 +332,7 @@ export default function CoinShop({ points, onCreateOrder, onTopUp, orderCount = 
                   <span className="flex items-center gap-2 font-display text-[2.25rem] font-black leading-none text-fg-1"><PointsIcon className="h-7 w-7" /><Num v={fmt(price)} /></span>
                 </div>
                 <div className="flex justify-between gap-3 text-[12px] text-fg-3">
-                  <span className="flex items-center gap-1"><Clock className="h-3.5 w-3.5" />{t("cs.deliveryEta", { eta: M.eta })}</span>
+                  <span className="flex items-center gap-1"><Clock className="h-3.5 w-3.5" />{t("cs.delivery")} <span>{M.eta}</span></span>
                   <span className="num">{t("cs.balance", { n: fmt(points) })}</span>
                 </div>
               </div>

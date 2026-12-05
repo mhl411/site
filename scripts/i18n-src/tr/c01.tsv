@@ -1,0 +1,160 @@
+0	Серия пенальти	Elfmeterschießen	Tanda de penaltis	Séance de tirs au but	ركلات الترجيح
+1	Удар в перекладину	Lattenschuss-Challenge	Reto del larguero	Défi de la barre	تحدي العارضة
+2	Футбольный Плинко	Plinko auf dem Platz	Plinko de fútbol	Plinko du terrain	بلينكو الملعب
+3	Эволюция на поле	Evolution Rush	Evolución exprés	Évolution express	اندفاع التطور
+4	Ваш заказ на {0} монет зачислен ({1}).	Deine Bestellung über {0} Münzen wurde gutgeschrieben ({1}).	Tu pedido de {0} monedas se ha abonado ({1}).	Votre commande de {0} pièces a été créditée ({1}).	تمت إضافة طلبك بقيمة {0} عملة ({1}).
+5	Вы выбрали {0} {1} {2} из {3}.	Du hast {0} {1} {2} aus {3} gewählt.	Elegiste {0} {1} {2} de {3}.	Vous avez choisi {0} {1} {2} dans {3}.	اخترت {0} {1} {2} من {3}.
+6	Вам выпал {0} {1} {2} из {3}.	Du hast {0} {1} {2} aus {3} gezogen.	Te ha tocado {0} {1} {2} de {3}.	Vous avez obtenu {0} {1} {2} dans {3}.	حصلت على {0} {1} {2} من {3}.
+7	{0} выполнено	{0} abgeschlossen	{0} completado	{0} terminé	تم إكمال {0}
+8	VIP Кубка	Cup-VIP	VIP de la Copa	VIP de la Coupe	VIP الكأس
+9	Приветственный бонус	Willkommensbonus	Bono de bienvenida	Bonus de bienvenue	مكافأة الترحيب
+10	Войдите, чтобы получить ежедневный бонус.	Melde dich an, um deinen Tagesbonus zu holen.	Inicia sesión para reclamar tu bono diario.	Connectez-vous pour récupérer votre bonus quotidien.	سجّل الدخول للحصول على مكافأتك اليومية.
+11	Ежедневный бонус	Tagesbonus	Bono diario	Bonus quotidien	المكافأة اليومية
+12	Начислено командой Z1-FUT	Vom Z1-FUT-Team hinzugefügt	Añadido por el equipo de Z1-FUT	Ajouté par l'équipe Z1-FUT	أضافه فريق Z1-FUT
+13	Баланс скорректирован командой Z1-FUT	Guthaben vom Z1-FUT-Team korrigiert	Saldo corregido por el equipo de Z1-FUT	Solde corrigé par l'équipe Z1-FUT	صحّح فريق Z1-FUT الرصيد
+14	Вы уже использовали этот код.	Du hast diesen Code bereits benutzt.	Ya has usado este código.	Vous avez déjà utilisé ce code.	لقد استخدمت هذا الرمز من قبل.
+15	{0}: +{1} монет зачислено на баланс.	{0}: +{1} Münzen deinem Guthaben hinzugefügt.	{0}: +{1} monedas añadidas a tu saldo.	{0} : +{1} pièces ajoutées à votre solde.	{0}: أُضيفت +{1} عملة إلى رصيدك.
+16	{0}: +{1} билет(ы) Драфта.	{0}: +{1} Draft-Ticket(s).	{0}: +{1} entrada(s) de Draft.	{0} : +{1} ticket(s) de Draft.	{0}: +{1} تذكرة درافت.
+17	{0}: +{1} бесплатн. вращени(я) колеса.	{0}: +{1} Gratis-Dreh(s) am Rad.	{0}: +{1} giro(s) gratis de la ruleta.	{0} : +{1} tour(s) de roue gratuit(s).	{0}: +{1} دورة مجانية للعجلة.
+18	Код {0}	Code {0}	Código {0}	Code {0}	الرمز {0}
+19	Включён режим обслуживания: посетители видят экран техработ.	Wartungsmodus ist an: Besucher sehen den Wartungsbildschirm.	El modo mantenimiento está activo: los visitantes ven la pantalla de mantenimiento.	Le mode maintenance est actif : les visiteurs voient l'écran de maintenance.	وضع الصيانة مفعّل: يرى الزوار شاشة الصيانة.
+20	Открыть админ-панель	Admin-Panel öffnen	Abrir panel de administración	Ouvrir le panneau d'administration	فتح لوحة الإدارة
+21	Категория паков	Pack-Kategorie	Categoría de sobres	Catégorie de packs	فئة الحزم
+22	Бесплатно	Gratis	Gratis	Gratuit	مجاني
+23	Наведите на пак, чтобы рассмотреть его.	Fahre über ein Pack, um es anzusehen.	Pasa el cursor sobre un sobre para verlo.	Survolez un pack pour l'examiner.	مرّر المؤشر فوق حزمة لمعاينتها.
+24	Цены в демо-монетах или очках.	Preise in Demo-Münzen oder Punkten.	Precios en monedas o puntos de demostración.	Prix en pièces ou points de démo.	الأسعار بعملات أو نقاط تجريبية.
+25	Монеты заканчиваются. Пополните демо-баланс бесплатно или продайте дубликаты в клубе.	Dir gehen die Münzen aus. Lade dein Demo-Guthaben gratis auf oder verkaufe Duplikate im Club.	Te quedan pocas monedas. Recarga tu saldo de demostración gratis o vende duplicados en tu club.	Vous manquez de pièces. Rechargez gratuitement votre solde de démo ou vendez des doublons dans votre club.	عملاتك أوشكت على النفاد. اشحن رصيدك التجريبي مجانًا أو بِع البطاقات المكررة في ناديك.
+26	Пополнить баланс	Guthaben aufladen	Recargar saldo	Recharger le solde	شحن الرصيد
+27	Войдите, чтобы создать заказ.	Melde dich an, um eine Bestellung aufzugeben.	Inicia sesión para crear un pedido.	Connectez-vous pour créer une commande.	سجّل الدخول لإنشاء طلب.
+28	Реферальный бонус	Empfehlungsbonus	Bono por invitación	Bonus de parrainage	مكافأة الإحالة
+29	Тестовый режим RTP: вы вошли как админ, поэтому в этих играх ваш тестовый RTP (Пенальти	RTP-Testmodus: Du bist als Admin angemeldet, daher nutzen diese Spiele dein Test-RTP (Elfmeter	Modo de prueba RTP: has iniciado sesión como admin, así que estos juegos usan tu RTP de prueba (Penalti	Mode test RTP : vous êtes connecté en admin, ces jeux utilisent donc votre RTP de test (Penalty	وضع اختبار RTP: أنت مسجّل كمسؤول، لذا تستخدم هذه الألعاب نسبة RTP التجريبية (ركلات الجزاء
+30	%, Перекладина	%, Latte	%, Larguero	%, Barre	%، العارضة
+31	%, Плинко	%, Plinko	%, Plinko	%, Plinko	%، بلينكو
+32	%, Эволюция	%, Evolution	%, Evolución	%, Évolution	%، التطور
+33	%). Посетители играют со стандартным RTP.	%). Besucher spielen mit dem Standard-RTP.	%). Los visitantes juegan con el RTP estándar.	%). Les visiteurs jouent avec le RTP standard.	%). يلعب الزوار بنسبة RTP القياسية.
+34	Эволюция на поле: {0} {1} эволюционировал до {2} {3} и вступил в ваш клуб.	Evolution Rush: {0} {1} hat sich zu {2} {3} entwickelt und ist deinem Club beigetreten.	Evolución exprés: {0} {1} evolucionó a {2} {3} y se unió a tu club.	Évolution express : {0} {1} a évolué en {2} {3} et a rejoint votre club.	اندفاع التطور: تطوّر {0} {1} إلى {2} {3} وانضم إلى ناديك.
+35	Вы выиграли x{0} в {1} (+{2} монет).	Du hast x{0} in {1} gewonnen (+{2} Münzen).	Ganaste x{0} en {1} (+{2} monedas).	Vous avez gagné x{0} dans {1} (+{2} pièces).	ربحت x{0} في {1} (+{2} عملة).
+36	Аркаде	der Arcade	el Arcade	l'Arcade	الأركيد
+37	Награды Драфта · {0} добавлено в клуб	Draft-Belohnungen · {0} zu deinem Club hinzugefügt	Recompensas del Draft · {0} añadido a tu club	Récompenses du Draft · {0} ajouté à votre club	مكافآت الدرافت · أُضيف {0} إلى ناديك
+38	Вы выиграли Футбольный драфт! Трофей добавлен в профиль.	Du hast den Fußball-Draft gewonnen! Trophäe zu deinem Profil hinzugefügt.	¡Ganaste el Draft de fútbol! Trofeo añadido a tu perfil.	Vous avez remporté le Draft football ! Trophée ajouté à votre profil.	فزت في درافت كرة القدم! أُضيف الكأس إلى ملفك.
+39	Футбольный драфт завершён, побед: {0}.	Fußball-Draft beendet mit {0} Sieg(en).	Draft de fútbol terminado con {0} victoria(s).	Draft football terminé avec {0} victoire(s).	انتهى درافت كرة القدم بـ {0} فوز.
+40	Награда за веху открыта	Meilenstein-Belohnung freigeschaltet	Recompensa de hito desbloqueada	Récompense de palier débloquée	تم فتح مكافأة الإنجاز
+41	Пак «Веха 84+» ждёт вас в клубе.	Ein Meilenstein-84+-Pack wartet in deinem Club.	Un sobre Hito 84+ te espera en tu club.	Un pack Palier 84+ vous attend dans votre club.	حزمة إنجاز 84+ بانتظارك في ناديك.
+42	Открыть сейчас	Jetzt öffnen	Abrir ahora	Ouvrir maintenant	افتح الآن
+43	Гонка оборота завершена · #{0}	Umsatz-Rennen beendet · #{0}	Carrera de volumen terminada · #{0}	Course au volume terminée · #{0}	انتهى سباق الحجم · #{0}
+44	+{0} монет{1}	+{0} Münzen{1}	+{0} monedas{1}	+{0} pièces{1}	+{0} عملة{1}
+45	+ VIP-скидка 15%	+ VIP 15 % Rabatt	+ VIP 15% de descuento	+ VIP -15 %	+ خصم VIP ‏15%
+46	+ код {0}	+ Code {0}	+ código {0}	+ code {0}	+ الرمز {0}
+47	+ {0} бесплатных вращений	+ {0} Gratis-Drehs	+ {0} giros gratis	+ {0} tours gratuits	+ {0} دورات مجانية
+48	Вне топ-10, в этот раз без приза	Außerhalb der Top 10, diesmal kein Preis	Fuera del top 10, esta vez sin premio	Hors du top 10, pas de prix cette fois	خارج أفضل 10، لا جائزة هذه المرة
+49	Продано карт: {0}	{0} Karte(n) verkauft	{0} carta(s) vendida(s)	{0} carte(s) vendue(s)	تم بيع {0} بطاقة
+50	Заказ выполнен	Bestellung abgeschlossen	Pedido completado	Commande terminée	اكتمل الطلب
+51	Баланс пополнен	Guthaben aufgeladen	Saldo recargado	Solde rechargé	تم شحن الرصيد
+52	Привяжите игровой профиль	Verknüpfe dein Spielprofil	Vincula tu perfil de juego	Associez votre profil de jeu	اربط ملفك في الألعاب
+53	Добро пожаловать,	Willkommen,	Bienvenido,	Bienvenue,	مرحبًا،
+54	Выберите основную платформу и добавьте публичный ID. Он будет выбран по умолчанию в Coin Shop.	Wähle deine Hauptplattform und füge deine öffentliche ID hinzu. Sie wird im Coin Shop vorausgewählt.	Elige tu plataforma principal y añade tu ID público. Se preseleccionará en la Tienda de monedas.	Choisissez votre plateforme principale et ajoutez votre ID public. Elle sera présélectionnée dans la Boutique de pièces.	اختر منصتك الرئيسية وأضف معرّفك العام. سيتم اختياره مسبقًا في متجر العملات.
+55	Пропустить	Später	Omitir por ahora	Passer pour l'instant	تخطَّ الآن
+56	Готово	Fertig	Listo	Terminé	تم
+57	Z1-FUT — независимый фанатский симулятор. Это не официальный магазин EA, он не связан с Electronic Arts или другими издателями игр. Реальные деньги не принимаются и не выплачиваются.	Z1-FUT ist ein unabhängiger Fan-Simulator. Kein offizieller EA-Store und nicht mit Electronic Arts oder einem anderen Publisher verbunden. Es wird kein echtes Geld angenommen oder ausgezahlt.	Z1-FUT es un simulador independiente hecho por fans. No es una tienda oficial de EA ni está afiliado a Electronic Arts ni a ningún editor. No se acepta ni se paga dinero real.	Z1-FUT est un simulateur indépendant créé par des fans. Ce n'est pas une boutique officielle EA et il n'est affilié ni à Electronic Arts ni à aucun éditeur. Aucun argent réel n'est accepté ni versé.	Z1-FUT محاكٍ مستقل من صنع المعجبين. ليس متجرًا رسميًا لـ EA وغير تابع لـ Electronic Arts أو أي ناشر ألعاب. لا يُقبل أي مال حقيقي ولا يُدفع.
+58	Настоящие имена, фото игроков и эмблемы клубов из	Echte Spielernamen, Fotos und Vereinswappen von	Nombres, fotos y escudos reales de	Noms, photos et blasons réels issus de	أسماء وصور اللاعبين وشعارات الأندية الحقيقية من
+59	=
+60	. Рейтинги — собственные Z1-FUT; промо- и легендарные карточки вымышлены.	. Die Wertungen stammen von Z1-FUT; Promo- und Legenden-Karten sind fiktiv.	. Las valoraciones son propias de Z1-FUT; las cartas promo y Leyenda son ficticias.	. Les notes sont propres à Z1-FUT ; les cartes promo et Légende sont fictives.	. التقييمات خاصة بـ Z1-FUT؛ بطاقات العروض والأساطير خيالية.
+61	Игроки и клубы вымышлены (офлайн-база).	Spieler und Vereine sind fiktiv (Offline-Datenbank).	Jugadores y clubes ficticios (base de datos sin conexión).	Joueurs et clubs fictifs (base de données hors ligne).	اللاعبون والأندية خياليون (قاعدة بيانات غير متصلة).
+62	Дизайн-система (UI kit)	Designsystem (UI-Kit)	Sistema de diseño (UI kit)	Système de design (UI kit)	نظام التصميم (UI kit)
+63	Графика	Grafik	Gráficos	Graphismes	الرسومات
+64	Качество графики	Grafikqualität	Calidad gráfica	Qualité graphique	جودة الرسومات
+65	Авто	Auto	Auto	Auto	تلقائي
+66	Высокое	Hoch	Alta	Élevée	عالية
+67	Низкое	Niedrig	Baja	Basse	منخفضة
+68	«Низкое» отключает анимацию фона и размытие стекла.	„Niedrig“ schaltet Hintergrundbewegung und Glas-Unschärfe ab.	«Baja» desactiva el movimiento del fondo y el desenfoque.	« Basse » désactive les animations de fond et le flou.	«منخفضة» توقف حركة الخلفية وتأثير الزجاج الضبابي.
+69	Техобслуживание	Wartung	Mantenimiento	Maintenance	الصيانة
+70	Технические работы	Wartungsarbeiten	Trabajos técnicos	Travaux techniques	أعمال تقنية
+71	Z1-FUT обновляется. Ваш клуб, монеты и заказы в безопасности. Загляните через несколько минут.	Z1-FUT wird gerade aktualisiert. Dein Club, deine Münzen und Bestellungen sind sicher. Schau in ein paar Minuten wieder vorbei.	Z1-FUT se está actualizando. Tu club, monedas y pedidos están a salvo. Vuelve en unos minutos.	Z1-FUT est en cours de mise à jour. Votre club, vos pièces et vos commandes sont en sécurité. Revenez dans quelques minutes.	يجري تحديث Z1-FUT. ناديك وعملاتك وطلباتك بأمان. عُد بعد بضع دقائق.
+72	Центр	Mitte	Centro	Centre	الوسط
+73	Нижние углы	Untere Ecken	Esquinas inferiores	Coins inférieurs	الزوايا السفلية
+74	Верхние углы	Obere Ecken	Escuadras	Lucarnes	الزوايا العلوية
+75	В сетку	Ins Netz	A la red	Dans le filet	داخل الشباك
+76	Перекладина	Latte	Larguero	Barre transversale	العارضة
+77	Выше ворот	Über die Latte	Por encima del larguero	Au-dessus de la barre	فوق العارضة
+78	=
+79	=
+80	=
+81	=
+82	=
+83	=
+84	=
+85	=
+86	=
+87	=
+88	=
+89	=
+90	=
+91	=
+92	=
+93	=
+94	=
+95	=
+96	Ник: 3–16 букв, цифр, _ . -	Nickname: 3–16 Buchstaben, Ziffern, _ . -	Apodo: 3–16 letras, dígitos, _ . -	Pseudo : 3 à 16 lettres, chiffres, _ . -	الاسم المستعار: 3–16 حرفًا أو رقمًا أو _ . -
+97	Введите email или Telegram @username.	Gib eine E-Mail oder einen Telegram-@Benutzernamen ein.	Introduce un email o un @usuario de Telegram.	Saisissez un e-mail ou un @pseudo Telegram.	أدخل بريدًا إلكترونيًا أو @اسم مستخدم تيليجرام.
+98	Этот ник уже занят.	Dieser Nickname ist bereits vergeben.	Este apodo ya está en uso.	Ce pseudo est déjà pris.	هذا الاسم المستعار مستخدم بالفعل.
+99	Аккаунт с таким {0} уже существует. Войдите.	Ein Konto mit dieser {0} existiert bereits. Melde dich stattdessen an.	Ya existe una cuenta con este {0}. Inicia sesión.	Un compte avec ce {0} existe déjà. Connectez-vous plutôt.	يوجد حساب بهذا {0} بالفعل. سجّل الدخول بدلًا من ذلك.
+100	=
+101	Такого кода друга не существует.	Diesen Freundescode gibt es nicht.	Este código de amigo no existe.	Ce code ami n'existe pas.	رمز الصديق هذا غير موجود.
+102	Начните регистрацию заново.	Starte die Registrierung neu.	Vuelve a empezar el registro.	Recommencez l'inscription.	ابدأ التسجيل من جديد.
+103	Этот контакт уже используется другим аккаунтом.	Dieser Kontakt wird bereits von einem anderen Konto verwendet.	Este contacto ya lo usa otra cuenta.	Ce contact est déjà utilisé par un autre compte.	جهة الاتصال هذه مستخدمة في حساب آخر.
+104	Код истёк. Начните заново.	Der Code ist abgelaufen. Starte neu.	El código ha caducado. Empieza de nuevo.	Le code a expiré. Recommencez.	انتهت صلاحية الرمز. ابدأ من جديد.
+105	Подождите, прежде чем запрашивать новый код.	Bitte warte, bevor du einen neuen Code anforderst.	Espera antes de pedir un código nuevo.	Patientez avant de demander un nouveau code.	انتظر قليلًا قبل طلب رمز جديد.
+106	Код истёк. Запросите новый.	Der Code ist abgelaufen. Fordere einen neuen an.	El código ha caducado. Pide uno nuevo.	Le code a expiré. Demandez-en un nouveau.	انتهت صلاحية الرمز. اطلب رمزًا جديدًا.
+107	Слишком много попыток. Запросите новый код.	Zu viele Versuche. Fordere einen neuen Code an.	Demasiados intentos. Pide un código nuevo.	Trop de tentatives. Demandez un nouveau code.	محاولات كثيرة جدًا. اطلب رمزًا جديدًا.
+108	Неверный код. Осталось попыток: {0}.	Falscher Code. Noch {0} Versuche.	Código incorrecto. Quedan {0} intentos.	Code incorrect. Encore {0} tentatives.	رمز خاطئ. المحاولات المتبقية: {0}.
+109	Неверный ник/email или пароль.	Falscher Nickname/E-Mail oder falsches Passwort.	Apodo/email o contraseña incorrectos.	Pseudo/e-mail ou mot de passe incorrect.	الاسم المستعار/البريد أو كلمة المرور غير صحيحة.
+110	Этот аккаунт заблокирован. Обратитесь в поддержку.	Dieses Konto ist gesperrt. Wende dich an den Support.	Esta cuenta está bloqueada. Contacta con soporte.	Ce compte est bloqué. Contactez le support.	هذا الحساب محظور. تواصل مع الدعم.
+111	Нет аккаунта с таким ником, email или Telegram.	Kein Konto mit diesem Nickname, dieser E-Mail oder diesem Telegram.	No hay ninguna cuenta con ese apodo, email o Telegram.	Aucun compte avec ce pseudo, cet e-mail ou ce Telegram.	لا يوجد حساب بهذا الاسم المستعار أو البريد أو تيليجرام.
+112	Ссылка для сброса истекла. Начните заново.	Der Link zum Zurücksetzen ist abgelaufen. Starte neu.	El enlace de restablecimiento ha caducado. Empieza de nuevo.	Le lien de réinitialisation a expiré. Recommencez.	انتهت صلاحية رابط إعادة التعيين. ابدأ من جديد.
+113	Сначала войдите.	Melde dich zuerst an.	Inicia sesión primero.	Connectez-vous d'abord.	سجّل الدخول أولًا.
+114	Текущий пароль неверен.	Das aktuelle Passwort ist falsch.	La contraseña actual es incorrecta.	Le mot de passe actuel est incorrect.	كلمة المرور الحالية خاطئة.
+115	Пользователь не найден.	Kein solcher Benutzer.	No existe ese usuario.	Utilisateur introuvable.	لا يوجد مستخدم بهذا الاسم.
+116	Бронзовый VIP	Bronze-VIP	VIP Bronce	VIP Bronze	VIP برونزي
+117	Серебряный VIP	Silber-VIP	VIP Plata	VIP Argent	VIP فضي
+118	Золотой VIP	Gold-VIP	VIP Oro	VIP Or	VIP ذهبي
+119	Гол	Tor	Gol	But	هدف
+120	Отбит	Gehalten	Parada	Arrêté	تصدٍّ
+121	Мимо	Daneben	Fallo	Raté	ضائعة
+122	Пенальти	Elfmeter	Penalti	Penalty	ركلة جزاء
+123	Серия	Schießen	Tanda	Séance	ترجيح
+124	Один удар за раунд. Выберите зону: чем сложнее угол, тем выше множитель и тем выше шанс вратаря.	Ein Schuss pro Runde. Wähle eine Zone: Je schwieriger die Ecke, desto höher der Multiplikator und die Chance des Torwarts.	Un tiro por ronda. Elige una zona: cuanto más difícil la esquina, mayor el multiplicador y la opción del portero.	Un tir par manche. Choisissez une zone : plus le coin est difficile, plus le multiplicateur et la chance du gardien sont élevés.	تسديدة واحدة لكل جولة. اختر منطقة: كلما صعبت الزاوية زاد المضاعف وزادت فرصة الحارس.
+125	Начать раунд · {0}	Runde starten · {0}	Empezar ronda · {0}	Lancer une manche · {0}	ابدأ جولة · {0}
+126	Мимо ворот	Neben das Tor	Fuera	Hors cadre	خارج المرمى
+127	+{0} монет · x{1}	+{0} Münzen · x{1}	+{0} monedas · x{1}	+{0} pièces · x{1}	+{0} عملة · x{1}
+128	В этот раз без выигрыша	Diesmal kein Gewinn	Esta vez sin premio	Pas de gain cette fois	لا ربح هذه المرة
+129	Закрыть	Schließen	Cerrar	Fermer	إغلاق
+130	Проведите линию удара в зону и отпустите · ставка	Ziehe eine Schusslinie in eine Zone und lass los · Einsatz	Arrastra una línea de tiro a una zona y suelta · apuesta	Tracez une ligne de tir vers une zone et relâchez · mise	اسحب خط التسديد إلى منطقة ثم أفلت · الرهان
+131	монет	Münzen	monedas	pièces	عملة
+132	Процент — шанс забить из этой зоны. Удар за пределы рамки — промах. Каждая зона возвращает около	Der Prozentwert ist die Torchance aus dieser Zone. Ein Schuss außerhalb des Rahmens geht daneben. Jede Zone zahlt etwa	El porcentaje es la probabilidad de marcar desde esa zona. Un tiro fuera del marco es fallo. Cada zona devuelve aproximadamente el	Le pourcentage est la chance de marquer depuis cette zone. Un tir hors du cadre est raté. Chaque zone rapporte environ	النسبة هي فرصة التسجيل من تلك المنطقة. التسديدة خارج الإطار تُعد ضائعة. كل منطقة تُعيد نحو
+133	% от ставок за много раундов.	% der Einsätze über viele Runden zurück.	% de las apuestas a lo largo de muchas rondas.	% des mises sur de nombreuses manches.	% من الرهانات على مدى جولات كثيرة.
+134	Монеты аркады — та же бесплатная демо-валюта, что и во всём Z1-FUT. Они не имеют реальной ценности, их нельзя купить за деньги или вывести.	Arcade-Münzen sind dieselbe kostenlose Demo-Währung wie im restlichen Z1-FUT. Sie haben keinen echten Wert, sind nicht für Geld erhältlich und nicht auszahlbar.	Las monedas del Arcade son la misma moneda de demostración gratuita del resto de Z1-FUT. No tienen valor real, no se compran con dinero y no se pueden cobrar.	Les pièces de l'Arcade sont la même monnaie de démo gratuite que dans tout Z1-FUT. Elles n'ont aucune valeur réelle, ne s'achètent pas avec de l'argent et ne s'encaissent pas.	عملات الأركيد هي نفس العملة التجريبية المجانية في باقي Z1-FUT. ليست لها قيمة حقيقية ولا تُشترى بالمال ولا يمكن صرفها.
+135	Включить звук	Ton einschalten	Activar sonido	Activer le son	تشغيل الصوت
+136	Выключить звук	Ton ausschalten	Desactivar sonido	Couper le son	إيقاف الصوت
+137	Звук выкл.	Ton aus	Sonido desactivado	Son coupé	الصوت مغلق
+138	Звук вкл.	Ton an	Sonido activado	Son activé	الصوت مفعّل
+139	Скоро	Bald	Pronto	Bientôt	قريبًا
+140	Остывание после серии: вы в плюсе на	Abkühlphase nach Glückssträhne: Du liegst	Enfriamiento por racha: llevas	Refroidissement après série : vous êtes à	تهدئة بعد سلسلة الفوز: أنت رابح
+141	монет за сессию, поэтому шансы джекпота (верхние углы, перекладина) ниже на	Münzen in dieser Sitzung vorn, daher sind Jackpot-Chancen (obere Ecken, Latte)	monedas de ganancia en esta sesión, así que las opciones de premio gordo (escuadras, larguero) son un	pièces de gain sur cette session, donc les chances de jackpot (lucarnes, barre) sont	عملة في هذه الجلسة، لذا فرص الجائزة الكبرى (الزوايا العلوية، العارضة) أقل بنسبة
+142	%. Сбрасывается, когда результат сессии опустится ниже	% niedriger. Das setzt sich zurück, wenn dein Sitzungsergebnis unter	% más bajas. Se reinicia cuando el resultado de tu sesión baja de	% plus basses. Cela se réinitialise quand le résultat de session passe sous	%. يُعاد الضبط عندما تنخفض نتيجة جلستك عن
+143	Игры	Spiele	Juegos	Jeux	الألعاب
+144	Лимит призового фонда: максимальный выигрыш раунда должен покрываться фондом аркады, поэтому сейчас доступны ставки до	Preispool-Limit: Der Höchstgewinn einer Runde muss in den Arcade-Preispool passen, daher sind Einsätze bis	Límite del bote: el premio máximo de una ronda debe caber en el bote del Arcade, así que ahora se permiten apuestas de hasta	Limite de cagnotte : le gain maximal d'une manche doit tenir dans la cagnotte de l'Arcade, donc les mises jusqu'à	حدّ صندوق الجوائز: يجب أن يتسع صندوق الأركيد لأعلى ربح في الجولة، لذا الرهانات حتى
+145	. Каждый начатый раунд платит ровно то, что показывает игра.	gerade offen. Jede Runde zahlt genau das, was das Spiel anzeigt.	. Cada ronda paga exactamente lo que muestra el juego.	sont ouvertes. Chaque manche paie exactement ce que le jeu affiche.	متاحة الآن. كل جولة تبدؤها تدفع بالضبط ما تعرضه اللعبة.
+146	на паузе	pausiert	en pausa	en pause	متوقفة مؤقتًا
+147	Призовой фонд аркады на уровне резерва выплат, поэтому новые раунды сейчас не покрываются. Он пополняется по мере игры в другие игры. С баланса ничего не списано.	Der Arcade-Preispool ist auf seiner Auszahlungsreserve, neue Runden sind gerade nicht gedeckt. Er füllt sich durch Runden in den anderen Spielen. Von deinem Guthaben wurde nichts abgezogen.	El bote del Arcade está en su reserva de pagos, así que ahora no se pueden cubrir rondas nuevas. Se rellena al jugar en los otros juegos. No se ha descontado nada de tu saldo.	La cagnotte de l'Arcade est à sa réserve de paiement, les nouvelles manches ne peuvent pas être couvertes pour l'instant. Elle se remplit avec les manches des autres jeux. Rien n'a été prélevé sur votre solde.	صندوق جوائز الأركيد عند احتياطي الدفع، لذا لا يمكن تغطية جولات جديدة الآن. يُعاد ملؤه مع اللعب في الألعاب الأخرى. لم يُخصم شيء من رصيدك.
+148	. Появится в следующем обновлении.	. Kommt im nächsten Update.	. Llegará en la próxima actualización.	. Arrive dans la prochaine mise à jour.	. قادمة في التحديث القادم.
+149	Еженедельная гонка оборота	Wöchentliches Umsatz-Rennen	Carrera semanal de volumen	Course hebdomadaire au volume	سباق الحجم الأسبوعي
+150	Каждая ставка здесь идёт в ваш недельный оборот. Смотрите пьедестал и призы.	Jeder Einsatz hier zählt für deinen Wochenumsatz. Sieh dir Podium und Preise an.	Cada apuesta aquí cuenta para tu volumen semanal. Mira el podio y los premios.	Chaque mise ici compte pour votre volume hebdomadaire. Découvrez le podium et les prix.	كل رهان هنا يُحتسب في حجمك الأسبوعي. شاهد المنصة والجوائز.
+151	Ставка	Einsatz	Apuesta	Mise	الرهان
+152	Раундов пока нет. Здесь появятся ваши последние 5 результатов.	Noch keine Runden. Deine letzten 5 Ergebnisse erscheinen hier.	Aún no hay rondas. Aquí verás tus últimos 5 resultados.	Aucune manche pour l'instant. Vos 5 derniers résultats s'afficheront ici.	لا جولات بعد. ستظهر هنا آخر 5 نتائج لك.
+153	=
+154	=
+155	Слабый	Schwach	Débil	Faible	ضعيفة
+156	Средний	Mittel	Media	Moyen	متوسطة
+157	Надёжный	Stark	Fuerte	Fort	قوية
+158	Скрыть пароль	Passwort verbergen	Ocultar contraseña	Masquer le mot de passe	إخفاء كلمة المرور
+159	Показать пароль	Passwort anzeigen	Mostrar contraseña	Afficher le mot de passe	إظهار كلمة المرور

@@ -1,0 +1,200 @@
+860	карта	Karte wird	carta	carte n'est	بطاقة
+861	карт	Karten werden	cartas	cartes ne sont	بطاقات
+862	никогда не используются. Защищайте карты в «Моём клубе».	nie verwendet. Schütze Karten in „Mein Club“.	nunca se usan. Protege cartas en Mi club.	jamais utilisées. Protégez des cartes dans Mon club.	لا تُستخدم أبدًا. احمِ البطاقات في «ناديي».
+863	Заполнить пустые слоты: {0}	{0} leere(n) Platz/Plätze füllen	Completar {0} hueco(s) vacío(s)	Remplir {0} emplacement(s) vide(s)	املأ {0} خانة فارغة
+864	Нет пустых слотов	Keine leeren Plätze	No hay huecos vacíos	Aucun emplacement vide	لا خانات فارغة
+865	Требуется {0}	Benötigt {0}	Requiere {0}	Requis {0}	مطلوب {0}
+866	требуется	benötigt	requerido	requis	مطلوب
+867	Выберите игрока	Spieler wählen	Elige un jugador	Choisissez un joueur	اختر لاعبًا
+868	Источник	Quelle	Origen	Source	المصدر
+869	Хранилище	Lager	Almacén	Stockage	المخزن
+870	Рынок	Markt	Mercado	Marché	السوق
+871	Убрать	Entfernen	Quitar	Retirer	إزالة
+872	из этого слота	von diesem Platz	de este hueco	de cet emplacement	من هذه الخانة
+873	Хранилище ИПК вмещает до	Das SBC-Lager fasst bis zu	El almacén de SBC guarda hasta	Le stockage DCE contient jusqu'à	يتسع مخزن التحديات حتى
+874	дубликатов, отложенных после открытия паков. Используйте их здесь, а не продавайте.	Duplikate, die du nach dem Öffnen geparkt hast. Nutze sie hier, statt sie zu verkaufen.	duplicados que apartaste al abrir sobres. Úsalos aquí en lugar de venderlos.	doublons mis de côté après l'ouverture de packs. Utilisez-les ici au lieu de les vendre.	بطاقة مكررة ركنتها بعد فتح الحزم. استخدمها هنا بدل بيعها.
+875	Поиск по имени	Name suchen	Buscar nombre	Rechercher un nom	ابحث بالاسم
+876	Поиск игроков	Spieler suchen	Buscar jugadores	Rechercher des joueurs	ابحث عن لاعبين
+877	Позиция	Position	Posición	Poste	المركز
+878	Подходит {0}	Passt zu {0}	Encaja en {0}	Convient à {0}	يناسب {0}
+879	Минимальный рейтинг	Mindestwertung	Valoración mínima	Note minimale	الحد الأدنى للتقييم
+880	Любой	Beliebig	Cualquiera	Toutes	أي
+881	Выбрать {0} {1}, {2} {3}{4}	{0} {1} wählen, {2} {3}{4}	Elegir {0} {1}, {2} {3}{4}	Choisir {0} {1}, {2} {3}{4}	اختر {0} {1}، {2} {3}{4}
+882	, защищена	, geschützt	, protegida	, protégée	، محمية
+883	Защищена	Geschützt	Protegida	Protégée	محمية
+884	В хранилище ИПК ничего не подходит.	Nichts im SBC-Lager passt.	Nada en el almacén de SBC coincide.	Rien dans le stockage DCE ne correspond.	لا شيء في مخزن التحديات يطابق.
+885	В клубе нет подходящих карт.	Keine passenden Karten in deinem Club.	Ninguna carta de tu club coincide.	Aucune carte de votre club ne correspond.	لا توجد بطاقات مطابقة في ناديك.
+886	Купите на рынке	Kauf eine auf dem Markt	Compra una en el mercado	Achetez-en une sur le marché	اشترِ واحدة من السوق
+887	Тип карты	Kartentyp	Tipo de carta	Type de carte	نوع البطاقة
+888	Демо-рынок: карты стоят демо-монеты с вашего баланса и попадают в клуб как «Только клуб». Предложения для	Demo-Markt: Karten kosten Demo-Münzen von deinem Guthaben und kommen als „Nur Club“ in deinen Club. Angebote für	Mercado de demostración: las cartas cuestan monedas de tu saldo y se unen a tu club como «Solo club». Las ofertas para	Marché de démo : les cartes coûtent des pièces de démo de votre solde et rejoignent votre club en « Club uniquement ». Les offres pour	السوق التجريبي: تكلّف البطاقات عملات تجريبية من رصيدك وتنضم إلى ناديك بصفة «للنادي فقط». العروض لـ
+889	со связями с соседями идут первыми.	mit Verbindung zu den Nachbarn kommen zuerst.	que enlazan con los vecinos aparecen primero.	liées aux voisins apparaissent en premier.	المرتبطة بالجيران تظهر أولًا.
+890	Баланс:	Guthaben:	Saldo:	Solde :	الرصيد:
+891	Новые предложения	Neue Angebote	Nuevas ofertas	Nouvelles offres	عروض جديدة
+892	Обмениваем ваш состав…	Dein Kader wird getauscht…	Intercambiando tu plantilla…	Échange de votre équipe…	جارٍ استبدال تشكيلتك…
+893	Промо-события	Promo-Events	Eventos promo	Événements promo	فعاليات العروض
+894	Предыдущее промо	Vorherige Promo	Promo anterior	Promo précédente	العرض السابق
+895	Выбрать промо	Promo wählen	Elegir promo	Choisir une promo	اختر عرضًا
+896	=
+897	Следующее промо	Nächste Promo	Siguiente promo	Promo suivante	العرض التالي
+898	Кошелёк симулятора	Simulator-Wallet	Cartera del simulador	Portefeuille du simulateur	محفظة المحاكي
+899	Это бесплатно. Монеты и очки здесь — демо-валюта без реальной ценности.	Es ist kostenlos. Münzen und Punkte hier sind Demo-Währung ohne echten Wert.	Es gratis. Las monedas y puntos aquí son moneda de demostración sin valor real.	C'est gratuit. Les pièces et points ici sont une monnaie de démo sans valeur réelle.	إنه مجاني. العملات والنقاط هنا عملة تجريبية بلا قيمة حقيقية.
+900	Серебро	Silber	Plata	Argent	فضي
+901	Бронза	Bronze	Bronce	Bronze	برونزي
+902	VIP-скидка 15%	VIP 15 % Rabatt	VIP 15% de descuento	VIP -15 %	خصم VIP ‏15%
+903	{0} вращений колеса	{0} Rad-Drehs	{0} giros de ruleta	{0} tours de roue	{0} دورات للعجلة
+904	=
+905	Вы	Du	Tú	Vous	أنت
+906	Недельный сезон · онлайн	Wochensaison · live	Temporada semanal · en vivo	Saison hebdo · en direct	الموسم الأسبوعي · مباشر
+907	Гонка	Umsatz-	Carrera	Course	سباق
+908	оборота	Rennen	de volumen	au volume	الحجم
+909	Учитывается каждая демо-монета, которую вы оборачиваете за неделю. Попадите в топ-10, чтобы выиграть приз.	Jede Demo-Münze, die du diese Woche bewegst, zählt. Schaffe es in die Top 10, um einen Preis zu gewinnen.	Cuenta cada moneda de demostración que muevas esta semana. Termina en el top 10 para ganar un premio.	Chaque pièce de démo dépensée cette semaine compte. Finissez dans le top 10 pour gagner un prix.	كل عملة تجريبية تحرّكها هذا الأسبوع تُحتسب. احتل أحد المراكز العشرة الأولى لتفوز بجائزة.
+910	Закончится через	Endet in	Termina en	Se termine dans	ينتهي خلال
+911	Ваше место	Dein Platz	Tu puesto	Votre place	مركزك
+912	=
+913	=
+914	Места 4–10	Plätze 4–10	Puestos 4–10	Places 4–10	المراكز 4–10
+915	Приз	Preis	Premio	Prix	الجائزة
+916	каждому	je	cada uno	chacun	لكلٍّ
+917	· топ-10 от {0}	· Top 10 ab {0}	· top 10 desde {0}	· top 10 dès {0}	· أفضل 10 من {0}
+918	Вы ·	Du ·	Tú ·	Vous ·	أنت ·
+919	до обгона	bis zum Überholen	para adelantar	pour dépasser	للتجاوز
+920	Вы лидируете в гонке!	Du führst das Rennen an!	¡Lideras la carrera!	Vous menez la course !	أنت متصدر السباق!
+921	· приз	· Preis	· premio	· prix	· الجائزة
+922	Как подняться	So steigst du auf	Cómo subir	Comment grimper	كيف تتقدم
+923	на этой неделе	diese Woche	esta semana	cette semaine	هذا الأسبوع
+924	Учитываются ставки в аркаде, покупки паков за монеты и заказы в Coin Shop.	Arcade-Einsätze, Pack-Käufe mit Münzen und Coin-Shop-Bestellungen zählen alle.	Cuentan las apuestas del Arcade, las compras de sobres con monedas y los pedidos de la Tienda de monedas.	Les mises d'Arcade, les achats de packs en pièces et les commandes en Boutique de pièces comptent tous.	تُحتسب رهانات الأركيد وشراء الحزم بالعملات وطلبات متجر العملات.
+925	Аркада	Arcade	Arcade	Arcade	الأركيد
+926	Магазин	Store	Tienda	Boutique	المتجر
+927	Одиночная игра: остальные имена — компьютерные соперники. Призы — демо-монеты и бонусы Coin Shop, начисляются в конце сезона. Без реальных денег.	Einzelspieler: Die anderen Namen sind CPU-Rivalen. Preise sind Demo-Münzen und Coin-Shop-Vorteile, gutgeschrieben am Saisonende. Kein echtes Geld.	Un jugador: los demás nombres son rivales de la CPU. Los premios son monedas de demostración y ventajas de la Tienda de monedas, abonados al final de la temporada. Sin dinero real.	Solo : les autres noms sont des rivaux IA. Les prix sont des pièces de démo et des avantages de la Boutique de pièces, crédités en fin de saison. Pas d'argent réel.	لعب فردي: الأسماء الأخرى منافسون آليون. الجوائز عملات تجريبية ومزايا في متجر العملات تُضاف بنهاية الموسم. بلا أموال حقيقية.
+928	Завершить сезон сейчас (демо)	Saison jetzt beenden (Demo)	Terminar la temporada ahora (demo)	Terminer la saison maintenant (démo)	إنهاء الموسم الآن (ديمو)
+929	Избранное	Im Fokus	Destacado	À la une	مميز
+930	Звёзды недели	Stars der Woche	Estrellas de la semana	Étoiles de la semaine	نجوم الأسبوع
+931	Каждый пак «Звёзды матчдея» гарантирует одного из этих четырёх.	Jedes Matchday-Stars-Pack garantiert einen dieser vier.	Cada sobre Estrellas de la jornada garantiza uno de estos cuatro.	Chaque pack Étoiles du match garantit l'un de ces quatre.	كل حزمة نجوم الجولة تضمن واحدًا من هؤلاء الأربعة.
+932	Новый состав через	Neue Aufstellung in	Nueva alineación en	Nouvelle sélection dans	تشكيلة جديدة خلال
+933	Показать «Звёзды матчдея»	Matchday Stars anzeigen	Ver Estrellas de la jornada	Voir Étoiles du match	عرض نجوم الجولة
+934	Статус VIP: скидка 15% на каждый заказ в Coin Shop навсегда	VIP-Status: 15 % Rabatt auf jede Coin-Shop-Bestellung, für immer	Estado VIP: 15% de descuento en cada pedido de la Tienda de monedas, para siempre	Statut VIP : -15 % sur chaque commande en Boutique de pièces, pour toujours	حالة VIP: خصم 15% على كل طلب في متجر العملات للأبد
+935	Промокод CUP10: скидка 10% на заказ в Coin Shop	Promo-Code CUP10: 10 % Rabatt auf eine Coin-Shop-Bestellung	Código CUP10: 10% de descuento en un pedido de la Tienda de monedas	Code promo CUP10 : -10 % sur une commande en Boutique de pièces	الرمز الترويجي CUP10: خصم 10% على طلب في متجر العملات
+936	=
+937	=
+938	=
+939	=
+940	=
+941	=
+942	=
+943	=
+944	=
+945	=
+946	=
+947	=
+948	=
+949	=
+950	=
+951	=
+952	Абсолютные звёзды сезона	Ultimative Saison-Stars	Estrellas definitivas de la temporada	Étoiles ultimes de la saison	نجوم الموسم المطلقة
+953	Лучшие игроки сезона в одном паке. Двенадцать предметов, три редких игрока и гарантированная Звезда сезона.	Die besten Spieler der Saison in einem Pack. Zwölf Items, drei seltene Spieler und ein garantierter Saison-Star.	Los mejores jugadores de la temporada en un sobre. Doce objetos, tres jugadores raros y una Estrella de la temporada garantizada.	Les meilleurs joueurs de la saison dans un pack. Douze objets, trois joueurs rares et une Étoile de la saison garantie.	أفضل لاعبي الموسم في حزمة واحدة. اثنا عشر عنصرًا وثلاثة لاعبين نادرين ونجم موسم مضمون.
+954	Гарантия Легенды	Legenden-Garantie	Leyenda garantizada	Légende garantie	أسطورة مضمونة
+955	Одна гарантированная Легенда и два редких игрока. Только клуб, лимит — один на аккаунт.	Eine garantierte Legende plus zwei seltene Spieler. Nur Club, max. eins pro Konto.	Una Leyenda garantizada y dos jugadores raros. Solo club, límite uno por cuenta.	Une Légende garantie et deux joueurs rares. Club uniquement, limité à un par compte.	أسطورة مضمونة ولاعبان نادران. للنادي فقط، واحدة لكل حساب.
+956	Звёзды матчдея	Matchday Stars	Estrellas de la jornada	Étoiles du match	نجوم الجولة
+957	Матчдей	Spieltag	Jornada	Match	الجولة
+958	Лучшие игроки недели. Семь предметов с гарантированной Звездой сезона.	Die Top-Performer dieser Woche. Sieben Items mit garantiertem Saison-Star.	Los más destacados de la semana. Siete objetos con una Estrella de la temporada garantizada.	Les meilleurs de la semaine. Sept objets avec une Étoile de la saison garantie.	أبرز لاعبي هذا الأسبوع. سبعة عناصر مع نجم موسم مضمون.
+959	Ежедневный бесплатный пак	Tägliches Gratis-Pack	Sobre gratis diario	Pack gratuit quotidien	الحزمة المجانية اليومية
+960	Ежедневно	Täglich	Diario	Quotidien	يومي
+961	Бесплатный заряд бодрости каждый день: три случайных игрока для старта.	Jeden Tag ein Gratis-Muntermacher: drei zufällige Spieler für den Start.	Un empujón gratis cada día: tres jugadores aleatorios para empezar.	Un coup de pouce gratuit chaque jour : trois joueurs au hasard pour démarrer.	دفعة مجانية كل يوم: ثلاثة لاعبين عشوائيين لتبدأ.
+962	Стартовый пак «Kick-off»	Kick-off-Starter	Inicio Kick-off	Pack de départ Kick-off	حزمة البداية
+963	Старт	Starter	Inicio	Départ	البداية
+964	Разовое приветственное предложение за полцены: десять игроков, четверо из них редкие.	Einmaliges Willkommensangebot zum halben Preis: zehn Spieler, vier davon selten.	Oferta de bienvenida única a mitad de precio: diez jugadores, cuatro de ellos raros.	Offre de bienvenue unique à moitié prix : dix joueurs, dont quatre rares.	عرض ترحيبي لمرة واحدة بنصف السعر: عشرة لاعبين، أربعة منهم نادرون.
+965	Молниеносное золото	Blitz-Gold	Oro relámpago	Or éclair	ذهب البرق
+966	Молния	Blitz	Relámpago	Éclair	البرق
+967	Быстрый раунд редкого золота. Симулированный запас убывает за раунд и пополняется в начале следующего.	Eine schnelle Runde seltenes Gold. Der simulierte Bestand sinkt in der Runde und füllt sich zur nächsten wieder auf.	Una ronda rápida de oro raro. El stock simulado baja durante la ronda y se rellena al empezar la siguiente.	Une manche rapide d'or rare. Le stock simulé baisse pendant la manche et se remplit au début de la suivante.	جولة سريعة من الذهب النادر. ينخفض المخزون المحاكى خلال الجولة ويُعاد ملؤه مع بداية التالية.
+968	Молниеносные звёзды	Blitz-Stars	Estrellas relámpago	Étoiles éclair	نجوم البرق
+969	М. звёзды	B.-Stars	E. relámpago	É. éclair	نجوم ب.
+970	Пять предметов, гарантированная Звезда сезона. Маленький симулированный запас, один на аккаунт за раунд.	Fünf Items, ein garantierter Saison-Star. Kleiner simulierter Bestand, eins pro Konto und Runde.	Cinco objetos, una Estrella de la temporada garantizada. Stock simulado pequeño, uno por cuenta y ronda.	Cinq objets, une Étoile de la saison garantie. Petit stock simulé, un par compte et par manche.	خمسة عناصر مع نجم موسم مضمون. مخزون محاكى صغير، واحدة لكل حساب في كل جولة.
+971	Бронзовый пак	Bronze-Pack	Sobre de bronce	Pack bronze	حزمة برونزية
+972	Двенадцать бронзовых игроков для вашего первого состава.	Zwölf Bronze-Spieler für deinen ersten Kader.	Doce jugadores de bronce para tu primera plantilla.	Douze joueurs bronze pour bâtir votre première équipe.	اثنا عشر لاعبًا برونزيًا لبناء تشكيلتك الأولى.
+973	Серебряный пак	Silber-Pack	Sobre de plata	Pack argent	حزمة فضية
+974	Двенадцать серебряных игроков, один редкий серебряный гарантирован.	Zwölf Silber-Spieler mit einem garantierten seltenen Silber.	Doce jugadores de plata con uno de plata raro garantizado.	Douze joueurs argent dont un argent rare garanti.	اثنا عشر لاعبًا فضيًا مع فضي نادر مضمون.
+975	Пак редкого золота	Seltenes-Gold-Pack	Sobre de oro raro	Pack or rare	حزمة الذهب النادر
+976	Редкое золото	Seltenes Gold	Oro raro	Or rare	ذهبي نادر
+977	Двенадцать золотых игроков, все редкие. Один бесплатный предпросмотр в день.	Zwölf Gold-Spieler, alle selten. Eine Gratis-Vorschau pro Tag.	Doce jugadores de oro, todos raros. Una vista previa gratis al día.	Douze joueurs or, tous rares. Un aperçu gratuit par jour.	اثنا عشر لاعبًا ذهبيًا كلهم نادرون. معاينة مجانية واحدة يوميًا.
+978	Премиум-золотой пак	Premium-Gold-Pack	Sobre de oro premium	Pack or premium	حزمة الذهب المميزة
+979	Премиум	Premium	Premium	Premium	مميزة
+980	Двенадцать золотых игроков, один редкий гарантирован. Надёжный способ пополнить скамейку.	Zwölf Gold-Spieler mit einem garantierten seltenen. Solide, um deine Bank zu füllen.	Doce jugadores de oro con uno raro garantizado. Una forma sólida de llenar tu banquillo.	Douze joueurs or dont un rare garanti. Un bon moyen de remplir votre banc.	اثنا عشر لاعبًا ذهبيًا مع نادر مضمون. طريقة جيدة لملء دكّتك.
+981	Выбор	Wahl	Elección	Choix	اختيار
+982	Оставьте 1 из 4	Du behältst 1 von 4	Te quedas 1 de 4	Vous gardez 1 sur 4	تحتفظ بـ 1 من 4
+983	Четыре карты рубашкой вверх с рейтингом 86+. Переверните и оставьте нужную.	Vier verdeckte Karten mit 86+. Dreh sie um und behalte die, die du willst.	Cuatro cartas boca abajo de 86+. Gíralas y quédate la que quieras.	Quatre cartes face cachée notées 86+. Retournez-les et gardez celle que vous voulez.	أربع بطاقات مقلوبة بتقييم 86+. اقلبها واحتفظ بما تريد.
+984	Пак «Веха 84+»	Meilenstein-84+-Pack	Sobre Hito 84+	Pack Palier 84+	حزمة إنجاز 84+
+985	Веха	Meilenstein	Hito	Palier	إنجاز
+986	Получается за открытие паков. Три редких игрока, один с рейтингом 84 или выше.	Verdient durch Pack-Öffnungen. Drei seltene Spieler, einer mit 84 oder höher.	Se gana abriendo sobres. Tres jugadores raros, uno de 84 o más.	Gagné en ouvrant des packs. Trois joueurs rares, dont un noté 84 ou plus.	تُكتسب بفتح الحزم. ثلاثة لاعبين نادرين أحدهم بتقييم 84 أو أعلى.
+987	Пак редкого игрока 84+	Seltener-84+-Spieler-Pack	Sobre de jugador raro 84+	Pack joueur rare 84+	حزمة لاعب نادر 84+
+988	Редкий 84+	Selten 84+	Raro 84+	Rare 84+	نادر 84+
+989	Награда испытания «Золотой старт». Один редкий игрок с рейтингом 84 или выше.	Belohnung der Squad-Challenge Gold-Start. Ein seltener Spieler mit 84 oder höher.	Recompensa del desafío Inicio dorado. Un jugador raro de 84 o más.	Récompense du défi Départ en or. Un joueur rare noté 84 ou plus.	مكافأة تحدي البداية الذهبية. لاعب نادر بتقييم 84 أو أعلى.
+990	Награда испытания	Squad-Challenge-Belohnung	Recompensa del desafío	Récompense du défi	مكافأة تحدي التشكيلة
+991	Награда за испытание	Die Challenge-Belohnung	La recompensa del desafío	La récompense du défi	مكافأة التحدي
+992	Карта, заработанная выполнением испытания.	Die Karte, die du durch eine Squad-Challenge verdient hast.	La carta que ganaste al completar un desafío.	La carte gagnée en réussissant un défi.	البطاقة التي كسبتها بإكمال تحدي تشكيلة.
+993	Малый пак испытаний	Kleines Challenge-Pack	Sobre pequeño de desafío	Petit pack de défi	حزمة تحدٍّ صغيرة
+994	Малый	Klein	Pequeño	Petit	صغيرة
+995	Награда этапа 1 «Зала славы».	Belohnung Ruhmeshalle Etappe 1.	Recompensa de la etapa 1 del Salón de la Fama.	Récompense de l'étape 1 du Panthéon.	مكافأة المرحلة 1 من قاعة المشاهير.
+996	Пак редких игроков	Seltene-Spieler-Pack	Sobre de jugadores raros	Pack joueurs rares	حزمة لاعبين نادرين
+997	Награда этапа 2 «Зала славы».	Belohnung Ruhmeshalle Etappe 2.	Recompensa de la etapa 2 del Salón de la Fama.	Récompense de l'étape 2 du Panthéon.	مكافأة المرحلة 2 من قاعة المشاهير.
+998	Мега-пак	Mega-Pack	Megasobre	Méga pack	الحزمة الضخمة
+999	Мега	Mega	Mega	Méga	ضخمة
+1000	Награда этапа 3 «Зала славы».	Belohnung Ruhmeshalle Etappe 3.	Recompensa de la etapa 3 del Salón de la Fama.	Récompense de l'étape 3 du Panthéon.	مكافأة المرحلة 3 من قاعة المشاهير.
+1001	1/8 финала	Achtelfinale	Octavos de final	Huitième de finale	دور الـ16
+1002	Четвертьфинал	Viertelfinale	Cuartos de final	Quart de finale	ربع النهائي
+1003	1/4	VF	CF	QF	ر.ن
+1004	Полуфинал	Halbfinale	Semifinal	Demi-finale	نصف النهائي
+1005	1/2	HF	SF	DF	ن.ن
+1006	Финал	Finale	Final	Finale	النهائي
+1007	Утешительный золотой пак	Trost-Gold-Pack	Sobre de oro de consolación	Pack or de consolation	حزمة ذهبية ترضية
+1008	Пак редких игроков + Мега-пак	Seltene-Spieler-Pack + Mega-Pack	Sobre de jugadores raros + Megasobre	Pack joueurs rares + Méga pack	حزمة لاعبين نادرين + الحزمة الضخمة
+1009	=
+1010	=
+1011	=
+1012	=
+1013	=
+1014	=
+1015	=
+1016	Точный удар в угол	Platzierter Schuss in die Ecke	Tiro colocado a la esquina	Tir placé dans le coin	تسديدة متقنة في الزاوية
+1017	Лучший шанс · промах даёт 15% гола в контратаке	Beste Chance · ein Fehlschuss gibt 15 % Kontertor	Mejor opción · un fallo da 15% de gol a la contra	Meilleure chance · un raté donne 15 % de but en contre	أفضل فرصة · الإهدار يعطي 15% هدفًا مرتدًا
+1018	Мощный удар в верхний угол	Wuchtiger Schuss in den Winkel	Disparo potente a la escuadra	Frappe puissante en lucarne	تسديدة قوية في الزاوية العليا
+1019	Шанс ниже · гол даёт +10% к атаке до конца матча	Geringere Chance · ein Tor gibt +10 % Angriff für den Rest des Spiels	Menor opción · un gol da +10% de ataque el resto del partido	Chance plus faible · un but donne +10 % d'attaque pour le reste du match	فرصة أقل · الهدف يرفع هجومك +10% لبقية المباراة
+1020	Пас под пустые ворота	Querpass aufs leere Tor	Pase atrás a puerta vacía	Centre en retrait pour le but vide	تمريرة عرضية لمرمى خالٍ
+1021	Средний шанс · без риска	Mittlere Chance · kein Risiko	Opción media · sin riesgo	Chance moyenne · sans risque	فرصة متوسطة · بلا مخاطرة
+1022	Жёсткий подкат	Harte Grätsche	Entrada a ras dura	Tacle glissé appuyé	تدخل انزلاقي قوي
+1023	Надёжно, но промах оставляет ворота пустыми	Stark, aber ein Fehlversuch lässt das Tor offen	Fuerte, pero un fallo deja la portería abierta	Solide, mais un raté laisse le but ouvert	قوي، لكن الإخفاق يترك المرمى مكشوفًا
+1024	Вратарь выбегает	Torwart stürmt raus	El portero sale	Le gardien sort	الحارس يخرج
+1025	Безопаснее, зависит от его досягаемости	Sicherer, hängt von seiner Reichweite ab	Más seguro, depende de su alcance	Plus sûr, dépend de son allonge	أكثر أمانًا، يعتمد على مداه
+1026	=
+1027	=
+1028	=
+1029	=
+1030	=
+1031	=
+1032	=
+1033	=
+1034	Неон	Neon	Neón	Néon	نيون
+1035	Мрамор легенд	Legenden-Marmor	Mármol de leyenda	Marbre de légende	رخام الأساطير
+1036	{0} игроков	{0} Spieler	{0} jugadores	{0} joueurs	{0} لاعبين
+1037	Особый пак от команды Z1-FUT.	Ein Spezial-Pack vom Z1-FUT-Team.	Un sobre especial del equipo de Z1-FUT.	Un pack spécial de l'équipe Z1-FUT.	حزمة خاصة من فريق Z1-FUT.
+1038	=
+1039	{0} предметов	{0} Items	{0} objetos	{0} objets	{0} عناصر
+1040	Этот код отключён.	Dieser Code ist deaktiviert.	Este código está desactivado.	Ce code est désactivé.	هذا الرمز معطّل.
+1041	Срок действия кода истёк.	Dieser Code ist abgelaufen.	Este código ha caducado.	Ce code a expiré.	انتهت صلاحية هذا الرمز.
+1042	У этого кода не осталось активаций.	Dieser Code hat keine Aktivierungen mehr.	A este código no le quedan activaciones.	Ce code n'a plus d'activations.	لم يتبقَّ لهذا الرمز أي تفعيل.
+1043	Рейтинг 91–96	Wertung 91–96	Valoración 91–96	Note 91–96	تقييم 91–96
+1044	Звезда сезона (промо)	Saison-Star (Promo)	Estrella de la temporada (promo)	Étoile de la saison (promo)	نجم الموسم (عرض)
+1045	Рейтинг 86–93	Wertung 86–93	Valoración 86–93	Note 86–93	تقييم 86–93
+1046	Редкое золото 84+	Seltenes Gold 84+	Oro raro 84+	Or rare 84+	ذهبي نادر 84+
+1047	Редкое золото 81+	Seltenes Gold 81+	Oro raro 81+	Or rare 81+	ذهبي نادر 81+
+1048	Редкое золото 86+	Seltenes Gold 86+	Oro raro 86+	Or rare 86+	ذهبي نادر 86+
+1049	Звезда недели	Star der Woche	Estrella de la semana	Étoile de la semaine	نجم الأسبوع
+1050	4 избранные карты этой недели	Die 4 Top-Karten dieser Woche	Las 4 cartas destacadas de esta semana	Les 4 cartes vedettes de la semaine	البطاقات الأربع المميزة هذا الأسبوع
+1051	Редкое золото 85+	Seltenes Gold 85+	Oro raro 85+	Or rare 85+	ذهبي نادر 85+
+1052	Редкое золото 79–83	Seltenes Gold 79–83	Oro raro 79–83	Or rare 79–83	ذهبي نادر 79–83
+1053	Золото 75–80	Gold 75–80	Oro 75–80	Or 75–80	ذهبي 75–80
+1054	Редкое серебро	Seltenes Silber	Plata rara	Argent rare	فضي نادر
+1055	Серебро 65–74	Silber 65–74	Plata 65–74	Argent 65–74	فضي 65–74
+1056	Редкая бронза	Seltene Bronze	Bronce raro	Bronze rare	برونزي نادر
+1057	=
+1058	=
+1059	=

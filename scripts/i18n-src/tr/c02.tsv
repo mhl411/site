@@ -1,0 +1,170 @@
+160	Надёжность:	Stärke:	Seguridad:	Robustesse :	القوة:
+161	Используйте 8+ символов: заглавные и строчные буквы, цифру и символ	Nutze 8+ Zeichen mit Groß- und Kleinbuchstaben, einer Ziffer und einem Symbol	Usa 8+ caracteres con mayúsculas y minúsculas, un número y un símbolo	Utilisez 8+ caractères avec majuscules, minuscules, un chiffre et un symbole	استخدم 8 أحرف أو أكثر مع أحرف كبيرة وصغيرة ورقم ورمز
+162	Код подтверждения	Bestätigungscode	Código de confirmación	Code de confirmation	رمز التأكيد
+163	Цифра {0}	Ziffer {0}	Dígito {0}	Chiffre {0}	الرقم {0}
+164	=
+165	=
+166	сейчас · демо	jetzt · Demo	ahora · demo	maintenant · démo	الآن · تجريبي
+167	Ваш портал	Dein Portal	Tu portal	Votre portail	بوابتك
+168	сброс пароля	Passwort zurücksetzen	restablecer contraseña	réinitialisation du mot de passe	إعادة تعيين كلمة المرور
+169	код:	Code:	código:	code :	الرمز:
+170	на	an	a	à	إلى
+171	· симуляция, ничего не отправлено	· simuliert, nichts wurde gesendet	· simulado, no se envió nada	· simulé, rien n'a été envoyé	· محاكاة، لم يُرسل شيء
+172	Закрыть	Schließen	Cerrar	Fermer	إغلاق
+173	Никому не сообщайте этот код.	Teile diesen Code mit niemandem.	No compartas este código con nadie.	Ne partagez jamais ce code.	لا تشارك هذا الرمز مع أي أحد.
+174	Вставить код	Code einfügen	Pegar código	Coller le code	لصق الرمز
+175	Что-то пошло не так	Etwas ist schiefgelaufen	Algo salió mal	Une erreur s'est produite	حدث خطأ ما
+176	Аккаунт подтверждён	Konto bestätigt	Cuenta verificada	Compte vérifié	تم التحقق من الحساب
+177	Вы вошли	Angemeldet	Sesión iniciada	Connecté	تم تسجيل الدخول
+178	Пароль изменён	Passwort geändert	Contraseña cambiada	Mot de passe modifié	تم تغيير كلمة المرور
+179	Войти	Anmelden	Iniciar sesión	Se connecter	تسجيل الدخول
+180	Создайте аккаунт	Konto erstellen	Crea tu cuenta	Créez votre compte	أنشئ حسابك
+181	Сброс пароля	Passwort zurücksetzen	Restablecer contraseña	Réinitialiser le mot de passe	إعادة تعيين كلمة المرور
+182	Двухэтапный вход	Zwei-Schritt-Anmeldung	Inicio de sesión en dos pasos	Connexion en deux étapes	تسجيل دخول بخطوتين
+183	Подтвердите аккаунт	Bestätige dein Konto	Confirma tu cuenta	Confirmez votre compte	أكّد حسابك
+184	Забыли пароль	Passwort vergessen	Contraseña olvidada	Mot de passe oublié	نسيت كلمة المرور
+185	Новый пароль	Neues Passwort	Nueva contraseña	Nouveau mot de passe	كلمة مرور جديدة
+186	Вход или регистрация	Anmelden oder registrieren	Inicia sesión o regístrate	Connexion ou inscription	سجّل الدخول أو أنشئ حسابًا
+187	Аккаунт портала Z1-FUT	Z1-FUT-Portalkonto	Cuenta del portal Z1-FUT	Compte du portail Z1-FUT	حساب بوابة Z1-FUT
+188	Регистрация	Registrieren	Registrarse	S'inscrire	التسجيل
+189	Ник на портале	Portal-Nickname	Apodo en el portal	Pseudo du portail	الاسم المستعار في البوابة
+190	монет за новый аккаунт	Münzen für ein neues Konto	monedas por una cuenta nueva	pièces pour un nouveau compte	عملة للحساب الجديد
+191	Этот ник занят	Dieser Nickname ist vergeben	Este apodo está ocupado	Ce pseudo est pris	هذا الاسم مستخدم
+192	Ник свободен	Nickname ist frei	Apodo disponible	Pseudo disponible	الاسم متاح
+193	напр. RabonaKing	z. B. RabonaKing	p. ej. RabonaKing	ex. RabonaKing	مثال: RabonaKing
+194	Email или Telegram	E-Mail oder Telegram	Email o Telegram	E-mail ou Telegram	البريد أو تيليجرام
+195	Код придёт от @Z1FutBot (симуляция)	Der Code kommt von @Z1FutBot (simuliert)	El código llega de @Z1FutBot (simulado)	Le code arrive de @Z1FutBot (simulé)	يصل الرمز من @Z1FutBot (محاكاة)
+196	Код придёт на email (симуляция)	Der Code kommt per E-Mail (simuliert)	El código llega por email (simulado)	Le code arrive par e-mail (simulé)	يصل الرمز عبر البريد (محاكاة)
+197	you@example.com или @username	you@example.com oder @username	you@example.com o @usuario	you@example.com ou @pseudo	you@example.com أو @username
+198	Введите email или Telegram @username	Gib eine E-Mail oder einen Telegram-@Benutzernamen ein	Introduce un email o un @usuario de Telegram	Saisissez un e-mail ou un @pseudo Telegram	أدخل بريدًا أو @اسم مستخدم تيليجرام
+199	Пароль (только для Z1-FUT)	Passwort (nur für Z1-FUT)	Contraseña (solo para Z1-FUT)	Mot de passe (pour Z1-FUT uniquement)	كلمة المرور (لـ Z1-FUT فقط)
+200	Минимум 8 символов	Mindestens 8 Zeichen	Al menos 8 caracteres	Au moins 8 caractères	8 أحرف على الأقل
+201	Повторите пароль	Passwort wiederholen	Repite la contraseña	Répétez le mot de passe	أعد كتابة كلمة المرور
+202	Пароли не совпадают	Passwörter stimmen nicht überein	Las contraseñas no coinciden	Les mots de passe ne correspondent pas	كلمتا المرور غير متطابقتين
+203	Повторите пароль	Wiederhole das Passwort	Repite la contraseña	Répétez le mot de passe	أعد كتابة كلمة المرور
+204	У меня есть код друга	Ich habe einen Freundescode	Tengo un código de amigo	J'ai un code ami	لدي رمز صديق
+205	Код друга	Freundescode	Código de amigo	Code ami	رمز الصديق
+206	напр. RABONA7QX	z. B. RABONA7QX	p. ej. RABONA7QX	ex. RABONA7QX	مثال: RABONA7QX
+207	Я согласен с правилами: Z1-FUT — фанатский симулятор только с демо-валютой. Этот аккаунт не связан с аккаунтами издателей игр.	Ich stimme den Regeln zu: Z1-FUT ist ein Fan-Simulator nur mit Demo-Währung. Dieses Konto ist mit keinem Publisher-Konto verknüpft.	Acepto las normas: Z1-FUT es un simulador de fans solo con moneda de demostración. Esta cuenta no está vinculada a ninguna cuenta de un editor.	J'accepte les règles : Z1-FUT est un simulateur de fans avec monnaie de démo uniquement. Ce compte n'est lié à aucun compte d'éditeur.	أوافق على القواعد: Z1-FUT محاكٍ للمعجبين بعملة تجريبية فقط. هذا الحساب غير مرتبط بأي حساب لدى ناشر ألعاب.
+208	Создать аккаунт и получить код	Konto erstellen & Code erhalten	Crear cuenta y recibir código	Créer le compte et recevoir le code	أنشئ الحساب واحصل على الرمز
+209	Ник, email или @Telegram	Nickname, E-Mail oder @Telegram	Apodo, email o @Telegram	Pseudo, e-mail ou @Telegram	الاسم المستعار أو البريد أو @تيليجرام
+210	RabonaKing или you@example.com	RabonaKing oder you@example.com	RabonaKing o you@example.com	RabonaKing ou you@example.com	RabonaKing أو you@example.com
+211	Пароль	Passwort	Contraseña	Mot de passe	كلمة المرور
+212	Забыли пароль?	Passwort vergessen?	¿Olvidaste la contraseña?	Mot de passe oublié ?	نسيت كلمة المرور؟
+213	Ваш пароль Z1-FUT	Dein Z1-FUT-Passwort	Tu contraseña de Z1-FUT	Votre mot de passe Z1-FUT	كلمة مرورك في Z1-FUT
+214	Запомнить меня на этом устройстве	Auf diesem Gerät angemeldet bleiben	Recordarme en este dispositivo	Se souvenir de moi sur cet appareil	تذكرني على هذا الجهاز
+215	Введите ник, email или Telegram. Мы отправим 6-значный код на контакт вашего аккаунта.	Gib Nickname, E-Mail oder Telegram ein. Wir senden einen 6-stelligen Code an den Kontakt deines Kontos.	Introduce tu apodo, email o Telegram. Enviaremos un código de 6 dígitos al contacto de tu cuenta.	Saisissez votre pseudo, e-mail ou Telegram. Nous enverrons un code à 6 chiffres au contact de votre compte.	أدخل اسمك المستعار أو بريدك أو تيليجرام. سنرسل رمزًا من 6 أرقام إلى جهة الاتصال في حسابك.
+216	Отправить код	Code senden	Enviar código	Envoyer le code	إرسال الرمز
+217	Назад ко входу	Zurück zur Anmeldung	Volver a iniciar sesión	Retour à la connexion	العودة لتسجيل الدخول
+218	Мы отправили 6-значный код на	Wir haben einen 6-stelligen Code gesendet an	Hemos enviado un código de 6 dígitos a	Nous avons envoyé un code à 6 chiffres à	أرسلنا رمزًا من 6 أرقام إلى
+219	через @Z1FutBot	über @Z1FutBot	vía @Z1FutBot	via @Z1FutBot	عبر @Z1FutBot
+220	. Он действует 10 минут.	. Er ist 10 Minuten gültig.	. Es válido durante 10 minutos.	. Il est valable 10 minutes.	. صالح لمدة 10 دقائق.
+221	Проверяем…	Wird geprüft…	Comprobando…	Vérification…	جارٍ التحقق…
+222	Повторная отправка через	Erneut senden in	Reenviar código en	Renvoyer le code dans	إعادة الإرسال بعد
+223	Отправить код ещё раз	Code erneut senden	Reenviar código	Renvoyer le code	إعادة إرسال الرمز
+224	Изменить email/Telegram	E-Mail/Telegram ändern	Cambiar email/Telegram	Changer d'e-mail/Telegram	تغيير البريد/تيليجرام
+225	Назад	Zurück	Atrás	Retour	رجوع
+226	Новый email или Telegram	Neue E-Mail oder Telegram	Nuevo email o Telegram	Nouvel e-mail ou Telegram	بريد أو تيليجرام جديد
+227	Отправить	Senden	Enviar	Envoyer	إرسال
+228	Демо: код приходит симулированным сообщением вверху экрана.	Demo: Der Code erscheint als simulierte Nachricht oben auf dem Bildschirm.	Demo: el código llega como un mensaje simulado en la parte superior de la pantalla.	Démo : le code arrive sous forme de message simulé en haut de l'écran.	تجريبي: يصل الرمز كرسالة محاكاة أعلى الشاشة.
+229	Повторите новый пароль	Neues Passwort wiederholen	Repite la nueva contraseña	Répétez le nouveau mot de passe	أعد كتابة كلمة المرور الجديدة
+230	Повторить	Wiederholen	Repetir	Répéter	تكرار
+231	Сохранить и войти	Speichern und anmelden	Guardar e iniciar sesión	Enregistrer et se connecter	حفظ وتسجيل الدخول
+232	Подтверждён	Verifiziert	Verificado	Vérifié	موثّق
+233	приветственных монет	Willkommensmünzen	monedas de bienvenida	pièces de bienvenue	عملة ترحيبية
+234	или продолжить через	oder weiter mit	o continúa con	ou continuer avec	أو تابع باستخدام
+235	Аккаунты Z1-FUT отделены от PlayStation, Xbox, EA или Steam. Никогда не вводите здесь те пароли. Демо: аккаунты хранятся только в этом браузере (пароли — в виде хеша).	Z1-FUT-Konten sind getrennt von PlayStation, Xbox, EA oder Steam. Gib diese Passwörter hier niemals ein. Demo: Konten existieren nur in diesem Browser (Passwörter werden gehasht gespeichert).	Las cuentas de Z1-FUT son independientes de PlayStation, Xbox, EA o Steam. Nunca introduzcas esas contraseñas aquí. Demo: las cuentas solo existen en este navegador (contraseñas guardadas con hash).	Les comptes Z1-FUT sont distincts de PlayStation, Xbox, EA ou Steam. N'entrez jamais ces mots de passe ici. Démo : les comptes n'existent que dans ce navigateur (mots de passe hachés).	حسابات Z1-FUT منفصلة عن PlayStation وXbox وEA وSteam. لا تُدخل كلمات مرورها هنا أبدًا. تجريبي: الحسابات موجودة في هذا المتصفح فقط (كلمات المرور مخزنة مشفّرة).
+236	Нападающий	Stürmer	Delantero	Attaquant	مهاجم
+237	Плеймейкер	Spielmacher	Creador	Meneur de jeu	صانع ألعاب
+238	Стена	Mauer	Muro	Mur	الجدار
+239	Вратарь	Torwart	Portero	Gardien	حارس
+240	Капитан	Kapitän	Capitán	Capitaine	القائد
+241	Вингер	Flügelspieler	Extremo	Ailier	جناح
+242	Легенда	Legende	Leyenda	Légende	أسطورة
+243	Монеты	Münzen	Monedas	Pièces	العملات
+244	Звёздный ваучер	Star-Gutschein	Vale estrella	Bon étoile	قسيمة النجم
+245	Ваучер	Gutschein	Vale	Bon	قسيمة
+246	Джекпот	Jackpot	Premio gordo	Jackpot	الجائزة الكبرى
+247	+50 000 бонусных монет добавлено к заказу.	+50.000 Bonusmünzen zu dieser Bestellung hinzugefügt.	+50.000 monedas extra añadidas a este pedido.	+50 000 pièces bonus ajoutées à cette commande.	أُضيفت +50,000 عملة إضافية إلى هذا الطلب.
+248	+100 000 бонусных монет добавлено к заказу.	+100.000 Bonusmünzen zu dieser Bestellung hinzugefügt.	+100.000 monedas extra añadidas a este pedido.	+100 000 pièces bonus ajoutées à cette commande.	أُضيفت +100,000 عملة إضافية إلى هذا الطلب.
+249	+250 000 бонусных монет добавлено к заказу.	+250.000 Bonusmünzen zu dieser Bestellung hinzugefügt.	+250.000 monedas extra añadidas a este pedido.	+250 000 pièces bonus ajoutées à cette commande.	أُضيفت +250,000 عملة إضافية إلى هذا الطلب.
+250	Промокод LUCKY5: скидка 5% на этот заказ.	Promo-Code LUCKY5: 5 % Rabatt auf diese Bestellung.	Código LUCKY5: 5% de descuento en este pedido.	Code promo LUCKY5 : -5 % sur cette commande.	الرمز الترويجي LUCKY5: خصم 5% على هذا الطلب.
+251	Промокод SPIN10: скидка 10% на этот заказ.	Promo-Code SPIN10: 10 % Rabatt auf diese Bestellung.	Código SPIN10: 10% de descuento en este pedido.	Code promo SPIN10 : -10 % sur cette commande.	الرمز الترويجي SPIN10: خصم 10% على هذا الطلب.
+252	Промокод VIP20: скидка 20% на этот заказ.	Promo-Code VIP20: 20 % Rabatt auf diese Bestellung.	Código VIP20: 20% de descuento en este pedido.	Code promo VIP20 : -20 % sur cette commande.	الرمز الترويجي VIP20: خصم 20% على هذا الطلب.
+253	Звёздный ваучер: +150 000 монет на пак «Звёзды матчдея».	Star-Gutschein: +150.000 Münzen für ein Matchday-Stars-Pack.	Vale estrella: +150.000 monedas para un sobre Estrellas de la jornada.	Bon étoile : +150 000 pièces pour un pack Étoiles du match.	قسيمة النجم: +150,000 عملة لحزمة نجوم الجولة.
+254	Джекпот! +1 000 000 бонусных монет к этому заказу.	Jackpot! +1.000.000 Bonusmünzen auf diese Bestellung.	¡Premio gordo! +1.000.000 monedas extra en este pedido.	Jackpot ! +1 000 000 pièces bonus sur cette commande.	الجائزة الكبرى! +1,000,000 عملة إضافية على هذا الطلب.
+255	=
+256	Колесо бонусов	Bonusrad	Ruleta de bonos	Roue des bonus	عجلة المكافآت
+257	Тестовое вращение · демо	Testdreh · Demo	Giro de prueba · demo	Tour test · démo	دورة تجريبية · ديمو
+258	Открыто вашим заказом от 1M	Durch deine 1M+-Bestellung freigeschaltet	Desbloqueada por tu pedido de 1M+	Débloquée par votre commande de 1M+	فُتحت بطلبك بقيمة 1M+
+259	Бонус	Bonus	Bono	Bonus	المكافأة
+260	Колесо	Rad	Ruleta	Roue	العجلة
+261	приз	Preis	premio	prix	جائزة
+262	{0} {1}: +{2} бонусных монет добавлено к заказу.	{0} {1}: +{2} Bonusmünzen zu dieser Bestellung hinzugefügt.	{0} {1}: +{2} monedas extra añadidas a este pedido.	{0} {1} : +{2} pièces bonus ajoutées à cette commande.	{0} {1}: أُضيفت +{2} عملة إضافية إلى هذا الطلب.
+263	Применить к заказу	Auf Bestellung anwenden	Aplicar al pedido	Appliquer à la commande	تطبيق على الطلب
+264	Шансы призов	Gewinnchancen	Probabilidades de premios	Chances des prix	احتمالات الجوائز
+265	Нажмите SPIN в центре.	Drücke SPIN in der Mitte.	Pulsa SPIN en el centro.	Appuyez sur SPIN au centre.	اضغط SPIN في المنتصف.
+266	Демо-вращения можно повторять.	Demo-Drehs sind wiederholbar.	Los giros de demostración se pueden repetir.	Les tours de démo peuvent être répétés.	يمكن تكرار الدورات التجريبية.
+267	Одно вращение на заказ от 1M.	Ein Dreh pro 1M+-Bestellung.	Un giro por pedido de 1M+.	Un tour par commande de 1M+.	دورة واحدة لكل طلب بقيمة 1M+.
+268	Призы — демо-монеты и коды для этого симулятора.	Preise sind Demo-Münzen und Codes für diesen Simulator.	Los premios son monedas y códigos de demostración para este simulador.	Les prix sont des pièces et codes de démo pour ce simulateur.	الجوائز عملات ورموز تجريبية لهذا المحاكي.
+269	Показать шансы	Chancen anzeigen	Ver probabilidades	Voir les chances	عرض الاحتمالات
+270	Купить {0} за {1} монет	{0} für {1} Münzen kaufen	Comprar {0} por {1} monedas	Acheter {0} pour {1} pièces	اشترِ {0} مقابل {1} عملة
+271	Недостаточно монет. Пополните бесплатно.	Nicht genug Münzen. Gratis aufladen.	No tienes suficientes monedas. Recarga gratis.	Pas assez de pièces. Rechargez gratuitement.	العملات غير كافية. اشحن مجانًا.
+272	Недостаточно монет для {0}. Пополните демо-баланс	Nicht genug Münzen für {0}. Lade dein Demo-Guthaben auf	No tienes monedas suficientes para {0}. Recarga tu saldo de demostración	Pas assez de pièces pour {0}. Rechargez votre solde de démo	العملات غير كافية لـ {0}. اشحن رصيدك التجريبي
+273	Пополнить	Aufladen	Recargar	Recharger	شحن
+274	Нужно ещё {0} очков	{0} Punkte fehlen noch	Faltan {0} puntos	Encore {0} points nécessaires	تحتاج {0} نقطة إضافية
+275	Купить {0} за {1} очков	{0} für {1} Punkte kaufen	Comprar {0} por {1} puntos	Acheter {0} pour {1} points	اشترِ {0} مقابل {1} نقطة
+276	Недостаточно очков для {0}	Nicht genug Punkte für {0}	No tienes puntos suficientes para {0}	Pas assez de points pour {0}	النقاط غير كافية لـ {0}
+277	Детали карточки	Kartendetails	Detalles de la carta	Détails de la carte	تفاصيل البطاقة
+278	Фирменные черты	Signatur-Merkmale	Rasgos distintivos	Traits signature	السمات المميزة
+279	Черты — собственные теги Z1-FUT. «+» отмечает элитную версию у карточек с рейтингом 88 и выше.	Merkmale sind eigene Tags von Z1-FUT. Ein „+“ markiert eine Elite-Version auf Karten ab 88.	Los rasgos son etiquetas propias de Z1-FUT. Un «+» marca una versión élite en cartas de 88 o más.	Les traits sont des étiquettes propres à Z1-FUT. Un « + » indique une version élite sur les cartes notées 88 et plus.	السمات وسوم خاصة بـ Z1-FUT. علامة «+» تعني نسخة النخبة في البطاقات بتقييم 88 فأكثر.
+280	Все	Alle	Todas	Toutes	الكل
+281	Легенды	Legenden	Leyendas	Légendes	الأساطير
+282	Звёзды сезона	Saison-Stars	Estrellas de la temporada	Étoiles de la saison	نجوم الموسم
+283	Редкое золото	Seltenes Gold	Oro raro	Or rare	ذهبي نادر
+284	Золото	Gold	Oro	Or	ذهبي
+285	Серебро и бронза	Silber & Bronze	Plata y bronce	Argent et bronze	فضي وبرونزي
+286	Дубликаты	Duplikate	Duplicados	Doublons	المكررات
+287	Ваш зал трофеев	Dein Trophäenraum	Tu sala de trofeos	Votre salle des trophées	غرفة كؤوسك
+288	Мой	Mein	Mi	Mon	ناديي
+289	Клуб	Club	Club	Club	النادي
+290	карт ·	Karten ·	cartas ·	cartes ·	بطاقة ·
+291	не открыто	ungeöffnet	sin abrir	non ouverts	غير مفتوحة
+292	Карточки	Karten	Cartas	Cartes	البطاقات
+293	Коллекция	Sammlung	Colección	Collection	المجموعة
+294	Стоимость быстрой продажи	Schnellverkaufswert	Valor de venta rápida	Valeur de vente rapide	قيمة البيع السريع
+295	Неоткрытые паки	Ungeöffnete Packs	Sobres sin abrir	Packs non ouverts	حزم غير مفتوحة
+296	Купленные паки ждут здесь. Откройте один, чтобы начать выход игрока.	Gekaufte Packs warten hier. Öffne eins, um den Walkout zu starten.	Los sobres que compraste esperan aquí. Abre uno para empezar la salida.	Les packs achetés vous attendent ici. Ouvrez-en un pour lancer l'entrée en scène.	الحزم التي اشتريتها تنتظر هنا. افتح واحدة لبدء مشهد الدخول.
+297	Паков пока нет. Купите пак в магазине, и он появится здесь.	Noch keine Packs. Kaufe eins im Store, dann erscheint es hier.	Aún no hay sobres. Compra uno en la tienda y aparecerá aquí.	Pas encore de packs. Achetez-en un dans la boutique et il apparaîtra ici.	لا حزم بعد. اشترِ واحدة من المتجر وستظهر هنا.
+298	Хранилище ИПК ·	SBC-Lager ·	Almacén de SBC ·	Stockage DCE ·	مخزن التحديات ·
+299	Дубликаты, отложенные после открытия. Используйте их в испытаниях, перенесите в клуб или быстро продайте.	Duplikate, die du nach einer Öffnung geparkt hast. Nutze sie in Squad-Challenges, verschiebe sie in den Club oder verkaufe sie schnell.	Duplicados que apartaste tras una apertura. Úsalos en los desafíos, muévelos al club o véndelos rápido.	Doublons mis de côté après une ouverture. Utilisez-les dans les défis, déplacez-les au club ou vendez-les rapidement.	بطاقات مكررة ركنتها بعد الفتح. استخدمها في تحديات التشكيلة أو انقلها إلى النادي أو بِعها سريعًا.
+300	Всё в клуб	Alle in den Club	Mover todo al club	Tout déplacer au club	نقل الكل إلى النادي
+301	Быстрая продажа	Schnellverkauf	Venta rápida	Vente rapide	بيع سريع
+302	Только клуб	Nur Club	Solo club	Club uniquement	للنادي فقط
+303	Мой состав	Mein Kader	Mi plantilla	Mon effectif	تشكيلتي
+304	Все выпавшие карточки, от высшего рейтинга. Продавайте дубликаты за монеты, чтобы открывать больше паков.	Jede gezogene Karte, die höchste zuerst. Verkaufe Duplikate für Münzen, um mehr Packs zu öffnen.	Todas las cartas que te han tocado, de mayor a menor valoración. Vende duplicados por monedas para abrir más sobres.	Toutes les cartes obtenues, les mieux notées d'abord. Vendez les doublons contre des pièces pour ouvrir plus de packs.	كل البطاقات التي حصلت عليها، الأعلى تقييمًا أولًا. بِع المكررات مقابل عملات لفتح المزيد من الحزم.
+305	Подтвердите: быстро продать все {0} карт	Bestätigen: alle {0} Karten schnell verkaufen	Confirmar: vender rápido las {0} cartas	Confirmer : vendre rapidement les {0} cartes	تأكيد: بيع كل البطاقات الـ {0} سريعًا
+306	Быстро продать все {0} карт	Alle {0} Karten schnell verkaufen	Vender rápido las {0} cartas	Vendre rapidement les {0} cartes	بيع كل البطاقات الـ {0} سريعًا
+307	Подтвердить продажу всех	Verkauf aller bestätigen	Confirmar vender todo	Confirmer tout vendre	تأكيد بيع الكل
+308	Быстро продать все {0}	Alle {0} schnell verkaufen	Vender las {0}	Vendre les {0}	بيع الكل ({0})
+309	Фильтр карточек	Karten filtern	Filtrar cartas	Filtrer les cartes	تصفية البطاقات
+310	Ваш состав пуст. Здесь будут игроки из открытых паков.	Dein Kader ist leer. Spieler aus geöffneten Packs landen hier.	Tu plantilla está vacía. Aquí se guardarán los jugadores de los sobres abiertos.	Votre effectif est vide. Les joueurs des packs ouverts seront gardés ici.	تشكيلتك فارغة. سيُحفظ هنا اللاعبون من الحزم المفتوحة.
+311	Нет карточек под этот фильтр.	Keine Karten passen zu diesem Filter.	Ninguna carta coincide con este filtro.	Aucune carte ne correspond à ce filtre.	لا توجد بطاقات تطابق هذا الفلتر.
+312	Открыть {0}	{0} öffnen	Abrir {0}	Ouvrir {0}	افتح {0}
+313	Открыть	Öffnen	Abrir	Ouvrir	افتح
+314	Детали: {0} {1}, {2}	Details: {0} {1}, {2}	Detalles: {0} {1}, {2}	Détails : {0} {1}, {2}	التفاصيل: {0} {1}، {2}
+315	Снять защиту с {0}	Schutz für {0} aufheben	Quitar protección a {0}	Retirer la protection de {0}	إلغاء حماية {0}
+316	Защитить {0} от испытаний	{0} vor Squad-Challenges schützen	Proteger a {0} de los desafíos	Protéger {0} des défis	حماية {0} من تحديات التشكيلة
+317	Защищено от испытаний	Vor Squad-Challenges geschützt	Protegida de los desafíos	Protégée des défis	محمية من تحديات التشكيلة
+318	Защитить от испытаний	Vor Squad-Challenges schützen	Proteger de los desafíos	Protéger des défis	حماية من تحديات التشكيلة
+319	Дубликат	Duplikat	Duplicado	Doublon	مكررة
+320	Продать {0} за {1} монет	{0} für {1} Münzen verkaufen	Vender {0} por {1} monedas	Vendre {0} pour {1} pièces	بِع {0} مقابل {1} عملة
+321	Продать	Verkaufen	Vender	Vendre	بيع
+322	Отслеживаемая доставка	Verfolgte Lieferung	Entrega con seguimiento	Livraison suivie	تسليم مع التتبع
+323	Каждый заказ получает ID и статус в реальном времени — от создания до зачисления.	Jede Bestellung bekommt eine ID und einen Live-Status von der Erstellung bis zur Gutschrift.	Cada pedido tiene un ID y estado en vivo desde la creación hasta el abono.	Chaque commande reçoit un ID et un statut en direct, de la création au crédit.	يحصل كل طلب على معرّف وحالة مباشرة من الإنشاء حتى الإضافة.
+324	Бесплатная демо-валюта	Kostenlose Demo-Währung	Moneda de demostración gratuita	Monnaie de démo gratuite	عملة تجريبية مجانية
+325	Очки пополняются бесплатно, когда заканчиваются.	Punkte werden gratis aufgeladen, wenn sie knapp werden.	Los puntos se recargan gratis cuando te quedas sin ellos.	Les points se rechargent gratuitement quand vous en manquez.	تُشحن النقاط مجانًا متى قاربت على النفاد.
+326	Без реальных денег	Kein echtes Geld	Sin dinero real	Pas d'argent réel	بلا أموال حقيقية
+327	Ничего платить не нужно, аккаунты и пароли не запрашиваются.	Nichts zu bezahlen, keine Konten oder Passwörter nötig.	Nada que pagar, no se piden cuentas ni contraseñas.	Rien à payer, aucun compte ni mot de passe demandé.	لا شيء للدفع، ولا نطلب حسابات أو كلمات مرور.
+328	Хранится на вашем устройстве	Auf deinem Gerät gespeichert	Guardado en tu dispositivo	Enregistré sur votre appareil	محفوظ على جهازك
+329	Кошелёк, клуб и история остаются в этом браузере.	Wallet, Club und Verlauf bleiben in diesem Browser.	La cartera, el club y el historial se quedan en este navegador.	Portefeuille, club et historique restent dans ce navigateur.	المحفظة والنادي والسجل تبقى في هذا المتصفح.

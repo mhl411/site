@@ -1,0 +1,180 @@
+680	Уведомления Telegram-бота	Telegram-Bot-Benachrichtigungen	Notificaciones del bot de Telegram	Notifications du bot Telegram	إشعارات بوت تيليجرام
+681	Обновления статуса заказа от @Z1FutBot (демо: уведомления показываются на сайте).	Bestellstatus-Updates von @Z1FutBot (Demo: Benachrichtigungen erscheinen auf der Seite).	Actualizaciones del pedido desde @Z1FutBot (demo: los avisos aparecen en el sitio).	Mises à jour de commande par @Z1FutBot (démo : les notifications s'affichent sur le site).	تحديثات حالة الطلب من @Z1FutBot (ديمو: تظهر الإشعارات في الموقع).
+682	Привязано	Verknüpft	Vinculado	Associé	مرتبط
+683	Подключить @Z1FutBot	@Z1FutBot verbinden	Conectar @Z1FutBot	Connecter @Z1FutBot	اربط @Z1FutBot
+684	Хранятся только публичные ID. Z1-FUT никогда не запрашивает пароли, коды входа или резервные коды PlayStation, Xbox, EA или Steam. Ваша основная платформа выбирается по умолчанию в калькуляторе Coin Shop.	Es werden nur öffentliche IDs gespeichert. Z1-FUT fragt nie nach PlayStation-, Xbox-, EA- oder Steam-Passwörtern, Anmelde- oder Backup-Codes. Deine Hauptplattform ist im Coin-Shop-Rechner vorausgewählt.	Solo se guardan IDs públicos. Z1-FUT nunca pide contraseñas, códigos de acceso ni de respaldo de PlayStation, Xbox, EA o Steam. Tu plataforma principal se preselecciona en la calculadora de la Tienda de monedas.	Seuls les ID publics sont enregistrés. Z1-FUT ne demande jamais les mots de passe, codes de connexion ou de secours PlayStation, Xbox, EA ou Steam. Votre plateforme principale est présélectionnée dans le calculateur de la Boutique de pièces.	تُحفظ المعرّفات العامة فقط. لا يطلب Z1-FUT أبدًا كلمات مرور أو رموز دخول أو رموز احتياطية لـ PlayStation أو Xbox أو EA أو Steam. منصتك الرئيسية مختارة مسبقًا في حاسبة متجر العملات.
+685	паков — гарантированный пак 84+	Packs, erhalte ein garantiertes 84+-Pack	sobres y consigue un sobre 84+ garantizado	packs, obtenez un pack 84+ garanti	حزم، واحصل على حزمة 84+ مضمونة
+686	Прогресс вехи	Meilenstein-Fortschritt	Progreso del hito	Progression du palier	تقدّم الإنجاز
+687	Открыть награду	Belohnung öffnen	Abrir recompensa	Ouvrir la récompense	افتح المكافأة
+688	% до следующей награды	% bis zur nächsten Belohnung	% para la próxima recompensa	% jusqu'à la prochaine récompense	% حتى المكافأة التالية
+689	Другие разделы	Weitere Bereiche	Más secciones	Autres sections	أقسام أخرى
+690	=
+691	{0}: шансы пака	{0}: Pack-Wahrscheinlichkeiten	{0}: probabilidades del sobre	{0} : probabilités du pack	{0}: احتمالات الحزمة
+692	Шансы выпадения	Pack-Wahrscheinlichkeiten	Probabilidades del sobre	Probabilités du pack	احتمالات الحزمة
+693	предметов. Шанс, что в одном паке будет хотя бы один предмет каждого типа.	Items. Chance, dass ein Pack mindestens ein Item jedes Typs enthält.	objetos. Probabilidad de que un sobre contenga al menos un objeto de cada tipo.	objets. Chance qu'un pack contienne au moins un objet de chaque type.	عناصر. فرصة أن تحتوي الحزمة على عنصر واحد على الأقل من كل نوع.
+694	Шансы по слотам	Chancen pro Slot	Probabilidades por hueco	Chances par emplacement	الاحتمالات لكل خانة
+695	Шанс каждого типа предмета в слоте	Chance jedes Item-Typs pro Slot	Probabilidad de cada tipo de objeto por hueco	Chance de chaque type d'objet par emplacement	فرصة كل نوع عنصر في كل خانة
+696	Предмет {0}	Item {0}	Objeto {0}	Objet {0}	العنصر {0}
+697	Предметы {0}–{1}	Items {0}–{1}	Objetos {0}–{1}	Objets {0}–{1}	العناصر {0}–{1}
+698	Выпадения случайны и независимы для каждого слота. Внутри типа у каждого игрока в базе равный шанс. Z1-FUT — бесплатный симулятор: реальные деньги не используются.	Ziehungen sind zufällig und für jeden Slot unabhängig. Innerhalb eines Typs hat jeder Spieler der Datenbank die gleiche Chance. Z1-FUT ist ein kostenloser Simulator: Es ist kein echtes Geld im Spiel.	Los sorteos son aleatorios e independientes en cada hueco. Dentro de un tipo, todos los jugadores de la base tienen la misma probabilidad. Z1-FUT es un simulador gratuito: no hay dinero real.	Les tirages sont aléatoires et indépendants pour chaque emplacement. Au sein d'un type, chaque joueur de la base a la même chance. Z1-FUT est un simulateur gratuit : aucun argent réel n'est en jeu.	السحب عشوائي ومستقل لكل خانة. داخل النوع الواحد لكل لاعب في القاعدة فرصة متساوية. Z1-FUT محاكٍ مجاني: لا أموال حقيقية.
+699	Статус заказа	Bestellstatus	Estado del pedido	Statut de la commande	حالة الطلب
+700	Доставка	Lieferung	Entrega	Livraison	التسليم
+701	Бонус колеса	Rad-Bonus	Bono de ruleta	Bonus de roue	مكافأة العجلة
+702	Бонус события	Event-Bonus	Bono del evento	Bonus d'événement	مكافأة الحدث
+703	Скидка VIP	VIP-Rabatt	Descuento VIP	Remise VIP	خصم VIP
+704	−{0} очк.	−{0} Pkt.	−{0} pts	−{0} pts	−{0} نقطة
+705	Копировать ID заказа	Bestell-ID kopieren	Copiar ID del pedido	Copier l'ID de commande	نسخ رقم الطلب
+706	Вы получите	Du bekommst	Recibes	Vous recevez	ستحصل على
+707	Ожидаемая доставка	Voraussichtliche Lieferung	Entrega estimada	Livraison estimée	التسليم المتوقع
+708	Баланс после	Guthaben danach	Saldo después	Solde après	الرصيد بعد
+709	(необязательно)	(optional)	(opcional)	(facultatif)	(اختياري)
+710	Обновления статуса появляются прямо здесь и как уведомления на странице. Контакты не нужны.	Status-Updates erscheinen direkt hier und als Benachrichtigungen auf der Seite. Keine Kontaktdaten nötig.	Las actualizaciones aparecen aquí mismo y como avisos en la página. No se necesitan datos de contacto.	Les mises à jour s'affichent ici et en notifications sur la page. Aucune coordonnée nécessaire.	تظهر تحديثات الحالة هنا وكإشعارات في الصفحة. لا حاجة لبيانات اتصال.
+711	Прогресс доставки	Lieferfortschritt	Progreso de la entrega	Progression de la livraison	تقدّم التسليم
+712	Ваша заметка:	Deine Notiz:	Tu nota:	Votre note :	ملاحظتك:
+713	монет зачислено в кошелёк	Münzen deiner Wallet hinzugefügt	monedas añadidas a tu cartera	pièces ajoutées à votre portefeuille	عملة أُضيفت إلى محفظتك
+714	Очистить выполненные	Abgeschlossene löschen	Borrar terminados	Effacer les terminées	مسح المكتملة
+715	Заказ {0}, {1}	Bestellung {0}, {1}	Pedido {0}, {1}	Commande {0}, {1}	الطلب {0}، {1}
+716	Заказов пока нет. Создайте заказ выше и следите за ним здесь. Показаны последние 3 заказа.	Noch keine Bestellungen. Erstelle oben eine und verfolge sie hier. Die letzten 3 Bestellungen werden gezeigt.	Aún no hay pedidos. Crea uno arriba y síguelo aquí. Se muestran los últimos 3 pedidos.	Pas encore de commande. Créez-en une ci-dessus et suivez-la ici. Les 3 dernières commandes sont affichées.	لا طلبات بعد. أنشئ طلبًا بالأعلى وتابعه هنا. تُعرض آخر 3 طلبات.
+717	Рекомендуем	Empfohlen	Recomendado	Recommandé	موصى به
+718	игроков	Spieler	jugadores	joueurs	لاعبين
+719	редких	selten	raros	rares	نادرة
+720	Гарантия	Garantie	Garantía	Garantie	الضمان
+721	Следующий раунд	Nächste Runde	Siguiente ronda	Prochaine manche	الجولة التالية
+722	Раунд закончится	Runde endet	La ronda termina	Fin de la manche	تنتهي الجولة
+723	Лимит исчерпан	Limit erreicht	Límite alcanzado	Limite atteinte	تم بلوغ الحد
+724	Осталось:	Übrig:	Quedan:	Restant :	المتبقي:
+725	из	von	de	sur	من
+726	Обновится через	Erneuert in	Se renueva en	Renouvellement dans	يتجدد بعد
+727	В этом раунде распродано	In dieser Runde ausverkauft	Agotado en esta ronda	Épuisé pour cette manche	نفدت في هذه الجولة
+728	Симулированный запас (демо)	Simulierter Bestand (Demo)	Stock simulado (demo)	Stock simulé (démo)	مخزون محاكى (ديمو)
+729	Ваш предпросмотр:	Deine Vorschau:	Tu vista previa:	Votre aperçu :	معاينتك:
+730	Предпросмотр пака · бесплатно	Pack-Vorschau · gratis	Vista previa del sobre · gratis	Aperçu du pack · gratuit	معاينة الحزمة · مجانًا
+731	Следующий бесплатный предпросмотр	Nächste Gratis-Vorschau	Próxima vista previa gratis	Prochain aperçu gratuit	المعاينة المجانية التالية
+732	Разово −50%	Einmalig −50 %	Una vez −50%	Une fois −50 %	مرة واحدة −50%
+733	Пока получено	Vorerst abgeholt	Reclamado por ahora	Récupéré pour l'instant	تم الاستلام حاليًا
+734	Куплено	Gekauft	Comprado	Acheté	تم الشراء
+735	Распродано · скоро новый раунд	Ausverkauft · nächste Runde bald	Agotado · pronto otra ronda	Épuisé · prochaine manche bientôt	نفدت · جولة جديدة قريبًا
+736	Забрать бесплатный пак	Gratis-Pack abholen	Reclamar sobre gratis	Récupérer le pack gratuit	استلم الحزمة المجانية
+737	Купить пак, который вы смотрели	Das angesehene Pack kaufen	Comprar el sobre que previsualizaste	Acheter le pack prévisualisé	اشترِ الحزمة التي عاينتها
+738	=
+739	=
+740	Классика	Klassisch	Clásico	Classique	كلاسيكية
+741	=
+742	=
+743	предметов	Items	objetos	objets	عناصر
+744	ОТБИТ!	GEHALTEN!	¡PARADA!	ARRÊTÉ !	تصدٍّ!
+745	ОТ ШТАНГИ!	AM PFOSTEN!	¡AL POSTE!	SUR LE POTEAU !	القائم!
+746	МИМО!	DANEBEN!	¡FUERA!	À CÔTÉ !	بعيدة!
+747	Серия ударов	Schießen	Tanda	Séance de tirs	ركلات
+748	Проведите линию удара в ворота и отпустите или просто нажмите на точку. Мяч летит точно по линии. +	Ziehe eine Schusslinie ins Tor und lass los oder klicke einfach auf einen Punkt. Der Ball folgt genau der Linie. +	Arrastra una línea de tiro a la portería y suelta, o haz clic en un punto. El balón sigue la línea exactamente. +	Tracez une ligne de tir vers le but et relâchez, ou cliquez simplement sur un point. Le ballon suit exactement la ligne. +	اسحب خط التسديد إلى المرمى ثم أفلت، أو انقر على نقطة. الكرة تتبع الخط تمامًا. +
+749	монет за гол, x2 с 3 подряд, x3 с 5.	Münzen pro Tor, x2 ab 3 in Folge, x3 ab 5.	monedas por gol, x2 desde 3 seguidos, x3 desde 5.	pièces par but, x2 dès 3 d'affilée, x3 dès 5.	عملة لكل هدف، x2 من 3 متتالية، x3 من 5.
+750	Голы	Tore	Goles	Buts	الأهداف
+751	Серия	Serie	Racha	Série	السلسلة
+752	Лучшее	Bestwert	Mejor	Record	الأفضل
+753	· серия x{0}	· x{0}-Serie	· racha x{0}	· série x{0}	· سلسلة x{0}
+754	Проведите линию · отпустите для удара	Linie ziehen · loslassen zum Schießen	Arrastra una línea · suelta para tirar	Tracez une ligne · relâchez pour tirer	اسحب خطًا · أفلت للتسديد
+755	Сыгранность {0} из 3{1}	Chemie {0} von 3{1}	Química {0} de 3{1}	Cohésion {0} sur 3{1}	الانسجام {0} من 3{1}
+756	, не на своей позиции	, falsche Position	, fuera de posición	, hors poste	، خارج مركزه
+757	{0}: закреплённый игрок из {1}, {2}	{0}: gesperrter Spieler aus {1}, {2}	{0}: jugador fijo de {1}, {2}	{0} : joueur verrouillé de {1}, {2}	{0}: لاعب مثبّت من {1}، {2}
+758	Закреплён	Gesperrt	Fijo	Verrouillé	مثبّت
+759	{0}: {1} {2}, {3}. Сменить игрока	{0}: {1} {2}, {3}. Spieler wechseln	{0}: {1} {2}, {3}. Cambiar jugador	{0} : {1} {2}, {3}. Changer de joueur	{0}: {1} {2}، {3}. غيّر اللاعب
+760	{0}: пусто. Добавить игрока	{0}: leer. Spieler hinzufügen	{0}: vacío. Añadir jugador	{0} : vide. Ajouter un joueur	{0}: فارغة. أضف لاعبًا
+761	=
+762	Выбор игрока	Spielerwahl	Elección de jugador	Choix de joueur	اختيار لاعب
+763	{0} · оставьте 1 из {1}	{0} · behalte 1 von {1}	{0} · quédate 1 de {1}	{0} · gardez 1 sur {1}	{0} · احتفظ بـ 1 من {1}
+764	Нажмите на карту, чтобы перевернуть. Нажмите на открытую карту, чтобы выбрать её, затем оставьте.	Tippe auf eine Karte, um sie umzudrehen. Tippe auf eine umgedrehte Karte, um sie zu wählen, und behalte sie dann.	Toca una carta para girarla. Toca una carta girada para seleccionarla y luego quédatela.	Touchez une carte pour la retourner. Touchez une carte retournée pour la sélectionner, puis gardez-la.	اضغط على بطاقة لقلبها. اضغط على بطاقة مقلوبة لاختيارها ثم احتفظ بها.
+765	, выбрана	, ausgewählt	, seleccionada	, sélectionnée	، مختارة
+766	Перевернуть карту {0}	Karte {0} umdrehen	Girar carta {0}	Retourner la carte {0}	اقلب البطاقة {0}
+767	Нажмите, чтобы перевернуть	Tippen zum Umdrehen	Toca para girar	Touchez pour retourner	اضغط للقلب
+768	Перевернуть все	Alle umdrehen	Girar todas	Tout retourner	اقلب الكل
+769	Оставить выбранную карту	Ausgewählte Karte behalten	Quedarse la carta seleccionada	Garder la carte sélectionnée	احتفظ بالبطاقة المختارة
+770	=
+771	=
+772	=
+773	Футбольный	Platz-	Plinko	Plinko	بلينكو
+774	Плинко	Plinko	de fútbol	du terrain	الملعب
+775	Бросайте мячи через штырьки. На поле одновременно может быть до	Lass Bälle durch die Stifte fallen. Gleichzeitig können bis zu	Suelta balones entre los pivotes. Puedes tener hasta	Lâchez des ballons à travers les picots. Vous pouvez avoir jusqu'à	أسقط الكرات بين الأوتاد. يمكن أن يكون لديك حتى
+776	мячей.	auf dem Brett sein.	en el tablero a la vez.	sur le plateau en même temps.	على اللوحة في آن واحد.
+777	На поле:	Auf dem Brett:	En el tablero:	Sur le plateau :	على اللوحة:
+778	{0} из {1} на поле	{0} von {1} auf dem Brett	{0} de {1} en el tablero	{0} sur {1} sur le plateau	{0} من {1} على اللوحة
+779	Нажимайте снова, пока мячи падают, чтобы бросить ещё. Каждый мяч стоит одну ставку.	Tippe erneut, während Bälle fallen, um mehr fallen zu lassen. Jeder Ball kostet einen Einsatz.	Vuelve a tocar mientras caen para soltar más. Cada balón cuesta una apuesta.	Touchez encore pendant la chute pour en lâcher plus. Chaque ballon coûte une mise.	اضغط مجددًا أثناء سقوط الكرات لإسقاط المزيد. كل كرة تكلّف رهانًا واحدًا.
+780	· обе стороны	· beide Seiten	· ambos lados	· des deux côtés	· كلا الجانبين
+781	Шанс каждой лунки указан выше, а путь мяча строится так, чтобы попасть в лунку, выбранную с этими шансами. В среднем мяч возвращает	Die Chance jeder Tasche steht oben, und der Ballweg wird so gezeichnet, dass er in der mit diesen Chancen gezogenen Tasche landet. Im Schnitt bringt ein Ball	La probabilidad de cada casilla aparece arriba, y la trayectoria se dibuja para caer en la casilla elegida con esas probabilidades. De media un balón devuelve el	La chance de chaque case est indiquée ci-dessus, et le trajet du ballon est tracé pour tomber dans la case tirée avec ces chances. En moyenne, un ballon rapporte	فرصة كل جيب مذكورة أعلاه، ومسار الكرة يُرسم ليهبط في الجيب المختار بتلك الاحتمالات. في المتوسط تُعيد الكرة
+782	% от ставки.	% seines Einsatzes zurück.	% de su apuesta.	% de sa mise.	% من رهانها.
+783	Последний мяч	Letzter Ball	Último balón	Dernier ballon	آخر كرة
+784	· выигрыш	· gewonnen	· ganado	· gagné	· ربح
+785	Меню аккаунта	Kontomenü	Menú de la cuenta	Menu du compte	قائمة الحساب
+786	Доступен ежедневный бонус	Tagesbonus verfügbar	Bono diario disponible	Bonus quotidien disponible	المكافأة اليومية متاحة
+787	Аккаунт	Konto	Cuenta	Compte	الحساب
+788	справа вверху	oben rechts	arriba a la derecha	en haut à droite	أعلى اليمين
+789	через {0}	über {0}	vía {0}	via {0}	عبر {0}
+790	Баланс	Guthaben	Saldo	Solde	الرصيد
+791	% скидка на заказы	% Rabatt auf Bestellungen	% de descuento en pedidos	% de remise sur les commandes	% خصم على الطلبات
+792	Ещё {0} монет в заказах до {1}	Noch {0} Münzen in Bestellungen bis {1}	{0} monedas más en pedidos para {1}	Encore {0} pièces de commandes jusqu'à {1}	{0} عملة أخرى في الطلبات للوصول إلى {1}
+793	Админ-панель	Admin-Panel	Panel de administración	Panneau d'administration	لوحة الإدارة
+794	Мой профиль	Mein Profil	Mi perfil	Mon profil	ملفي الشخصي
+795	Безопасность	Sicherheit	Seguridad	Sécurité	الأمان
+796	Ежедневный бонус получен	Tagesbonus abgeholt	Bono diario reclamado	Bonus quotidien récupéré	تم استلام المكافأة اليومية
+797	Загрузка	Lädt	Cargando	Chargement	جارٍ التحميل
+798	Гордость нации	Stolz der Nation	Orgullo de la nación	Fierté de la nation	فخر الأمة
+799	Улучшения	Upgrades	Mejoras	Améliorations	الترقيات
+800	Превращайте лишние карты в более сильные.	Mach aus übrigen Karten bessere.	Convierte cartas sobrantes en otras mejores.	Transformez vos cartes en trop en meilleures cartes.	حوّل البطاقات الزائدة إلى بطاقات أفضل.
+801	Испытания	Challenges	Desafíos	Défis	التحديات
+802	Один состав — одна большая награда.	Ein Kader, eine große Belohnung.	Una plantilla, una gran recompensa.	Une équipe, une grosse récompense.	تشكيلة واحدة، مكافأة كبيرة.
+803	=
+804	=
+805	закреплённый слот	gesperrter Platz	hueco fijo	emplacement verrouillé	خانة مثبّتة
+806	Продолжить состав	Kader fortsetzen	Continuar plantilla	Continuer l'équipe	تابع التشكيلة
+807	Начать	Starten	Empezar	Commencer	ابدأ
+808	осталось · сброс через	übrig · Reset in	restantes · se reinicia en	restants · réinitialisation dans	متبقٍّ · يُعاد الضبط بعد
+809	Лимит исчерпан · снова через	Limit erreicht · wieder in	Límite alcanzado · vuelve en	Limite atteinte · retour dans	تم بلوغ الحد · يعود بعد
+810	=
+811	Группа ·	Gruppe ·	Grupo ·	Groupe ·	مجموعة ·
+812	этапов	Etappen	etapas	étapes	مراحل
+813	Этапов пройдено	Abgeschlossene Etappen	Etapas completadas	Étapes terminées	المراحل المكتملة
+814	=
+815	Этап	Etappe	Etapa	Étape	المرحلة
+816	Все испытания	Alle Challenges	Todos los desafíos	Tous les défis	كل التحديات
+817	Автозаполнение	Auto-Füllen	Autocompletar	Remplissage auto	تعبئة تلقائية
+818	Очистить	Leeren	Vaciar	Vider	مسح
+819	заполнено	gefüllt	completado	rempli	مُعبّأ
+820	· закреплено: {0}	· {0} gesperrt	· {0} fijos	· {0} verrouillé(s)	· {0} مثبّت
+821	Наведите на игрока, чтобы увидеть связи. Ромбы: зелёный 3, оранжевый 1–2, красный 0. Тот же клуб, сборная или лига у связанного соседа добавляет сыгранность; закреплённые игроки считаются соседями.	Fahre über einen Spieler, um seine Verbindungen zu sehen. Rauten: grün 3, orange 1–2, rot 0. Gleicher Verein, Nation oder Liga mit einem verbundenen Nachbarn erhöht die Chemie; gesperrte Spieler zählen als Nachbarn.	Pasa el cursor sobre un jugador para ver sus vínculos. Rombos: verde 3, naranja 1–2, rojo 0. Mismo club, nación o liga con un vecino vinculado suma química; los jugadores fijos cuentan como vecinos.	Survolez un joueur pour voir ses liens. Losanges : vert 3, orange 1–2, rouge 0. Même club, nation ou ligue avec un voisin lié ajoute de la cohésion ; les joueurs verrouillés comptent comme voisins.	مرّر فوق لاعب لرؤية روابطه. المعيّنات: أخضر 3، برتقالي 1–2، أحمر 0. نفس النادي أو المنتخب أو الدوري مع جار مرتبط يزيد الانسجام؛ اللاعبون المثبّتون يُحتسبون جيرانًا.
+822	Панель	Panel	Panel	Panneau	اللوحة
+823	Требования	Anforderungen	Requisitos	Exigences	المتطلبات
+824	Решения	Lösungen	Soluciones	Solutions	الحلول
+825	Рейтинг команды	Teamwertung	Valoración del equipo	Note d'équipe	تقييم الفريق
+826	Награда	Belohnung	Recompensa	Récompense	المكافأة
+827	Сдать состав	Kader einreichen	Enviar plantilla	Valider l'équipe	سلّم التشكيلة
+828	Выполните все требования	Alle Anforderungen erfüllen	Cumple todos los requisitos	Remplissez toutes les exigences	استوفِ كل المتطلبات
+829	Рейтинг команды: сумма рейтингов плюс ещё раз (рейтинг − средний) за каждого игрока выше среднего, делённая на число игроков, с округлением вниз. Два 91 и девять 83 дают 85.	Teamwertung: Summe der Wertungen plus nochmals (Wertung − Schnitt) für jeden Spieler über dem Schnitt, geteilt durch die Spielerzahl, abgerundet. Zwei 91er und neun 83er ergeben 85.	Valoración del equipo: suma de valoraciones más (valoración − media) otra vez por cada jugador por encima de la media, dividido entre el número de jugadores y redondeado hacia abajo. Dos 91 y nueve 83 dan 85.	Note d'équipe : somme des notes, plus (note − moyenne) une fois de plus pour chaque joueur au-dessus de la moyenne, divisée par le nombre de joueurs, arrondie à l'inférieur. Deux 91 et neuf 83 donnent 85.	تقييم الفريق: مجموع التقييمات، مع إضافة (التقييم − المتوسط) مرة أخرى لكل لاعب فوق المتوسط، مقسومًا على عدد اللاعبين ومقرّبًا للأسفل. لاعبان بـ 91 وتسعة بـ 83 يعطون 85.
+830	Сдать состав?	Kader einreichen?	¿Enviar plantilla?	Valider l'équipe ?	تسليم التشكيلة؟
+831	Внимание!	Achtung!	¡Atención!	Attention !	تنبيه!
+832	Эти	Die	Las	Les	البطاقات الـ
+833	карт, использованных в испытании	in dieser Challenge genutzten Karten	cartas usadas en este desafío	cartes utilisées dans ce défi	المستخدمة في هذا التحدي
+834	({0} из хранилища ИПК)	({0} aus dem SBC-Lager)	({0} del almacén de SBC)	({0} du stockage DCE)	({0} من مخزن التحديات)
+835	будут навсегда удалены из клуба в обмен на награду.	werden im Tausch gegen die Belohnung für immer aus deinem Club entfernt.	se eliminarán de tu club para siempre a cambio de la recompensa.	seront définitivement retirées de votre club en échange de la récompense.	ستُزال من ناديك نهائيًا مقابل المكافأة.
+836	Отмена	Abbrechen	Cancelar	Annuler	إلغاء
+837	Обменять	Tauschen	Intercambiar	Échanger	استبدال
+838	Готовые решения	Fertige Lösungen	Soluciones listas	Solutions toutes prêtes	حلول جاهزة
+839	Шаблоны составов от Z1-FUT, выполняющие все требования. Ваши карты с той же позицией, сборной, лигой и рейтингом используются повторно; остальные покупаются на демо-рынке.	Von Z1-FUT vorbereitete Kadervorlagen, die alle Anforderungen erfüllen. Eigene Karten mit gleicher Position, Nation, Liga und Wertung werden genutzt; der Rest wird auf dem Demo-Markt gekauft.	Plantillas preparadas por Z1-FUT que cumplen todos los requisitos. Se reutilizan tus cartas con la misma posición, nación, liga y valoración; el resto se compra en el mercado de demostración.	Modèles d'équipe préparés par Z1-FUT qui remplissent toutes les exigences. Vos cartes de même poste, nation, ligue et note sont réutilisées ; le reste est acheté sur le marché de démo.	قوالب تشكيلات أعدّها Z1-FUT تستوفي كل المتطلبات. تُستخدم بطاقاتك ذات المركز والمنتخب والدوري والتقييم نفسه؛ والباقي يُشترى من السوق التجريبي.
+840	· сыгранность	· Chemie	· química	· cohésion	· الانسجام
+841	{0} из вашего клуба	{0} aus deinem Club	{0} de tu club	{0} de votre club	{0} من ناديك
+842	полная цена {0}	voller Preis {0}	precio total {0}	prix total {0}	السعر الكامل {0}
+843	Применить шаблон	Vorlage anwenden	Aplicar plantilla	Appliquer le modèle	طبّق القالب
+844	Применить шаблон?	Vorlage anwenden?	¿Aplicar plantilla?	Appliquer le modèle ?	تطبيق القالب؟
+845	Будет куплено	Damit werden	Esto compra	Cela achète	سيتم شراء
+846	карт	Karten	cartas	cartes	بطاقة
+847	на демо-рынке и списано	auf dem Demo-Markt gekauft und	en el mercado de demostración y cobra	sur le marché de démo et débite	من السوق التجريبي وخصم
+848	с баланса. Они попадут в клуб как «Только клуб».	von deinem Guthaben abgebucht. Sie kommen als „Nur Club“ in deinen Club.	de tu saldo. Se unen a tu club como «Solo club».	de votre solde. Elles rejoignent votre club en « Club uniquement ».	من رصيدك. تنضم إلى ناديك بصفة «للنادي فقط».
+849	Все карты из вашего клуба, ничего не покупается.	Jede Karte stammt aus deinem Club, nichts wird gekauft.	Todas las cartas son de tu club, no se compra nada.	Toutes les cartes viennent de votre club, rien n'est acheté.	كل البطاقات من ناديك، لا يُشترى شيء.
+850	Текущий состав на поле будет заменён.	Der aktuelle Kader auf dem Platz wird ersetzt.	La plantilla actual del campo se sustituye.	L'équipe actuelle sur le terrain est remplacée.	ستُستبدل التشكيلة الحالية على الملعب.
+851	Оплатить {0}	{0} bezahlen	Pagar {0}	Payer {0}	ادفع {0}
+852	Применить	Anwenden	Aplicar	Appliquer	تطبيق
+853	Сначала использовать	Zuerst nutzen	Usar primero	Utiliser d'abord	استخدم أولًا
+854	Сортировка	Sortieren	Ordenar	Trier	ترتيب
+855	Низкий рейтинг	Niedrigste Wertung	Menor valoración	Note la plus basse	الأقل تقييمًا
+856	Высокий рейтинг	Höchste Wertung	Mayor valoración	Note la plus haute	الأعلى تقييمًا
+857	Сначала хранилище ИПК	Zuerst SBC-Lager nutzen	Usar primero el almacén de SBC	Utiliser d'abord le stockage DCE	استخدم مخزن التحديات أولًا
+858	Пропускать Звёзд сезона и Легенд	Saison-Stars und Legenden überspringen	Omitir Estrellas de la temporada y Leyendas	Ignorer Étoiles de la saison et Légendes	تخطَّ نجوم الموسم والأساطير
+859	защищено	geschützt	protegidas	protégées	محمية

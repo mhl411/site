@@ -6,6 +6,7 @@ import LinkAccounts, { LINKS } from "./LinkAccounts.jsx";
 import { tierOf, TIERS, backend, strengthLevel, maskContact } from "../auth.js";
 import { isDone } from "../orders.js";
 import { fmt } from "../data.js";
+import { getLang } from "../i18n.js";
 
 const TABS = [
   { id: "overview", label: "Overview", icon: LayoutDashboard },
@@ -38,8 +39,8 @@ function SecurityPanel({ user, update }) {
           <span className="flex min-w-0 items-center gap-1.5 font-semibold"><span className="truncate">{tg || user.email ? maskContact(user) : user.provider}</span>
             {user.verified !== false && <span className="flex shrink-0 items-center gap-0.5 rounded-full bg-neon-mint/15 px-2 py-0.5 text-[11px] font-bold text-neon-mint"><BadgeCheck className="h-3.5 w-3.5" />Verified</span>}</span>
         </div>
-        <div className="flex items-center justify-between gap-3"><span className="flex items-center gap-2 text-slate-400"><CalendarDays className="h-4 w-4" />Registered</span><span className="font-semibold">{new Date(user.createdAt).toLocaleDateString([], { day: "numeric", month: "long", year: "numeric" })}</span></div>
-        {user.verifiedAt && <div className="flex items-center justify-between gap-3"><span className="flex items-center gap-2 text-slate-400"><BadgeCheck className="h-4 w-4" />Verified on</span><span className="font-semibold">{new Date(user.verifiedAt).toLocaleDateString([], { day: "numeric", month: "long", year: "numeric" })}</span></div>}
+        <div className="flex items-center justify-between gap-3"><span className="flex items-center gap-2 text-slate-400"><CalendarDays className="h-4 w-4" />Registered</span><span className="font-semibold">{new Date(user.createdAt).toLocaleDateString(getLang(), { day: "numeric", month: "long", year: "numeric" })}</span></div>
+        {user.verifiedAt && <div className="flex items-center justify-between gap-3"><span className="flex items-center gap-2 text-slate-400"><BadgeCheck className="h-4 w-4" />Verified on</span><span className="font-semibold">{new Date(user.verifiedAt).toLocaleDateString(getLang(), { day: "numeric", month: "long", year: "numeric" })}</span></div>}
       </div>
 
       {user.passwordHash !== undefined && (
@@ -98,7 +99,7 @@ export default function Dashboard({ user, update, tab, setTab, orders, stats, vo
               <span className="rounded-md px-2 py-1 font-bold uppercase tracking-wider text-black" style={{ background: t.color }}>{t.name}</span>
               {cupVip && <span className="rounded-md bg-amber-300/15 px-2 py-1 font-bold uppercase tracking-wider text-amber-200">Cup VIP</span>}
               {main && <span className="flex items-center gap-1 rounded-md bg-white/10 px-2 py-1 text-slate-200"><main.icon className="h-3.5 w-3.5" />{user.gaming[main.key]}</span>}
-              <span className="text-slate-500">Member since {new Date(user.createdAt).toLocaleDateString()}</span>
+              <span className="text-slate-500">Member since {new Date(user.createdAt).toLocaleDateString(getLang())}</span>
             </div>
           </div>
           <div className="w-full max-w-xs">

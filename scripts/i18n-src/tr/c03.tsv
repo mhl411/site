@@ -1,0 +1,170 @@
+330	Настройте заказ	Bestellung festlegen	Configura tu pedido	Réglez votre commande	حدّد طلبك
+331	Выберите платформу и потяните ползунок или нажмите пресет.	Wähle eine Plattform und ziehe den Regler oder tippe auf eine Vorgabe.	Elige una plataforma y arrastra el control o toca un valor rápido.	Choisissez une plateforme et faites glisser le curseur ou touchez un préréglage.	اختر منصة واسحب المؤشر أو اضغط على قيمة جاهزة.
+332	Создайте и подтвердите	Erstellen und bestätigen	Crea y confirma	Créez et confirmez	أنشئ وأكّد
+333	Нажмите «Создать заказ», проверьте сводку с ID заказа и подтвердите.	Drücke „Bestellung erstellen“, prüfe die Übersicht mit der Bestell-ID und bestätige.	Pulsa Crear pedido, revisa el resumen con su ID y confirma.	Appuyez sur Créer la commande, vérifiez le récapitulatif avec son ID et confirmez.	اضغط «إنشاء طلب»، وراجع الملخص مع رقم الطلب ثم أكّد.
+334	Монеты примерно за 2 секунды	Münzen in etwa 2 Sekunden	Monedas en unos 2 segundos	Pièces en 2 secondes environ	العملات خلال ثانيتين تقريبًا
+335	Заказ проходит обработку и доставку, затем монеты зачисляются.	Die Bestellung durchläuft Bearbeitung und Lieferung, dann werden die Münzen gutgeschrieben.	El pedido pasa por procesamiento y entrega, y luego se abonan las monedas.	La commande passe par le traitement et la livraison, puis les pièces sont créditées.	يمر الطلب بالمعالجة والتسليم، ثم تُضاف العملات.
+336	Выберите сумму. Усиленный режим добавляет 3% к бонусу за объём.	Wähle den Betrag. Der Boost-Modus fügt deinem Mengenbonus 3 % hinzu.	Elige la cantidad. El modo potenciado añade un 3% a tu bono por volumen.	Choisissez le montant. Le mode boosté ajoute 3 % à votre bonus de volume.	اختر الكمية. الوضع المعزّز يضيف 3% إلى مكافأة الحجم.
+337	Следите в реальном времени	Live verfolgen	Síguelo en vivo	Suivez-la en direct	تابعه مباشرة
+338	Следите за этапами в окне отслеживания или в «Моих заказах», около 5 секунд.	Verfolge jede Stufe im Tracking-Fenster oder unter „Meine Bestellungen“, etwa 5 Sekunden.	Sigue cada etapa en la ventana de seguimiento o en Mis pedidos, unos 5 segundos.	Suivez chaque étape dans la fenêtre de suivi ou dans Mes commandes, environ 5 secondes.	تابع كل مرحلة في نافذة التتبع أو في «طلباتي»، نحو 5 ثوانٍ.
+339	Получите надбавку	Extra abholen	Recibe el extra	Récupérez le bonus	احصل على الإضافة
+340	Монеты и дополнительные 3% зачисляются после выполнения заказа.	Münzen plus die extra 3 % werden gutgeschrieben, wenn die Bestellung abgeschlossen ist.	Las monedas más el 3% extra se abonan al completarse el pedido.	Les pièces et les 3 % supplémentaires sont créditées à la fin de la commande.	تُضاف العملات مع 3% الإضافية عند اكتمال الطلب.
+341	{0} с назад	vor {0} s	hace {0} s	il y a {0} s	قبل {0} ث
+342	{0} мин назад	vor {0} Min.	hace {0} min	il y a {0} min	قبل {0} د
+343	{0} ч назад	vor {0} Std.	hace {0} h	il y a {0} h	قبل {0} س
+344	{0} д назад	vor {0} T.	hace {0} d	il y a {0} j	قبل {0} يوم
+345	Ваша статистика	Deine Statistik	Tus estadísticas	Vos statistiques	إحصاءاتك
+346	Обменено монет	Getauschte Münzen	Monedas canjeadas	Pièces échangées	العملات المستبدلة
+347	Обмены	Tausche	Canjes	Échanges	عمليات الاستبدال
+348	Открыто паков	Geöffnete Packs	Sobres abiertos	Packs ouverts	الحزم المفتوحة
+349	Лучшая карта	Bester Zug	Mejor carta	Meilleur tirage	أفضل سحبة
+350	Ваша активность	Deine Aktivität	Tu actividad	Votre activité	نشاطك
+351	Онлайн	Live	En vivo	En direct	مباشر
+352	очк.	Pkt.	pts	pts	نقطة
+353	Лучшая карта:	Bester Zug:	Mejor carta:	Meilleur tirage :	أفضل سحبة:
+354	Пока ничего. Здесь появятся ваши обмены и открытые паки.	Noch nichts. Deine Tausche und geöffneten Packs erscheinen hier.	Aún nada. Tus canjes y sobres abiertos aparecerán aquí.	Rien pour l'instant. Vos échanges et packs ouverts apparaîtront ici.	لا شيء بعد. ستظهر هنا عمليات الاستبدال والحزم المفتوحة.
+355	Как это работает	So funktioniert's	Cómo funciona	Comment ça marche	كيف يعمل
+356	Режим доставки	Liefermodus	Modo de entrega	Mode de livraison	وضع التسليم
+357	Мгновенное зачисление	Sofortgutschrift	Abono instantáneo	Crédit instantané	إضافة فورية
+358	Усиленная доставка	Boost-Lieferung	Entrega potenciada	Livraison boostée	تسليم معزّز
+359	=
+360	=
+361	~2 сек	~2 Sek.	~2 s	~2 s	~2 ث
+362	~5 сек	~5 Sek.	~5 s	~5 s	~5 ث
+363	+2% бонус	+2 % Bonus	+2% de bono	+2 % de bonus	مكافأة +2%
+364	Популярно	Beliebt	Popular	Populaire	الأكثر طلبًا
+365	+7% бонус	+7 % Bonus	+7% de bono	+7 % de bonus	مكافأة +7%
+366	+10% бонус	+10 % Bonus	+10% de bono	+10 % de bonus	مكافأة +10%
+367	=
+368	Код активирован.	Code eingelöst.	Código canjeado.	Code utilisé.	تم استخدام الرمز.
+369	Крутить колесо бонусов	Bonusrad drehen	Girar la ruleta de bonos	Tourner la roue des bonus	أدِر عجلة المكافآت
+370	Тестовое вращение колеса (демо)	Bonusrad testweise drehen (Demo)	Giro de prueba de la ruleta (demo)	Tour test de la roue (démo)	دورة تجريبية للعجلة (ديمو)
+371	Заказ	Bestellung	Pedido	Commande	الطلب
+372	% бонус за объём	% Mengenbonus	% de bono por volumen	% de bonus de volume	% مكافأة الحجم
+373	Ползунок суммы монет	Regler für Münzbetrag	Control de cantidad de monedas	Curseur du nombre de pièces	مؤشر كمية العملات
+374	{0} монет	{0} Münzen	{0} monedas	{0} pièces	{0} عملة
+375	Быстрый выбор	Schnellbeträge	Cantidades rápidas	Montants rapides	كميات سريعة
+376	Такого кода нет. Попробуйте START.	Diesen Code gibt es nicht. Versuch START.	Este código no existe. Prueba START.	Ce code n'existe pas. Essayez START.	هذا الرمز غير موجود. جرّب START.
+377	{0} применён: −{1}% от цены	{0} angewendet: −{1} % auf den Preis	{0} aplicado: −{1}% en el precio	{0} appliqué : −{1} % sur le prix	تم تطبيق {0}: −{1}% من السعر
+378	очк. (	Pkt. (	pts (	pts (	نقطة (
+379	Промо	Promo	Promo	Promo	عرض
+380	Что вы получаете	Was du bekommst	Lo que obtienes	Ce que vous obtenez	ما ستحصل عليه
+381	Только симулятор. Очки и монеты — бесплатная демо-валюта без реальной ценности, их нельзя купить или вывести.	Nur Simulator. Punkte und Münzen sind kostenlose Demo-Währung ohne echten Wert und können weder gekauft noch ausgezahlt werden.	Solo simulador. Los puntos y monedas son moneda de demostración gratuita sin valor real; no se pueden comprar ni cobrar.	Simulateur uniquement. Points et pièces sont une monnaie de démo gratuite sans valeur réelle, impossible à acheter ou encaisser.	محاكٍ فقط. النقاط والعملات عملة تجريبية مجانية بلا قيمة حقيقية ولا يمكن شراؤها أو صرفها.
+382	Колесо бонусов для этого заказа использовано	Bonusrad für diese Bestellung genutzt	Ruleta de bonos usada en este pedido	Roue des bonus utilisée pour cette commande	تم استخدام عجلة المكافآت لهذا الطلب
+383	Колесо бонусов открыто!	Bonusrad freigeschaltet!	¡Ruleta de bonos desbloqueada!	Roue des bonus débloquée !	تم فتح عجلة المكافآت!
+384	Добавьте ещё {0}K монет, чтобы открыть колесо бонусов	Noch {0}K Münzen, um das Bonusrad freizuschalten	Añade {0}K monedas más para desbloquear la ruleta	Ajoutez encore {0}K pièces pour débloquer la roue	أضف {0}K عملة أخرى لفتح عجلة المكافآت
+385	Прогресс колеса бонусов	Fortschritt Bonusrad	Progreso de la ruleta	Progression de la roue	تقدّم عجلة المكافآت
+386	Крутить колесо	Rad drehen	Girar la ruleta	Tourner la roue	أدِر العجلة
+387	Бесплатное вращение ·	Gratis-Dreh ·	Giro gratis ·	Tour gratuit ·	دورة مجانية ·
+388	осталось	übrig	restantes	restants	متبقية
+389	Тестовое вращение (демо)	Testdreh (Demo)	Giro de prueba (demo)	Tour test (démo)	دورة تجريبية (ديمو)
+390	ГОЛ!	TOR!	¡GOL!	BUT !	هدف!
+391	ПЕРЕКЛАДИНА!	LATTE!	¡LARGUERO!	BARRE !	العارضة!
+392	ВЫШЕ ВОРОТ!	DRÜBER!	¡POR ENCIMA!	AU-DESSUS !	فوق العارضة!
+393	Штанга!	Latte!	¡Larguero!	Barre !	العارضة!
+394	Выше	Drüber	Arriba	Au-dessus	فوق
+395	=
+396	Челлендж	Challenge	Reto	Défi	التحدي
+397	Остановите бегунок на шкале. Попадите в золотую линию, чтобы звякнуть по перекладине.	Stoppe den Läufer auf der Leiste. Triff die goldene Linie, um die Latte klingeln zu lassen.	Detén el marcador en la barra. Acierta la línea dorada para hacer sonar el larguero.	Arrêtez le curseur sur la jauge. Touchez la ligne dorée pour faire sonner la barre.	أوقف المؤشر على العدّاد. أصب الخط الذهبي لتضرب العارضة.
+398	Недостаточно монет	Nicht genug Münzen	No tienes suficientes monedas	Pas assez de pièces	العملات غير كافية
+399	Начать удар · {0}	Schuss starten · {0}	Empezar tiro · {0}	Lancer un tir · {0}	ابدأ التسديدة · {0}
+400	Пробел — старт и удар	Leertaste startet und schießt	La barra espaciadora inicia y dispara	Espace pour lancer et tirer	مفتاح المسافة للبدء والتسديد
+401	Перекладина (золотая линия)	Latte (goldene Linie)	Larguero (línea dorada)	Barre (ligne dorée)	العارضة (الخط الذهبي)
+402	За каждый проход бегунок проводит	Bei jedem Durchlauf verbringt der Läufer	En cada pasada el marcador pasa	À chaque passage, le curseur passe	في كل مرور يقضي المؤشر
+403	% времени в зоне сетки,	% der Zeit in der Netz-Zone,	% del tiempo en la zona de red,	% du temps dans la zone du filet,	% من الوقت في منطقة الشباك،
+404	% на золотой перекладине и	% auf der goldenen Latte und	% en el larguero dorado y	% sur la barre dorée et	% على العارضة الذهبية و
+405	% выше неё: это и есть шанс каждого исхода. По золотой перекладине он проносится быстро, поэтому поймать сложно.	% darüber: Das ist die Chance jedes Ergebnisses. Über die goldene Latte rast er hinweg, daher ist sie schwer zu treffen.	% por encima: esa es la probabilidad de cada resultado. Cruza rápido el larguero dorado, así que es difícil atraparlo.	% au-dessus : c'est la chance de chaque résultat. Il traverse vite la barre dorée, elle est donc difficile à attraper.	% فوقها: هذه فرصة كل نتيجة. يعبر العارضة الذهبية بسرعة، لذا يصعب إيقافه عليها.
+406	=
+407	Обзор	Übersicht	Resumen	Aperçu	نظرة عامة
+408	Мои заказы	Meine Bestellungen	Mis pedidos	Mes commandes	طلباتي
+409	Рефералы	Empfehlungen	Referidos	Parrainages	الإحالات
+410	Настройки и безопасность	Einstellungen & Sicherheit	Ajustes y seguridad	Paramètres et sécurité	الإعدادات والأمان
+411	Пароль изменён.	Passwort geändert.	Contraseña cambiada.	Mot de passe modifié.	تم تغيير كلمة المرور.
+412	=
+413	Вход через	Angemeldet mit	Sesión iniciada con	Connecté avec	تم الدخول عبر
+414	Зарегистрирован	Registriert	Registrado	Inscrit	مسجّل
+415	Подтверждён	Verifiziert am	Verificado el	Vérifié le	تم التوثيق في
+416	Сменить пароль	Passwort ändern	Cambiar contraseña	Changer le mot de passe	تغيير كلمة المرور
+417	Текущий пароль	Aktuelles Passwort	Contraseña actual	Mot de passe actuel	كلمة المرور الحالية
+418	Скрыть пароли	Passwörter verbergen	Ocultar contraseñas	Masquer les mots de passe	إخفاء كلمات المرور
+419	Показать пароли	Passwörter anzeigen	Mostrar contraseñas	Afficher les mots de passe	إظهار كلمات المرور
+420	Сохранить новый пароль	Neues Passwort speichern	Guardar nueva contraseña	Enregistrer le nouveau mot de passe	حفظ كلمة المرور الجديدة
+421	Двухэтапный вход (2FA)	Zwei-Schritt-Anmeldung (2FA)	Inicio de sesión en dos pasos (2FA)	Connexion en deux étapes (2FA)	تسجيل دخول بخطوتين (2FA)
+422	Вкл.: при каждом входе запрашивается 6-значный код, отправленный на {0}.	An: Jede Anmeldung fragt nach einem 6-stelligen Code, gesendet an {0}.	Activado: cada inicio de sesión pide un código de 6 dígitos enviado a {0}.	Activée : chaque connexion demande un code à 6 chiffres envoyé à {0}.	مفعّل: كل تسجيل دخول يطلب رمزًا من 6 أرقام يُرسل إلى {0}.
+423	ваш контакт	deinen Kontakt	tu contacto	votre contact	جهة اتصالك
+424	Выкл. Включите, чтобы запрашивать код при каждом входе.	Aus. Schalte sie ein, um bei jeder Anmeldung einen Code abzufragen.	Desactivado. Actívalo para pedir un código en cada inicio de sesión.	Désactivée. Activez-la pour demander un code à chaque connexion.	غير مفعّل. فعّله لطلب رمز عند كل تسجيل دخول.
+425	Пароль и 2FA доступны для аккаунтов, зарегистрированных на портале через email или Telegram.	Passwort und 2FA gelten für Konten, die auf dem Portal per E-Mail oder Telegram registriert wurden.	La contraseña y la 2FA son para cuentas registradas en el portal con email o Telegram.	Mot de passe et 2FA concernent les comptes inscrits sur le portail par e-mail ou Telegram.	كلمة المرور و2FA للحسابات المسجلة في البوابة عبر البريد أو تيليجرام.
+426	=
+427	Карточка игрока	Spielerkarte	Tarjeta de jugador	Carte joueur	بطاقة اللاعب
+428	Участник с	Mitglied seit	Miembro desde	Membre depuis	عضو منذ
+429	Макс.	Max.	Máx.	Max	الأقصى
+430	Ещё {0} монет в выполненных заказах до следующего уровня	Noch {0} Münzen in abgeschlossenen Bestellungen bis zum nächsten Level	{0} monedas más en pedidos completados para subir de nivel	Encore {0} pièces en commandes terminées pour monter de niveau	{0} عملة أخرى في الطلبات المكتملة للترقية
+431	Достигнут высший уровень	Höchste Stufe erreicht	Nivel máximo alcanzado	Niveau maximal atteint	بلغت أعلى مستوى
+432	Персональная скидка	Persönlicher Rabatt	Descuento personal	Remise personnelle	خصم شخصي
+433	Раунды аркады	Arcade-Runden	Rondas de Arcade	Manches d'Arcade	جولات الأركيد
+434	Победы в аркаде	Arcade-Siege	Victorias en Arcade	Victoires d'Arcade	انتصارات الأركيد
+435	Заказано монет	Bestellte Münzen	Monedas pedidas	Pièces commandées	العملات المطلوبة
+436	Титулы Драфта	Draft-Titel	Títulos de Draft	Titres de Draft	ألقاب الدرافت
+437	Уровни VIP	VIP-Stufen	Niveles VIP	Niveaux VIP	مستويات VIP
+438	% скидка на каждый заказ	% Rabatt auf jede Bestellung	% de descuento en cada pedido	% de remise sur chaque commande	% خصم على كل طلب
+439	от	ab	desde	dès	من
+440	монет заказано	bestellte Münzen	monedas pedidas	pièces commandées	عملة مطلوبة
+441	Ваша скидка — большая из уровня VIP и статуса VIP еженедельного кубка аркады (15%). Она применяется в Coin Shop автоматически.	Dein Rabatt ist der höhere Wert aus deiner VIP-Stufe und einem VIP-Status im wöchentlichen Arcade-Cup (15 %). Er wird im Coin Shop automatisch angewendet.	Tu descuento es el mayor entre tu nivel VIP y el estado VIP de la Copa semanal del Arcade (15%). Se aplica automáticamente en la Tienda de monedas.	Votre remise est la plus élevée entre votre niveau VIP et le statut VIP de la Coupe hebdo de l'Arcade (15 %). Elle s'applique automatiquement dans la Boutique de pièces.	خصمك هو الأعلى بين مستوى VIP وحالة VIP في كأس الأركيد الأسبوعية (15%). يُطبّق تلقائيًا في متجر العملات.
+442	Дата	Datum	Fecha	Date	التاريخ
+443	Платформа	Plattform	Plataforma	Plateforme	المنصة
+444	Статус	Status	Estado	Statut	الحالة
+445	Отменён	Storniert	Cancelado	Annulée	ملغى
+446	Выполнен	Abgeschlossen	Completado	Terminée	مكتمل
+447	Ожидает	Ausstehend	Pendiente	En attente	قيد الانتظار
+448	В обработке	In Bearbeitung	En proceso	En traitement	قيد المعالجة
+449	Повторить в 1 клик	Mit 1 Klick wiederholen	Repetir en 1 clic	Répéter en 1 clic	كرّر بنقرة واحدة
+450	Заказов пока нет. Создайте заказ в Coin Shop, и он появится здесь.	Noch keine Bestellungen. Erstelle eine im Coin Shop, dann erscheint sie hier.	Aún no hay pedidos. Crea uno en la Tienda de monedas y aparecerá aquí.	Pas encore de commande. Créez-en une dans la Boutique de pièces et elle apparaîtra ici.	لا طلبات بعد. أنشئ طلبًا في متجر العملات وسيظهر هنا.
+451	Поделитесь ссылкой. Когда друг зарегистрируется по ней, вы получите	Teile deinen Link. Wenn sich ein Freund damit registriert, bekommst du	Comparte tu enlace. Cuando un amigo se registre con él, recibirás	Partagez votre lien. Quand un ami s'inscrit avec, vous recevez	شارك رابطك. عندما يسجّل صديق عبره ستحصل على
+452	+10% от каждого его заказа	+10 % jeder Bestellung	+10% de cada pedido que cree	+10 % de chaque commande créée	+10% من كل طلب يُنشئه
+453	бонусными монетами.	als Bonusmünzen.	en monedas extra.	en pièces bonus.	كعملات إضافية.
+454	Реферальная ссылка	Empfehlungslink	Enlace de invitación	Lien de parrainage	رابط الإحالة
+455	Скопировано	Kopiert	Copiado	Copié	تم النسخ
+456	Копировать	Kopieren	Copiar	Copier	نسخ
+457	Ваш код:	Dein Code:	Tu código:	Votre code :	رمزك:
+458	Отправьте ссылку	Link senden	Envía tu enlace	Envoyez votre lien	أرسل رابطك
+459	Друг регистрируется	Freund registriert sich	Tu amigo se registra	Votre ami s'inscrit	يسجّل صديقك
+460	Вы получаете 10% от каждого заказа	Du bekommst 10 % jeder Bestellung	Recibes el 10% de cada pedido	Vous recevez 10 % de chaque commande	تحصل على 10% من كل طلب
+461	Приглашено друзей	Eingeladene Freunde	Amigos invitados	Amis invités	الأصدقاء المدعوون
+462	Заработано бонусов	Verdienter Bonus	Bono ganado	Bonus gagné	المكافآت المكتسبة
+463	Симулировать заказ друга на 1M (демо)	1M-Bestellung eines Freundes simulieren (Demo)	Simular un pedido de 1M de un amigo (demo)	Simuler une commande de 1M d'un ami (démo)	محاكاة طلب صديق بقيمة 1M (ديمو)
+464	У Z1-FUT пока нет сервера, поэтому реальные приглашения не считаются. Демо-кнопка показывает, как начисляется реферальный бонус.	Z1-FUT hat noch keinen Server, echte Einladungen können also nicht gezählt werden. Der Demo-Button zeigt, wie ein Empfehlungsbonus gutgeschrieben wird.	Z1-FUT aún no tiene servidor, así que no se pueden contar invitaciones reales. El botón demo muestra cómo se abona un bono por invitación.	Z1-FUT n'a pas encore de serveur, les vraies invitations ne peuvent donc pas être comptées. Le bouton démo montre comment un bonus de parrainage est crédité.	لا يملك Z1-FUT خادمًا بعد، لذا لا يمكن احتساب الدعوات الحقيقية. يوضح زر الديمو كيف تُضاف مكافأة الإحالة.
+465	Аватар	Avatar	Avatar	Avatar	الصورة الرمزية
+466	Безопасность аккаунта	Kontosicherheit	Seguridad de la cuenta	Sécurité du compte	أمان الحساب
+467	Выйти	Abmelden	Cerrar sesión	Se déconnecter	تسجيل الخروج
+468	Привязанные игровые платформы	Verknüpfte Spielplattformen	Plataformas de juego vinculadas	Plateformes de jeu associées	منصات الألعاب المرتبطة
+469	ГОЛ! {0} {1} забивает	TOR! {0} {1} trifft	¡GOL! Marca {0} {1}	BUT ! {0} {1} marque	هدف! {0} {1} يسجّل
+470	Гол: {0}	Tor für {0}	Gol de {0}	But pour {0}	هدف لـ {0}
+471	Перерыв	Halbzeit	Descanso	Mi-temps	الاستراحة
+472	Ничья после 90'. Решающий пенальти!	Unentschieden nach 90'. Entscheidender Elfmeter!	Empate tras el 90'. ¡Penalti decisivo!	Égalité après 90'. Penalty décisif !	تعادل بعد 90'. ركلة جزاء حاسمة!
+473	{0}: ГОЛ, забил {1}!	{0}: TOR durch {1}!	{0}: ¡GOL de {1}!	{0} : BUT de {1} !	{0}: هدف من {1}!
+474	{0}: отбит, а {1} забивают в контратаке	{0}: gehalten, und {1} trifft per Konter	{0}: parada, y {1} marca a la contra	{0} : arrêté, et {1} marque en contre	{0}: تصدٍّ، و{1} يسجّل من هجمة مرتدة
+475	{0}: отбит	{0}: gehalten	{0}: parada	{0} : arrêté	{0}: تصدٍّ
+476	{0}: отбит вратарём	{0}: vom Torwart gehalten	{0}: parada del portero	{0} : arrêté par le gardien	{0}: تصدّى له الحارس
+477	{0}: угроза устранена	{0}: Gefahr gebannt	{0}: peligro despejado	{0} : danger écarté	{0}: أُبعد الخطر
+478	{0}: угроза устранена!	{0}: Gefahr gebannt!	{0}: ¡peligro despejado!	{0} : danger écarté !	{0}: أُبعد الخطر!
+479	{0}: {1} забивают	{0}: {1} trifft	{0}: marca {1}	{0} : {1} marque	{0}: {1} يسجّل
+480	Выходит {0} {1}: +15% к атаке	{0} {1} kommt rein: +15 % Angriff	Entra {0} {1}: +15% de ataque	{0} {1} entre : +15 % d'attaque	يدخل {0} {1}: +15% هجوم
+481	Решающий пенальти: ГОЛ! Вы проходите дальше	Entscheidender Elfmeter: TOR! Du bist weiter	Penalti decisivo: ¡GOL! Pasas de ronda	Penalty décisif : BUT ! Vous êtes qualifié	ركلة جزاء حاسمة: هدف! تأهلت
+482	Решающий пенальти: отбит	Entscheidender Elfmeter: gehalten	Penalti decisivo: parada	Penalty décisif : arrêté	ركلة جزاء حاسمة: تصدٍّ
+483	Время вышло: выбран самый безопасный вариант с −10%	Zeit abgelaufen: Die sicherste Option wurde mit −10 % gespielt	Se acabó el tiempo: se jugó la opción más segura con −10%	Temps écoulé : l'option la plus sûre a été jouée à −10 %	انتهى الوقت: لُعب الخيار الأكثر أمانًا بـ −10%
+484	ПТ	HZ	DES	MT	ش1
+485	КМ	ENDE	FIN	FIN	نهاية
+486	Ваш состав	Deine Elf	Tu once	Votre XI	تشكيلتك
+487	Защита	Verteidigen	Defender	Défendre	دفاع
+488	Атака →	Angriff →	Ataque →	Attaque →	هجوم ←
+489	Ключевой момент	Schlüsselmoment	Momento clave	Moment clé	لحظة حاسمة
+490	' · Ключевой момент	' · Schlüsselmoment	' · Momento clave	' · Moment clé	' · لحظة حاسمة
+491	Опасная атака соперника!	Gefährlicher Angriff des Gegners!	¡Ataque peligroso del rival!	Attaque dangereuse de l'adversaire !	هجمة خطيرة من الخصم!
+492	с на решение	s zum Entscheiden	s para decidir	s pour décider	ث للاختيار
+493	Перерыв · сделать замену?	Halbzeit · Wechsel?	Descanso · ¿hacer un cambio?	Mi-temps · faire un changement ?	الاستراحة · هل تجري تبديلًا؟
+494	Вышедший игрок даёт +15% к атаке во втором тайме. Без замены через 10 с.	Der eingewechselte Spieler gibt +15 % Angriff in der zweiten Hälfte. Nach 10 s kein Wechsel.	El jugador que entra da +15% de ataque en la segunda parte. Sin cambio tras 10 s.	Le joueur qui entre donne +15 % d'attaque en seconde période. Pas de changement après 10 s.	اللاعب البديل يمنح +15% هجوم في الشوط الثاني. لا تبديل بعد 10 ث.
+495	Выпустить {0} {1}	{0} {1} einwechseln	Meter a {0} {1}	Faire entrer {0} {1}	أدخل {0} {1}
+496	Замена	Einwechseln	Cambio	Remplacer	تبديل
+497	Без замены	Kein Wechsel	Sin cambio	Pas de changement	بدون تبديل
+498	Решающий пенальти	Entscheidender Elfmeter	Penalti decisivo	Penalty décisif	ركلة جزاء حاسمة
+499	Решающий пенальти!	Entscheidender Elfmeter!	¡Penalti decisivo!	Penalty décisif !	ركلة جزاء حاسمة!

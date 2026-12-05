@@ -1,0 +1,184 @@
+1060	=
+1061	, редкая	, selten	, rara	, rare	، نادرة
+1062	Предпросмотр	Vorschau	Vista previa	Aperçu	معاينة
+1063	Открываем	Wird geöffnet	Abriendo	Ouverture	جارٍ الفتح
+1064	Лучшая карта: {0}.	Bester Zug: {0}.	Mejor carta: {0}.	Meilleur tirage : {0}.	أفضل سحبة: {0}.
+1065	Открываем {0}.	{0} wird geöffnet.	Abriendo {0}.	Ouverture de {0}.	جارٍ فتح {0}.
+1066	=
+1067	Двойной выход ·	Doppelter Walkout ·	Doble salida ·	Double entrée ·	دخول مزدوج ·
+1068	· Редкая	· Selten	· Rara	· Rare	· نادرة
+1069	Следующий выход →	Nächster Walkout →	Siguiente salida →	Entrée suivante →	الدخول التالي ←
+1070	В клуб →	Zum Club →	Al club →	Au club →	إلى النادي ←
+1071	Пропустить анимацию	Animation überspringen	Saltar animación	Passer l'animation	تخطَّ الرسوم المتحركة
+1072	Средний рейтинг	Ø Wertung	Valoración media	Note moyenne	متوسط التقييم
+1073	Предпросмотр ·	Vorschau ·	Vista previa ·	Aperçu ·	معاينة ·
+1074	Предпросмотр пака	Pack-Vorschau	Vista previa del sobre	Aperçu du pack	معاينة الحزمة
+1075	Итоги пака	Pack-Übersicht	Resumen del sobre	Récapitulatif du pack	ملخص الحزمة
+1076	Выберите, что делать с каждым дубликатом.	Wähle, was mit jedem Duplikat passiert.	Elige qué hacer con cada duplicado.	Choisissez le sort de chaque doublon.	اختر ما يحدث لكل بطاقة مكررة.
+1077	Нажмите на карту, чтобы отметить её для быстрой продажи.	Tippe auf eine Karte, um sie für den Schnellverkauf zu markieren.	Toca una carta para marcarla para venta rápida.	Touchez une carte pour la marquer pour la vente rapide.	اضغط على أي بطاقة لتحديدها للبيع السريع.
+1078	Только клуб: этих игроков нельзя быстро продать.	Nur Club: Diese Spieler können nicht schnell verkauft werden.	Solo club: estos jugadores no se pueden vender rápido.	Club uniquement : ces joueurs ne peuvent pas être vendus rapidement.	للنادي فقط: لا يمكن بيع هؤلاء اللاعبين سريعًا.
+1079	Это ваш бесплатный предпросмотр. Купите сейчас, чтобы получить именно этих игроков, или возвращайтесь за следующим бесплатным предпросмотром через 24 часа.	Das ist deine Gratis-Vorschau. Kauf jetzt, um genau diese Spieler zu bekommen, oder komm in 24 Stunden zur nächsten Gratis-Vorschau zurück.	Esta es tu vista previa gratis. Compra ahora para obtener exactamente estos jugadores o vuelve en 24 horas para la siguiente.	C'est votre aperçu gratuit. Achetez maintenant pour obtenir exactement ces joueurs, ou revenez dans 24 heures pour le prochain aperçu gratuit.	هذه معاينتك المجانية. اشترِ الآن لتحصل على هؤلاء اللاعبين بالضبط، أو عُد بعد 24 ساعة للمعاينة المجانية التالية.
+1080	{0} {1} на быструю продажу ({2} монет)	{0} {1} zum Schnellverkauf ({2} Münzen)	{0} {1} para venta rápida ({2} monedas)	{0} {1} en vente rapide ({2} pièces)	{0} {1} للبيع السريع ({2} عملة)
+1081	Снять отметку	Markierung aufheben	Desmarcar	Retirer	إلغاء التحديد
+1082	Отметить	Markieren	Marcar	Marquer	تحديد
+1083	Что делать с дубликатом {0}	Was passiert mit Duplikat {0}	Qué hacer con el duplicado {0}	Que faire du doublon {0}	ماذا تفعل بالمكررة {0}
+1084	Оставить в клубе	Im Club behalten	Mantener en el club	Garder au club	احتفظ في النادي
+1085	В хранилище ИПК	Ins SBC-Lager	Al almacén de SBC	Au stockage DCE	إلى مخزن التحديات
+1086	Не сейчас	Nicht jetzt	Ahora no	Pas maintenant	ليس الآن
+1087	Продать все дубликаты	Alle Duplikate verkaufen	Vender todos los duplicados	Vendre tous les doublons	بِع كل المكررات
+1088	Подтвердить · продать	Bestätigen · verkaufen	Confirmar · vender	Confirmer · vendre	تأكيد · بيع
+1089	Отправить всё в клуб	Alle in den Club	Enviar todo al club	Tout envoyer au club	أرسل الكل إلى النادي
+1090	в хранилище ИПК (используйте их в испытаниях).	ins SBC-Lager (nutze sie in Squad-Challenges).	al almacén de SBC (úsalos en los desafíos).	au stockage DCE (utilisez-les dans les défis).	إلى مخزن التحديات (استخدمها في تحديات التشكيلة).
+1091	Заказ создан	Bestellung erstellt	Pedido creado	Commande créée	تم إنشاء الطلب
+1092	Очки зарезервированы в кошельке	Punkte in deiner Wallet reserviert	Puntos reservados de tu cartera	Points réservés sur votre portefeuille	تم حجز النقاط من محفظتك
+1093	Проверяем данные заказа	Bestelldetails werden geprüft	Comprobando los datos del pedido	Vérification de la commande	جارٍ التحقق من تفاصيل الطلب
+1094	Доставка	Lieferung läuft	Entregando	Livraison	جارٍ التسليم
+1095	Монеты уже в пути в кошелёк	Münzen sind unterwegs zu deiner Wallet	Monedas en camino a tu cartera	Pièces en route vers votre portefeuille	العملات في طريقها إلى محفظتك
+1096	Монеты зачислены	Münzen gutgeschrieben	Monedas abonadas	Pièces créditées	تمت إضافة العملات
+1097	=
+1098	В процессе	In Bearbeitung	En curso	En cours	قيد التنفيذ
+1099	Выполнен ✓	Abgeschlossen ✓	Completado ✓	Terminée ✓	مكتمل ✓
+1100	Элита	Elite	Élite	Élite	النخبة
+1101	Игрок	Spieler	Jugador	Joueur	لاعب
+1102	Абсолютные	Ultimative	Definitivas	Ultimes	المطلقة
+1103	Звёзды	Stars	Estrellas	Étoiles	النجوم
+1104	Легенда 100%	Legende 100 %	Leyenda 100%	Légende 100 %	أسطورة 100%
+1105	Каждый день	Jeden Tag	Cada día	Chaque jour	كل يوم
+1106	Добро пожаловать	Willkommen	Bienvenida	Bienvenue	مرحبًا
+1107	=
+1108	Звезда	Star	Estrella	Étoile	نجم
+1109	Веха	Meilen	Hito	Palier	إنجاز
+1110	Пак	Pack	Sobre	Pack	حزمة
+1111	=
+1112	=
+1113	=
+1114	=
+1115	=
+1116	=
+1117	=
+1118	=
+1119	=
+1120	Двое игроков	Zwei Spieler	Dos jugadores	Deux joueurs	لاعبان
+1121	Пятёрка	Fünferteam	Fútbol 5	Foot à cinq	خماسي
+1122	Бронза 55–64	Bronze 55–64	Bronce 55–64	Bronze 55–64	برونزي 55–64
+1123	Золото 77–80	Gold 77–80	Oro 77–80	Or 77–80	ذهبي 77–80
+1124	Редкие 81–84	Selten 81–84	Raros 81–84	Rares 81–84	نادر 81–84
+1125	Редкие 85–88	Selten 85–88	Raros 85–88	Rares 85–88	نادر 85–88
+1126	Звезда сезона 86–90	Saison-Star 86–90	Estrella de la temporada 86–90	Étoile de la saison 86–90	نجم الموسم 86–90
+1127	=
+1128	=
+1129	=
+1130	Игроков в составе: {0}	Spieler im Kader: {0}	Jugadores en la plantilla: {0}	Joueurs dans l'équipe : {0}	اللاعبون في التشكيلة: {0}
+1131	Рейтинг команды: мин. {0}	Teamwertung: mind. {0}	Valoración del equipo: mín. {0}	Note d'équipe : min. {0}	تقييم الفريق: {0} على الأقل
+1132	Сыгранность: мин. {0}	Chemie: mind. {0}	Química: mín. {0}	Cohésion : min. {0}	الانسجام: {0} على الأقل
+1133	Редких карт: мин. {0}	Seltene Karten: mind. {0}	Cartas raras: mín. {0}	Cartes rares : min. {0}	البطاقات النادرة: {0} على الأقل
+1134	Редких золотых карт: ровно {0}	Seltene Gold-Karten: genau {0}	Cartas de oro raro: exactamente {0}	Cartes or rares : exactement {0}	البطاقات الذهبية النادرة: {0} بالضبط
+1135	Карт Звёзд сезона: мин. {0}	Saison-Star-Karten: mind. {0}	Cartas Estrella de la temporada: mín. {0}	Cartes Étoile de la saison : min. {0}	بطاقات نجم الموسم: {0} على الأقل
+1136	Карт Звёзд сезона или Легенд: мин. {0}	Saison-Star- oder Legenden-Karten: mind. {0}	Cartas Estrella de la temporada o Leyenda: mín. {0}	Cartes Étoile de la saison ou Légende : min. {0}	بطاقات نجم الموسم أو الأساطير: {0} على الأقل
+1137	Игроков из одной сборной: мин. {0}	Spieler aus einer Nation: mind. {0}	Jugadores de una misma nación: mín. {0}	Joueurs d'une même nation : min. {0}	لاعبون من منتخب واحد: {0} على الأقل
+1138	Только бронзовые или серебряные карты	Nur Bronze- oder Silber-Karten	Solo cartas de bronce o plata	Cartes bronze ou argent uniquement	بطاقات برونزية أو فضية فقط
+1139	Каждый игрок с рейтингом от {0}	Jeder Spieler mit mind. {0}	Cada jugador con mín. {0}	Chaque joueur noté min. {0}	كل لاعب بتقييم {0} على الأقل
+1140	=
+1141	Зал славы: Teo Castell	Ruhmeshalle: Teo Castell	Salón de la Fama: Teo Castell	Panthéon : Teo Castell	قاعة المشاهير: Teo Castell
+1142	Четыре состава, четыре награды и Легенда 95 в конце пути.	Vier Kader, vier Belohnungen und die 95er-Legende am Ende des Weges.	Cuatro plantillas, cuatro recompensas y la Leyenda 95 al final del camino.	Quatre équipes, quatre récompenses et la Légende 95 au bout du chemin.	أربع تشكيلات وأربع مكافآت، والأسطورة 95 في نهاية الطريق.
+1143	Восходящая звезда	Aufsteigender Star	Estrella emergente	Étoile montante	نجم صاعد
+1144	Только бронза и серебро: расчистите низ клуба.	Nur Bronze und Silber: räume den Boden deines Clubs auf.	Solo bronce y plata: limpia el fondo de tu club.	Bronze et argent uniquement : videz le bas de votre club.	برونزي وفضي فقط: نظّف أسفل ناديك.
+1145	Малый пак · 3 игрока	Kleines Pack · 3 Spieler	Sobre pequeño · 3 jugadores	Petit pack · 3 joueurs	حزمة صغيرة · 3 لاعبين
+1146	Мастерство	Meisterschaft	Maestría	Maîtrise	الإتقان
+1147	Полный состав с рейтингом 83.	Ein kompletter Kader mit 83.	Una plantilla completa de 83.	Une équipe complète notée 83.	تشكيلة كاملة بتقييم 83.
+1148	Пак редких игроков · 5 редких	Seltene-Spieler-Pack · 5 seltene	Sobre de jugadores raros · 5 raros	Pack joueurs rares · 5 rares	حزمة لاعبين نادرين · 5 نادرين
+1149	Высший класс	Spitzenklasse	Primera clase	Haut niveau	الطراز الأول
+1150	Мега-пак · 12 предметов, 3 с рейтингом 84+	Mega-Pack · 12 Items, 3 mit 84+	Megasobre · 12 objetos, 3 de 84+	Méga pack · 12 objets, 3 notés 84+	الحزمة الضخمة · 12 عنصرًا، 3 بتقييم 84+
+1151	Последний шаг: состав с рейтингом 88.	Der letzte Schritt: ein Kader mit 88.	El último paso: una plantilla de 88.	La dernière étape : une équipe notée 88.	الخطوة الأخيرة: تشكيلة بتقييم 88.
+1152	Легенда Teo Castell · 95 OVR	Legende Teo Castell · 95 OVR	Leyenda Teo Castell · 95 OVR	Légende Teo Castell · 95 OVR	الأسطورة Teo Castell · 95 OVR
+1153	Два редких золотых — внутрь, один редкий игрок 81+ — наружу. Повторяйте сколько угодно.	Zwei seltene Gold rein, ein seltener 81+-Spieler raus. Beliebig oft wiederholbar.	Entran dos oros raros, sale un jugador raro 81+. Repite cuantas veces quieras.	Deux ors rares en entrée, un joueur rare 81+ en sortie. À répéter autant que vous voulez.	بطاقتان ذهبيتان نادرتان مقابل لاعب نادر 81+. كرّر كما تشاء.
+1154	Состав 83 за трёх игроков с рейтингом 85+. Три раза в день.	Ein 83er-Kader für drei Spieler mit 85+. Dreimal am Tag.	Una plantilla de 83 por tres jugadores de 85+. Tres veces al día.	Une équipe notée 83 contre trois joueurs 85+. Trois fois par jour.	تشكيلة بتقييم 83 مقابل ثلاثة لاعبين بتقييم 85+. ثلاث مرات يوميًا.
+1155	Золотой старт	Gold-Start	Inicio dorado	Départ en or	البداية الذهبية
+1156	Быстрый состав из пяти игроков для новых менеджеров.	Ein schneller Fünferkader für neue Manager.	Una plantilla rápida de cinco para nuevos mánagers.	Une équipe rapide de cinq pour les nouveaux managers.	تشكيلة سريعة من خمسة لاعبين للمدربين الجدد.
+1157	Пак редкого игрока 84+ + 50K монет	Seltener-84+-Spieler-Pack + 50K Münzen	Sobre de jugador raro 84+ + 50K monedas	Pack joueur rare 84+ + 50K pièces	حزمة لاعب نادر 84+ + 50K عملة
+1158	Продвинутый	Fortgeschritten	Avanzado	Avancé	متقدم
+1159	Герой матчдея	Held des Spieltags	Héroe de la jornada	Héros du match	بطل الجولة
+1160	Стройте вокруг закреплённого нападающего Harbour City: настоящая сыгранность, две промо-карты.	Baue um den gesperrten Harbour-City-Stürmer: echte Chemie, zwei Promo-Karten.	Construye alrededor del delantero fijo del Harbour City: química real, dos cartas promo.	Construisez autour de l'attaquant verrouillé de Harbour City : vraie cohésion, deux cartes promo.	ابنِ حول مهاجم Harbour City المثبّت: انسجام حقيقي وبطاقتا عرض.
+1161	=
+1162	Эксклюзивная Звезда сезона · 90 OVR	Exklusiver Saison-Star · 90 OVR	Estrella de la temporada exclusiva · 90 OVR	Étoile de la saison exclusive · 90 OVR	نجم موسم حصري · 90 OVR
+1163	Топ-рейтинг, промо-карты и национальное ядро. Два слота закреплены.	Top-Wertung, Promo-Karten und ein nationaler Kern. Zwei Plätze sind gesperrt.	Valoración alta, cartas promo y un núcleo nacional. Dos huecos están fijos.	Note élevée, cartes promo et un noyau national. Deux emplacements sont verrouillés.	تقييم عالٍ وبطاقات عروض ونواة وطنية. خانتان مثبّتتان.
+1164	=
+1165	Легенда · 94 OVR + значок профиля	Legende · 94 OVR + Profil-Abzeichen	Leyenda · 94 OVR + insignia de perfil	Légende · 94 OVR + badge de profil	أسطورة · 94 OVR + شارة الملف
+1166	Эксклюзивная карта	Exklusive Karte	Carta exclusiva	Carte exclusive	بطاقة حصرية
+1167	Особое	Spezial	Especial	Spécial	خاص
+1168	Рейтинг команды {0}+{1}.	Teamwertung {0}+{1}.	Valoración del equipo {0}+{1}.	Note d'équipe {0}+{1}.	تقييم الفريق {0}+{1}.
+1169	, сыгранность {0}+	, Chemie {0}+	, química {0}+	, cohésion {0}+	، الانسجام {0}+
+1170	Повторяемое ∞	Wiederholbar ∞	Repetible ∞	Répétable ∞	قابل للتكرار ∞
+1171	Неповторяемое	Nicht wiederholbar	No repetible	Non répétable	غير قابل للتكرار
+1172	Повторяемое {0}× / {1}	Wiederholbar {0}× / {1}	Repetible {0}× / {1}	Répétable {0}× / {1}	قابل للتكرار {0}× / {1}
+1173	{0} дн.	{0} Tage	{0} días	{0} jours	{0} أيام
+1174	Раз в {0}	Einmal alle {0}	Una vez cada {0}	Une fois tous les {0}	مرة كل {0}
+1175	=
+1176	=
+1177	=
+1178	=
+1179	=
+1180	=
+1181	=
+1182	=
+1183	=
+1184	=
+1185	=
+1186	=
+1187	=
+1188	=
+1189	=
+1190	=
+1191	=
+1192	=
+1193	=
+1194	=
+1195	=
+1196	=
+1197	=
+1198	=
+1199	Бюджетная сборка	Budget-Build	Opción económica	Version économique	تشكيلة اقتصادية
+1200	Максимальная сыгранность	Maximale Chemie	Máxima química	Cohésion maximale	أقصى انسجام
+1201	=
+1202	=
+1203	Сбалансированная сборка	Ausgewogener Build	Opción equilibrada	Version équilibrée	تشكيلة متوازنة
+1204	Хладнокровный финиш	Eiskalter Abschluss	Definición clínica	Finition clinique	إنهاء حاسم
+1205	Точные удары чаще находят угол.	Platzierte Schüsse finden öfter die Ecke.	Los tiros colocados encuentran la esquina más a menudo.	Les tirs placés trouvent plus souvent le coin.	التسديدات المتقنة تصيب الزاوية أكثر.
+1206	Мощный удар	Wuchtschuss	Disparo potente	Frappe puissante	تسديدة قوية
+1207	Сильные низовые удары из-за штрафной.	Harte, flache Schüsse von außerhalb des Strafraums.	Disparos fuertes y rasos desde fuera del área.	Frappes fortes et rasantes de loin.	تسديدات قوية منخفضة من خارج المنطقة.
+1208	Угроза в воздухе	Kopfballstark	Amenaza aérea	Menace aérienne	تهديد هوائي
+1209	Выигрывает верховые в обеих штрафных.	Gewinnt Kopfbälle in beiden Strafräumen.	Gana los balones aéreos en ambas áreas.	Gagne les duels aériens dans les deux surfaces.	يفوز بالكرات الهوائية في المنطقتين.
+1210	Удар с ходу	Direktschuss	Disparo al primer toque	Frappe en première intention	تسديدة مباشرة
+1211	Бьёт без обработки.	Schießt ohne Ballannahme.	Dispara sin controlar.	Frappe sans contrôle.	يسدد دون استلام الكرة.
+1212	Взрывной старт	Antrittsschnell	Arranque explosivo	Démarrage explosif	انطلاقة سريعة
+1213	Взрывные первые метры.	Explosiv auf den ersten Metern.	Primeros metros explosivos.	Premiers mètres explosifs.	أمتار أولى متفجرة.
+1214	Контроль мяча	Ballkontrolle	Control cercano	Contrôle serré	تحكم قريب
+1215	Держит мяч у ноги в толчее.	Hält den Ball im Gedränge eng am Fuß.	Mantiene el balón pegado entre rivales.	Garde le ballon collé dans la circulation.	يحافظ على الكرة قريبة وسط الزحام.
+1216	Точная подача	Präzise Flanke	Centro preciso	Centre millimétré	عرضية دقيقة
+1217	Резаные навесы находят партнёра.	Scharfe Flanken landen beim Mitspieler.	Los centros tensos encuentran a un compañero.	Les centres fouettés trouvent un coéquipier.	العرضيات المقوسة تصل إلى زميل.
+1218	Финты	Trickkunst	Habilidad	Technique	مهارات
+1219	Финты выходят быстрее и чище.	Tricks gelingen schneller und sauberer.	Los regates salen más rápido y limpios.	Les gestes techniques sortent plus vite et plus proprement.	الحيل تخرج أسرع وأنظف.
+1220	Игра в одно касание	Direktpassspiel	Pase al primer toque	Jeu en une touche	تمرير بلمسة واحدة
+1221	Быстрые комбинации в тесноте.	Schnelle Kombinationen auf engem Raum.	Combinaciones rápidas en espacios reducidos.	Combinaisons rapides dans les petits espaces.	تركيبات سريعة في المساحات الضيقة.
+1222	Видение передач	Steilpass-Blick	Visión de pase	Vision du jeu	رؤية التمريرات البينية
+1223	Видит забегания, которые не видят другие.	Erkennt Laufwege, die andere übersehen.	Ve desmarques que otros no ven.	Repère les appels que d'autres ratent.	يرى التحركات التي يغفلها الآخرون.
+1224	Дальний пас	Weitpass-Spezialist	Pase largo	Passeur longue distance	تمرير طويل
+1225	Точные длинные передачи и переводы.	Präzise lange Pässe und Seitenwechsel.	Pases largos y cambios de juego precisos.	Longues passes et changements d'aile précis.	تمريرات طويلة وتحويلات دقيقة.
+1226	Устойчив к прессингу	Pressingresistent	Resistente a la presión	Résistant au pressing	مقاوم للضغط
+1227	Сохраняет спокойствие под давлением.	Bleibt unter Druck ruhig.	Mantiene la calma bajo presión.	Reste calme sous pression.	يبقى هادئًا تحت الضغط.
+1228	Перехватчик	Abfangjäger	Interceptor	Intercepteur	قاطع الكرات
+1229	Читает передачи и вступает раньше.	Liest Pässe und greift früh ein.	Lee los pases y se anticipa.	Lit les passes et intervient tôt.	يقرأ التمريرات ويتدخل مبكرًا.
+1230	Железная стена	Eiserne Mauer	Muro de hierro	Mur de fer	الجدار الحديدي
+1231	Силён в единоборствах в обороне.	Stark im Eins-gegen-eins.	Fuerte en el uno contra uno defensivo.	Solide en un contre un défensif.	قوي في المواجهات الدفاعية الفردية.
+1232	Возвратный спринт	Rückwärtssprint	Sprint de recuperación	Sprint de repli	عودة سريعة
+1233	Быстро возвращается после потери мяча.	Kommt nach Ballverlust schnell zurück.	Vuelve rápido tras perder el balón.	Revient vite après une perte de balle.	يعود بسرعة بعد فقدان الكرة.
+1234	Мастер блоков	Blockmeister	Maestro del bloqueo	Maître du contre	سيد الصدّ
+1235	Бросается под удары.	Wirft sich in Schüsse.	Se lanza delante de los tiros.	Se jette devant les tirs.	يرمي نفسه أمام التسديدات.
+1236	Кошачья реакция	Katzenreflexe	Reflejos felinos	Réflexes félins	ردود فعل القط
+1237	Быстрая реакция на удары с близкого расстояния.	Schnelle Reaktionen bei Schüssen aus kurzer Distanz.	Reacciones rápidas en tiros a quemarropa.	Réactions rapides sur les tirs à bout portant.	ردود فعل سريعة على التسديدات القريبة.
+1238	Надёжные руки	Sichere Hände	Manos seguras	Mains sûres	يدان آمنتان
+1239	Ловит вместо того, чтобы отбивать.	Fängt, statt abzuklatschen.	Atrapa en lugar de despejar.	Capte au lieu de repousser.	يمسك الكرة بدل إبعادها.
+1240	Дальний выброс	Weiter Abwurf	Saque largo	Relance longue	توزيع طويل
+1241	Запускает быстрые контратаки.	Leitet schnelle Konter ein.	Lanza contraataques rápidos.	Lance des contre-attaques rapides.	يطلق هجمات مرتدة سريعة.
+1242	Вратарь-чистильщик	Mitspielender Torwart	Portero líbero	Gardien libéro	حارس ليبرو
+1243	Выбегает, чтобы снять передачи на ход.	Stürmt raus, um Steilpässe abzufangen.	Sale para despejar balones al hueco.	Sort pour couper les passes en profondeur.	يخرج لإبعاد الكرات البينية.

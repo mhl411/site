@@ -1,0 +1,180 @@
+500	Выберите угол. Вратарь угадывает случайно: не та сторона — гол 80%, та сторона — 25%.	Wähle eine Ecke. Der Torwart rät zufällig: falsche Seite 80 % Tor, richtige Seite 25 %.	Elige una esquina. El portero adivina al azar: lado equivocado 80% gol, lado correcto 25%.	Choisissez un coin. Le gardien devine au hasard : mauvais côté 80 % de but, bon côté 25 %.	اختر زاوية. الحارس يخمّن عشوائيًا: الجهة الخاطئة 80% هدف، والصحيحة 25%.
+501	Бить {0}	{0} schießen	Tirar {0}	Tirer {0}	سدّد {0}
+502	Гол!	Tor!	¡Gol!	But !	هدف!
+503	Отбит!	Gehalten!	¡Parada!	Arrêté !	تصدٍّ!
+504	Нажмите на пустой слот, чтобы увидеть 5 карт	Tippe auf einen leeren Platz, um 5 Karten zu sehen	Toca un hueco vacío para ver 5 cartas	Touchez un emplacement vide pour voir 5 cartes	اضغط على خانة فارغة لرؤية 5 بطاقات
+505	Режим игры	Spielmodus	Modo de juego	Mode de jeu	نمط اللعب
+506	Драфт	Draft	Draft	Draft	الدرافت
+507	Футбольный	Fußball	Fútbol	Football	كرة القدم
+508	Собирайте состав по одному выбору, затем выиграйте четыре матча плей-офф подряд. Чем сильнее и сыграннее ваш состав, тем выше шансы.	Stelle deinen Kader Wahl für Wahl zusammen und gewinne dann vier K.-o.-Spiele in Folge. Je stärker und besser verknüpft deine Elf, desto besser deine Chancen.	Arma tu plantilla elección a elección y gana cuatro eliminatorias seguidas. Cuanto más fuerte y conectado tu once, mejores opciones.	Composez votre équipe choix après choix, puis gagnez quatre matchs à élimination directe d'affilée. Plus votre XI est fort et lié, meilleures sont vos chances.	كوّن تشكيلتك اختيارًا تلو الآخر، ثم افز في أربع مباريات إقصائية متتالية. كلما كانت تشكيلتك أقوى وأكثر انسجامًا زادت فرصك.
+509	Оплатите вход	Eintritt zahlen	Paga la entrada	Payez l'entrée	ادفع رسوم الدخول
+510	{0} монет или жетон Драфта	{0} Münzen oder ein Draft-Token	{0} monedas o una ficha de Draft	{0} pièces ou un jeton de Draft	{0} عملة أو رمز درافت
+511	Выберите схему	Formation wählen	Elige una formación	Choisissez une formation	اختر خطة اللعب
+512	Выберите капитана	Kapitän wählen	Elige un capitán	Choisissez un capitaine	اختر القائد
+513	Заполните 10 позиций + 3 запасных	10 Plätze + 3 Reservisten füllen	Completa 10 puestos + 3 suplentes	Remplissez 10 postes + 3 remplaçants	املأ 10 مراكز + 3 بدلاء
+514	Сыграйте плей-офф	K.-o.-Runde spielen	Juega las eliminatorias	Jouez l'élimination directe	العب الأدوار الإقصائية
+515	Живой радар, ключевые решения, замены	Live-Radar, Schlüsselentscheidungen, Wechsel	Radar en vivo, decisiones clave, cambios	Radar en direct, décisions clés, changements	رادار مباشر، قرارات حاسمة، تبديلات
+516	Заберите награды	Belohnungen abholen	Recoge las recompensas	Récupérez les récompenses	اجمع المكافآت
+517	Чем дальше пройдёте, тем лучше	Je weiter, desto besser	Mejores cuanto más avances	Meilleures à mesure que vous avancez	كلما تقدمت كانت أفضل
+518	Начать драфт · {0}	Draft starten · {0}	Empezar draft · {0}	Lancer le draft · {0}	ابدأ الدرافت · {0}
+519	Пополните, чтобы начать	Aufladen zum Starten	Recarga para empezar	Rechargez pour commencer	اشحن للبدء
+520	Использовать жетон Драфта ·	Draft-Token nutzen ·	Usar ficha de Draft ·	Utiliser un jeton de Draft ·	استخدم رمز الدرافت ·
+521	Награды	Belohnungen	Recompensas	Récompenses	المكافآت
+522	Чемп.	Champ	Campeón	Champion	البطل
+523	{0} поб.	{0} Sieg(e)	{0} victoria(s)	{0} victoire(s)	{0} فوز
+524	+ трофей	+ Trophäe	+ trofeo	+ trophée	+ كأس
+525	Схема	Formation	Formación	Formation	الخطة
+526	Состав	Kader	Plantilla	Effectif	التشكيلة
+527	Плей-офф	K.-o.-Runde	Eliminatorias	Élimination	الأدوار الإقصائية
+528	Прогресс драфта	Draft-Fortschritt	Progreso del draft	Progression du draft	تقدّم الدرافت
+529	Сыгранность зависит от того, стоят ли игроки на своих позициях, и от связей с соседями.	Die Chemie hängt davon ab, ob Spieler auf ihrer natürlichen Position stehen, und von Verbindungen zu Nachbarn.	La química depende de que los jugadores estén en su posición natural y de los vínculos con sus vecinos.	La cohésion dépend des joueurs placés à leur poste naturel et des liens avec leurs voisins.	الانسجام يعتمد على وجود اللاعبين في مراكزهم الطبيعية وعلى الروابط مع جيرانهم.
+530	Выбрать {0} {1}, {2} {3}	{0} {1} wählen, {2} {3}	Elegir {0} {1}, {2} {3}	Choisir {0} {1}, {2} {3}	اختر {0} {1}، {2} {3}
+531	Выберите капитана	Wähle deinen Kapitän	Elige a tu capitán	Choisissez votre capitaine	اختر قائدك
+532	· Легенды и Звёзды сезона с рейтингом 94–97. Он займёт подходящую позицию.	· Legenden und Saison-Stars mit 94–97. Er nimmt den Platz ein, der zu seiner Position passt.	· Leyendas y Estrellas de la temporada de 94–97. Ocupa el puesto acorde a su posición.	· Légendes et Étoiles de la saison notées 94–97. Il prend le poste qui correspond à sa position.	· أساطير ونجوم موسم بتقييم 94–97. يأخذ الخانة المناسبة لمركزه.
+533	Выберите игрока на {0}	Spieler für {0} wählen	Elige un jugador para {0}	Choisissez un joueur pour {0}	اختر لاعبًا لمركز {0}
+534	Выберите игрока · {0}	Spieler wählen · {0}	Elige un jugador · {0}	Choisissez un joueur · {0}	اختر لاعبًا · {0}
+535	Выберите одного. Остальные пропадут до конца драфта.	Wähle einen. Die anderen sind für diesen Draft weg.	Elige uno. Los demás desaparecen en este draft.	Choisissez-en un. Les autres disparaissent pour ce draft.	اختر واحدًا. الباقون يختفون في هذا الدرافت.
+536	Скамейка · 3 запасных	Bank · 3 Reservisten	Banquillo · 3 suplentes	Banc · 3 remplaçants	الدكة · 3 بدلاء
+537	{0}: пусто. Добавьте запасного	{0}: leer. Reservisten hinzufügen	{0}: vacío. Añade un suplente	{0} : vide. Ajoutez un remplaçant	{0}: فارغة. أضف بديلًا
+538	Запасной	Reserve	Suplente	Remplaçant	بديل
+539	Рейтинг	Wertung	Valoración	Note	التقييم
+540	Сыгранность	Chemie	Química	Cohésion	الانسجام
+541	Стартовый состав	Startelf	Once inicial	XI de départ	التشكيلة الأساسية
+542	Скамейка	Bank	Banquillo	Banc	الدكة
+543	Финал (оценка)	Finale (gesch.)	Final (est.)	Finale (est.)	النهائي (تقدير)
+544	В бой	Auf in den Kampf	A la batalla	Au combat	إلى المعركة
+545	осталось {0}	noch {0}	quedan {0}	encore {0}	متبقٍّ {0}
+546	Соперники	Gegner	Rivales	Adversaires	الخصوم
+547	Оценка по 3 000 симулированных матчей. Ваши решения её меняют.	Schätzung aus 3.000 simulierten Spielen. Deine Entscheidungen ändern sie.	Estimación de 3.000 partidos simulados. Tus decisiones la cambian.	Estimation sur 3 000 matchs simulés. Vos décisions la modifient.	تقدير من 3,000 مباراة محاكاة. قراراتك تغيّره.
+548	Путь в плей-офф	K.-o.-Weg	Camino eliminatorio	Parcours à élimination	مسار الإقصائيات
+549	против	gegen	vs	contre	ضد
+550	Оценка шанса победы	Geschätzte Siegchance	Probabilidad estimada de victoria	Chance de victoire estimée	فرصة الفوز المقدّرة
+551	· ключевые моменты решаете вы	· du entscheidest die Schlüsselmomente	· tú decides los momentos clave	· vous décidez des moments clés	· أنت تقرر اللحظات الحاسمة
+552	Начать матч	Anstoß	Saque inicial	Coup d'envoi	ضربة البداية
+553	Чемпион	Champion	Campeón	Champion	البطل
+554	пак	Pack	sobre	pack	حزمة
+555	Чемпион драфта!	Draft-Champion!	¡Campeón del draft!	Champion du draft !	بطل الدرافت!
+556	+ Трофей чемпиона в профиле	+ Champion-Trophäe in deinem Profil	+ Trofeo de campeón en tu perfil	+ Trophée de champion sur votre profil	+ كأس البطل في ملفك
+557	Забрать награды	Belohnungen abholen	Reclamar recompensas	Récupérer les récompenses	استلم المكافآت
+558	Симулятор онлайн · Зачисление: мгновенно	Simulator online · Gutschrift: sofort	Simulador en línea · Abono: instantáneo	Simulateur en ligne · Crédit : instantané	المحاكي متصل · الإضافة: فورية
+559	Игровое событие:	Spiel-Event:	Evento del juego:	Événement :	حدث اللعبة:
+560	% бонусных монет	% Bonusmünzen	% de monedas extra	% de pièces bonus	% عملات إضافية
+561	на ваш следующий заказ в Coin Shop	auf deine nächste Coin-Shop-Bestellung	en tu próximo pedido de la Tienda de monedas	sur votre prochaine commande en Boutique de pièces	على طلبك القادم في متجر العملات
+562	Закончится через {0}	Endet in {0}	Termina en {0}	Se termine dans {0}	ينتهي خلال {0}
+563	Активно	Aktiv	Activo	Actif	مفعّل
+564	Активировать	Aktivieren	Activar	Activer	تفعيل
+565	Счастливый час	Happy Hour	Hora feliz	Happy hour	الساعة السعيدة
+566	% бонусных монет на каждый заказ в Coin Shop	% Bonusmünzen auf jede Coin-Shop-Bestellung	% de monedas extra en cada pedido de la Tienda de monedas	% de pièces bonus sur chaque commande en Boutique de pièces	% عملات إضافية على كل طلب في متجر العملات
+567	Максимальный бонус открыт	Maximaler Bonus freigeschaltet	Bono máximo desbloqueado	Bonus maximal débloqué	تم فتح أعلى مكافأة
+568	(+50K бонус · Колесо бонусов · +5% за объём)	(+50K Bonus · Bonusrad · +5 % Menge)	(+50K de bono · Ruleta de bonos · +5% volumen)	(+50K de bonus · Roue des bonus · +5 % volume)	(مكافأة +50K · عجلة المكافآت · +5% حجم)
+569	Добавьте	Füge	Añade	Ajoutez	أضف
+570	ещё, чтобы открыть	hinzu, um freizuschalten:	más para desbloquear un	de plus pour débloquer un	إضافية لفتح
+571	бонус	Bonus	bono	bonus	مكافأة
+572	Осталось всего	Nur noch	Solo faltan	Plus que	تبقّى فقط
+573	до	bis	para	pour	للحصول على
+574	бесплатного	ein Gratis-	un giro gratis de la	un tour gratuit de la	دورة مجانية في
+575	Колесо бонусов	Bonusrad	Ruleta de bonos	Roue des bonus	عجلة المكافآت
+576	вращения и +5% бонуса за объём	-Dreh und +5 % Mengenbonus	y +5% de bono por volumen	et +5 % de bonus de volume	و+5% مكافأة الحجم
+577	вращения	Dreh	giro	tour	دورة
+578	=
+579	+5% бонус за объём	+5 % Mengenbonus	+5% de bono por volumen	+5 % de bonus de volume	+5% مكافأة الحجم
+580	Отключить уведомления об активности	Aktivitätsmeldungen ausschalten	Desactivar avisos de actividad	Désactiver les notifications d'activité	إيقاف إشعارات النشاط
+581	=
+582	Офсайд	Abseits	Fuera de juego	Hors-jeu	تسلل
+583	Неделя	Woche	Semana	Semaine	الأسبوع
+584	Сезон	Saison	Temporada	Saison	الموسم
+585	Офсайд x{0}	Abseits x{0}	Fuera de juego x{0}	Hors-jeu x{0}	تسلل x{0}
+586	=
+587	· авто x{0}	· auto x{0}	· auto x{0}	· auto x{0}	· تلقائي x{0}
+588	Войти с {0}	Mit {0} antreten	Entrar con {0}	Entrer avec {0}	ادخل بـ {0}
+589	Выберите карту выше	Wähle oben eine Karte	Elige una carta arriba	Choisissez une carte ci-dessus	اختر بطاقة بالأعلى
+590	Эволюция	Evolution	Evolución	Évolution	اندفاع
+591	на поле	Rush	exprés	express	التطور
+592	Последние 8	Letzte 8	Últimos 8	8 derniers	آخر 8
+593	Раундов пока нет	Noch keine Runden	Aún no hay rondas	Aucune manche	لا جولات بعد
+594	Автофиксация	Auto-Einloggen	Fijar automático	Encaissement auto	التثبيت التلقائي
+595	Ваша карта	Deine Karte	Tu carta	Votre carte	بطاقتك
+596	появится здесь	erscheint hier	aparece aquí	apparaît ici	تظهر هنا
+597	стоимость	Wert	valor	valeur	القيمة
+598	Выберите карту	Karte wählen	Elige una carta	Choisissez une carte	اختر بطاقة
+599	Далее:	Weiter:	Siguiente:	Suivant :	التالي:
+600	при	bei	a	à	عند
+601	Начало…	Anstoß…	Saque…	Coup d'envoi…	البداية…
+602	ОФСАЙД!	ABSEITS!	¡FUERA DE JUEGO!	HORS-JEU !	تسلل!
+603	Свисток на x	Pfiff bei x	Silbato en x	Coup de sifflet à x	الصافرة عند x
+604	карта потеряна	die Karte ist verloren	la carta se pierde	la carte est perdue	ضاعت البطاقة
+605	Потеряно {0} монет	{0} Münzen verloren	{0} monedas perdidas	{0} pièces perdues	خسرت {0} عملة
+606	Улучшение зафиксировано · x	Upgrade eingeloggt · x	Mejora fijada · x	Amélioration encaissée · x	تم تثبيت الترقية · x
+607	Заберите награду	Hol dir deine Belohnung	Recoge tu recompensa	Récupérez votre récompense	استلم مكافأتك
+608	Монеты на баланс	Münzen aufs Guthaben	Monedas al saldo	Pièces sur le solde	العملات إلى الرصيد
+609	{0} в ваш клуб	{0} in deinen Club	{0} a tu club	{0} dans votre club	{0} إلى ناديك
+610	Карта отправлена в клуб	Karte an deinen Club gesendet	Carta enviada a tu club	Carte envoyée à votre club	أُرسلت البطاقة إلى ناديك
+611	+{0} монет	+{0} Münzen	+{0} monedas	+{0} pièces	+{0} عملة
+612	Свисток прозвучал бы на x	Der Pfiff wäre bei x gekommen	El silbato habría sonado en x	Le coup de sifflet serait tombé à x	كانت الصافرة ستأتي عند x
+613	Вход с	Antreten mit	Entrar con	Entrer avec	ادخل بـ
+614	Ставка монетами	Münzen setzen	Apostar monedas	Miser des pièces	راهن بالعملات
+615	Карта клуба	Club-Karte	Carta del club	Carte du club	بطاقة من النادي
+616	{0} {1}, стоимость {2}	{0} {1}, Wert {2}	{0} {1}, valor {2}	{0} {1}, valeur {2}	{0} {1}، القيمة {2}
+617	Бронза, серебро или золото. Стоимость карты — это ставка, при старте карта расходуется.	Bronze, Silber oder Gold. Der Kartenwert ist der Einsatz, die Karte wird beim Anstoß verbraucht.	Bronce, plata u oro. El valor de la carta es la apuesta y se gasta al empezar.	Bronze, argent ou or. La valeur de la carte est la mise, elle est consommée au coup d'envoi.	برونزية أو فضية أو ذهبية. قيمة البطاقة هي الرهان وتُستهلك عند البداية.
+618	В клубе пока нет бронзовых, серебряных или золотых карт.	Noch keine Bronze-, Silber- oder Gold-Karten in deinem Club.	Aún no hay cartas de bronce, plata u oro en tu club.	Pas encore de cartes bronze, argent ou or dans votre club.	لا بطاقات برونزية أو فضية أو ذهبية في ناديك بعد.
+619	Макс. x	Max. x	Máx. x	Max x	الأقصى x
+620	в этом раунде	in dieser Runde	en esta ronda	cette manche	في هذه الجولة
+621	· лимит призового фонда. При его достижении раунд фиксируется и платит x	· Preispool-Limit. Wird es erreicht, loggt die Runde ein und zahlt x	· límite del bote. Al alcanzarlo, la ronda se fija y paga x	· limite de cagnotte. Une fois atteinte, la manche s'encaisse et paie x	· حدّ صندوق الجوائز. عند بلوغه تُثبّت الجولة وتدفع x
+622	автоматически.	automatisch.	automáticamente.	automatiquement.	تلقائيًا.
+623	Выберите монеты или карту на поле	Wähle Münzen oder die Karte auf dem Platz	Elige monedas o la carta del campo	Choisissez les pièces ou la carte sur le terrain	اختر العملات أو البطاقة على الملعب
+624	Автофиксация на x	Auto-Einloggen bei x	Fijar automático en x	Encaissement auto à x	التثبيت التلقائي عند x
+625	Множитель автофиксации	Multiplikator für Auto-Einloggen	Multiplicador de fijado automático	Multiplicateur d'encaissement auto	مضاعف التثبيت التلقائي
+626	Шанс дойти до	Chance auf	Probabilidad de llegar a	Chance d'atteindre	فرصة الوصول إلى
+627	Свисток определяется при старте:	Pfiff wird beim Anstoß gezogen:	Silbato sorteado al empezar:	Coup de sifflet tiré au coup d'envoi :	تُسحب الصافرة عند البداية:
+628	/ (1 − r), макс. x	/ (1 − r), max. x	/ (1 − r), máx. x	/ (1 − r), max x	/ (1 − r)، الأقصى x
+629	% раундов свисток звучит сразу (x1.00). Возврат	% der Runden werden sofort abgepfiffen (x1.00). Rückfluss	% de las rondas se pitan al instante (x1.00). Devuelve	% des manches sont sifflées tout de suite (x1.00). Retour	% من الجولات تُصفَّر فورًا (x1.00). العائد
+630	% ставок. Показанная карта — лучшая карта из нашей базы, которую можно купить на этот приз; выигранные карты — «Только клуб». Только демо-монеты.	% der Einsätze. Die gezeigte Karte ist die beste Karte unserer Datenbank, die der Gewinn kaufen kann; gewonnene Karten sind „Nur Club“. Nur Demo-Münzen.	% de las apuestas. La carta mostrada es la mejor de nuestra base que puede comprar el premio; las cartas ganadas son Solo club. Solo monedas de demostración.	% des mises. La carte affichée est la meilleure de notre base que le gain peut acheter ; les cartes gagnées sont Club uniquement. Pièces de démo uniquement.	% من الرهانات. البطاقة المعروضة هي أفضل بطاقة في قاعدتنا يمكن للجائزة شراؤها؛ البطاقات المربوحة للنادي فقط. عملات تجريبية فقط.
+631	Что такое Z1-FUT?	Was ist Z1-FUT?	¿Qué es Z1-FUT?	Qu'est-ce que Z1-FUT ?	ما هو Z1-FUT؟
+632	Используются ли реальные деньги?	Ist echtes Geld im Spiel?	¿Hay dinero real de por medio?	De l'argent réel est-il impliqué ?	هل توجد أموال حقيقية؟
+633	Сколько выполняется заказ в Coin Shop?	Wie lange dauert eine Coin-Shop-Bestellung?	¿Cuánto tarda un pedido de la Tienda de monedas?	Combien de temps prend une commande en Boutique de pièces ?	كم يستغرق طلب متجر العملات؟
+634	Как работают промокоды и бонусы?	Wie funktionieren Promo-Codes und Boni?	¿Cómo funcionan los códigos y los bonos?	Comment fonctionnent les codes promo et les bonus ?	كيف تعمل الرموز الترويجية والمكافآت؟
+635	Как рассчитываются шансы паков?	Wie werden Pack-Chancen berechnet?	¿Cómo se calculan las probabilidades de los sobres?	Comment sont calculées les chances des packs ?	كيف تُحسب احتمالات الحزم؟
+636	Что происходит с дубликатами?	Was passiert mit Duplikaten?	¿Qué pasa con los duplicados?	Que deviennent les doublons ?	ماذا يحدث للبطاقات المكررة؟
+637	Где сохраняется мой прогресс?	Wo wird mein Fortschritt gespeichert?	¿Dónde se guarda mi progreso?	Où ma progression est-elle enregistrée ?	أين يُحفظ تقدّمي؟
+638	=
+639	Я автоматический помощник и знаю только об этом симуляторе. Попробуйте один из быстрых вопросов ниже.	Ich bin ein automatischer Helfer und kenne nur diesen Simulator. Probier eine der Schnellfragen unten.	Soy un asistente automático y solo sé de este simulador. Prueba una de las preguntas rápidas de abajo.	Je suis un assistant automatique et je ne connais que ce simulateur. Essayez une des questions rapides ci-dessous.	أنا مساعد آلي وأعرف عن هذا المحاكي فقط. جرّب أحد الأسئلة السريعة أدناه.
+640	Привет! Я помощник Z1-FUT. Автоматически отвечаю на частые вопросы о симуляторе.	Hi! Ich bin der Z1-FUT-Helfer und beantworte häufige Fragen zum Simulator automatisch.	¡Hola! Soy el asistente de Z1-FUT. Respondo automáticamente a preguntas frecuentes sobre el simulador.	Salut ! Je suis l'assistant Z1-FUT. Je réponds automatiquement aux questions fréquentes sur le simulateur.	مرحبًا! أنا مساعد Z1-FUT. أجيب تلقائيًا عن الأسئلة الشائعة حول المحاكي.
+641	Чат помощи	Hilfe-Chat	Chat de ayuda	Chat d'aide	دردشة المساعدة
+642	справа внизу	unten rechts	abajo a la derecha	en bas à droite	أسفل اليمين
+643	Помощь Z1-FUT	Z1-FUT-Hilfe	Ayuda de Z1-FUT	Aide Z1-FUT	مساعدة Z1-FUT
+644	Автоматические ответы	Automatische Antworten	Respuestas automáticas	Réponses automatiques	إجابات آلية
+645	Закрыть чат	Chat schließen	Cerrar chat	Fermer le chat	إغلاق الدردشة
+646	Печатает	Schreibt	Escribiendo	En train d'écrire	يكتب
+647	Спросите о симуляторе…	Frag etwas zum Simulator…	Pregunta sobre el simulador…	Posez une question sur le simulateur…	اسأل عن المحاكي…
+648	Сообщение	Nachricht	Mensaje	Message	رسالة
+649	Закрыть чат помощи	Hilfe-Chat schließen	Cerrar chat de ayuda	Fermer le chat d'aide	إغلاق دردشة المساعدة
+650	Открыть чат помощи	Hilfe-Chat öffnen	Abrir chat de ayuda	Ouvrir le chat d'aide	فتح دردشة المساعدة
+651	Промо онлайн	Live-Promo	Promo en vivo	Promo en direct	عرض مباشر
+652	Игроки	Spieler	Jugadores	Joueurs	اللاعبون
+653	Редкие	Selten	Raros	Rares	نادرة
+654	Гарантия	Garantiert	Garantizado	Garanti	مضمون
+655	Z1-FUT — главная	Z1-FUT Startseite	Inicio de Z1-FUT	Accueil Z1-FUT	الرئيسية Z1-FUT
+656	Фанатский симулятор паков	Fan-Pack-Simulator	Simulador de sobres para fans	Simulateur de packs de fans	محاكي حزم المعجبين
+657	=
+658	Очки	Punkte	Puntos	Points	النقاط
+659	Бесплатно пополнить баланс	Guthaben gratis aufladen	Recargar saldo gratis	Recharger le solde gratuitement	اشحن الرصيد مجانًا
+660	Бесплатное пополнение	Gratis aufladen	Recarga gratis	Recharge gratuite	شحن مجاني
+661	Главное меню	Hauptmenü	Principal	Principal	الرئيسية
+662	{0}, ожидает: {1}	{0}, {1} wartend	{0}, {1} en espera	{0}, {1} en attente	{0}، {1} بالانتظار
+663	Звук выключен. Включить звук	Ton aus. Ton einschalten	Sonido desactivado. Activar sonido	Son coupé. Activer le son	الصوت مغلق. شغّل الصوت
+664	Звук включён. Выключить звук	Ton an. Ton ausschalten	Sonido activado. Desactivar sonido	Son activé. Couper le son	الصوت مفعّل. أوقف الصوت
+665	Включить звук	Ton an	Activar sonido	Réactiver le son	تشغيل الصوت
+666	Без звука	Stumm	Silenciar	Couper le son	كتم الصوت
+667	=
+668	=
+669	=
+670	=
+671	До 15 символов	Bis zu 15 Zeichen	Hasta 15 caracteres	Jusqu'à 15 caractères	حتى 15 حرفًا
+672	=
+673	EA ID или Steam ID	EA ID oder Steam ID	EA ID o Steam ID	EA ID ou Steam ID	EA ID أو Steam ID
+674	Привязано:	Verknüpft:	Vinculado:	Associé :	مرتبط:
+675	Привяжите публичный {0}	Verknüpfe deine öffentliche {0}	Vincula tu {0} público	Associez votre {0} public	اربط {0} العام
+676	Сделать основным	Als Haupt festlegen	Hacer principal	Définir comme principal	اجعله الرئيسي
+677	Отвязать	Trennen	Desvincular	Dissocier	إلغاء الربط
+678	Обновить	Aktualisieren	Actualizar	Mettre à jour	تحديث
+679	Привязать	Verknüpfen	Vincular	Associer	ربط
