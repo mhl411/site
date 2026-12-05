@@ -9,7 +9,16 @@ import { crossbarZones, crossbarMult } from "../arcadeEconomy.js";
 // Meter zones, bottom = 0, top = 100.
 // Zone shares and multipliers live in arcadeEconomy.js.
 const CB_PAYOUT = { goal: crossbarMult("goal"), bar: crossbarMult("bar"), over: crossbarMult("over") };
-const PERIOD = 1050;                       // ms for a full bottom-top-bottom sweep
+const PERIOD = 1050;                       // ms for a full bottom-top-bottom sweep at normal speed
+const BAR_X = 3;                           // the runner moves this many times faster across the gold bar zone
+// Meter value for a time fraction u (0..1) of one bottom-to-top pass, with the bar zone crossed BAR_X times faster.
+const sweepTime = Z => Z.goal[1] + (Z.bar[1] - Z.bar[0]) / BAR_X + (100 - Z.over[0]); // in "units of distance at normal speed"
+const warp = (u, Z) => {
+  const g = Z.goal[1], b = Z.bar[1] - Z.bar[0], tt = u * sweepTime(Z);
+  if (tt < g) return tt;
+  if (tt < g + b / BAR_X) return g + (tt - g) * BAR_X;
+  return Math.min(100, g + b + (tt - g - b / BAR_X));
+};
 const BALL = { x: 50, y: 88, w: 8.5 };     // ball on the spot, % of the scene
 const BAR = { l: 4.5, r: 95.5, t: 5.6, h: 3.9 }; // crossbar in % of the scene (matches the Goal art)
 const short = n => (n >= 1e6 ? `${n / 1e6}M` : `${n / 1000}K`);
@@ -26,7 +35,11 @@ export default function CrossbarGame({ stake, coins, onSpend, onWin, onRecord, o
   useEffect(() => { if (phase === "idle" || phase === "done") setZones(crossbarZones(factor)); }, [factor, phase]);
 
   // runner position is a pure function of time, so the stop value is exact whatever the frame rate
-  const valueAt = t => { const { t0, off } = clock.current; const ph = (((t - t0) / PERIOD + off) % 1 + 1) % 1; return (ph < .5 ? ph * 2 : 2 - ph * 2) * 100; };
+  const valueAt = t => {
+    const { t0, off, Z } = clock.current, period = PERIOD * sweepTime(Z) / 100;
+    const ph = (((t - t0) / period + off) % 1 + 1) % 1;
+    return warp(ph < .5 ? ph * 2 : 2 - ph * 2, Z);
+  };
   const place = v => { const h = track.current?.clientHeight || 0, rh = runner.current?.clientHeight || 0; if (runner.current) runner.current.style.transform = `translateY(${-(v / 100) * (h - rh)}px)`; };
 
   useEffect(() => {
@@ -188,7 +201,7 @@ export default function CrossbarGame({ stake, coins, onSpend, onWin, onRecord, o
               </li>
             ))}
           </ul>
-          <p className="mt-3 flex gap-1.5 text-[11px] leading-relaxed text-slate-500"><Info className="mt-px h-3.5 w-3.5 shrink-0" />The meter is {+CB_ZONES.goal[1].toFixed(2)}% net, {+(CB_ZONES.bar[1] - CB_ZONES.bar[0]).toFixed(2)}% crossbar and {+(100 - CB_ZONES.over[0]).toFixed(2)}% over. The runner moves at a steady speed, so the result depends only on your timing.</p>
+          <p className="mt-3 flex gap-1.5 text-[11px] leading-relaxed text-slate-500"><Info className="mt-px h-3.5 w-3.5 shrink-0" />The meter is {+CB_ZONES.goal[1].toFixed(2)}% net, {+(CB_ZONES.bar[1] - CB_ZONES.bar[0]).toFixed(2)}% crossbar and {+(100 - CB_ZONES.over[0]).toFixed(2)}% over. The runner speeds up {BAR_X}× across the gold bar, so it's hard to catch; elsewhere it moves at a steady speed.</p>
         </div>
         <div className="rounded-2xl border border-white/[.08] bg-[#11151f]/90 p-5 text-[12px] leading-relaxed text-slate-400">
           Arcade coins are the same free demo currency as the rest of Z1-FUT. They have no real value, can't be bought with money and can't be cashed out.
