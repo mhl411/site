@@ -44,7 +44,7 @@ import Dashboard from "./components/Dashboard.jsx";
 import LinkAccounts from "./components/LinkAccounts.jsx";
 import Modal from "./components/Modal.jsx";
 import { useAuth, tierOf, WELCOME_BONUS, DAILY_BONUS, canClaimDaily, isAdmin } from "./auth.js";
-import { useLive, usePromo, findPromo } from "./live.js";
+import { useLive, usePromo, findPromo, setAdminView } from "./live.js";
 import { track } from "./metrics.js";
 import { Wrench } from "lucide-react";
 // The Admin panel loads only when an admin opens it.
@@ -266,6 +266,8 @@ export default function App() {
     auth.update({ dailyAt: Date.now() }); setS(v => ({ ...v, coins: v.coins + DAILY_BONUS })); setToast({ kind: "topup", currency: "coins", gain: DAILY_BONUS, label: "Daily bonus" });
   });
   // ---- admin panel ----
+  // Admin RTP settings apply only while an admin is signed in here (test mode).
+  useEffect(() => { setAdminView(isAdmin(user)); }, [user?.id, user?.role]);
   const [admin, setAdmin] = useState(false), [adminNote, setAdminNote] = useState(null);
   const openAdmin = (force = false) => {
     if (force || isAdmin(user)) { setAdmin(true); if (location.hash !== "#admin") history.replaceState(null, "", "#admin"); }
@@ -381,6 +383,11 @@ export default function App() {
             </motion.div>
           ) : view === "arcade" ? (
             <motion.div key="arcade" variants={page} initial="hidden" animate="show" exit="exit">
+              {isAdmin(user) && (L.rtp.penalty !== 90 || L.rtp.crossbar !== 83.3 || Math.abs(L.rtp.plinko - 90.2) > 0.05 || L.rtp.evolution !== 90) && (
+                <div className="mb-4 rounded-card border border-gold/30 bg-gold/[.07] px-4 py-2.5 text-small text-gold">
+                  RTP test mode: you are signed in as admin, so these games use your test RTP (Penalty {L.rtp.penalty}%, Crossbar {L.rtp.crossbar}%, Plinko {L.rtp.plinko}%, Evolution {L.rtp.evolution}%). Visitors play with the standard RTP.
+                </div>
+              )}
               <ArcadeHub coins={s.coins} history={s.arcade || []} players={s.players} protectedIds={s.protected || []}
                 onTakeCard={uid => setS(v => ({ ...v, players: v.players.filter(p => p.uid !== uid) }))}
                 onGiveCard={c => { setS(v => ({ ...v, players: [c, ...v.players] })); emitActivity({ kind: "pack", text: `Evolution Rush: ${c.first} ${c.name} evolved to ${RARITY[c.tier].label} ${c.rating} and joined your club.` }); }}

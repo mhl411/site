@@ -131,8 +131,15 @@ function applyLive(c) {
     Object.assign(p, b, o ? { label: o.label, sub: o.sub, weight: +o.weight || 0, ...(b.coins != null ? { coins: +o.coins || 0 } : {}) } : {});
   });
   // arcade maths
-  applyArcade(c.rtp, c.antiDrain);
+  // RTP from the panel is a test mode for admins only: visitors always play the default RTP,
+  // so what they see in each game is what they get.
+  applyArcade(adminView ? c.rtp : DEFAULTS.rtp, c.antiDrain);
 }
+
+let adminView = false;
+// Called by App whenever the signed-in account changes.
+export function setAdminView(on) { if (on === adminView) return; adminView = on; applyLive(live()); subs.forEach(f => f(live())); }
+export const isAdminView = () => adminView;
 
 // Run once before the first render.
 export function initLive() { applyLive(live()); }

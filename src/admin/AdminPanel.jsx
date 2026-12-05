@@ -298,7 +298,7 @@ function EconomySection({ L, save }) {
   const setW = (i, k, v) => setWheel(w => w.map((p, j) => (j === i ? { ...p, [k]: v } : p)));
   return (
     <div className="space-y-5">
-      <Panel title="RTP engine" icon={SlidersHorizontal} desc="Return to player per game. The multipliers (x) never change: RTP moves the win chances, and each game's Payouts panel shows the new chances."
+      <Panel title="RTP engine" icon={SlidersHorizontal} desc="Test mode: these values apply only while you are signed in as admin. Visitors always play the standard RTP (Penalty 90%, Crossbar 83.3%, Plinko 90.2%, Evolution 90%), with the zones and chances they know. The x's never change; RTP moves the win chances, and the Payouts panel shows them."
         right={<Btn size="sm" icon={RotateCcw} onClick={() => save({ rtp: DEFAULTS.rtp })}>Defaults</Btn>}>
         <div className="grid gap-x-8 gap-y-6 md:grid-cols-2">
           {GAMES.map(g => (

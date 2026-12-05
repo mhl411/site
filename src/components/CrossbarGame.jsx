@@ -31,7 +31,8 @@ export default function CrossbarGame({ stake, coins, onSpend, onWin, onRecord, o
   const scene = useRef(null), track = useRef(null), runner = useRef(null), clock = useRef(null), stop = useRef(0);
   const ball = useAnimationControls(), shake = useAnimationControls(), barFx = useAnimationControls();
   useEffect(() => { onBusy(phase === "aiming" || phase === "flying"); }, [phase]);
-  useEffect(() => { if (phase === "idle" || phase === "done") setZones(crossbarZones(factor)); }, [factor, phase]);
+  const nowZ = crossbarZones(factor); // changes when an admin's test RTP is switched on or off
+  useEffect(() => { if (phase === "idle" || phase === "done") setZones(crossbarZones(factor)); }, [factor, phase, nowZ.goal[1], nowZ.bar[1]]);
 
   // runner position is a pure function of time, so the stop value is exact whatever the frame rate
   const valueAt = t => {
