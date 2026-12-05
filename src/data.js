@@ -46,8 +46,10 @@ export const PACKS = [
 export const START = { coins: 250000, points: 2400 };
 export const fmt = n => Math.round(n).toLocaleString("en-US");
 // Compact amounts for tight spaces (phone header): 950 -> "950", 24,000 -> "24K", 1,250,000 -> "1.25M".
+// Compact amount with at most 3 significant digits, so it never widens the phone header:
+// 9,999 · 12.3K · 123K · 1.25M · 12.5M.
 export const fmtShort = n => {
-  const a = Math.abs(n), trim = v => String(Number(v.toFixed(2)));
+  const a = Math.abs(n), trim = v => String(Number(Math.abs(v) >= 100 ? Math.floor(v) : Math.floor(v * (Math.abs(v) >= 10 ? 10 : 100)) / (Math.abs(v) >= 10 ? 10 : 100)));
   if (a >= 1e6) return `${trim(n / 1e6)}M`;
   if (a >= 1e4) return `${trim(n / 1e3)}K`;
   return fmt(n);

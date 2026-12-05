@@ -52,7 +52,7 @@ export default function Segmented({ options, value, onChange, size = "md", tone 
             tabIndex={on ? 0 : -1} disabled={o.disabled}
             onClick={() => !on && onChange(o.value)} onKeyDown={e => move(e, i)}
             className={`pressable relative inline-flex min-w-0 items-center justify-center gap-2 whitespace-nowrap rounded-field transition-colors duration-hover ease-out
-              ${SIZE[size]} ${block ? "flex-1" : ""}
+              ${SIZE[size]} ${block ? "flex-1" : "shrink-0"}
               ${on ? "text-fg-1" : "text-fg-3 hover:text-fg-2"} ${o.disabled ? "cursor-not-allowed opacity-40" : ""}`}>
             {on && (
               <motion.span layoutId={`seg-${id}`} transition={spring.snappy} aria-hidden="true"

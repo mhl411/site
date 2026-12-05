@@ -113,7 +113,6 @@ export default function App() {
   useEffect(() => { if (view === "account" && !user) setView("store"); }, [view, user]);
   const doTopUp = (kind, amount) => { setS(v => ({ ...v, [kind]: v[kind] + amount })); setToast({ kind: "topup", currency: kind, gain: amount }); };
   const clubKeys = new Set(s.players.map(cardKey));
-  useEffect(() => { document.body.style.overflow = opening ? "hidden" : ""; }, [opening]);
   // Short labels on phones so both tabs fit on one row at 360 px.
   const tabs = [
     { id: "promo", label: <><span className="sm:hidden">Promo</span><span className="hidden sm:inline">Promo Packs</span></> },

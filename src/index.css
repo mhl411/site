@@ -251,16 +251,6 @@ html[data-perf="low"] .neon-border::before { animation: none; }
 .noise { background-image: url("./assets/noise.png"); background-size: 160px 160px; }
 .text-stroke { -webkit-text-stroke: 1px rgba(255,255,255,.25); color: transparent; }
 
-/* Moving grid for the pack-opening tunnel. */
-.tunnel-floor {
-  background-image: linear-gradient(var(--c) 1px, transparent 1px), linear-gradient(90deg, var(--c) 1px, transparent 1px);
-  background-size: 80px 80px; opacity: .35;
-  mask-image: linear-gradient(to top, #000 10%, transparent 90%);
-  animation: floor 0.9s linear infinite;
-}
-.origin-top.tunnel-floor { mask-image: linear-gradient(to bottom, #000 10%, transparent 90%); animation-direction: reverse; }
-@keyframes floor { to { background-position: 0 80px; } }
-
 /* Coin Shop slider. */
 .gold-range { -webkit-appearance: none; appearance: none; height: 8px; border-radius: 999px; cursor: pointer; }
 .gold-range::-webkit-slider-thumb { -webkit-appearance: none; width: 26px; height: 26px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff7d6, #F59E0B 55%, #b45309); border: 3px solid #0B0E14; box-shadow: 0 0 0 2px #F59E0B, 0 0 18px rgba(245,158,11,.7); transition: transform .15s; }
@@ -297,4 +287,45 @@ html[data-perf="low"] .neon-border::before { animation: none; }
   background: linear-gradient(135deg, var(--n1), transparent 32%, transparent 68%, var(--n2));
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
   opacity: .7;
+}
+
+/* ------------------------------------------------------------- opening */
+/* Tunnel (src/opening/Tunnel.jsx). Every loop is transform / opacity only. */
+.tunnel-plane { overflow: hidden; -webkit-mask-image: linear-gradient(to top, #000 10%, transparent 90%); mask-image: linear-gradient(to top, #000 10%, transparent 90%); }
+.tunnel-plane--top { -webkit-mask-image: linear-gradient(to bottom, #000 10%, transparent 90%); mask-image: linear-gradient(to bottom, #000 10%, transparent 90%); }
+/* One cell taller than its plane, slid by exactly one cell, so the loop is seamless. */
+.tunnel-grid {
+  position: absolute; inset: -80px 0 0 0; opacity: .35; will-change: transform;
+  background-image: linear-gradient(var(--c) 1px, transparent 1px), linear-gradient(90deg, var(--c) 1px, transparent 1px);
+  background-size: 80px 80px;
+  animation: tunnel-grid .9s linear infinite;
+}
+.tunnel-grid--reverse { animation-direction: reverse; }
+@keyframes tunnel-grid { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(0, 80px, 0); } }
+
+.tunnel-ring { opacity: 0; will-change: transform, opacity; animation: tunnel-ring 2.6s cubic-bezier(.55, 0, 1, .45) infinite both; }
+@keyframes tunnel-ring {
+  0% { transform: scale(.04); opacity: 0; }
+  25% { opacity: .9; }
+  80% { opacity: .9; }
+  100% { transform: scale(3.4); opacity: 0; }
+}
+.tunnel-streak { opacity: 0; will-change: transform, opacity; animation: tunnel-streak 1.2s ease-in infinite both; }
+@keyframes tunnel-streak {
+  0% { transform: translate3d(30px, 0, 0) scaleX(.2); opacity: 0; }
+  40% { opacity: 1; }
+  100% { transform: translate3d(1100px, 0, 0) scaleX(1.6); opacity: 0; }
+}
+.tunnel-beam { animation: tunnel-beam 4s cubic-bezier(.65, 0, .35, 1) infinite alternate both; will-change: transform; }
+@keyframes tunnel-beam { from { transform: rotate(var(--from)); } to { transform: rotate(var(--to)); } }
+
+/* Reveal stage: slow rays and a breathing glow behind the card. */
+.reveal-glow { animation: reveal-glow 3s cubic-bezier(.65, 0, .35, 1) infinite alternate both; }
+@keyframes reveal-glow { from { transform: scale(1); opacity: .8; } to { transform: scale(1.12); opacity: .95; } }
+
+/* Pack charge: light through the seams, grows with the shake (opacity / scale only). */
+@keyframes charge-glow {
+  0% { opacity: 0; transform: scale(.85); }
+  50% { opacity: .35; transform: scale(.95); }
+  100% { opacity: 1; transform: scale(1.25); }
 }
