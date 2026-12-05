@@ -296,7 +296,6 @@ export default function App() {
                   <span className="hidden [@media(hover:hover)_and_(pointer:fine)]:inline">Hover a pack to inspect it. </span>Prices in demo coins or points.
                 </p>
               </div>
-              <WeeklyStars onInspect={setInspect} onShowPack={() => { setTab("promo"); setTimeout(() => document.querySelector('[data-pack="matchday"]')?.scrollIntoView({ behavior: "smooth", block: "center" }), 350); }} />
               <MilestoneBar opened={s.opened || 0} rewards={rewards} onOpenReward={openReward} />
               <AnimatePresence mode="wait" initial={false}>
                 <motion.div key={tab} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0, transition: tr.enter }} exit={{ opacity: 0, transition: tr.exit }} className="space-y-8 sm:space-y-10">
@@ -308,6 +307,8 @@ export default function App() {
                     </motion.div>
                   )}
                   {tab === "promo" && <StoreCarousel packs={list} {...packProps} />}
+                  {tab === "promo" && <WeeklyStars onInspect={setInspect} onShowPack={() => { setTab("promo"); setTimeout(() => document.querySelector('[data-pack="matchday"]')?.scrollIntoView({ behavior: "smooth", block: "center" }), 350); }}  />}
+
                   {tab === "foryou" && <TabIntro title="Picked for you" text="Your daily free pack and one-time offers. They refresh on their own timers." />}
                   {tab === "lightning" && <TabIntro title="Lightning rounds" text="Short rounds with a stock counter. The stock is a demo simulation: there are no other real players buying." />}
                   {tab === "classic" && <TabIntro title="Classic packs" text="Always available, no timers and no limits." />}
