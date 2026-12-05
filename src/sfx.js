@@ -58,6 +58,14 @@ export const sfx = {
   net() { noise({ filter: "lowpass", freq: 1800, f2: 300, peak: .4, decay: .35 }); },
   rip() { noise({ filter: "highpass", freq: 1500, peak: .5, decay: .5 }); tone({ f: 90, f2: 40, peak: .7, decay: .4 }); },
   crowd() { noise({ filter: "bandpass", freq: 600, q: .5, a: .25, peak: .25, decay: 1.2 }); },
+  // UI: soft tick for tab switches and taps
+  tap() { tone({ type: "triangle", f: 1500, f2: 900, peak: .12, decay: .06 }); },
+  // pack opening: rising sweep with a shimmer on top
+  packOpen() { noise({ freq: 400, f2: 3200, q: .9, a: .25, peak: .18, decay: .35 }); tone({ type: "sine", f: 220, f2: 880, a: .3, peak: .12, decay: .3 }); [1568, 2093, 2637].forEach((f, i) => tone({ type: "sine", f, at: .45 + i * .06, peak: .08, decay: .4 })); },
+  // coins credited: two bright chimes
+  coin() { tone({ type: "triangle", f: 1975, peak: .16, decay: .12 }); tone({ type: "triangle", f: 2637, at: .07, peak: .16, decay: .3 }); },
+  // match won: short major arpeggio
+  fanfare(big = false) { [523, 659, 784, 1046].concat(big ? [1318, 1568] : []).forEach((f, i) => tone({ type: "triangle", f, at: i * .09, peak: .2, decay: .35 })); if (big) this.crowd(); },
   // rising charge tone; returns a stop() function
   charge() {
     const c = ac(); if (!c) return { set() {}, stop() {} };

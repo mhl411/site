@@ -1,6 +1,7 @@
 import { memo, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
-import { Gamepad2, ShieldCheck, Plus, Trophy, Puzzle, Swords } from "lucide-react";
+import { Gamepad2, ShieldCheck, Plus, Trophy, Puzzle, Swords, Volume2, VolumeX } from "lucide-react";
+import { sfx, useMuted } from "../sfx.js";
 import { CoinIcon, PointsIcon, ClubIcon, StoreIcon } from "./Icons.jsx";
 import LogoMark from "./LogoMark.jsx";
 import { CountUp } from "../ui/Stat.jsx";
@@ -9,14 +10,15 @@ import { spring } from "../motion.js";
 import { fmt, fmtShort } from "../data.js";
 
 // The seven screens, shared by the header navigation and the phone bottom bar.
+// `main` ones sit in the phone tab bar; the rest live behind its "More" tab.
 export const NAV = [
-  { id: "store", label: "Store", Icon: StoreIcon },
-  { id: "coins", label: "Coin Shop", short: "Coins", Icon: p => <CoinIcon {...p} /> },
+  { id: "store", label: "Store", Icon: StoreIcon, main: true },
+  { id: "coins", label: "Coin Shop", short: "Coins", Icon: p => <CoinIcon {...p} />, main: true },
   { id: "arcade", label: "Arcade", Icon: Gamepad2 },
   { id: "sbc", label: "Challenges", short: "SBC", Icon: Puzzle },
-  { id: "draft", label: "Draft", Icon: Swords },
+  { id: "draft", label: "Draft", Icon: Swords, main: true },
   { id: "race", label: "Race", Icon: Trophy },
-  { id: "club", label: "Club", Icon: ClubIcon },
+  { id: "club", label: "Club", Icon: ClubIcon, main: true },
 ];
 
 // Slim disclaimer line above the header. Same message as before, quieter styling.
@@ -53,6 +55,7 @@ function Logo({ onHome }) {
 function Amount({ icon, value, label, tint }) {
   const iconRef = useRef(null), prev = useRef(value);
   useEffect(() => {
+    if (value > prev.current && label === "Coins") sfx.coin();
     if (value > prev.current && iconRef.current) {
       iconRef.current.animate([{ transform: "scale(1)" }, { transform: "scale(1.25) rotate(-8deg)" }, { transform: "scale(1)" }], { duration: 420, easing: "cubic-bezier(.16,1,.3,1)" });
     }
@@ -87,25 +90,27 @@ function Balance({ coins, points, onTopUp }) {
   );
 }
 
-// Desktop navigation (xl and up): a pill that slides between tabs on a snappy spring.
-function DesktopNav({ view, setView, badge }) {
+// Desktop navigation (768 px and up; icons only until xl). The active tab carries a pill
+// and a glowing underline that slide between tabs on one shared layoutId. Badges count
+// things waiting for you (unopened packs, a finished draft to claim, a free daily pack).
+function DesktopNav({ view, setView, badges = {} }) {
   return (
-    <nav aria-label="Main" className="hidden items-center gap-0.5 rounded-[12px] border border-line bg-bg-1/60 p-[3px] shadow-hairline xl:flex">
+    <nav aria-label="Main" className="hidden items-center gap-0.5 rounded-[12px] border border-line bg-bg-1/60 p-[3px] shadow-hairline md:flex">
       {NAV.map(({ id, label, Icon }) => {
-        const on = view === id, b = id === "club" ? badge : 0;
+        const on = view === id, b = badges[id] || 0;
         return (
-          <button key={id} type="button" onClick={() => setView(id)} aria-current={on ? "page" : undefined}
-            className={`pressable relative flex h-8 items-center gap-1.5 whitespace-nowrap rounded-[9px] px-3 text-[13px] font-medium transition-colors duration-hover ease-out
+          <button key={id} type="button" onClick={() => setView(id)} aria-current={on ? "page" : undefined} title={label} aria-label={b ? `${label}, ${b} waiting` : label}
+            className={`pressable relative flex h-8 items-center gap-1.5 whitespace-nowrap rounded-[9px] px-2.5 text-[13px] font-medium transition-colors duration-hover ease-out xl:px-3
               ${on ? "text-fg-1" : "text-fg-3 hover:text-fg-1"}`}>
             {on && (
               <motion.span layoutId="nav-pill" transition={spring.snappy} aria-hidden="true"
                 className="absolute inset-0 rounded-[9px] border border-line-strong bg-[linear-gradient(180deg,rgb(var(--bg-3)),rgb(var(--bg-2)))] shadow-[inset_0_1px_0_rgb(255_255_255/.08),0_6px_16px_-8px_rgb(0_0_0/.8)]">
-                <span className="absolute inset-x-4 -bottom-px h-px bg-gradient-to-r from-transparent via-brand to-transparent" />
+                <span className="absolute inset-x-3 -bottom-[4px] h-[2px] rounded-full bg-brand shadow-[0_0_10px_rgb(var(--brand)/.9)]" />
               </motion.span>
             )}
-            <span className="relative inline-flex [&>svg]:h-4 [&>svg]:w-4"><Icon className="h-4 w-4" /></span>
-            <span className="relative">{label}</span>
-            {b > 0 && <span className="relative rounded-md bg-brand/15 px-1.5 text-[11px] font-bold text-brand">{b}</span>}
+            <span className={`relative inline-flex [&>svg]:h-4 [&>svg]:w-4 ${on ? "text-brand" : ""}`}><Icon className="h-4 w-4" /></span>
+            <span className="relative hidden xl:inline">{label}</span>
+            {b > 0 && <span className="absolute -right-1 -top-1 min-w-[16px] rounded-full bg-gold px-1 text-center text-[10px] font-bold leading-[16px] text-[#3b2300] xl:relative xl:right-auto xl:top-auto">{b > 99 ? "99+" : b}</span>}
           </button>
         );
       })}
@@ -113,13 +118,25 @@ function DesktopNav({ view, setView, badge }) {
   );
 }
 
+// Sound on / off. The choice is remembered (localStorage pp_sound).
+function SoundToggle() {
+  const [muted, setMuted] = useMuted();
+  return (
+    <button type="button" onClick={() => { setMuted(!muted); if (muted) setTimeout(() => sfx.tap(), 0); }} aria-pressed={!muted}
+      aria-label={muted ? "Sound off. Turn sound on" : "Sound on. Turn sound off"} title={muted ? "Unmute" : "Mute"}
+      className="pressable grid h-9 w-9 shrink-0 place-items-center rounded-[10px] border border-line bg-bg-1/70 text-fg-3 transition-colors hover:text-fg-1">
+      {muted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4 text-brand" />}
+    </button>
+  );
+}
+
 // Site header: one row on every width.
 // - At the top of the page it is transparent; after 24 px of scroll it turns into glass
 //   (bg-1 at 72% with a 16 px backdrop blur and a hairline). Only the glass layer's opacity
 //   changes, so the transition costs nothing.
-// - xl and up: logo, centred navigation, balance, account.
-// - Below xl: logo, balance, account; navigation moves to the bottom bar (MobileNav).
-function Header({ view, setView, coins, points, clubCount, packCount, onTopUp, account, top = null }) {
+// - 768 px and up: logo, centred navigation (labels from xl), sound, balance, account.
+// - Phones: logo, sound, balance, account; navigation moves to the bottom bar (MobileNav).
+function Header({ view, setView, coins, points, badges, onTopUp, account, top = null }) {
   const { scrolled } = useScrollState(24);
   return (
     <header className="sticky top-0 z-40">
@@ -128,8 +145,9 @@ function Header({ view, setView, coins, points, clubCount, packCount, onTopUp, a
       <div aria-hidden="true" className={`glass absolute inset-0 border-x-0 border-t-0 transition-opacity duration-enter ease-out ${scrolled ? "opacity-100" : "opacity-0"}`} />
       <div className="relative mx-auto grid h-14 max-w-content grid-cols-[auto_1fr_auto] items-center gap-3 px-4 sm:h-[60px] sm:gap-6 sm:px-8">
         <Logo onHome={() => setView("store")} />
-        <div className="flex justify-center"><DesktopNav view={view} setView={setView} badge={clubCount + packCount} /></div>
+        <div className="flex justify-center"><DesktopNav view={view} setView={setView} badges={badges} /></div>
         <div className="flex items-center gap-2 sm:gap-3">
+          <SoundToggle />
           <Balance coins={coins} points={points} onTopUp={onTopUp} />
           {account}
         </div>

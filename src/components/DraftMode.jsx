@@ -11,6 +11,7 @@ import { Button, Card, Badge } from "../ui/index.js";
 import { ease, spring } from "../motion.js";
 import { fmt, fmtShort, packById } from "../data.js";
 import { FORMATIONS } from "../sbc.js";
+import { sfx } from "../sfx.js";
 import {
   DRAFT_COST, ROUNDS, REWARDS, formationChoices, captainChoices, captainSlot, slotChoices, squadStats, winChance, opponentName, BENCH, benchChoices,
 } from "../draft.js";
@@ -297,6 +298,7 @@ function Bracket({ d, onSave, onClaim }) {
   const finish = r => {
     const results = [...d.results, { ...r, opp: d.opps[round] }];
     const done = !r.win || results.length === 4;
+    if (r.win) sfx.fanfare(results.length === 4); else sfx.lose();
     onSave({ ...d, results, phase: done ? "done" : "bracket" });
     setLive(false);
   };

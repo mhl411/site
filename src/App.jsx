@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import RouteLoader from "./components/RouteLoader.jsx";
+import { sfx } from "./sfx.js";
 import { EventBar, ActivityFeed, useClock, emitActivity } from "./components/Engage.jsx";
 import { loadEvent, saveEvent, eventLive } from "./engage.js";
 import { loadPlayers, cachedPlayers } from "./playerApiService.js";
@@ -57,7 +58,7 @@ export default function App() {
   const [flash, setFlash] = useState(0);
   const viewRef = useRef("store");
   const setView = useCallback(v => {
-    if (v !== viewRef.current) setFlash(f => f + 1);       // brand flash on every section switch
+    if (v !== viewRef.current) { setFlash(f => f + 1); sfx.tap(); }   // brand flash + tick on every section switch
     viewRef.current = v;
     startSwitch(() => setViewNow(v));
   }, []);
@@ -89,6 +90,14 @@ export default function App() {
     setOrderDraft(null); setViewOrder(d.id);
   };
   useEffect(() => { try { localStorage.setItem("pp_store_v3", JSON.stringify(s)); } catch {} }, [s]);
+  // Other open tabs of the site: take their saved state as soon as it changes, so coins,
+  // cards, challenge progress and Draft titles match everywhere without a reload.
+  useEffect(() => {
+    const on = e => { if (e.key === "pp_store_v3" && e.newValue) { try { setS(JSON.parse(e.newValue)); } catch {} } };
+    window.addEventListener("storage", on); return () => window.removeEventListener("storage", on);
+  }, []);
+  // Sounds: a pack starts opening.
+  useEffect(() => { if (opening) sfx.packOpen(); }, [opening?.uid]);
   const closeToast = useCallback(() => setToast(null), []);
   // New screen starts at the top (instant, the crossfade hides the jump).
   useEffect(() => { if (window.scrollY > 0) window.scrollTo({ top: 0, behavior: "instant" }); }, [view]);
@@ -239,6 +248,9 @@ export default function App() {
   ];
   const list = PACKS.filter(p => p.tab === tab && !p.hidden);
   const dailyReady = leftFor(byId["daily-free"], buys, storeNow) > 0;
+  // Things waiting for the player, shown as nav badges: unopened packs, a finished draft
+  // to claim, the free daily pack.
+  const badges = { club: s.owned.length, draft: s.draft?.phase === "done" ? 1 : 0, store: dailyReady ? 1 : 0 };
   const rewards = s.owned.filter(o => o.id === "milestone").length;
   const packProps = { coins: s.coins, points: s.points, buys, previews, now: storeNow, onBuy: buy, onOdds: setOddsPack, onTopUp: () => setTopUp(true), onPreview: previewPack };
 
@@ -246,7 +258,7 @@ export default function App() {
     <div className="relative min-h-dvh" style={{ paddingBottom: "var(--bottom-nav)" }}>
       <Background view={view} />
       <Disclaimer />
-      <Header top={<EventBar event={event} now={evNow} onActivate={activateEvent} />} view={view} setView={setView} coins={s.coins} points={s.points} clubCount={s.players.length} packCount={s.owned.length}
+      <Header top={<EventBar event={event} now={evNow} onActivate={activateEvent} />} view={view} setView={setView} coins={s.coins} points={s.points} badges={badges}
         onTopUp={() => setTopUp(true)}
         account={<ProfileWidget user={user} volume={volume} coins={s.coins} onSignIn={() => setAuthAsk({ reason: null })} onOpen={openDash} onDaily={claimDaily} onSignOut={() => { auth.signOut(); if (view === "account") setView("store"); }} />} />
 
@@ -365,7 +377,7 @@ export default function App() {
 
       <HelpChat raised={view === "coins"} />
       <RouteLoader show={switching} flash={flash} />
-      <MobileNav view={view} setView={setView} badge={s.players.length + s.owned.length} />
+      <MobileNav view={view} setView={setView} badges={badges} />
       <OrderModal draft={orderDraft} order={viewOrder ? orders.find(o => o.id === viewOrder) : null} points={s.points} onConfirm={confirmOrder}
         onClose={() => { setOrderDraft(null); setViewOrder(null); }} />
       <OddsModal pack={oddsPack} onClose={() => setOddsPack(null)} />

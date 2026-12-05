@@ -260,7 +260,7 @@ html[data-perf="low"] .neon-border::before { animation: none; }
 /* --------------------------------------------------------------- shell */
 /* Height of the phone bottom navigation (0 from xl up), so fixed elements can sit above it. */
 :root { --bottom-nav: 0px; }
-@media (max-width: 1279px) { :root { --bottom-nav: calc(64px + var(--safe-bottom)); } }
+@media (max-width: 767px) { :root { --bottom-nav: calc(64px + var(--safe-bottom)); } }
 @keyframes toast-timer { from { transform: scaleX(1); } to { transform: scaleX(0); } }
 
 /* Help chat button: slides out of the way while scrolling down, back on scroll up. */

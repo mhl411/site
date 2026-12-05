@@ -4,6 +4,7 @@ import { Goal, Zap, Shield, ArrowRightLeft, Timer, Flag, Crosshair } from "lucid
 import PlayerCard from "./PlayerCard.jsx";
 import { Button } from "../ui/index.js";
 import { ease, spring } from "../motion.js";
+import { sfx } from "../sfx.js";
 import { ROUNDS, ATTACK_OPTS, DEFENSE_OPTS, momentChance, matchPlan, goalRate, pickScorer, penaltyGoal, edgeOf } from "../draft.js";
 
 // Interactive knockout match.
@@ -27,6 +28,7 @@ export default function DraftMatch({ d, round, onFinish }) {
   const push = (m, kind, text) => setLog(l => [{ id: `${m}-${l.length}`, m, kind, text }, ...l].slice(0, 6));
   const goal = (side, m, who) => {
     st.current[side]++; setScore({ us: st.current.us, them: st.current.them });
+    if (side === "us") sfx.net();
     setBall({ x: side === "us" ? 96 : 4, y: 50, side, name: who ? who.name : "" });
     push(m, side === "us" ? "goal-us" : "goal-them", side === "us" ? `GOAL! ${who.first} ${who.name} scores` : `Goal for ${opp}`);
   };
