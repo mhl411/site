@@ -127,7 +127,7 @@ export default function Dashboard({ user, update, tab, setTab, orders, stats, vo
                 <Stat icon={UserPlus} label="Friends invited" value={fmt(user.referral.invited)} />
                 <Stat icon={Coins} label="Bonus earned" value={fmt(user.referral.earned)} tint="text-amber-200" />
                 <button onClick={onReferralDemo} className="w-full rounded-xl border border-dashed border-white/15 py-2.5 text-xs font-semibold text-slate-400 hover:bg-white/5">Simulate a friend's 1M order (demo)</button>
-                <p className="text-[11px] text-slate-500">PITCHPULL has no server yet, so real invites can't be counted. The demo button shows how a referral bonus is credited.</p>
+                <p className="text-[11px] text-slate-500">Z1-FUT has no server yet, so real invites can't be counted. The demo button shows how a referral bonus is credited.</p>
               </div>
             </div>
           )}
@@ -149,7 +149,7 @@ export default function Dashboard({ user, update, tab, setTab, orders, stats, vo
                   <div className="mb-3 text-xs font-semibold uppercase tracking-[.2em] text-slate-400">Security</div>
                   <div className="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/[.03] p-4">
                     <ShieldCheck className={`h-6 w-6 ${user.twoFA ? "text-neon-mint" : "text-slate-500"}`} />
-                    <div className="flex-1"><div className="font-semibold">Two-factor authentication</div><div className="text-xs text-slate-400">{user.twoFA ? "On: sign-ins ask for a code from your authenticator app (UI preview)." : "Off. Turn it on to protect your PITCHPULL account."}</div></div>
+                    <div className="flex-1"><div className="font-semibold">Two-factor authentication</div><div className="text-xs text-slate-400">{user.twoFA ? "On: sign-ins ask for a code from your authenticator app (UI preview)." : "Off. Turn it on to protect your Z1-FUT account."}</div></div>
                     <button role="switch" aria-checked={user.twoFA} onClick={() => update({ twoFA: !user.twoFA })} className={`relative h-7 w-12 rounded-full transition ${user.twoFA ? "bg-neon-mint" : "bg-white/15"}`}>
                       <motion.span layout className={`absolute top-1 h-5 w-5 rounded-full bg-white ${user.twoFA ? "right-1" : "left-1"}`} />
                     </button>

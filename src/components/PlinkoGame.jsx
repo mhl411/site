@@ -190,7 +190,7 @@ export default function PlinkoGame({ stake, coins, onSpend, onWin, onRecord, onA
           </div>
         )}
         <div className="rounded-2xl border border-white/[.08] bg-[#11151f]/90 p-5 text-[12px] leading-relaxed text-slate-400">
-          Arcade coins are the same free demo currency as the rest of PITCHPULL. They have no real value, can't be bought with money and can't be cashed out.
+          Arcade coins are the same free demo currency as the rest of Z1-FUT. They have no real value, can't be bought with money and can't be cashed out.
         </div>
       </aside>
     </section>

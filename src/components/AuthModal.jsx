@@ -30,7 +30,7 @@ export default function AuthModal({ open, reason, onClose, onAuthed }) {
   return (
     <Modal open={open} onClose={onClose} accent="#19f5a6" width={480} label="Sign in or register">
       <div className="p-6 sm:p-7">
-        <div className="text-[11px] font-semibold uppercase tracking-[.3em] text-neon-mint">PITCHPULL account</div>
+        <div className="text-[11px] font-semibold uppercase tracking-[.3em] text-neon-mint">Z1-FUT account</div>
         <h3 className="font-display text-3xl font-black uppercase italic leading-tight">{mode === "signup" && tab === "email" ? "Create your account" : "Sign in"}</h3>
         {reason && <p className="mt-1 text-sm text-amber-200">{reason}</p>}
         <div className="mt-3 flex items-center gap-2 rounded-xl border border-amber-300/25 bg-amber-300/[.07] px-3 py-2 text-sm text-amber-100"><Gift className="h-4 w-4 shrink-0 text-amber-300" />New accounts get <b className="text-amber-200">+{fmt(WELCOME_BONUS)} coins</b> welcome bonus.</div>
@@ -67,7 +67,7 @@ export default function AuthModal({ open, reason, onClose, onAuthed }) {
                 <div className="flex items-center gap-2 rounded-xl border border-white/10 bg-ink-950 px-3 focus-within:border-neon-mint/60"><Mail className="h-4 w-4 text-slate-500" />
                   <input type="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="you@example.com" className="h-11 flex-1 bg-transparent text-sm outline-none" autoComplete="email" /></div>
               </label>
-              <label className="block"><span className="mb-1 block text-xs text-slate-400">PITCHPULL password</span>
+              <label className="block"><span className="mb-1 block text-xs text-slate-400">Z1-FUT password</span>
                 <div className="flex items-center gap-2 rounded-xl border border-white/10 bg-ink-950 px-3 focus-within:border-neon-mint/60"><Lock className="h-4 w-4 text-slate-500" />
                   <input type={show ? "text" : "password"} value={pw} onChange={e => setPw(e.target.value)} placeholder={mode === "signup" ? "At least 8 characters" : "Your password"} className="h-11 flex-1 bg-transparent text-sm outline-none" autoComplete={mode === "signup" ? "new-password" : "current-password"} />
                   <button type="button" onClick={() => setShow(v => !v)} aria-label={show ? "Hide password" : "Show password"} className="text-slate-500 hover:text-slate-300">{show ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}</button></div>
@@ -78,11 +78,11 @@ export default function AuthModal({ open, reason, onClose, onAuthed }) {
                   </div>
                 )}
               </label>
-              <p className="flex gap-1.5 text-[11px] leading-relaxed text-slate-500"><ShieldCheck className="mt-px h-3.5 w-3.5 shrink-0 text-neon-mint" />This is a password for PITCHPULL only. Never enter your PlayStation, Xbox, EA or Steam password here. It is stored as a SHA-256 hash in this browser.</p>
+              <p className="flex gap-1.5 text-[11px] leading-relaxed text-slate-500"><ShieldCheck className="mt-px h-3.5 w-3.5 shrink-0 text-neon-mint" />This is a password for Z1-FUT only. Never enter your PlayStation, Xbox, EA or Steam password here. It is stored as a SHA-256 hash in this browser.</p>
               {mode === "signup" && (
                 <label className="flex cursor-pointer items-start gap-2 text-sm text-slate-300">
                   <input type="checkbox" checked={agree} onChange={e => setAgree(e.target.checked)} className="mt-0.5 h-4 w-4 accent-[#19f5a6]" />
-                  <span>I agree to the platform rules: PITCHPULL is a fan simulator with demo currency only, no real money and no real game items.</span>
+                  <span>I agree to the platform rules: Z1-FUT is a fan simulator with demo currency only, no real money and no real game items.</span>
                 </label>
               )}
               {err && <p className="rounded-lg bg-rose-500/10 px-3 py-2 text-sm text-rose-300">{err}</p>}

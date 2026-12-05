@@ -179,7 +179,7 @@ export function CornerFlag({ className = "", style, color = "#19f5a6" }) {
 }
 
 // Knitted supporter scarf with fringe.
-export function Scarf({ className = "", style, c1 = "#0e3a8a", c2 = "#f5c518", text = "PITCHPULL" }) {
+export function Scarf({ className = "", style, c1 = "#0e3a8a", c2 = "#f5c518", text = "Z1-FUT" }) {
   const id = uid();
   return (
     <svg viewBox="0 0 360 60" className={className} style={style} aria-hidden="true">

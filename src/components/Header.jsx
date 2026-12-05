@@ -32,11 +32,11 @@ export default function Header({ view, setView, coins, points, clubCount, packCo
       <div className="mx-auto flex max-w-[1320px] flex-wrap items-center gap-x-6 gap-y-3 px-4 py-3 sm:px-8">
         <div className="flex w-full items-center gap-3 sm:w-auto">
           <div className="relative grid h-10 w-10 place-items-center rounded-xl bg-gradient-to-br from-neon-mint via-cyan-400 to-violet-500 shadow-[0_0_24px_-4px_rgba(34,211,238,.7)]">
-            <span className="font-display text-2xl font-black italic text-ink-950">P</span>
+            <span className="font-display text-xl font-black italic text-ink-950">Z1</span>
           </div>
           <div className="leading-none">
-            <div className="font-display text-[26px] font-bold tracking-[.12em]">PITCH<span className="text-neon-mint">PULL</span></div>
-            <div className="text-[10px] font-semibold uppercase tracking-[.25em] text-slate-500">Ultimate Store</div>
+            <div className="font-display text-[26px] font-bold tracking-[.12em]">Z1-<span className="text-neon-mint">FUT</span></div>
+            <div className="text-[10px] font-semibold uppercase tracking-[.25em] text-slate-500">Fan Pack Simulator</div>
           </div>
           <div className="ml-auto sm:hidden">{account}</div>
         </div>

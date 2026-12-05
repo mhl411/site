@@ -57,7 +57,7 @@ export function TaxCalculator() {
 
 // 2. FAQ accordion. Answers are reused by the help chat.
 export const FAQ = [
-  { q: "What is PITCHPULL?", a: "A free, fan-made pack opening simulator. Players and clubs are fictional, and it is not affiliated with EA or any game publisher.", k: ["what", "pitchpull", "about"] },
+  { q: "What is Z1-FUT?", a: "A free, fan-made pack opening simulator. Players and clubs are fictional, and it is not affiliated with EA or any game publisher.", k: ["what", "z1-fut", "z1", "about"] },
   { q: "Is any real money involved?", a: "No. Coins and points are demo currency. You can't buy them, sell them or cash them out, and you can top up points for free at any time.", k: ["money", "pay", "real", "price", "cost", "card"] },
   { q: "How long does a Coin Shop order take?", a: "Instant credit completes in about 2 seconds and Boosted delivery in about 5. You can follow every stage in My orders.", k: ["long", "time", "order", "delivery", "wait", "status"] },
   { q: "How do promo codes and bonuses work?", a: "START takes 5% off the points price. Volume bonuses add 2% from 500K, 5% from 1M, 7% from 2M and 10% from 5M, plus 3% in Boosted mode.", k: ["promo", "code", "bonus", "discount", "start"] },
@@ -95,7 +95,7 @@ const answer = text => {
   return hit ? hit.a : "I'm an automated helper and only know about this simulator. Try one of the quick questions below.";
 };
 export function HelpChat({ raised = false }) {
-  const [open, setOpen] = useState(false), [msgs, setMsgs] = useState([{ from: "bot", text: "Hi! I'm the PITCHPULL helper. I answer common questions about the simulator automatically." }]);
+  const [open, setOpen] = useState(false), [msgs, setMsgs] = useState([{ from: "bot", text: "Hi! I'm the Z1-FUT helper. I answer common questions about the simulator automatically." }]);
   const [typing, setTyping] = useState(false), [input, setInput] = useState("");
   const end = useRef(null);
   useEffect(() => { end.current?.scrollIntoView({ behavior: "smooth" }); }, [msgs, typing, open]);
@@ -112,7 +112,7 @@ export function HelpChat({ raised = false }) {
             className="absolute bottom-16 right-0 flex h-[min(520px,70vh)] w-[min(360px,calc(100vw-2rem))] origin-bottom-right flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#151A23] shadow-[0_30px_80px_-20px_rgba(0,0,0,.9)]">
             <div className="flex items-center gap-3 border-b border-white/[.06] bg-[#0B0E14] px-4 py-3">
               <span className="relative grid h-9 w-9 place-items-center rounded-full bg-[#10B981]/15 text-[#10B981]"><Bot className="h-5 w-5" /><span className="absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full border-2 border-[#0B0E14] bg-[#10B981]" /></span>
-              <div className="leading-tight"><div className="font-semibold">PITCHPULL Help</div><div className="text-[11px] text-slate-500">Automated answers</div></div>
+              <div className="leading-tight"><div className="font-semibold">Z1-FUT Help</div><div className="text-[11px] text-slate-500">Automated answers</div></div>
               <button onClick={() => setOpen(false)} className="ml-auto rounded-lg p-1.5 text-slate-400 hover:bg-white/10 hover:text-white" aria-label="Close chat"><X className="h-4 w-4" /></button>
             </div>
             <div className="flex-1 space-y-2 overflow-y-auto p-4">

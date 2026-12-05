@@ -196,7 +196,7 @@ export default function TrophyShuffle({ stake, coins, onSpend, onWin, onRecord, 
           <p className="mt-3 flex gap-1.5 text-[11px] leading-relaxed text-slate-500"><Info className="mt-px h-3.5 w-3.5 shrink-0" />No tricks: the ball stays under the cup you saw it in, and every swap is shown. A pure guess wins 1 in {n} ({Math.round(100 / n)}%); keep your eye on the ball to do better.</p>
         </div>
         <div className="rounded-2xl border border-white/[.08] bg-[#11151f]/90 p-5 text-[12px] leading-relaxed text-slate-400">
-          Arcade coins are the same free demo currency as the rest of PITCHPULL. They have no real value, can't be bought with money and can't be cashed out.
+          Arcade coins are the same free demo currency as the rest of Z1-FUT. They have no real value, can't be bought with money and can't be cashed out.
         </div>
       </aside>
     </section>

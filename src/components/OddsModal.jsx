@@ -42,7 +42,7 @@ export default function OddsModal({ pack, onClose }) {
               </tbody>
             </table>
           </details>
-          <p className="mt-4 text-xs leading-relaxed text-slate-500">Draws are random and independent for each slot. Within a type, every player in the database has an equal chance. PITCHPULL is a free simulator: no real money is involved.</p>
+          <p className="mt-4 text-xs leading-relaxed text-slate-500">Draws are random and independent for each slot. Within a type, every player in the database has an equal chance. Z1-FUT is a free simulator: no real money is involved.</p>
         </div>
       )}
     </Modal>

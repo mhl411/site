@@ -229,7 +229,7 @@ export default function App() {
       <footer className="relative mt-10 overflow-hidden border-t border-white/[.06] pb-8 pt-10 text-center text-xs text-slate-500">
         <div className="absolute inset-x-0 bottom-0 h-40 bg-[repeating-linear-gradient(90deg,rgba(22,101,52,.22)_0_80px,rgba(21,128,61,.16)_80px_160px)] [mask-image:linear-gradient(to_top,#000,transparent)]" />
         {view !== "arcade" && <div className="relative px-4"><PenaltyGame onReward={n => setS(v => ({ ...v, coins: v.coins + n }))} /></div>}
-        <p className="relative mx-auto mt-6 max-w-3xl px-4">PITCHPULL is an independent fan-made simulator. Not an official EA store and not affiliated with Electronic Arts or any game publisher. No real money is accepted or paid out.</p>
+        <p className="relative mx-auto mt-6 max-w-3xl px-4">Z1-FUT is an independent fan-made simulator. Not an official EA store and not affiliated with Electronic Arts or any game publisher. No real money is accepted or paid out.</p>
       </footer>
     </div>
   );

@@ -47,14 +47,14 @@ export default function LinkAccounts({ user, update, compact }) {
         <div className="grid h-10 w-10 place-items-center rounded-xl bg-[#229ED9]/20 text-[#229ED9]"><Send className="h-5 w-5" /></div>
         <div className="min-w-0 flex-1">
           <div className="font-semibold">Telegram bot notifications</div>
-          <div className="text-xs text-slate-400">Order status updates from @PitchPullBot (demo: notifications appear on the site).</div>
+          <div className="text-xs text-slate-400">Order status updates from @Z1FutBot (demo: notifications appear on the site).</div>
         </div>
         {user.telegramBot.linked
           ? <motion.span initial={{ scale: .6 }} animate={{ scale: 1 }} className="flex items-center gap-1 rounded-md bg-sky-400/15 px-2.5 py-1 text-xs font-bold text-sky-300"><Check className="h-3.5 w-3.5" />Linked</motion.span>
-          : <button onClick={linkBot} disabled={bot} className="flex items-center gap-1.5 rounded-lg bg-[#229ED9] px-3 py-2 text-xs font-bold text-white">{bot ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Send className="h-3.5 w-3.5" />}Connect @PitchPullBot</button>}
+          : <button onClick={linkBot} disabled={bot} className="flex items-center gap-1.5 rounded-lg bg-[#229ED9] px-3 py-2 text-xs font-bold text-white">{bot ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Send className="h-3.5 w-3.5" />}Connect @Z1FutBot</button>}
       </div>
 
-      {!compact && <p className="flex gap-1.5 text-[11px] leading-relaxed text-slate-500"><ShieldCheck className="mt-px h-3.5 w-3.5 shrink-0 text-neon-mint" />Only public IDs are stored. PITCHPULL never asks for PlayStation, Xbox, EA or Steam passwords, sign-in codes or backup codes. Your main platform is pre-selected in the Coin Shop calculator.</p>}
+      {!compact && <p className="flex gap-1.5 text-[11px] leading-relaxed text-slate-500"><ShieldCheck className="mt-px h-3.5 w-3.5 shrink-0 text-neon-mint" />Only public IDs are stored. Z1-FUT never asks for PlayStation, Xbox, EA or Steam passwords, sign-in codes or backup codes. Your main platform is pre-selected in the Coin Shop calculator.</p>}
     </div>
   );
 }

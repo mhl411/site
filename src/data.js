@@ -1,4 +1,4 @@
-// Packs for the store. Prices are in demo currency only. Names are PITCHPULL's own.
+// Packs for the store. Prices are in demo currency only. Names are Z1-FUT's own.
 export const PACKS = [
   {
     id: "season-stars", tab: "promo", name: "Ultimate Season Stars", short: "Season Stars", tier: "Promo",

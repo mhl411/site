@@ -97,7 +97,7 @@ export default function WeeklyCup({ xp = 0, rounds = 0, onEndSeason }) {
             </div>
           ))}
           <div className="flex items-center gap-3 rounded-xl bg-white/[.04] p-3 text-sm"><Crown className="h-6 w-6 text-slate-400" /><div><b>4th–10th</b> · {fmt(CUP_PRIZES[3].coins)} coins each</div></div>
-          <p className="flex gap-1.5 text-[11px] leading-relaxed text-slate-500"><Info className="mt-px h-3.5 w-3.5 shrink-0" />PITCHPULL is single-player: the other names are computer-controlled rivals who earn XP through the week. Prizes are demo coins and Coin Shop perks, credited automatically when the season ends.</p>
+          <p className="flex gap-1.5 text-[11px] leading-relaxed text-slate-500"><Info className="mt-px h-3.5 w-3.5 shrink-0" />Z1-FUT is single-player: the other names are computer-controlled rivals who earn XP through the week. Prizes are demo coins and Coin Shop perks, credited automatically when the season ends.</p>
           {onEndSeason && <button onClick={onEndSeason} className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-dashed border-white/15 py-2 text-xs font-semibold text-slate-400 hover:bg-white/5"><Flag className="h-3.5 w-3.5" />End season now (demo)</button>}
         </aside>
       </div>

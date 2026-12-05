@@ -187,7 +187,7 @@ export default function CrossbarGame({ stake, coins, onSpend, onWin, onRecord, o
           <p className="mt-3 flex gap-1.5 text-[11px] leading-relaxed text-slate-500"><Info className="mt-px h-3.5 w-3.5 shrink-0" />The meter is {CB_ZONES.goal[1]}% net, {CB_ZONES.bar[1] - CB_ZONES.bar[0]}% crossbar and {100 - CB_ZONES.over[0]}% over. The runner moves at a steady speed, so the result depends only on your timing.</p>
         </div>
         <div className="rounded-2xl border border-white/[.08] bg-[#11151f]/90 p-5 text-[12px] leading-relaxed text-slate-400">
-          Arcade coins are the same free demo currency as the rest of PITCHPULL. They have no real value, can't be bought with money and can't be cashed out.
+          Arcade coins are the same free demo currency as the rest of Z1-FUT. They have no real value, can't be bought with money and can't be cashed out.
         </div>
       </aside>
     </section>
