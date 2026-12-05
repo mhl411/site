@@ -42,6 +42,20 @@ function Keeper({ className = "" }) {
   );
 }
 
+// Keeper box (see the markup): 17% of the width, centred, top at 40.5% of the height, svg 120 x 150.
+// It rotates around its bottom centre. keeperPose returns the move + rotation that puts the nearer
+// glove (svg 10,26 or 110,26) on the point (x, y), in px of the play area.
+function keeperPose(W, H, x, y) {
+  const s = (W * .17) / 120, px = W / 2, py = H * .405 + 150 * s;
+  const tX = x - px, tY = y - py;
+  const g = [((tX >= 0 ? 110 : 10) - 60) * s, (26 - 150) * s];
+  let th = Math.atan2(tY, tX) - Math.atan2(g[1], g[0]);
+  while (th > Math.PI) th -= 2 * Math.PI; while (th < -Math.PI) th += 2 * Math.PI;
+  th = Math.max(-1.75, Math.min(1.75, th));
+  const c = Math.cos(th), n = Math.sin(th), rx = g[0] * c - g[1] * n, ry = g[0] * n + g[1] * c;
+  return { x: tX - rx, y: tY - ry, rotate: (th * 180) / Math.PI, scale: 1 };
+}
+
 const load = () => { try { return JSON.parse(localStorage.getItem("pp_penalty")) || { goals: 0, shots: 0, best: 0 }; } catch { return { goals: 0, shots: 0, best: 0 }; } };
 
 // arcade = { active, onShot(goal) }: a paid 5-shot series run by ArcadeHub. The keeper is sharper there
@@ -66,22 +80,13 @@ export default function PenaltyGame({ onReward, arcade }) {
     let outcome;
     if (u < 0 || u > 1) outcome = "wide"; else if (v < 0) outcome = "miss";
     else if (u < .015 || u > .985 || v < .025) outcome = "post";
-    // keeper picks a side and height
+    // practice mode: the keeper guesses a side and height; the shot is saved if he guessed it
     let r = Math.random(), col = r < .4 ? "L" : r < .6 ? "C" : "R", row = Math.random() < .5 ? "high" : "low";
     let zone = null;
     if (arcade) {
       // arcade round: the zone sets the scoring chance (see arcadeEconomy.js), the keeper acts it out
       zone = penaltyZone(u, v);
-      const lane = zone === "center" ? "C" : u < .5 ? "L" : "R", h = v < .5 ? "high" : "low";
-      if (!outcome || outcome === "post") {
-        outcome = Math.random() < arcade.chance(zone) ? "goal" : "saved";
-        if (outcome === "saved") { col = lane; row = h; }                  // a save: he goes the right way
-        else {                                                             // a goal: wrong way, or full stretch and short
-          const others = ["L", "C", "R"].filter(x => x !== lane);
-          if (lane !== "C" && Math.random() < .35) { col = lane; row = h === "high" ? "low" : "high"; }
-          else { col = others[Math.random() < .5 ? 0 : 1]; row = Math.random() < .5 ? "high" : "low"; }
-        }
-      }
+      if (!outcome || outcome === "post") outcome = Math.random() < arcade.chance(zone) ? "goal" : "saved";
     }
     if (!outcome) {
       const inCol = col === "L" ? u < .42 : col === "R" ? u > .58 : u > .3 && u < .7;
@@ -91,10 +96,21 @@ export default function PenaltyGame({ onReward, arcade }) {
     }
     if (arcade) sfx.kick(.7);
     const W = p.w, H = p.h, px = x => ((x - BALL.x) / 100) * W, py = y => ((y - BALL.y) / 100) * H;
-    // keeper dive
-    const dir = col === "L" ? -1 : col === "R" ? 1 : 0;
-    keeper.start(dir ? { x: dir * W * .25, y: row === "high" ? -H * .12 : -H * .01, rotate: dir * (row === "high" ? 58 : 84) } : { y: -H * .08, scale: 1.04 },
-      { delay: .12, type: "spring", stiffness: 160, damping: 13 });
+    // keeper dive: on a save a glove ends exactly on the ball; on anything else the keeper
+    // goes clearly away from it, so what you see always matches the result
+    const bx = (tx / 100) * W, by = (ty / 100) * H;
+    let aimX, aimY;
+    if (outcome === "saved") { aimX = bx; aimY = by; }
+    else {
+      const gw = ((G.r - G.l) / 100) * W, gl = (G.l / 100) * W, gh = ((G.b - G.t) / 100) * H, gt = (G.t / 100) * H;
+      const off = bx - W / 2;
+      if (Math.abs(off) > W * .24 && Math.random() < .35) {             // right way, but full stretch and short
+        aimX = bx - Math.sign(off) * W * .15; aimY = by + (by < gt + gh / 2 ? 1 : -1) * gh * .12;
+      } else {                                                          // the wrong way
+        aimX = off >= 0 ? gl + gw * .17 : gl + gw * .83; aimY = gt + gh * (Math.random() < .5 ? .3 : .75);
+      }
+    }
+    keeper.start(keeperPose(W, H, aimX, aimY), { delay: .04, duration: .46, ease: [.2, .7, .3, 1] });
     // ball flight
     // misses keep travelling along the same line past the frame
     const k = outcome === "miss" || outcome === "wide" ? 1.25 : 1, ex = BALL.x + (tx - BALL.x) * k, ey = BALL.y + (ty - BALL.y) * k;
