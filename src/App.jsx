@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import RouteLoader from "./components/RouteLoader.jsx";
+import { EventBar, ActivityFeed, useClock, emitActivity } from "./components/Engage.jsx";
+import { loadEvent, saveEvent, eventLive } from "./engage.js";
 import { loadPlayers, cachedPlayers } from "./playerApiService.js";
 import { motion, AnimatePresence } from "framer-motion";
 import Background from "./components/Background.jsx";
@@ -39,6 +41,8 @@ import { seasonOf, seasonById, standings, CUP_PRIZES, addTurnover } from "./cup.
 
 const load = () => { try { return JSON.parse(localStorage.getItem("pp_store_v3")) || null; } catch { return null; } };
 
+const ARCADE_NAMES = { penalty: "Penalty Shootout", crossbar: "Crossbar Challenge", plinko: "Pitch Plinko", power: "Power Shot 99" };
+
 export default function App() {
   const [s, setS] = useState(() => load() || { coins: START.coins, points: START.points, owned: [], players: [] });
   // tab switches run as transitions: the old screen stays interactive and, if the new one takes
@@ -61,6 +65,10 @@ export default function App() {
   const [perf, setPerf] = useState(getPerfSetting);
   const [orderDraft, setOrderDraft] = useState(null), [viewOrder, setViewOrder] = useState(null);
   const orders = s.orders || [];
+  const [event, setEvent] = useState(() => loadEvent());
+  const evNow = useClock(eventLive(event, Date.now()));
+  const eventOn = event.activated && eventLive(event, evNow);
+  const activateEvent = () => { setEvent(saveEvent({ ...event, activated: true })); setView("coins"); };
   const now = useNow(orders.some(o => !o.credited), 250);
   // credit coins once an order reaches "Completed"
   useEffect(() => {
@@ -70,10 +78,12 @@ export default function App() {
     setS(v => ({ ...v, coins: v.coins + gain, cup: addTurnover(v.cup, gain), orders: (v.orders || []).map(o => (ids.has(o.id) ? { ...o, credited: true } : o)),
       history: [...due.map(o => ({ id: o.id + "h", t: Date.now(), type: "exchange", coins: o.total, price: o.price, platform: o.platform, mode: o.modeLabel })), ...(v.history || [])].slice(0, 50) }));
     setToast({ kind: "exchange", currency: "coins", gain });
+    due.forEach(o => emitActivity({ kind: "order", text: `Your order of ${fmt(o.total)} coins was credited (${o.eta}).` }));
   }, [now]);
   const confirmOrder = () => {
     const d = orderDraft; if (!d || s.points < d.price) return;
     setS(v => ({ ...v, points: v.points - d.price, orders: [{ ...d, created: Date.now(), credited: false }, ...(v.orders || [])].slice(0, 30) }));
+    if (d.eventBonus) setEvent(e => saveEvent({ ...e, used: true }));
     setOrderDraft(null); setViewOrder(d.id);
   };
   useEffect(() => { try { localStorage.setItem("pp_store_v3", JSON.stringify(s)); } catch {} }, [s]);
@@ -137,6 +147,7 @@ export default function App() {
       history: [{ id: Date.now() + Math.random(), t: Date.now(), type: "pack", pack: pack.name, best: top ? `${top.rating} ${top.pos} ${top.name}` : "" }, ...(v.history || [])].slice(0, 50),
     }));
     setOpening(null);
+    if (top && top.rating >= 83) emitActivity({ kind: "pack", text: `You pulled ${top.rating} ${top.pos} ${top.name} from ${pack.name}.` });
     if (earned) setToast({ kind: "milestone" });
     else if (gain) setToast({ kind: "sell", n: sold.length, gain });
     setView("club");
@@ -233,7 +244,7 @@ export default function App() {
     <div className="relative min-h-dvh" style={{ paddingBottom: "var(--bottom-nav)" }}>
       <Background view={view} />
       <Disclaimer />
-      <Header view={view} setView={setView} coins={s.coins} points={s.points} clubCount={s.players.length} packCount={s.owned.length}
+      <Header top={<EventBar event={event} now={evNow} onActivate={activateEvent} />} view={view} setView={setView} coins={s.coins} points={s.points} clubCount={s.players.length} packCount={s.owned.length}
         onTopUp={() => setTopUp(true)}
         account={<ProfileWidget user={user} volume={volume} coins={s.coins} onSignIn={() => setAuthAsk({ reason: null })} onOpen={openDash} onDaily={claimDaily} onSignOut={() => { auth.signOut(); if (view === "account") setView("store"); }} />} />
 
@@ -275,7 +286,7 @@ export default function App() {
             </motion.div>
           ) : view === "coins" ? (
             <motion.div key="coins" variants={page} initial="hidden" animate="show" exit="exit">
-              <CoinShop points={s.points} orderCount={orders[0]?.id} discountPct={personalPct} discountLabel={personalLabel} defaultPlatform={user?.gaming.primary || null} codes={s.codes || []} freeSpins={s.freeSpins || 0} onUseFreeSpin={() => setS(v => ({ ...v, freeSpins: Math.max(0, (v.freeSpins || 0) - 1) }))} onTopUp={() => setTopUp(true)} onCreateOrder={d => needAuth("Sign in to create an order.", () => setOrderDraft({ ...d, id: newOrderId() }))} />
+              <CoinShop points={s.points} orderCount={orders[0]?.id} discountPct={personalPct} discountLabel={personalLabel} defaultPlatform={user?.gaming.primary || null} codes={s.codes || []} freeSpins={s.freeSpins || 0} eventOn={eventOn} onUseFreeSpin={() => setS(v => ({ ...v, freeSpins: Math.max(0, (v.freeSpins || 0) - 1) }))} onTopUp={() => setTopUp(true)} onCreateOrder={d => needAuth("Sign in to create an order.", () => setOrderDraft({ ...d, id: newOrderId() }))} />
               <div className="mt-6"><OrdersPanel orders={orders} onOpen={setViewOrder} onClear={() => setS(v => ({ ...v, orders: (v.orders || []).filter(o => !o.credited) }))} /></div>
               <div className="mt-6"><Faq /></div>
               <div className="mt-6"><CoinInfo history={s.history || []} players={s.players} /></div>
@@ -283,7 +294,7 @@ export default function App() {
           ) : view === "account" && user ? (
             <motion.div key="account" variants={page} initial="hidden" animate="show" exit="exit">
               <Dashboard user={user} update={auth.update} tab={dashTab} setTab={setDashTab} orders={orders} stats={s.arcadeStats || {}} volume={volume} now={Date.now()} cupVip={!!s.vip}
-                onRepeat={o => setOrderDraft({ platform: o.platform, platformId: o.platformId, mode: o.mode, modeLabel: o.modeLabel, eta: o.eta, coins: o.coins, bonus: o.bonus, bonusPct: o.bonusPct, total: o.total - (o.wheelBonus || 0), promo: null, discount: 0, vipDiscount: o.vipDiscount, discountLabel: o.discountLabel, base: o.base, price: o.base - (o.vipDiscount || 0), wheelBonus: 0, id: newOrderId() })}
+                onRepeat={o => setOrderDraft({ platform: o.platform, platformId: o.platformId, mode: o.mode, modeLabel: o.modeLabel, eta: o.eta, coins: o.coins, bonus: o.bonus, bonusPct: o.bonusPct, total: o.total - (o.wheelBonus || 0) - (o.eventBonus || 0), eventBonus: 0, promo: null, discount: 0, vipDiscount: o.vipDiscount, discountLabel: o.discountLabel, base: o.base, price: o.base - (o.vipDiscount || 0), wheelBonus: 0, id: newOrderId() })}
                 onReferralDemo={() => { auth.update(u => ({ ...u, referral: { ...u.referral, invited: u.referral.invited + 1, earned: u.referral.earned + 100000 } })); setS(v => ({ ...v, coins: v.coins + 100000 })); setToast({ kind: "topup", currency: "coins", gain: 100000, label: "Referral bonus" }); }}
                 onSignOut={() => { auth.signOut(); setView("store"); }} />
             </motion.div>
@@ -293,10 +304,10 @@ export default function App() {
                 onSpend={n => setS(v => ({ ...v, coins: v.coins - n }))}
                 onWin={n => setS(v => ({ ...v, coins: v.coins + n }))}
                 onAddDemo={() => doTopUp("coins", 500000)}
-                onRecord={e => setS(v => {
+                onRecord={e => { if (e.payout > e.stake) emitActivity({ kind: "arcade", text: `You won x${+(e.payout / e.stake).toFixed(2)} in ${ARCADE_NAMES[e.game] || "the Arcade"} (+${fmt(e.payout)} coins).` }); setS(v => {
                   const st = v.arcadeStats || { rounds: 0, wins: 0 };
                   return { ...v, arcade: [e, ...(v.arcade || [])].slice(0, 20), cup: addTurnover(v.cup, e.stake), arcadeStats: { rounds: st.rounds + 1, wins: st.wins + (e.payout > e.stake ? 1 : 0) } };
-                })}
+                }); }}
                 onRace={() => setView("race")} />
             </motion.div>
           ) : view === "sbc" ? (
@@ -317,6 +328,7 @@ export default function App() {
         </AnimatePresence>
       </main>
 
+      <ActivityFeed />
       <Toast toast={toast} onClose={closeToast}>
         {t => t.kind === "milestone" ? (
           <ToastBody icon={<Trophy />} title="Milestone reward unlocked" detail="A Milestone 84+ Pack is waiting in your club." detailClass="text-fg-3"

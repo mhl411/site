@@ -63,6 +63,8 @@ export function OrderModal({ draft, order, onConfirm, onClose, points }) {
     ["Platform", o.platform], ["Delivery", o.modeLabel], ["Coins", fmt(o.coins)],
     ["Bonus", o.bonus ? `+${fmt(o.bonus)} (+${o.bonusPct}%)` : "—"],
     ...(o.wheelBonus ? [["Wheel bonus", `+${fmt(o.wheelBonus)}`]] : []),
+    ...(o.milestoneBonus ? [["500K milestone", `+${fmt(o.milestoneBonus)}`]] : []),
+    ...(o.eventBonus ? [["Event bonus", `+${fmt(o.eventBonus)} (+20%)`]] : []),
     ...(o.vipDiscount ? [[o.discountLabel || "VIP discount", `−${fmt(o.vipDiscount)} pts`]] : []),
     ...(o.promo ? [["Promo " + o.promo, `−${fmt(o.discount)} pts`]] : []),
   ] : [];

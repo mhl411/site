@@ -8,6 +8,8 @@ import { Button, Card, Badge, Input } from "../ui/index.js";
 import { ease, spring, staggerDelay, canHover } from "../motion.js";
 import { fmt } from "../data.js";
 import { WheelModal } from "./BonusWheel.jsx";
+import { MilestoneHint } from "./Engage.jsx";
+import { EVENT_PCT } from "../engage.js";
 
 // Coin Shop: exchange demo points for demo coins inside the simulator. No real money anywhere:
 // no real currencies, no payment fields, no game-account details.
@@ -99,7 +101,7 @@ const radioKeys = (items, value, set) => (e, i) => {
 
 // Coin Shop page: steps on the left, a sticky order summary on the right (desktop), a fixed
 // total bar above the bottom navigation (phones and tablets).
-export default function CoinShop({ points, onCreateOrder, onTopUp, orderCount = 0, discountPct = 0, discountLabel = "VIP", defaultPlatform = null, codes = [], freeSpins = 0, onUseFreeSpin }) {
+export default function CoinShop({ points, onCreateOrder, onTopUp, orderCount = 0, discountPct = 0, discountLabel = "VIP", defaultPlatform = null, codes = [], freeSpins = 0, onUseFreeSpin, eventOn = false }) {
   const [wheel, setWheel] = useState(null), [spinUsed, setSpinUsed] = useState(false), [wheelBonus, setWheelBonus] = useState(0);
   const [platform, setPlatform] = useState(defaultPlatform || "ps"), [mode, setMode] = useState("instant"), [k, setK] = useState(1000);
   const [text, setText] = useState(fmt(1000 * 1000)), [promo, setPromo] = useState(""), [applied, setApplied] = useState(null), [promoErr, setPromoErr] = useState(false);
@@ -120,7 +122,9 @@ export default function CoinShop({ points, onCreateOrder, onTopUp, orderCount = 
   const vipDisc = discountPct ? Math.round(base * discountPct / 100) : 0;
   const disc = applied ? Math.round((base - vipDisc) * PROMOS[applied] / 100) : 0;
   const price = base - vipDisc - disc;
-  const bonusPct = volumeBonus(k) + M.extra, bonus = Math.round(k * 1000 * bonusPct / 100), total = k * 1000 + bonus + wheelBonus;
+  const bonusPct = volumeBonus(k) + M.extra, bonus = Math.round(k * 1000 * bonusPct / 100);
+  const milestoneBonus = k >= 500 ? 50000 : 0, eventBonus = eventOn ? Math.round(k * 1000 * EVENT_PCT / 100) : 0;
+  const total = k * 1000 + bonus + wheelBonus + milestoneBonus + eventBonus;
   const unlocked = k >= WHEEL_MIN;
   const enough = points >= price, pct = ((k - MIN) / (MAX - MIN)) * 100;
 
@@ -133,7 +137,7 @@ export default function CoinShop({ points, onCreateOrder, onTopUp, orderCount = 
   };
   const buy = () => {
     if (!enough) return onTopUp();
-    onCreateOrder({ platform: P.label, platformId: P.id, mode: M.id, modeLabel: M.label, eta: M.eta, coins: k * 1000, bonus, bonusPct, total, promo: applied, discount: disc, vipDiscount: vipDisc, discountLabel, base, price, wheelBonus });
+    onCreateOrder({ platform: P.label, platformId: P.id, mode: M.id, modeLabel: M.label, eta: M.eta, coins: k * 1000, bonus, bonusPct, total, promo: applied, discount: disc, vipDiscount: vipDisc, discountLabel, base, price, wheelBonus, milestoneBonus, eventBonus });
   };
   const platKeys = radioKeys(PLATFORMS, platform, setPlatform), modeKeys = radioKeys(MODES, mode, setMode);
   const wheelReady = unlocked && !spinUsed;
@@ -252,6 +256,7 @@ export default function CoinShop({ points, onCreateOrder, onTopUp, orderCount = 
                 );
               })}
             </div>
+            <MilestoneHint k={k} fmtK={kLabel} onAdd={n => setK(snap(k + n))} />
           </Step>
         </div>
 
@@ -277,6 +282,18 @@ export default function CoinShop({ points, onCreateOrder, onTopUp, orderCount = 
                   <dt className="flex items-center gap-1.5 text-fg-3"><Sparkles className="h-3.5 w-3.5 text-emerald" />Bonus {bonusPct > 0 && `(+${bonusPct}%)`}</dt>
                   <dd className="font-semibold text-emerald"><Num v={bonus ? `+${fmt(bonus)}` : "—"} /></dd>
                 </div>
+                {milestoneBonus > 0 && (
+                  <div className="flex justify-between gap-3">
+                    <dt className="flex items-center gap-1.5 text-fg-3"><Gift className="h-3.5 w-3.5 text-emerald" />500K milestone</dt>
+                    <dd className="font-semibold text-emerald">+{fmt(milestoneBonus)}</dd>
+                  </div>
+                )}
+                {eventBonus > 0 && (
+                  <div className="flex justify-between gap-3">
+                    <dt className="flex items-center gap-1.5 text-fg-3"><Zap className="h-3.5 w-3.5 text-gold" />Event bonus (+{EVENT_PCT}%)</dt>
+                    <dd className="font-semibold text-gold"><Num v={`+${fmt(eventBonus)}`} /></dd>
+                  </div>
+                )}
                 {wheelBonus > 0 && (
                   <div className="flex justify-between gap-3">
                     <dt className="flex items-center gap-1.5 text-fg-3"><Disc3 className="h-3.5 w-3.5 text-gold" />Wheel bonus</dt>
@@ -319,6 +336,15 @@ export default function CoinShop({ points, onCreateOrder, onTopUp, orderCount = 
                 className={`mt-5 uppercase tracking-[.12em] ${enough ? "" : "border-dashed !border-gold/50 text-gold"}`}>
                 {enough ? "Create order" : "Not enough points · Top up"}
               </Button>
+              <ul aria-label="What you get" className="mt-3 grid grid-cols-3 gap-1.5">
+                {[["+5% bonus", "from 1M coins"], ["Instant credit", "demo coins"], ["Help chat 24/7", "FAQ assistant"]].map(([a, b]) => (
+                  <li key={a} className="flex min-w-0 flex-col items-center gap-1 rounded-[10px] border border-line bg-bg-2/40 px-1.5 py-2 text-center">
+                    <ShieldCheck className="h-4 w-4 text-emerald" aria-hidden="true" />
+                    <span className="text-[11px] font-semibold leading-tight text-fg-1">{a}</span>
+                    <span className="text-[10px] leading-tight text-fg-3">{b}</span>
+                  </li>
+                ))}
+              </ul>
               <p className="mt-3 flex items-start gap-1.5 text-[12px] leading-relaxed text-fg-3">
                 <Info className="mt-px h-3.5 w-3.5 shrink-0" />Simulator only. Points and coins are free demo currency with no real value and can't be bought or cashed out.
               </p>

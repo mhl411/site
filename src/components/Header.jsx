@@ -121,10 +121,12 @@ function DesktopNav({ view, setView, badge }) {
 //   changes, so the transition costs nothing.
 // - xl and up: logo, centred navigation, balance, account.
 // - Below xl: logo, balance, account; navigation moves to the bottom bar (MobileNav).
-function Header({ view, setView, coins, points, clubCount, packCount, onTopUp, account }) {
+function Header({ view, setView, coins, points, clubCount, packCount, onTopUp, account, top = null }) {
   const { scrolled } = useScrollState(24);
   return (
     <header className="sticky top-0 z-40">
+      {top}
+      <div className="relative">
       <div aria-hidden="true" className={`glass absolute inset-0 border-x-0 border-t-0 transition-opacity duration-enter ease-out ${scrolled ? "opacity-100" : "opacity-0"}`} />
       <div className="relative mx-auto grid h-14 max-w-content grid-cols-[auto_1fr_auto] items-center gap-3 px-4 sm:h-[60px] sm:gap-6 sm:px-8">
         <Logo onHome={() => setView("store")} />
@@ -133,6 +135,7 @@ function Header({ view, setView, coins, points, clubCount, packCount, onTopUp, a
           <Balance coins={coins} points={points} onTopUp={onTopUp} />
           {account}
         </div>
+      </div>
       </div>
     </header>
   );
