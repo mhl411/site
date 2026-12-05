@@ -359,7 +359,7 @@ function BankPanel() {
   const lim = id => { const v = maxStake(id, b); return v >= 250000 ? "all stakes" : v < 10000 ? "paused" : `≤ ${fmtK(v)}`; };
   return (
     <>
-      <Panel title="Prize Pool Bank" icon={PiggyBank} desc="Arcade wins are paid from this pool. Every lost stake adds the contribution rate to it; the rest is platform profit. Visitors always play the Arcade as before: the pool only keeps the books for them. The stake limits and Evolution's round cap near the floor apply only in your admin test mode, shown before the round; a started round always pays what the game shows."
+      <Panel title="Prize Pool Bank" icon={PiggyBank} desc="Arcade wins are paid from this pool. Every lost stake adds the contribution rate to it; the rest is platform profit. Visitors always play the Arcade as before: the pool only keeps the books for them. Rounds are never limited or changed by the pool: every round pays what the game shows. The floor and the alert tell you when to top it up."
         right={<Btn size="sm" icon={RotateCcw} onClick={() => setBank({ pool: BANK_DEFAULTS.pool, since: Date.now() })}>Reset pool</Btn>}>
         <div className="grid gap-5 lg:grid-cols-[1.1fr_1fr]">
           <div>
@@ -384,7 +384,7 @@ function BankPanel() {
             <Field label="minReserveFloor (N)" hint="The pool never pays a round whose top win would take it under this."><Num min={0} step={100000} value={b.floor} onChange={v => setBank({ floor: v === "" ? 0 : Math.max(0, v) })} /></Field>
             <Slider label="Pool contribution (rest = profit)" min={0} max={100} value={b.rate} onChange={v => setBank({ rate: v })} color="rgb(var(--emerald))" />
             <div className="rounded-[10px] border border-line bg-bg-2/30 p-3 text-[12px]">
-              <div className="mb-1.5 text-[10.5px] font-semibold uppercase tracking-[.14em] text-fg-3">Limits in admin test mode</div>
+              <div className="mb-1.5 text-[10.5px] font-semibold uppercase tracking-[.14em] text-fg-3">Stakes the pool could cover in full</div>
               <ul className="grid grid-cols-2 gap-1.5">
                 <li>Penalty: <b>{lim("penalty")}</b></li><li>Crossbar: <b>{lim("crossbar")}</b></li>
                 <li>Plinko: <b>{lim("plinko")}</b></li><li>Evolution (25K): <b>max x{evoCap(25000, b).toFixed(2)}</b></li>

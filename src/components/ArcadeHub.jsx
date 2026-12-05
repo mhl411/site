@@ -150,7 +150,7 @@ export default function ArcadeHub({ coins, history = [], players = [], protected
   // Prize pool: a stake is offered only if its top win keeps the pool above the reserve (shown before the round)
   const bank = useBank(), { user } = useAuth();
   // visitors play exactly as before; the bank guard runs only in the admin's test mode
-  const guard = isAdminView();
+  const guard = false; // no stake limits or caps in play; the bank only keeps the books
   const limited = guard && game && game !== "evolution";
   const lim = limited ? maxStake(game, bank) : Infinity;
   const allowed = v => v <= lim;
