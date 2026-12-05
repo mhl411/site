@@ -13,6 +13,7 @@ import { ARCADE_ECONOMY_CONFIG, jackpotFactor, penaltyChance, rtpOf } from "../a
 import { useMuted } from "../sfx.js";
 import { useBank, maxStake, evoCap, logLimit } from "../bank.js";
 import { useAuth } from "../auth.js";
+import { isAdminView } from "../live.js";
 
 export const STAKES = [10000, 25000, 50000, 100000, 250000];
 const short = n => (n >= 1e6 ? `${n / 1e6}M` : `${n / 1000}K`);
@@ -148,10 +149,12 @@ export default function ArcadeHub({ coins, history = [], players = [], protected
   const spend = v => { onSpend(v); bump(-v); }, win = v => { onWin(v); bump(v); };
   // Prize pool: a stake is offered only if its top win keeps the pool above the reserve (shown before the round)
   const bank = useBank(), { user } = useAuth();
-  const limited = game && game !== "evolution";
+  // visitors play exactly as before; the bank guard runs only in the admin's test mode
+  const guard = isAdminView();
+  const limited = guard && game && game !== "evolution";
   const lim = limited ? maxStake(game, bank) : Infinity;
   const allowed = v => v <= lim;
-  const paused = limited ? lim < STAKES[0] : game === "evolution" && evoCap(STAKES[0], bank) < 1.1;
+  const paused = limited ? lim < STAKES[0] : guard && game === "evolution" && evoCap(STAKES[0], bank) < 1.1;
   useEffect(() => {
     if (!limited || active || allowed(stake)) return;
     const best = [...STAKES].reverse().find(allowed);
@@ -291,7 +294,7 @@ export default function ArcadeHub({ coins, history = [], players = [], protected
           <div className="mt-4 font-display text-3xl font-black uppercase italic">{G.name} is paused</div>
           <p className="mt-1 max-w-md text-sm text-slate-400">The Arcade prize pool is at its payout reserve, so new rounds can't be covered right now. It refills as rounds are played in the other games. Nothing was taken from your balance.</p>
         </section>
-      ) : game === "evolution" ? <EvolutionRush {...panel} bankCap={bankCap} onLimit={onLimit} players={players} protectedIds={protectedIds} onTakeCard={onTakeCard} onGiveCard={onGiveCard} /> : game === "penalty" ? <PenaltyPanel {...panel} /> : game === "crossbar" ? <CrossbarGame {...panel} /> : game === "plinko" ? <PlinkoGame {...panel} /> : G.ready ? null : (
+      ) : game === "evolution" ? <EvolutionRush {...panel} bankCap={guard ? bankCap : undefined} onLimit={onLimit} players={players} protectedIds={protectedIds} onTakeCard={onTakeCard} onGiveCard={onGiveCard} /> : game === "penalty" ? <PenaltyPanel {...panel} /> : game === "crossbar" ? <CrossbarGame {...panel} /> : game === "plinko" ? <PlinkoGame {...panel} /> : G.ready ? null : (
         <section className="grid place-items-center rounded-2xl border border-dashed border-white/15 bg-[#0d1119]/70 px-6 py-16 text-center">
           <div className="w-28 opacity-80">{G.art}</div>
           <div className="mt-4 font-display text-3xl font-black uppercase italic">{G.name}</div>
