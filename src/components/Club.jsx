@@ -32,7 +32,7 @@ const matches = (filter, p, dup) =>
 //   and a card grid. Filtering animates with shared layout (transform only); cards that
 //   are sold shrink away. The per-card "Sell" button shows on hover with a mouse and is
 //   always visible on touch screens, where there is no hover.
-export default function Club({ owned, players, onOpen, onSell }) {
+export default function Club({ owned, players, storage = [], onOpen, onSell, onStorageToClub, onSellStorage }) {
   const byId = Object.fromEntries(PACKS.map(p => [p.id, p]));
   const [filter, setFilter] = useState("all");
   const sm = useMedia("(min-width: 640px)");
@@ -46,8 +46,12 @@ export default function Club({ owned, players, onOpen, onSell }) {
     const list = sorted.map(p => { const k = cardKey(p), dup = seen.has(k); seen.add(k); if (dup) dupes.push(p); return { p, dup }; });
     return { list, dupes, counts, unique: new Set(players.filter(p => p.pid).map(p => p.pid)).size };
   }, [players]);
-  const dupeValue = dupes.reduce((a, p) => a + sellValue(p), 0);
-  const clubValue = players.reduce((a, p) => a + sellValue(p), 0);
+  // "Club only" cards (from club-only packs) cannot be quick sold.
+  const sellDupes = dupes.filter(p => !p.clubOnly);
+  const dupeValue = sellDupes.reduce((a, p) => a + sellValue(p), 0);
+  const clubValue = players.filter(p => !p.clubOnly).reduce((a, p) => a + sellValue(p), 0);
+  const storeSellable = storage.filter(p => !p.clubOnly);
+  const storeValue = storeSellable.reduce((a, p) => a + sellValue(p), 0);
   const shown = list.filter(({ p, dup }) => matches(filter, p, dup));
   const filterOptions = FILTERS.map(([value, label]) => ({
     value, label,
@@ -98,17 +102,44 @@ export default function Club({ owned, players, onOpen, onSell }) {
         ) : <Empty text="No packs yet. Buy one in the store and it will appear here." />}
       </section>
 
+      {/* duplicate storage: cards parked from the pack summary */}
+      {storage.length > 0 && (
+        <section aria-labelledby="storage-title">
+          <SectionHeader title={<span id="storage-title">Duplicate storage</span>}
+            description="Duplicates you parked after an opening. Move them to the club or quick sell them."
+            action={
+              <div className="flex flex-wrap gap-2">
+                <Button variant="outline" size="md" onClick={onStorageToClub}>Move all to club</Button>
+                {storeSellable.length > 0 && (
+                  <Button variant="gold" size="md" onClick={onSellStorage}
+                    iconRight={<span className="inline-flex items-center gap-1 rounded-md bg-black/15 px-2 py-0.5 font-sans text-small font-bold"><CoinIcon className="h-4 w-4" />+{fmt(storeValue)}</span>}>
+                    Quick sell {storeSellable.length}
+                  </Button>
+                )}
+              </div>
+            } />
+          <ul className="grid justify-center gap-x-3 gap-y-5 sm:justify-start sm:gap-x-4" style={{ gridTemplateColumns: `repeat(auto-fill, ${cardW}px)` }}>
+            {storage.map(p => (
+              <li key={p.uid} className="relative">
+                <PlayerCard p={p} w={cardW} glow={RARITY[p.tier].neon} />
+                {p.clubOnly && <Badge variant="solid" tone="neutral" size="sm" className="absolute -top-1.5 left-1/2 -translate-x-1/2 whitespace-nowrap !bg-fg-1 !text-bg-0 shadow-e1">Club only</Badge>}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
       {/* squad */}
       <section aria-labelledby="squad-title">
         <SectionHeader title={<span id="squad-title">My squad</span>}
           description="Every card you pulled, highest rated first. Sell duplicates for coins to open more packs."
           action={
             <AnimatePresence>
-              {dupes.length > 0 && (
+              {sellDupes.length > 0 && (
                 <motion.div key="sell" initial={{ opacity: 0, scale: 0.92 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.92 }} transition={spring.snappy}>
-                  <Button variant="gold" size="lg" sheen magnetic onClick={() => onSell(dupes.map(p => p.uid))}
+                  <Button variant="gold" size="lg" sheen magnetic onClick={() => onSell(sellDupes.map(p => p.uid))}
                     iconRight={<span className="inline-flex items-center gap-1 rounded-md bg-black/15 px-2 py-0.5 font-sans text-small font-bold"><CoinIcon className="h-4 w-4" />+{fmt(dupeValue)}</span>}>
-                    Quick sell {dupes.length}
+                    Quick sell {sellDupes.length}
                   </Button>
                 </motion.div>
               )}
@@ -175,7 +206,9 @@ function SquadCard({ p, dup, count, w, index, onSell }) {
         ? <Badge variant="solid" tone="danger" size="sm" className="absolute -top-1.5 left-1/2 -translate-x-1/2 shadow-e1">Duplicate</Badge>
         : count > 1 && <Badge variant="solid" tone="neutral" size="sm" className="absolute -top-1.5 left-1/2 -translate-x-1/2 !bg-fg-1 !text-bg-0 shadow-e1">×{count}</Badge>}
       {/* touch: a button under the card; mouse: an overlay that appears on hover */}
-      <button type="button" onClick={onSell} aria-label={`Sell ${p.name} for ${fmt(sellValue(p))} coins`}
+      {p.clubOnly ? (
+        <div className="mt-2 flex h-9 items-center justify-center rounded-field text-[11px] font-bold uppercase tracking-wider text-fg-3 ring-1 ring-inset ring-line [@media(hover:hover)_and_(pointer:fine)]:hidden">Club only</div>
+      ) : <button type="button" onClick={onSell} aria-label={`Sell ${p.name} for ${fmt(sellValue(p))} coins`}
         className={[
           "pressable mt-2 flex h-9 w-full items-center justify-center gap-1.5 rounded-field bg-bg-1/80 text-small font-bold uppercase tracking-wider text-gold ring-1 ring-inset ring-gold/30",
           "transition-opacity duration-hover ease-out hover:bg-bg-0 focus-visible:opacity-100",
@@ -184,7 +217,7 @@ function SquadCard({ p, dup, count, w, index, onSell }) {
           "[@media(hover:hover)_and_(pointer:fine)]:opacity-0 [@media(hover:hover)_and_(pointer:fine)]:group-hover:opacity-100",
         ].join(" ")}>
         Sell <CoinIcon className="h-4 w-4" />{fmt(sellValue(p))}
-      </button>
+      </button>}
     </motion.li>
   );
 }

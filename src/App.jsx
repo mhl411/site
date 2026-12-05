@@ -6,7 +6,9 @@ import MobileNav from "./components/MobileNav.jsx";
 import Toast, { ToastBody } from "./components/Toast.jsx";
 import { Button, Segmented } from "./ui/index.js";
 import { page, t as tr, getPerfSetting, setPerfSetting } from "./motion.js";
-import Featured from "./components/Featured.jsx";
+import StoreCarousel from "./components/StoreCarousel.jsx";
+import MilestoneBar from "./components/MilestoneBar.jsx";
+import { leftFor, recordBuy, lightningState, canPreview, PREVIEW_COOLDOWN } from "./store.js";
 import PackCard from "./components/PackCard.jsx";
 import Club from "./components/Club.jsx";
 import CoinShop from "./components/CoinShop.jsx";
@@ -18,7 +20,7 @@ import PackOpening from "./opening/PackOpening.jsx";
 import { openPack, sellValue, cardKey } from "./odds.js";
 import OddsModal from "./components/OddsModal.jsx";
 import TopUpModal from "./components/TopUpModal.jsx";
-import { PACKS, START, fmt } from "./data.js";
+import { PACKS, START, fmt, MILESTONE_GOAL } from "./data.js";
 import { CoinIcon, PointsIcon } from "./components/Icons.jsx";
 import { Trophy } from "./components/FootballArt.jsx";
 import ArcadeHub from "./components/ArcadeHub.jsx";
@@ -35,7 +37,7 @@ const load = () => { try { return JSON.parse(localStorage.getItem("pp_store_v3")
 
 export default function App() {
   const [s, setS] = useState(() => load() || { coins: START.coins, points: START.points, owned: [], players: [] });
-  const [view, setView] = useState("store"), [tab, setTab] = useState("promo"), [toast, setToast] = useState(null), [opening, setOpening] = useState(null);
+  const [view, setView] = useState("store"), [tab, setTab] = useState("foryou"), [toast, setToast] = useState(null), [opening, setOpening] = useState(null);
   const [oddsPack, setOddsPack] = useState(null), [topUp, setTopUp] = useState(false);
   const [perf, setPerf] = useState(getPerfSetting);
   const [orderDraft, setOrderDraft] = useState(null), [viewOrder, setViewOrder] = useState(null);
@@ -60,28 +62,82 @@ export default function App() {
   // New screen starts at the top (instant, the crossfade hides the jump).
   useEffect(() => { if (window.scrollY > 0) window.scrollTo({ top: 0, behavior: "instant" }); }, [view]);
 
+  // ---- store ----
+  // Store clock: limits, lightning stock and previews are recomputed from it every 5 s.
+  const [storeNow, setStoreNow] = useState(Date.now());
+  useEffect(() => { if (view !== "store") return undefined; const i = setInterval(() => setStoreNow(Date.now()), 5000); return () => clearInterval(i); }, [view]);
+  const buys = s.buys || {}, previews = s.previews || {};
+
   // Buying opens the pack straight away. It is also stored as owned until the opening
   // finishes, so a reload in the middle of the walkout keeps the pack in the club.
-  const buy = (pack, currency) => {
-    const price = currency === "coins" ? pack.coins : pack.points;
-    if (s[currency] < price || opening) return;
-    const uid = Date.now() + Math.random();
-    setS(v => ({ ...v, [currency]: v[currency] - price, owned: [{ uid, id: pack.id, currency }, ...v.owned] }));
+  // A pack bought right after its preview delivers exactly the previewed players.
+  const buy = (pack, currency, fromPreviewScreen = false) => {
+    const t = Date.now();
+    const price = currency === "free" ? 0 : currency === "coins" ? pack.coins : pack.points;
+    if ((opening && !fromPreviewScreen) || (currency !== "free" && s[currency] < price)) return;
+    if (leftFor(pack, buys, t) <= 0 || lightningState(pack, buys, t)?.soldOut) return;
+    const pv = previews[pack.id], fromPreview = pv && !pv.bought && t - pv.at < PREVIEW_COOLDOWN;
+    const uid = t + Math.random();
+    setS(v => ({
+      ...v,
+      ...(currency === "free" ? {} : { [currency]: v[currency] - price }),
+      buys: recordBuy(pack, v.buys || {}, t),
+      previews: fromPreview ? { ...(v.previews || {}), [pack.id]: { ...pv, bought: true } } : v.previews,
+      owned: [{ uid, id: pack.id, currency: currency === "free" ? "free" : currency }, ...v.owned],
+    }));
     setToast(null);
-    setOpening({ uid, pack, players: openPack(pack.id) });
+    setOpening({ uid, pack, players: fromPreview ? pv.players : openPack(pack.id), replay: fromPreview });
+  };
+  // Free preview: the full opening, then the choice to buy exactly these players.
+  const previewPack = pack => {
+    if (opening || !canPreview(pack, previews, Date.now())) return;
+    const players = openPack(pack.id);
+    setS(v => ({ ...v, previews: { ...(v.previews || {}), [pack.id]: { at: Date.now(), players, bought: false } } }));
+    setOpening({ uid: `pv-${Date.now()}`, pack, players, preview: true });
   };
   const byId = Object.fromEntries(PACKS.map(p => [p.id, p]));
   const open = uid => { const o = s.owned.find(x => x.uid === uid); if (o) setOpening({ uid, pack: byId[o.id], players: openPack(o.id) }); };
-  const finish = players => {
-    setS(v => ({ ...v, owned: v.owned.filter(x => x.uid !== opening.uid), players: [...players, ...v.players],
-      history: [{ id: Date.now() + Math.random(), t: Date.now(), type: "pack", pack: opening.pack.name, best: `${players[0].rating} ${players[0].pos} ${players[0].name}` }, ...(v.history || [])].slice(0, 50) }));
-    setOpening(null); setView("club");
+  // Summary decisions: keep in club, move to duplicate storage, quick sell. Every opened
+  // pack except the milestone reward moves the milestone counter.
+  const finish = ({ keep, storage, sell: sold }) => {
+    const pack = opening.pack, all = [...keep, ...storage, ...sold], top = all.sort((a, b) => b.rating - a.rating)[0];
+    const tag = p => (pack.clubOnly ? { ...p, clubOnly: true } : p);
+    const gain = sold.reduce((a, p) => a + sellValue(p), 0);
+    const counts = pack.id !== "milestone";
+    const before = s.opened || 0, after = before + (counts ? 1 : 0);
+    const earned = Math.floor(after / MILESTONE_GOAL) - Math.floor(before / MILESTONE_GOAL);
+    setS(v => ({
+      ...v,
+      coins: v.coins + gain,
+      opened: (v.opened || 0) + (counts ? 1 : 0),
+      owned: [...Array.from({ length: earned }, (_, k) => ({ uid: Date.now() + k + Math.random(), id: "milestone", currency: "reward" })), ...v.owned.filter(x => x.uid !== opening.uid)],
+      players: [...keep.map(tag), ...v.players],
+      storage: [...storage.map(tag), ...(v.storage || [])],
+      history: [{ id: Date.now() + Math.random(), t: Date.now(), type: "pack", pack: pack.name, best: top ? `${top.rating} ${top.pos} ${top.name}` : "" }, ...(v.history || [])].slice(0, 50),
+    }));
+    setOpening(null);
+    if (earned) setToast({ kind: "milestone" });
+    else if (gain) setToast({ kind: "sell", n: sold.length, gain });
+    setView("club");
+  };
+  const previewBuy = currency => {
+    const pack = opening.pack;
+    // Called from the preview summary: the current opening is replaced by the bought one.
+    buy(pack, currency, true);
   };
   const sell = uids => {
-    const set = new Set(uids), sold = s.players.filter(p => set.has(p.uid)), gain = sold.reduce((a, p) => a + sellValue(p), 0);
-    setS(v => ({ ...v, coins: v.coins + gain, players: v.players.filter(p => !set.has(p.uid)) }));
+    const set = new Set(uids), sold = s.players.filter(p => set.has(p.uid) && !p.clubOnly), ids = new Set(sold.map(p => p.uid)), gain = sold.reduce((a, p) => a + sellValue(p), 0);
+    setS(v => ({ ...v, coins: v.coins + gain, players: v.players.filter(p => !ids.has(p.uid)) }));
     setToast({ kind: "sell", n: sold.length, gain });
   };
+  // Duplicate storage: move back to the club, or quick sell everything sellable.
+  const storageToClub = () => setS(v => ({ ...v, players: [...(v.storage || []), ...v.players], storage: [] }));
+  const sellStorage = () => {
+    const st = s.storage || [], sold = st.filter(p => !p.clubOnly), gain = sold.reduce((a, p) => a + sellValue(p), 0);
+    setS(v => ({ ...v, coins: v.coins + gain, storage: (v.storage || []).filter(p => p.clubOnly) }));
+    if (sold.length) setToast({ kind: "sell", n: sold.length, gain });
+  };
+  const openReward = () => { const o = s.owned.find(x => x.id === "milestone"); if (o) open(o.uid); };
   // Weekly Arcade Cup: XP per round, prizes when a season ends (or on the demo "end now" button)
   const cup = s.cup && s.cup.season === seasonOf().id ? s.cup : { season: seasonOf().id, xp: 0, rounds: 0 };
   const finishSeason = (c, t) => {
@@ -116,12 +172,17 @@ export default function App() {
   useEffect(() => { if (view === "account" && !user) setView("store"); }, [view, user]);
   const doTopUp = (kind, amount) => { setS(v => ({ ...v, [kind]: v[kind] + amount })); setToast({ kind: "topup", currency: kind, gain: amount }); };
   const clubKeys = new Set(s.players.map(cardKey));
-  // Short labels on phones so both tabs fit on one row at 360 px.
+  // Short labels on phones; the row scrolls sideways if it still does not fit.
   const tabs = [
+    { id: "foryou", label: "For you" },
     { id: "promo", label: <><span className="sm:hidden">Promo</span><span className="hidden sm:inline">Promo Packs</span></> },
+    { id: "lightning", label: <><span className="sm:hidden">Lightning</span><span className="hidden sm:inline">Lightning Rounds</span></> },
     { id: "classic", label: <><span className="sm:hidden">Classic</span><span className="hidden sm:inline">Classic Packs</span></> },
   ];
-  const list = PACKS.filter(p => p.tab === tab && !(tab === "promo" && p.id === "season-stars"));
+  const list = PACKS.filter(p => p.tab === tab && !p.hidden);
+  const dailyReady = leftFor(byId["daily-free"], buys, storeNow) > 0;
+  const rewards = s.owned.filter(o => o.id === "milestone").length;
+  const packProps = { coins: s.coins, points: s.points, buys, previews, now: storeNow, onBuy: buy, onOdds: setOddsPack, onTopUp: () => setTopUp(true), onPreview: previewPack };
 
   return (
     <div className="relative min-h-dvh" style={{ paddingBottom: "var(--bottom-nav)" }}>
@@ -136,12 +197,13 @@ export default function App() {
           {view === "store" ? (
             <motion.div key="store" variants={page} initial="hidden" animate="show" exit="exit" className="space-y-10">
               <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                <Segmented size="lg" label="Pack category" className="max-sm:!flex max-sm:!w-full [&>button]:max-sm:flex-1" value={tab} onChange={setTab}
-                  options={tabs.map(t => ({ value: t.id, label: t.label, badge: PACKS.filter(p => p.tab === t.id).length }))} />
+                <Segmented size="lg" label="Pack category" value={tab} onChange={setTab}
+                  options={tabs.map(t => ({ value: t.id, label: t.label, badge: t.id === "foryou" && dailyReady ? "Free" : PACKS.filter(p => p.tab === t.id && !p.hidden).length }))} />
                 <p className="text-small text-fg-3">
                   <span className="hidden [@media(hover:hover)_and_(pointer:fine)]:inline">Hover a pack to inspect it. </span>Prices in demo coins or points.
                 </p>
               </div>
+              <MilestoneBar opened={s.opened || 0} rewards={rewards} onOpenReward={openReward} />
               <AnimatePresence mode="wait" initial={false}>
                 <motion.div key={tab} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0, transition: tr.enter }} exit={{ opacity: 0, transition: tr.exit }} className="space-y-8 sm:space-y-10">
                   {s.coins < 15000 && (
@@ -151,9 +213,12 @@ export default function App() {
                       <Button variant="gold" size="md" className="shrink-0" onClick={() => setTopUp(true)}>Top up balance</Button>
                     </motion.div>
                   )}
-                  {tab === "promo" && <Featured pack={PACKS[0]} coins={s.coins} points={s.points} onBuy={buy} onOdds={setOddsPack} onTopUp={() => setTopUp(true)} />}
+                  {tab === "promo" && <StoreCarousel packs={list} {...packProps} />}
+                  {tab === "foryou" && <TabIntro title="Picked for you" text="Your daily free pack and one-time offers. They refresh on their own timers." />}
+                  {tab === "lightning" && <TabIntro title="Lightning rounds" text="Short rounds with a stock counter. The stock is a demo simulation: there are no other real players buying." />}
+                  {tab === "classic" && <TabIntro title="Classic packs" text="Always available, no timers and no limits." />}
                   <div className={`grid gap-5 sm:grid-cols-2 sm:gap-6 ${list.length > 2 ? "xl:grid-cols-3" : ""}`}>
-                    {list.map((p, i) => <PackCard key={p.id} pack={p} index={i} coins={s.coins} points={s.points} onBuy={buy} onOdds={setOddsPack} onTopUp={() => setTopUp(true)} />)}
+                    {list.map((p, i) => <PackCard key={p.id} pack={p} index={i} {...packProps} />)}
                   </div>
                 </motion.div>
               </AnimatePresence>
@@ -187,14 +252,17 @@ export default function App() {
             </motion.div>
           ) : (
             <motion.div key="club" variants={page} initial="hidden" animate="show" exit="exit">
-              <Club owned={s.owned} players={s.players} onOpen={open} onSell={sell} />
+              <Club owned={s.owned} players={s.players} storage={s.storage || []} onOpen={open} onSell={sell} onStorageToClub={storageToClub} onSellStorage={sellStorage} />
             </motion.div>
           )}
         </AnimatePresence>
       </main>
 
       <Toast toast={toast} onClose={closeToast}>
-        {t => t.kind === "cup" ? (
+        {t => t.kind === "milestone" ? (
+          <ToastBody icon={<Trophy />} title="Milestone reward unlocked" detail="A Milestone 84+ Pack is waiting in your club." detailClass="text-fg-3"
+            actions={<Button size="sm" onClick={() => { openReward(); closeToast(); }}>Open now</Button>} />
+        ) : t.kind === "cup" ? (
           <ToastBody icon={<Trophy />} title={`Weekly Arcade Cup finished · #${t.rank}`}
             detail={t.prize ? `+${fmt(t.prize.coins)} coins${t.prize.vip ? " + VIP 15% off" : t.prize.code ? ` + code ${t.prize.code}` : t.prize.spins ? ` + ${t.prize.spins} free spins` : ""}` : "Outside the top 10, no prize this time"}
             detailClass={t.prize ? "text-gold" : "text-fg-3"} />
@@ -205,7 +273,8 @@ export default function App() {
         )}
       </Toast>
 
-      <AnimatePresence>{opening && <PackOpening key={opening.uid} pack={opening.pack} players={opening.players} clubKeys={clubKeys} onFinish={finish} />}</AnimatePresence>
+      <AnimatePresence>{opening && <PackOpening key={opening.uid} pack={opening.pack} players={opening.players} clubKeys={clubKeys} onFinish={finish}
+        preview={opening.preview ? { coins: s.coins, points: s.points, onBuy: previewBuy, onClose: () => setOpening(null), onTopUp: () => { setOpening(null); setTopUp(true); } } : null} />}</AnimatePresence>
 
       <HelpChat raised={view === "coins"} />
       <MobileNav view={view} setView={setView} badge={s.players.length + s.owned.length} />
@@ -242,6 +311,16 @@ export default function App() {
           </div>
         </div>
       </footer>
+    </div>
+  );
+}
+
+// One line under the tabs that says what the tab is for.
+function TabIntro({ title, text }) {
+  return (
+    <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:gap-3">
+      <h2 className="font-display text-display-m uppercase text-fg-1">{title}</h2>
+      <p className="text-small text-fg-3">{text}</p>
     </div>
   );
 }

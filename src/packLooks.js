@@ -39,4 +39,40 @@ export const LOOKS = {
     main: "marble", crimp: "#b9bec7",
     lower: "platinum", neon: "#ffc933", ray: "#f2be3a", text: PLAT_TEXT, metal: ["#fffbea", "#f1c94a", "#9a7416", "#fff1b8"], holo: .25, glow: "#ffcc33", dark: true,
   },
+  "silver": {
+    kicker: "Classic", title: ["Silver"], badge: "1 Rare", emblem: "ball", shape: "shield",
+    main: "radial-gradient(120% 70% at 30% 20%, #ffffff 0%, #d6dbe3 24%, #7d8796 50%, #c9d0da 70%, #2f3540 100%)",
+    lower: "carbon", lowerTint: "rgba(200,210,225,.06)", crimp: "#4b5362",
+    neon: "#e2e8f0", ray: "#ffffff", text: PLAT_TEXT, metal: ["#ffffff", "#cfd5de", "#4b5362", "#eef1f5"], holo: .14, glow: "#cbd5e1",
+  },
+  "daily-free": {
+    kicker: "Every day", title: ["Daily", "Free"], badge: "Free", emblem: "ball", shape: "shield",
+    main: "radial-gradient(110% 70% at 50% 28%, #c9f2ff 0%, #38bdf8 26%, #0b5a8a 56%, #04182a 100%)",
+    lower: "hex", lowerBg: "linear-gradient(180deg, #06263d, #020c14)", crimp: "#0b3b5c",
+    neon: "#7dd3fc", ray: "#e0f7ff", text: NEON_TEXT, metal: ["#e0f7ff", "#38bdf8", "#0b3b5c", "#b5ffe6"], holo: .3, glow: "#38bdf8",
+  },
+  "starter": {
+    kicker: "Welcome", title: ["Kick-off"], badge: "-50%", emblem: "star", shape: "shield",
+    main: "radial-gradient(110% 70% at 50% 28%, #f2ffd0 0%, #a3e635 26%, #3f6212 56%, #0f1a04 100%)",
+    lower: "carbon", lowerTint: "rgba(163,230,53,.08)", crimp: "#365314",
+    neon: "#bef264", ray: "#f2ffd0", text: "linear-gradient(180deg,#ffffff,#ecfccb 38%,#65a30d 54%,#d9f99d 74%,#ffffff)", metal: ["#f7ffe0", "#a3e635", "#365314", "#d9f99d"], holo: .25, glow: "#84cc16",
+  },
+  "lightning-gold": {
+    kicker: "Lightning", title: ["Gold", "Rush"], badge: "84+ Rare", emblem: "bolt", shape: "diamond",
+    main: "radial-gradient(110% 70% at 50% 28%, #fff7c2 0%, #facc15 24%, #a16207 52%, #1c1200 100%)",
+    lower: "hex", lowerBg: "linear-gradient(180deg, #2a1e02, #0c0800)", crimp: "#5a4206",
+    neon: "#fde047", ray: "#fff7c2", text: GOLD_TEXT, metal: ["#fff7c2", "#facc15", "#713f12", "#7dd3fc"], holo: .3, glow: "#facc15", bolts: true,
+  },
+  "lightning-stars": {
+    kicker: "Lightning", title: ["Star", "Rush"], badge: "1 Star", emblem: "bolt", shape: "diamond",
+    main: "radial-gradient(110% 70% at 50% 28%, #f3e8ff 0%, #c084fc 24%, #6d28d9 52%, #12053a 100%)",
+    lower: "hex", lowerBg: "linear-gradient(180deg, #1e0b4a, #08021c)", crimp: "#3b1a7a",
+    neon: "#d8b4fe", ray: "#f3e8ff", text: NEON_TEXT, metal: ["#f3e8ff", "#c084fc", "#3b1a7a", "#a5f3fc"], holo: .5, glow: "#a855f7", bolts: true,
+  },
+  "milestone": {
+    kicker: "Reward", title: ["Mile", "stone"], badge: "84+", emblem: "crown", shape: "shield",
+    main: "radial-gradient(110% 70% at 50% 28%, #d1fae5 0%, #34d399 24%, #047857 52%, #021a12 100%)",
+    lower: "carbon", lowerTint: "rgba(251,191,36,.08)", crimp: "#065f46",
+    neon: "#fbbf24", ray: "#fef3c7", text: GOLD_TEXT, metal: ["#fef3c7", "#fbbf24", "#78350f", "#a7f3d0"], holo: .25, glow: "#10b981",
+  },
 };

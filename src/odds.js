@@ -9,6 +9,8 @@ export const CATEGORIES = {
   gold84:     { label: "Rare Gold 84+", color: "#fcd34d", pool: p => p.tier === "gold" && p.rare && p.rating >= 84 },
   goldRare:   { label: "Rare Gold 79–83", color: "#fbbf24", pool: p => p.tier === "gold" && p.rare && p.rating < 84 },
   gold:       { label: "Gold 75–80", color: "#e5b62c", pool: p => p.tier === "gold" && !p.rare },
+  silverRare: { label: "Rare Silver", color: "#e2e8f0", make: () => makePlayer("silver", 68, 74, { rare: true }) },
+  silver:     { label: "Silver 65–74", color: "#94a3b8", make: () => makePlayer("silver", 65, 74) },
   bronzeRare: { label: "Rare Bronze", color: "#fb923c", make: () => makePlayer("bronze", 58, 64, { rare: true }) },
   bronze:     { label: "Bronze", color: "#c06a33", make: () => makePlayer("bronze", 50, 64) },
 };
@@ -21,6 +23,12 @@ export const SLOTS = {
   "bronze":           rep(12, { bronze: 92, bronzeRare: 8 }),
   "gold-rare":        rep(12, { goldRare: 75, gold84: 23.5, star: 1.5 }),
   "premium-gold":     [{ goldRare: 90, gold84: 9, star: 1 }, ...rep(11, { gold: 97, goldRare: 3 })],
+  "silver":           [{ silverRare: 100 }, ...rep(11, { silver: 90, silverRare: 10 })],
+  "daily-free":       rep(3, { bronze: 45, silver: 35, gold: 17, goldRare: 3 }),
+  "starter":          [{ gold84: 30, goldRare: 70 }, ...rep(3, { goldRare: 100 }), ...rep(6, { gold: 85, silver: 15 })],
+  "lightning-gold":   [{ gold84: 100 }, ...rep(3, { goldRare: 100 }), ...rep(4, { gold: 75, goldRare: 22, star: 3 })],
+  "lightning-stars":  [{ star: 97, legend: 3 }, ...rep(2, { gold84: 100 }), ...rep(2, { gold: 80, goldRare: 20 })],
+  "milestone":        [{ gold84: 92, star: 8 }, ...rep(2, { goldRare: 100 })],
 };
 
 // Chance that one opened pack holds at least one item of each category.
@@ -37,6 +45,8 @@ export const fmtPct = v => (v >= 99.995 ? "100" : (v >= 10 ? v.toFixed(1) : v.to
 const weighted = slot => { let x = Math.random() * 100; for (const [k, w] of Object.entries(slot)) { if ((x -= w) < 0) return k; } return Object.keys(slot)[0]; };
 let u = 0;
 const RANK = { legend: 4, star: 3, gold: 2, silver: 1, bronze: 0 };
+// Big pull: earns its own walkout (and two of them make a double walkout).
+export const isWalkout = p => p.tier === "legend" || p.tier === "star" || p.rating >= 86;
 
 export function openPack(id) {
   const picked = new Set();

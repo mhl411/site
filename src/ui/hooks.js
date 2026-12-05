@@ -14,19 +14,25 @@ export const focusablesIn = root => [...root.querySelectorAll(FOCUSABLE)].filter
 // Keeps Tab and Shift+Tab inside `ref` while `active`, moves focus in on open
 // (to [data-autofocus] if present, otherwise the first focusable element, otherwise the
 // container) and gives focus back to whatever had it before when the trap ends.
+// Only the newest trap acts. Two traps can be mounted at once, for example while one
+// pack opening exits and the next one enters, and must not pull focus back and forth.
+const traps = [];
 export function useFocusTrap(ref, active) {
   useEffect(() => {
     if (!active) return;
     const root = ref.current;
     if (!root) return;
     const previous = document.activeElement;
+    const token = {};
+    traps.push(token);
+    const isTop = () => traps[traps.length - 1] === token;
 
     const first = root.querySelector("[data-autofocus]") || focusablesIn(root)[0] || root;
     // After the enter animation has started, so the browser does not scroll the panel.
     const id = requestAnimationFrame(() => first.focus({ preventScroll: true }));
 
     const onKey = e => {
-      if (e.key !== "Tab") return;
+      if (e.key !== "Tab" || !isTop()) return;
       const items = focusablesIn(root);
       if (!items.length) { e.preventDefault(); root.focus(); return; }
       const a = items[0], z = items[items.length - 1];
@@ -34,7 +40,7 @@ export function useFocusTrap(ref, active) {
       else if (!e.shiftKey && (document.activeElement === z || !root.contains(document.activeElement))) { e.preventDefault(); a.focus(); }
     };
     // Focus that escapes (for example by a click on the page behind) is pulled back in.
-    const onFocusIn = e => { if (!root.contains(e.target)) (focusablesIn(root)[0] || root).focus({ preventScroll: true }); };
+    const onFocusIn = e => { if (isTop() && !root.contains(e.target)) (focusablesIn(root)[0] || root).focus({ preventScroll: true }); };
 
     document.addEventListener("keydown", onKey, true);
     document.addEventListener("focusin", onFocusIn);
@@ -42,7 +48,9 @@ export function useFocusTrap(ref, active) {
       cancelAnimationFrame(id);
       document.removeEventListener("keydown", onKey, true);
       document.removeEventListener("focusin", onFocusIn);
-      if (previous && typeof previous.focus === "function" && document.contains(previous)) previous.focus({ preventScroll: true });
+      const top = isTop();
+      traps.splice(traps.indexOf(token), 1);
+      if (top && previous && typeof previous.focus === "function" && document.contains(previous)) previous.focus({ preventScroll: true });
     };
   }, [ref, active]);
 }

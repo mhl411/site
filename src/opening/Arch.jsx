@@ -19,6 +19,12 @@ export const ARCHES = {
   "premium-gold": { metal: ["#ffffff", "#c9ced8", "#4b5262", "#eef1f5"], trim: "#f4d77a", glow: "#e2e8f0", light: "#ffffff", deco: "stars", label: "Silver arch" },
   matchday: { metal: ["#e6fff6", "#2fd9a0", "#065f46", "#a5f3fc"], glow: "#19f5a6", light: "#b5ffe6", deco: "pennants", neon: true, label: "Matchday arch" },
   "season-stars": { metal: ["#e6fbff", "#5ad8ff", "#4b2bd6", "#d8b4fe"], glow: "#7c3aed", light: "#22d3ee", deco: "bolts", neon: true, double: true, label: "Season Stars arch" },
+  silver: { metal: ["#ffffff", "#cfd5de", "#4b5362", "#eef1f5"], glow: "#cbd5e1", light: "#ffffff", deco: "rivets", label: "Silver gate" },
+  "daily-free": { metal: ["#e0f7ff", "#38bdf8", "#0b3b5c", "#b5ffe6"], glow: "#38bdf8", light: "#7dd3fc", deco: "pennants", neon: true, label: "Daily arch" },
+  starter: { metal: ["#f7ffe0", "#a3e635", "#365314", "#d9f99d"], glow: "#84cc16", light: "#d9f99d", deco: "stars", trim: "#d9f99d", label: "Kick-off arch" },
+  "lightning-gold": { metal: ["#fff7c2", "#facc15", "#713f12", "#ffe38c"], glow: "#facc15", light: "#fde047", deco: "bolts", label: "Lightning arch" },
+  "lightning-stars": { metal: ["#f3e8ff", "#c084fc", "#3b1a7a", "#a5f3fc"], glow: "#a855f7", light: "#d8b4fe", deco: "bolts", neon: true, double: true, label: "Lightning Stars arch" },
+  milestone: { metal: ["#fef3c7", "#fbbf24", "#78350f", "#a7f3d0"], glow: "#10b981", light: "#fde68a", deco: "laurel", label: "Milestone arch" },
   "legend-guarantee": { metal: ["#fffdf6", "#e8e3da", "#a59f94", "#ffffff"], trim: "#f1c94a", glow: "#f472b6", light: "#fde68a", deco: "crown", marble: true, label: "Legend arch" },
 };
 

@@ -10,7 +10,10 @@ import Fireworks from "./Fireworks.jsx";
 import { Button, Badge, useFocusTrap, useScrollLock, useMedia } from "../ui/index.js";
 import { ease, usePrefersReducedMotion } from "../motion.js";
 import { RARITY, nationOf, clubOf } from "../players.js";
-import { cardKey } from "../odds.js";
+import { cardKey, isWalkout, sellValue } from "../odds.js";
+import BuyButtons from "../components/BuyButtons.jsx";
+import { CoinIcon } from "../components/Icons.jsx";
+import { fmt } from "../data.js";
 
 // Timeline in ms from the moment the overlay opens.
 export const T = { shake: 700, crack: 1100, burst: 2700, flag: 3500, rating: 4300, crest: 5100, reveal: 6400, cont: 7600 };
@@ -29,15 +32,23 @@ const shakeR = Array.from({ length: 30 }, (_, i) => (i % 2 ? -1 : 1) * (0.3 + i 
 // 3. teaser:  nation flag, rating + position, club crest land one by one (0.8 s apart)
 // 4. reveal:  the pack's own arch rises, the best card spins out of the light with a spark
 //             burst; a big pull also gets fireworks (more of them the better the card)
-// 5. items:   every card of the pack, then "Send all to club"
+//             Two big pulls in one pack make a double walkout: after the first card,
+//             "Continue" brings the second one out from behind it.
+// 5. items:   every card of the pack. Duplicates need a decision (club, storage or quick
+//             sell; "Club only" packs can't be sold), any other card can be ticked for quick
+//             sell, and one button confirms it all.
+//             A preview shows the same screens, then offers to buy exactly these players.
 //
 // Accessibility: a modal dialog with a focus trap and scroll lock. Escape skips the
 // teaser, then continues. The best pull is announced to screen readers. With "reduce
 // motion" turned on, the overlay goes straight to the reveal.
 // Performance: loops are CSS (tunnel, rays, float), the burst uses WAAPI, the charge glow
 // is a scaled radial gradient instead of an animated box-shadow, and no filter is animated.
-export default function PackOpening({ pack, players, clubKeys, onFinish }) {
-  const best = players[0], rt = RARITY[best.tier];
+export default function PackOpening({ pack, players, clubKeys, onFinish, preview = null }) {
+  // Cards that get their own walkout: up to two big pulls, else the best card.
+  const walkouts = useMemo(() => { const w = players.filter(isWalkout).slice(0, 2); return w.length ? w : [players[0]]; }, [players]);
+  const [ri, setRi] = useState(0);
+  const best = walkouts[ri], rt = RARITY[best.tier];
   const c1 = rt.light, c2 = rt.glow;
   const reduced = usePrefersReducedMotion();
   const [step, setStep] = useState(reduced ? "reveal" : "charge");
@@ -74,6 +85,12 @@ export default function PackOpening({ pack, players, clubKeys, onFinish }) {
 
   const charging = step === "charge";
   const teaser = ["tunnel", "flag", "rating", "crest"].includes(step);
+  const double = walkouts.length > 1;
+  // Continue: the second walkout of a double, then the summary.
+  const next = useCallback(() => {
+    if (ri < walkouts.length - 1) { setRi(r => r + 1); setBeat(b => b + 1); setCanGo(false); later(1300, () => setCanGo(true)); }
+    else setStep("items");
+  }, [ri, walkouts.length]);
 
   // Escape: skip the teaser, then continue to the summary once that is allowed.
   useEffect(() => {
@@ -81,14 +98,14 @@ export default function PackOpening({ pack, players, clubKeys, onFinish }) {
       if (e.key !== "Escape") return;
       e.preventDefault();
       if (charging || teaser) skip();
-      else if (step === "reveal" && canGo) setStep("items");
+      else if (step === "reveal" && canGo) next();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [charging, teaser, step, canGo, skip]);
+  }, [charging, teaser, step, canGo, skip, next]);
 
   // Move focus to "Continue" as soon as it can be pressed.
-  useEffect(() => { if (canGo && step === "reveal") contRef.current?.focus({ preventScroll: true }); }, [canGo, step]);
+  useEffect(() => { if (canGo && step === "reveal") contRef.current?.focus({ preventScroll: true }); }, [canGo, step, ri]);
 
   const sparkColors = useMemo(() => [c1, c2, "#ffffff", c1, "#fff6c8"], [c1, c2]);
   // Fireworks level: legend 3, Season Star or 90+ 2, 86+ 1, otherwise none.
@@ -98,7 +115,7 @@ export default function PackOpening({ pack, players, clubKeys, onFinish }) {
   const bestLabel = `${best.rating} ${best.pos} ${best.first ? best.first + " " : ""}${best.name}, ${rt.label}${best.rare && !rt.neon ? ", rare" : ""}`;
 
   return (
-    <motion.div ref={root} role="dialog" aria-modal="true" aria-label={`Opening ${pack.name}`} tabIndex={-1}
+    <motion.div ref={root} role="dialog" aria-modal="true" aria-label={`${preview ? "Previewing" : "Opening"} ${pack.name}`} tabIndex={-1}
       className="fixed inset-0 z-[100] select-none overflow-hidden outline-none"
       initial={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: 0.4 } }}>
       {/* screen-reader status */}
@@ -202,35 +219,46 @@ export default function PackOpening({ pack, players, clubKeys, onFinish }) {
           <motion.div aria-hidden="true" className="absolute h-[60vmin] w-[60vmin]" initial={{ scale: 3, opacity: 1 }} animate={{ scale: 1, opacity: 1 }} transition={{ duration: 0.9, ease: ease.out }}>
             <div className="reveal-glow decor-loop h-full w-full rounded-full" style={{ background: `radial-gradient(closest-side, ${c1}cc, ${c2}44 50%, transparent)` }} />
           </motion.div>
-          {fw > 0 && <Fireworks colors={fwColors} level={fw} delay={reduced ? 0 : 700} />}
-          <Sparks colors={sparkColors} />
+          {fw > 0 && <Fireworks key={`fw${ri}`} colors={fwColors} level={fw} delay={reduced ? 0 : ri ? 300 : 700} />}
+          <Sparks key={`sp${ri}`} colors={sparkColors} />
+
+          {double && (
+            <motion.div key={`dw${ri}`} className="relative z-10 mb-3" initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} transition={{ ...SPRING, delay: 0.4 }}>
+              <Badge variant="solid" tone="gold" size="md">{ri === 0 ? "Double walkout · 1 of 2" : "Double walkout · 2 of 2"}</Badge>
+            </motion.div>
+          )}
 
           <div className="relative">
             <Arch packId={pack.id} width={cardW * (sm ? 1.85 : 1.6)} offsetY={-cardW * 1.2} />
-            <motion.div className="relative" style={{ perspective: 1400 }}
-              initial={{ scale: 0.1, rotateY: -540, y: 80, opacity: 0 }}
-              animate={{ scale: 1, rotateY: 0, y: 0, opacity: 1 }}
-              transition={{ type: "spring", stiffness: 55, damping: 12, mass: 1.1, opacity: { duration: 0.25 } }}>
-              <div className="decor-loop animate-float [animation-delay:1.4s]">
-                <PlayerCard p={best} w={cardW} interactive />
-              </div>
-            </motion.div>
+            <AnimatePresence mode="popLayout" initial={true}>
+              <motion.div key={`card${ri}`} className="relative" style={{ perspective: 1400 }}
+                initial={ri === 0 ? { scale: 0.1, rotateY: -540, y: 80, opacity: 0 } : { scale: 0.7, y: -50, opacity: 0 }}
+                animate={{ scale: 1, rotateY: 0, y: 0, opacity: 1 }}
+                exit={{ x: sm ? -cardW * 0.9 : -cardW * 0.55, scale: 0.8, opacity: 0, rotate: -8, transition: { duration: 0.45, ease: ease.in } }}
+                transition={ri === 0
+                  ? { type: "spring", stiffness: 55, damping: 12, mass: 1.1, opacity: { duration: 0.25 } }
+                  : { type: "spring", stiffness: 140, damping: 16, opacity: { duration: 0.25 } }}>
+                <div className="decor-loop animate-float [animation-delay:1.4s]">
+                  <PlayerCard p={best} w={cardW} interactive />
+                </div>
+              </motion.div>
+            </AnimatePresence>
           </div>
 
           <motion.div className="relative mt-6 flex flex-col items-center gap-4 sm:mt-8" initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: canGo ? 1 : 0, y: canGo ? 0 : 20 }} transition={SPRING}>
             <div className="font-display text-small font-bold uppercase tracking-[.45em]" style={{ color: c1 }}>{rt.label}{best.rare && !rt.neon ? " · Rare" : ""}</div>
-            <Button ref={contRef} size="xl" disabled={!canGo} sheen onClick={() => setStep("items")}
-              className="min-w-[220px] uppercase tracking-[.16em] !text-bg-0"
+            <Button ref={contRef} size="lg" disabled={!canGo} sheen onClick={next}
+              className="min-w-[200px] uppercase tracking-[.16em] !text-bg-0"
               style={{ background: `linear-gradient(135deg, #fff, ${c1})`, boxShadow: `inset 0 1px 0 rgb(255 255 255 / .6), 0 12px 40px -10px ${c1}` }}>
-              Continue
+              {double && ri === 0 ? "Next walkout" : "Continue"}
             </Button>
           </motion.div>
         </div>
       )}
 
       {/* stage 4: everything in the pack */}
-      {step === "items" && <Summary players={players} pack={pack} clubKeys={clubKeys} onFinish={onFinish} />}
+      {step === "items" && <Summary players={players} pack={pack} clubKeys={clubKeys} onFinish={onFinish} preview={preview} />}
 
       {/* skip */}
       {(charging || teaser) && (
@@ -271,25 +299,46 @@ const Shock = ({ color }) => (
     initial={{ scale: 0.3, opacity: 1 }} animate={{ scale: 3.2, opacity: 0 }} transition={{ duration: 0.8, ease: ease.out }} />
 );
 
-// Every card from the pack, best first, with duplicates marked.
-function Summary({ players, pack, clubKeys, onFinish }) {
-  const seen = new Set(clubKeys);
-  const dup = players.map(p => { const k = cardKey(p), d = seen.has(k); seen.add(k); return d; });
+// Every card from the pack, best first.
+//
+// Duplicates (already in the club, or twice in this pack) get a three-way choice under the
+// card: Club, Storage, Sell. Cards from "Club only" packs can't be sold. Any other card can
+// be ticked for quick sell. One button at the bottom applies everything.
+// In preview mode the screen offers to buy exactly these players instead.
+const CHOICES = [["club", "Club"], ["storage", "Storage"], ["sell", "Sell"]];
+
+function Summary({ players, pack, clubKeys, onFinish, preview }) {
+  const dup = useMemo(() => {
+    const seen = new Set(clubKeys);
+    return players.map(p => { const k = cardKey(p), d = seen.has(k); seen.add(k); return d; });
+  }, [players, clubKeys]);
+  const sellable = !pack.clubOnly && !preview;
+  const [choice, setChoice] = useState(() => Object.fromEntries(players.map((p, i) => [p.uid, dup[i] ? (sellable ? "sell" : "storage") : "club"])));
   const dupes = dup.filter(Boolean).length;
   const avg = Math.round(players.reduce((a, p) => a + p.rating, 0) / players.length);
   const rare = players.filter(p => p.rare).length;
   const sm = useMedia("(min-width: 640px)"), xl = useMedia("(min-width: 1100px)");
-  const w = xl ? 168 : sm ? 150 : 140;
+  const w = xl ? 160 : sm ? 146 : 140;
   const sendRef = useRef(null);
   useEffect(() => { const id = setTimeout(() => sendRef.current?.focus({ preventScroll: true }), 300); return () => clearTimeout(id); }, []);
-  const facts = [["Items", players.length], ["Rare", rare], ["Avg rating", avg], ...(dupes ? [["Duplicates", dupes, "text-danger"]] : [])];
+
+  const sells = players.filter(p => choice[p.uid] === "sell");
+  const stores = players.filter(p => choice[p.uid] === "storage");
+  const gain = sells.reduce((a, p) => a + sellValue(p), 0);
+  const toggleSell = p => setChoice(c => ({ ...c, [p.uid]: c[p.uid] === "sell" ? "club" : "sell" }));
+  const allDupesSell = () => setChoice(c => ({ ...c, ...Object.fromEntries(players.filter((p, i) => dup[i]).map(p => [p.uid, "sell"])) }));
+  const confirm = () => onFinish({
+    keep: players.filter(p => choice[p.uid] === "club"),
+    storage: stores, sell: sells,
+  });
+  const facts = [["Players", players.length], ["Rare", rare], ["Avg rating", avg], ...(dupes ? [["Duplicates", dupes, "text-danger"]] : [])];
 
   return (
     <motion.div className="absolute inset-0 z-20 overflow-y-auto overscroll-contain" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.4 }}>
       <div className="mx-auto flex min-h-full max-w-content flex-col items-center px-4 pt-10 sm:px-8">
         <motion.div initial={{ y: -16, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={SPRING} className="text-center">
-          <div className="text-label font-semibold uppercase tracking-[.3em] text-fg-3">{pack.name}</div>
-          <h2 className="mt-1.5 font-display text-[clamp(2.25rem,6vw,3.25rem)] font-black uppercase leading-none tracking-wide text-fg-1">Pack summary</h2>
+          <div className="text-label font-semibold uppercase tracking-[.3em] text-fg-3">{preview ? "Preview · " : ""}{pack.name}</div>
+          <h2 className="mt-1.5 font-display text-[clamp(2.25rem,6vw,3.25rem)] font-black uppercase leading-none tracking-wide text-fg-1">{preview ? "Pack preview" : "Pack summary"}</h2>
           <dl className="mt-4 flex flex-wrap justify-center gap-2">
             {facts.map(([k, v, cls]) => (
               <div key={k} className="flex items-baseline gap-2 rounded-field border border-line bg-bg-1/70 px-3 py-1.5">
@@ -298,26 +347,66 @@ function Summary({ players, pack, clubKeys, onFinish }) {
               </div>
             ))}
           </dl>
+          {!preview && (
+            <p className="mx-auto mt-3 max-w-prose text-small text-fg-3">
+              {dupes ? "Choose what happens to each duplicate. " : ""}{sellable ? "Tap any card to mark it for quick sell." : "Club only: these players can't be quick-sold."}
+            </p>
+          )}
+          {preview && <p className="mx-auto mt-3 max-w-prose text-small text-fg-2">This is your free preview. Buy now to get exactly these players, or come back for the next free preview in 24 hours.</p>}
         </motion.div>
 
-        <ul className="mt-8 grid w-full max-w-[1100px] justify-center gap-x-3 gap-y-6 [perspective:1200px] sm:gap-x-4" style={{ gridTemplateColumns: `repeat(auto-fill, ${w}px)` }}>
-          {players.map((p, i) => (
-            <motion.li key={p.uid} className="relative"
-              initial={{ rotateY: 100, opacity: 0, y: 40 }} animate={{ rotateY: 0, opacity: 1, y: 0 }}
-              transition={{ type: "spring", stiffness: 140, damping: 16, delay: 0.2 + Math.min(i, 12) * 0.06 }}>
-              {i === 0 && <Badge variant="solid" tone="neutral" size="sm" className="absolute -top-2.5 left-1/2 z-10 -translate-x-1/2 !bg-fg-1 !text-bg-0">Best pull</Badge>}
-              {dup[i] && <Badge variant="solid" tone="danger" size="sm" className="absolute -bottom-2.5 left-1/2 z-10 -translate-x-1/2">Duplicate</Badge>}
-              <PlayerCard p={p} w={w} glow={i === 0} interactive />
-            </motion.li>
-          ))}
+        <ul className="mt-8 grid w-full max-w-[1100px] justify-center gap-x-3 gap-y-7 [perspective:1200px] sm:gap-x-4" style={{ gridTemplateColumns: `repeat(auto-fill, ${w}px)` }}>
+          {players.map((p, i) => {
+            const c = choice[p.uid], marked = c === "sell";
+            return (
+              <motion.li key={p.uid} className="relative"
+                initial={{ rotateY: 100, opacity: 0, y: 40 }} animate={{ rotateY: 0, opacity: 1, y: 0 }}
+                transition={{ type: "spring", stiffness: 140, damping: 16, delay: 0.2 + Math.min(i, 12) * 0.06 }}>
+                {i === 0 && <Badge variant="solid" tone="neutral" size="sm" className="absolute -top-2.5 left-1/2 z-10 -translate-x-1/2 !bg-fg-1 !text-bg-0">Best pull</Badge>}
+                {dup[i] && <Badge variant="solid" tone="danger" size="sm" className={`absolute left-1/2 z-10 -translate-x-1/2 ${i === 0 ? "top-3" : "-top-2.5"}`}>Duplicate</Badge>}
+                <button type="button" disabled={!sellable || dup[i]} onClick={() => toggleSell(p)} aria-pressed={sellable && !dup[i] ? marked : undefined}
+                  aria-label={sellable && !dup[i] ? `${marked ? "Unmark" : "Mark"} ${p.name} for quick sell (${fmt(sellValue(p))} coins)` : `${p.rating} ${p.pos} ${p.name}`}
+                  className={`relative block rounded-[14px] transition-[transform,opacity] duration-hover ease-out disabled:cursor-default ${marked ? "opacity-60" : ""}`}>
+                  <PlayerCard p={p} w={w} glow={i === 0} />
+                  {marked && (
+                    <span className="absolute inset-x-3 bottom-3 flex h-8 items-center justify-center gap-1 rounded-field bg-bg-0/85 text-[12px] font-bold uppercase tracking-wider text-gold ring-1 ring-inset ring-gold/40">
+                      Sell <CoinIcon className="h-3.5 w-3.5" />+{fmt(sellValue(p))}
+                    </span>
+                  )}
+                </button>
+                {dup[i] && !preview && (
+                  <div role="radiogroup" aria-label={`What to do with duplicate ${p.name}`} className="mt-2 grid grid-cols-3 gap-1 rounded-field border border-line bg-bg-1/80 p-1">
+                    {CHOICES.filter(([k]) => k !== "sell" || sellable).map(([k, label]) => (
+                      <button key={k} type="button" role="radio" aria-checked={c === k} onClick={() => setChoice(v => ({ ...v, [p.uid]: k }))}
+                        className={`pressable h-7 rounded-[7px] text-[11px] font-bold uppercase tracking-wide transition-colors duration-hover
+                          ${c === k ? (k === "sell" ? "bg-gold text-[#3b2300]" : "bg-fg-1 text-bg-0") : "text-fg-3 hover:text-fg-1"}`}>{label}</button>
+                    ))}
+                  </div>
+                )}
+              </motion.li>
+            );
+          })}
         </ul>
 
-        {/* sticky action with a fade so the cards scroll under it */}
-        <motion.div className="sticky bottom-0 z-10 mt-8 flex w-full justify-center bg-[linear-gradient(to_top,rgb(var(--bg-0)/.95)_40%,transparent)] pb-[max(1.5rem,var(--safe-bottom))] pt-8"
+        {/* sticky actions with a fade so the cards scroll under them */}
+        <motion.div className="sticky bottom-0 z-10 mt-8 w-full bg-[linear-gradient(to_top,rgb(var(--bg-0)/.97)_55%,transparent)] pb-[max(1.25rem,var(--safe-bottom))] pt-8"
           initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ ...SPRING, delay: 0.4 + Math.min(players.length, 12) * 0.06 }}>
-          <Button ref={sendRef} variant="gold" size="xl" magnetic sheen onClick={() => onFinish(players)} className="uppercase tracking-[.12em]">
-            Send all to club
-          </Button>
+          {preview ? (
+            <div className="mx-auto flex max-w-md flex-col gap-2">
+              <BuyButtons pack={pack} coins={preview.coins} points={preview.points} onBuy={(_, cur) => preview.onBuy(cur)} onTopUp={preview.onTopUp} big />
+              <Button ref={sendRef} variant="ghost" size="md" block onClick={preview.onClose}>Not now</Button>
+            </div>
+          ) : (
+            <div className="mx-auto flex max-w-xl flex-col items-stretch gap-2 sm:flex-row sm:justify-center">
+              {sellable && dupes > 0 && (
+                <Button variant="outline" size="lg" onClick={allDupesSell} className="!font-sans !text-[0.9375rem] !font-semibold !tracking-normal">Sell all duplicates</Button>
+              )}
+              <Button ref={sendRef} variant="gold" size="lg" magnetic sheen onClick={confirm} className="uppercase tracking-[.08em]">
+                {sells.length ? <>Confirm · sell {sells.length} <span className="ml-1 inline-flex items-center gap-1 rounded-md bg-black/15 px-1.5 font-sans text-small font-bold normal-case tracking-normal"><CoinIcon className="h-4 w-4" />+{fmt(gain)}</span></> : "Send all to club"}
+              </Button>
+            </div>
+          )}
+          {!preview && stores.length > 0 && <p className="mt-2 text-center text-[12px] text-fg-3">{stores.length} to duplicate storage (find it in My Club).</p>}
         </motion.div>
       </div>
     </motion.div>

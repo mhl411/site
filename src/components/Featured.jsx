@@ -2,14 +2,15 @@ import { useRef } from "react";
 import { motion } from "framer-motion";
 import PackVisual from "./PackVisual.jsx";
 import useTilt from "./useTilt.js";
-import Countdown from "./Countdown.jsx";
-import BuyButtons from "./BuyButtons.jsx";
+import PackActions, { PackTimer } from "./PackActions.jsx";
+import { ShieldCheck } from "lucide-react";
+import { Badge } from "../ui/index.js";
 import { Trophy, Ball } from "./FootballArt.jsx";
 import { OddsButton, PackFact } from "./PackCard.jsx";
 import { useMedia } from "../ui/index.js";
 import { ease, spring, usePauseOffscreen } from "../motion.js";
 
-// Featured promo hero at the top of the store.
+// Featured promo hero: one slide of the promo carousel at the top of the store.
 //
 // Motion budget, in order of appearance:
 // 1. the section fades up (0.6 s), the title words rise one after another (80 ms apart);
@@ -18,7 +19,7 @@ import { ease, spring, usePauseOffscreen } from "../motion.js";
 //    off in low-performance mode, paused while the hero is off screen).
 // The pack tilts toward the mouse; on touch it stays in its resting pose.
 // Phones show the pack first, then the copy and the buy buttons.
-export default function Featured({ pack, coins, points, onBuy, onOdds, onTopUp }) {
+export default function Featured({ pack, coins, points, buys, previews, now, onBuy, onOdds, onTopUp, onPreview }) {
   const { rx, ry, gx, gy, handlers } = useTilt({ baseY: -22, max: 14 });
   const ref = useRef(null);
   usePauseOffscreen(ref);
@@ -53,7 +54,8 @@ export default function Featured({ pack, coins, points, onBuy, onOdds, onTopUp }
             </span>
             Live promo
           </span>
-          <Countdown hours={pack.endsInH} className="h-6 rounded-md bg-danger/10 px-2 text-small font-semibold text-danger ring-1 ring-inset ring-danger/30" />
+          <PackTimer pack={pack} buys={buys} now={now} />
+          {pack.clubOnly && <Badge tone="neutral" icon={<ShieldCheck />}>Club only</Badge>}
         </div>
 
         <h1 id="featured-title" className="font-display text-[clamp(2.75rem,6.4vw,5.75rem)] font-black uppercase italic leading-[.88] tracking-[-.01em] text-fg-1">
@@ -72,14 +74,14 @@ export default function Featured({ pack, coins, points, onBuy, onOdds, onTopUp }
         <p className="max-w-prose text-body text-fg-2">{pack.blurb}</p>
 
         <div className="grid max-w-md grid-cols-2 gap-2 sm:grid-cols-[1fr_1fr_2fr]">
-          <PackFact label="Items" value={pack.items} />
+          <PackFact label="Players" value={pack.items} />
           <PackFact label="Rare" value={pack.rare} />
           <PackFact label="Guaranteed" value={pack.guarantee} accent={t.a} className="col-span-2 sm:col-span-1" />
         </div>
 
         <div className="max-w-sm space-y-2.5">
-          <BuyButtons pack={pack} coins={coins} points={points} onBuy={onBuy} onTopUp={onTopUp} big />
           <OddsButton onClick={() => onOdds(pack)} color={t.a} />
+          <PackActions pack={pack} coins={coins} points={points} buys={buys} previews={previews} now={now} onBuy={onBuy} onTopUp={onTopUp} onPreview={onPreview} big />
         </div>
       </div>
 
