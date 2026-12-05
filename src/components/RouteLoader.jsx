@@ -1,3 +1,4 @@
+import LogoMark from "./LogoMark.jsx";
 // Z1-FUT transition screen. Shown only while a tab switch is still rendering (React transition
 // pending), and it fades in after a short delay, so a fast switch never flashes it.
 // Everything moves with CSS transform/opacity/stroke-dashoffset, so it keeps animating even
@@ -35,11 +36,7 @@ export default function RouteLoader({ show, flash }) {
         </svg>
         {/* monogram tile */}
         <div className="route-tile relative grid h-11 w-11 place-items-center overflow-hidden rounded-[12px] border border-brand/40 bg-bg-1 shadow-[0_10px_30px_-10px_rgb(var(--brand)/.7)]">
-          <svg viewBox="0 0 64 64" className="h-7 w-7" aria-hidden="true">
-            <defs><linearGradient id="rl-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#86FFD3" /><stop offset=".55" stopColor="#19F5A6" /><stop offset="1" stopColor="#08B276" /></linearGradient></defs>
-            <path className="route-draw" pathLength="100" d="M19 22h15l-15 20h15" fill="none" stroke="url(#rl-g)" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" />
-            <path className="route-draw route-draw-2" pathLength="100" d="M40 22l4-3v23" fill="none" stroke="#F1F5F9" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
+          <LogoMark draw />
           <span className="route-sweep pointer-events-none absolute inset-y-0 -left-1/2 w-1/2 bg-gradient-to-r from-transparent via-white/25 to-transparent" />
         </div>
       </div>

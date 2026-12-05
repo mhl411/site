@@ -2,6 +2,7 @@ import { memo, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import { Gamepad2, ShieldCheck, Plus, Trophy, Puzzle } from "lucide-react";
 import { CoinIcon, PointsIcon, ClubIcon, StoreIcon } from "./Icons.jsx";
+import LogoMark from "./LogoMark.jsx";
 import { CountUp } from "../ui/Stat.jsx";
 import { useScrollState } from "../ui/hooks.js";
 import { spring } from "../motion.js";
@@ -35,12 +36,8 @@ export function Disclaimer() {
 function Logo({ onHome }) {
   return (
     <button type="button" onClick={onHome} aria-label="Z1-FUT home" className="group flex shrink-0 items-center gap-2.5 rounded-field">
-      <span className="sheen-on-hover relative grid h-9 w-9 place-items-center rounded-[10px] border border-brand/40 bg-bg-1 shadow-[inset_0_1px_0_rgb(255_255_255/.08),0_6px_20px_-8px_rgb(var(--brand)/.6)] sm:h-10 sm:w-10">
-        <svg viewBox="0 0 64 64" className="h-6 w-6 sm:h-7 sm:w-7" aria-hidden="true">
-          <defs><linearGradient id="logo-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#86FFD3" /><stop offset=".55" stopColor="#19F5A6" /><stop offset="1" stopColor="#08B276" /></linearGradient></defs>
-          <path d="M19 22h15l-15 20h15" fill="none" stroke="url(#logo-g)" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" />
-          <path d="M40 22l4-3v23" fill="none" stroke="#F1F5F9" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
+      <span className="sheen-on-hover relative grid h-9 w-9 place-items-center overflow-hidden rounded-[10px] border border-brand/40 bg-bg-1 shadow-[inset_0_1px_0_rgb(255_255_255/.08),0_6px_20px_-8px_rgb(var(--brand)/.6)] sm:h-10 sm:w-10">
+        <LogoMark />
       </span>
       <span className="hidden text-left leading-none min-[400px]:block">
         <span className="block whitespace-nowrap font-display text-[22px] font-bold tracking-[.1em] text-fg-1 sm:text-[24px]">Z1-<span className="text-brand">FUT</span></span>
