@@ -8,7 +8,7 @@ export const STAGES = [
 ];
 const OFFSETS = { instant: [0, 600, 1300, 2100], boost: [0, 1500, 3200, 5000] };
 
-export const newOrderId = () => `#REQ-${Math.floor(10000 + Math.random() * 90000)}`;
+export const newOrderId = () => `#ORD-${Math.floor(10000 + Math.random() * 90000)}`;
 export const stageIndex = (o, now = Date.now()) => {
   const off = OFFSETS[o.mode] || OFFSETS.instant, el = now - o.created;
   let i = 0; off.forEach((t, k) => { if (el >= t) i = k; }); return i;

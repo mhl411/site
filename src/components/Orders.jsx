@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Check, Loader2, ClipboardList, Copy, BellRing, X } from "lucide-react";
+import { Check, Loader2, ClipboardList, Copy, BellRing, X, Gamepad2, Monitor, NotebookPen } from "lucide-react";
 import Modal from "./Modal.jsx";
 import { PointsIcon } from "./Icons.jsx";
 import { GoldCoinIcon } from "./CurrencyIcons.jsx";
@@ -59,6 +59,9 @@ export function OrderModal({ draft, order, onConfirm, onClose, points }) {
   const o = order || draft;
   const cur = order ? stageIndex(order, now) : -1, finished = order && cur === STAGES.length - 1;
   const [copied, setCopied] = useState(false);
+  const [note, setNote] = useState("");
+  useEffect(() => { if (draft) setNote(""); }, [draft?.id]);
+  const PlatIcon = o && /pc/i.test(o.platform || "") ? Monitor : Gamepad2;
   const rows = o ? [
     ["Platform", o.platform], ["Delivery", o.modeLabel], ["Coins", fmt(o.coins)],
     ["Bonus", o.bonus ? `+${fmt(o.bonus)} (+${o.bonusPct}%)` : "—"],
@@ -83,6 +86,15 @@ export function OrderModal({ draft, order, onConfirm, onClose, points }) {
             {order && <Badge tone={finished ? "emerald" : "gold"} variant={finished ? "solid" : "soft"} className="ml-auto" dot={!finished} pulse={!finished}>{STAGES[cur].label}</Badge>}
           </div>
 
+          {/* order recap */}
+          <div className="mt-4 grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3 rounded-card border border-gold/25 bg-[linear-gradient(100deg,rgb(var(--gold)/.10),transparent_60%)] px-3.5 py-3">
+            <span className="grid h-10 w-10 place-items-center rounded-field bg-bg-0/70 ring-1 ring-inset ring-line"><PlatIcon className="h-5 w-5 text-fg-1" /></span>
+            <div className="min-w-0">
+              <div className="truncate text-[12px] text-fg-3">{o.platform} · {o.modeLabel}</div>
+              <div className="num flex items-center gap-1.5 font-display text-[1.4rem] font-black leading-none text-gold"><GoldCoinIcon className="h-5 w-5" />{fmt(o.total)}<span className="font-sans text-[11px] font-semibold text-fg-3">incl. bonuses</span></div>
+            </div>
+          </div>
+
           <AnimatePresence mode="wait" initial={false}>
             {!order ? (
               <motion.div key="review" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.25, ease: ease.out }}>
@@ -98,12 +110,18 @@ export function OrderModal({ draft, order, onConfirm, onClose, points }) {
                   <div className="flex items-center justify-between gap-3"><dt className="text-fg-3">You pay</dt><dd className="num flex items-center gap-1.5 font-display text-[1.5rem] font-black text-fg-1"><PointsIcon className="h-5 w-5" />{fmt(o.price)}</dd></div>
                   <div className="flex flex-wrap justify-between gap-x-3 text-[12px] text-fg-3"><span>Estimated delivery {o.eta}</span><span className="num">Balance after {fmt(points - o.price)} pts</span></div>
                 </dl>
+                <label className="mt-4 block">
+                  <span className="mb-1.5 flex items-center justify-between text-[12px] font-semibold text-fg-2"><span className="flex items-center gap-1.5"><NotebookPen className="h-4 w-4 text-gold" />Order note <span className="font-normal text-fg-3">(optional)</span></span><span className="num font-normal text-fg-3">{note.length}/200</span></span>
+                  <textarea value={note} onChange={e => setNote(e.target.value.slice(0, 200))} rows={3} placeholder="Any wish for this order, e.g. “split the coins for two pack openings”"
+                    className="w-full resize-none rounded-field border border-line bg-bg-0/60 px-3 py-2 text-small text-fg-1 placeholder:text-fg-3 focus:border-gold/50 focus:outline-none focus:ring-2 focus:ring-gold/30" />
+                  <span className="mt-1 block text-[11px] text-fg-3">Saved with the order on this device. Please don't add passwords, card numbers or contact details.</span>
+                </label>
                 <div className="mt-4 flex items-start gap-2 rounded-card bg-emerald/[.07] p-3 text-[12px] leading-relaxed text-fg-2 ring-1 ring-inset ring-emerald/20">
                   <BellRing className="mt-px h-4 w-4 shrink-0 text-emerald" />Status updates appear right here and as notifications on the page. No contact details needed.
                 </div>
                 <div className="mt-5 flex gap-3">
                   <Button variant="outline" size="lg" onClick={onClose} className="flex-1 !font-sans !text-[0.9375rem] !font-semibold !tracking-normal">Cancel</Button>
-                  <Button variant="emerald" size="lg" magnetic sheen data-autofocus onClick={onConfirm} className="flex-[2] uppercase tracking-[.12em]">Confirm order</Button>
+                  <Button variant="emerald" size="lg" magnetic sheen data-autofocus onClick={() => onConfirm(note.trim())} className="flex-[2] uppercase tracking-[.12em]">Confirm order</Button>
                 </div>
               </motion.div>
             ) : (
@@ -113,6 +131,7 @@ export function OrderModal({ draft, order, onConfirm, onClose, points }) {
                     style={{ transform: `scaleX(${progress(order, now)})` }} />
                 </div>
                 <Tracker order={order} now={now} />
+                {order.note && <div className="mt-4 flex gap-2 rounded-card border border-line bg-bg-0/50 p-3 text-[12px] text-fg-2"><NotebookPen className="mt-px h-4 w-4 shrink-0 text-gold" /><span className="min-w-0 break-words"><b className="text-fg-1">Your note:</b> {order.note}</span></div>}
                 <AnimatePresence>
                   {finished && (
                     <motion.div role="status" initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} transition={spring.pop}

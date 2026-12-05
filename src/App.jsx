@@ -88,9 +88,9 @@ export default function App() {
     setToast({ kind: "exchange", currency: "coins", gain });
     due.forEach(o => emitActivity({ kind: "order", text: `Your order of ${fmt(o.total)} coins was credited (${o.eta}).` }));
   }, [now]);
-  const confirmOrder = () => {
+  const confirmOrder = note => {
     const d = orderDraft; if (!d || s.points < d.price) return;
-    setS(v => ({ ...v, points: v.points - d.price, orders: [{ ...d, created: Date.now(), credited: false }, ...(v.orders || [])].slice(0, 30) }));
+    setS(v => ({ ...v, points: v.points - d.price, orders: [{ ...d, ...(note ? { note } : {}), created: Date.now(), credited: false }, ...(v.orders || [])].slice(0, 30) }));
     if (d.eventBonus) setEvent(e => saveEvent({ ...e, used: true }));
     setOrderDraft(null); setViewOrder(d.id);
   };
