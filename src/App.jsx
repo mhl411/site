@@ -155,7 +155,6 @@ export default function App() {
       history: [{ id: Date.now() + Math.random(), t: Date.now(), type: "pack", pack: pack.name, best: `${c.rating} ${c.pos} ${c.name}` }, ...(v.history || [])].slice(0, 50) }));
     setPick(null);
     emitActivity({ kind: "pack", text: `You picked ${c.rating} ${c.pos} ${c.name} from ${pack.name}.` });
-    setView("club");
   };
   // Free preview: the full opening, then the choice to buy exactly these players.
   const previewPack = pack => {
@@ -193,7 +192,7 @@ export default function App() {
     if (top && top.rating >= 83) emitActivity({ kind: "pack", text: `You pulled ${top.rating} ${top.pos} ${top.name} from ${pack.name}.` });
     if (earned) setToast({ kind: "milestone" });
     else if (gain) setToast({ kind: "sell", n: sold.length, gain });
-    setView("club");
+    // stay where the pack was opened (store tab or club); cards are already in the club
   };
   const previewBuy = currency => {
     const pack = opening.pack;
