@@ -1,5 +1,5 @@
-// Z1-FUT LiveOps / Admin Control Panel. Full-screen, opened from the footer link, #admin or the
-// account menu of an admin account. Every change is saved in localStorage (live.js) and applied
+// Z1-FUT LiveOps / Admin Control Panel. Its own page, admin.html (src/admin/main.jsx); the site
+// links to it only from the account menu of an admin account. Every change is saved in localStorage (live.js) and applied
 // to the site at once, in this tab and in every other open tab.
 // Demo only: the admin role is checked in the browser. A real deployment needs server-side checks.
 import { useEffect, useMemo, useState } from "react";
@@ -30,7 +30,7 @@ const NAV = [
   { id: "users", label: "Users & Balances", short: "Users", icon: Users },
 ];
 
-export default function AdminPanel({ s, setS, user, onExit, onToast }) {
+export default function AdminPanel({ s, setS, user, onExit, onToast, escToExit = false }) {
   const L = useLive();
   const bank = useBank(), low = lowReserve(bank);
   const [sec, setSec] = useState(() => sessionStorage.getItem("z1_admin_tab") || "overview");
@@ -38,7 +38,7 @@ export default function AdminPanel({ s, setS, user, onExit, onToast }) {
   const [saved, setSaved] = useState(0);
   useEffect(() => { sessionStorage.setItem("z1_admin_tab", sec); }, [sec]);
   useEffect(() => { document.documentElement.style.overflow = "hidden"; return () => { document.documentElement.style.overflow = ""; }; }, []);
-  useEffect(() => { const k = e => e.key === "Escape" && !document.querySelector("[data-admin-modal]") && onExit(); window.addEventListener("keydown", k); return () => window.removeEventListener("keydown", k); }, [onExit]);
+  useEffect(() => { if (!escToExit) return undefined; const k = e => e.key === "Escape" && !document.querySelector("[data-admin-modal]") && onExit(); window.addEventListener("keydown", k); return () => window.removeEventListener("keydown", k); }, [onExit]);
   // every save flashes the "Saved · live" chip
   const save = patch => { setLive(patch); setSaved(t => t + 1); };
   const props = { L, save, s, setS, user, onToast };

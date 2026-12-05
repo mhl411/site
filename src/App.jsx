@@ -49,8 +49,6 @@ import { useLive, usePromo, findPromo, setAdminView } from "./live.js";
 import { track, ledger } from "./metrics.js";
 import { marketPrice } from "./sbc.js";
 import { Wrench } from "lucide-react";
-// The Admin panel loads only when an admin opens it.
-const AdminPanel = lazy(() => import("./admin/AdminPanel.jsx"));
 import { seasonOf, seasonById, standings, CUP_PRIZES, addTurnover } from "./cup.js";
 
 const load = () => { try { return JSON.parse(localStorage.getItem("pp_store_v3")) || null; } catch { return null; } };
@@ -260,7 +258,6 @@ export default function App() {
   const personalLabel = s.vip && 15 >= tier.discount ? "Cup VIP" : tier.name;
   const needAuth = (reason, then) => { if (user) return then(); setAuthAsk({ reason, then }); };
   const onAuthed = ({ isNew, user: u }) => {
-    if (isAdmin(u) && (authAsk?.admin || !isNew)) { setAuthAsk(null); openAdmin(true); return; }
     if (isNew) { setS(v => ({ ...v, coins: v.coins + WELCOME_BONUS })); setToast({ kind: "topup", currency: "coins", gain: WELCOME_BONUS, label: "Welcome bonus" }); setOnboard(true); }
     const then = authAsk?.then; setAuthAsk(null);
     if (then) { if (isNew) afterOnboard.current = then; else setTimeout(then, 50); }
@@ -272,15 +269,8 @@ export default function App() {
   // ---- admin panel ----
   // Admin RTP settings apply only while an admin is signed in here (test mode).
   useEffect(() => { setAdminView(isAdmin(user)); }, [user?.id, user?.role]);
-  const [admin, setAdmin] = useState(false), [adminNote, setAdminNote] = useState(null);
-  const openAdmin = (force = false) => {
-    if (force || isAdmin(user)) { setAdmin(true); if (location.hash !== "#admin") history.replaceState(null, "", "#admin"); }
-    else setAuthAsk({ reason: "Admin panel: sign in with an administrator account.", admin: true });
-  };
-  const closeAdmin = useCallback(() => { setAdmin(false); if (location.hash === "#admin") history.replaceState(null, "", location.pathname + location.search); }, []);
-  useEffect(() => { const f = () => { if (location.hash === "#admin") openAdmin(); }; f(); window.addEventListener("hashchange", f); return () => window.removeEventListener("hashchange", f); }, [user?.id]);
-  useEffect(() => { if (admin && user && !isAdmin(user)) closeAdmin(); if (admin && !user) closeAdmin(); }, [user?.id]);
-  useEffect(() => { if (!adminNote) return undefined; const t = setTimeout(() => setAdminNote(null), 2600); return () => clearTimeout(t); }, [adminNote]);
+  // The Admin panel is its own page (admin.html), opened in a new tab; nothing on the site links to it.
+  const openAdmin = () => { window.open("admin.html", "_blank", "noopener"); };
   // Coins granted by an admin to this account: credited while it is signed in here.
   useEffect(() => {
     if (!user?.grants?.length) return;
@@ -476,20 +466,7 @@ export default function App() {
           </div>
         </div>}
       </Modal>
-      <AnimatePresence>
-        {admin && isAdmin(user) && (
-          <Suspense fallback={null}>
-            <AdminPanel s={s} setS={setS} user={user} onExit={closeAdmin} onToast={setAdminNote} />
-          </Suspense>
-        )}
-      </AnimatePresence>
-      <AnimatePresence>
-        {admin && adminNote && (
-          <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} role="status"
-            className="fixed bottom-5 left-1/2 z-[150] -translate-x-1/2 rounded-full border border-emerald/30 bg-bg-1 px-4 py-2 text-[13px] font-semibold text-emerald shadow-2xl">{adminNote}</motion.div>
-        )}
-      </AnimatePresence>
-      {L.maintenance && !isAdmin(user) && <Maintenance onAdmin={() => openAdmin()} />}
+      {L.maintenance && !isAdmin(user) && <Maintenance />}
       <TopUpModal open={topUp} onClose={() => setTopUp(false)} onTopUp={doTopUp} coins={s.coins} points={s.points} />
 
       <footer className="relative mt-section-sm border-t border-line sm:mt-section">
@@ -502,7 +479,6 @@ export default function App() {
               : "Players and clubs are fictional (offline database)."}</p>
             <span className="mt-3 flex flex-wrap gap-x-4 gap-y-1">
               <a href="#ui" className="link-underline text-small text-fg-3 hover:text-fg-2">Design system (UI kit)</a>
-              <button type="button" onClick={() => openAdmin()} className="link-underline text-small text-fg-3/60 hover:text-fg-2">Admin Panel</button>
             </span>
           </div>
           <div className="flex flex-col items-center gap-2 lg:items-end">
@@ -518,14 +494,13 @@ export default function App() {
 }
 
 // Full-screen notice while the Admin panel's maintenance switch is on (admins skip it).
-function Maintenance({ onAdmin }) {
+function Maintenance() {
   return (
     <div className="fixed inset-0 z-[110] grid place-items-center bg-bg-0/95 p-6 text-center backdrop-blur" role="alertdialog" aria-label="Maintenance">
       <div className="max-w-md">
         <div className="mx-auto grid h-16 w-16 place-items-center rounded-2xl bg-gold/15 text-gold ring-1 ring-inset ring-gold/30"><Wrench className="h-8 w-8" /></div>
         <h1 className="mt-5 font-display text-display-l uppercase">Technical works</h1>
         <p className="mt-2 text-body text-fg-2">Z1-FUT is getting an update. Your club, coins and orders are safe. Please check back in a few minutes.</p>
-        <button type="button" onClick={onAdmin} className="mt-6 text-small text-fg-3 underline hover:text-fg-2">Admin sign-in</button>
       </div>
     </div>
   );
