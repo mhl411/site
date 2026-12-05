@@ -224,7 +224,7 @@ function Workspace({ ch, pool, storageCount, coins, draft, available, onBack, on
           <p className="mt-3 text-[12px] text-fg-3">Hover a player to see his links. Diamonds: green 3, orange 1–2, red 0. Same club, nation or league with a linked neighbour adds chemistry; locked players count as neighbours.</p>
         </section>
 
-        <aside className="space-y-4 lg:sticky lg:top-28 lg:self-start">
+        <aside className="space-y-4 lg:sticky lg:top-24 lg:self-start">
           <Segmented block size="md" label="Panel" value={panel} onChange={setPanel}
             options={[{ value: "req", label: "Requirements" }, { value: "sol", label: <span className="inline-flex items-center gap-1.5"><Sparkles className="h-4 w-4" />Solutions</span> }]} />
           {panel === "req" ? (

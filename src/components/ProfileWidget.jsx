@@ -50,8 +50,8 @@ export default function ProfileWidget({ user, volume, coins, onSignIn, onOpen, o
   if (!user) {
     return (
       <button type="button" onClick={onSignIn}
-        className="pressable flex h-11 shrink-0 items-center justify-center gap-2 rounded-[12px] bg-brand-fill px-3 text-[14px] font-semibold text-bg-0 shadow-[inset_0_1px_0_rgb(255_255_255/.45),0_8px_24px_-10px_rgb(var(--brand)/.7)] transition-shadow duration-hover ease-out hover:shadow-[inset_0_1px_0_rgb(255_255_255/.5),0_12px_30px_-10px_rgb(var(--brand)/.85)] sm:h-12 sm:px-4">
-        <LogIn className="h-[18px] w-[18px]" aria-hidden="true" />
+        className="pressable flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-[10px] bg-brand-fill px-2.5 text-[13px] font-semibold text-bg-0 shadow-[inset_0_1px_0_rgb(255_255_255/.45),0_8px_24px_-10px_rgb(var(--brand)/.7)] transition-shadow duration-hover ease-out hover:shadow-[inset_0_1px_0_rgb(255_255_255/.5),0_12px_30px_-10px_rgb(var(--brand)/.85)] sm:px-3.5">
+        <LogIn className="h-4 w-4" aria-hidden="true" />
         <span className="sr-only sm:not-sr-only">Sign in</span>
       </button>
     );
@@ -63,15 +63,15 @@ export default function ProfileWidget({ user, volume, coins, onSignIn, onOpen, o
   return (
     <div ref={ref} className="relative shrink-0">
       <button ref={trigger} type="button" onClick={() => setOpen(o => !o)} aria-haspopup="menu" aria-expanded={open} aria-label="Account menu"
-        className="pressable flex h-11 items-center gap-2.5 rounded-[12px] border border-line bg-bg-1/70 p-1 shadow-hairline transition-colors duration-hover ease-out hover:border-line-strong sm:h-12 sm:pr-2.5">
+        className="pressable flex h-9 items-center gap-2 rounded-[10px] border border-line bg-bg-1/70 p-0.5 shadow-hairline transition-colors duration-hover ease-out hover:border-line-strong sm:pr-2">
         <span className="relative">
-          <Avatar i={user.avatar} className="h-9 w-9 sm:h-10 sm:w-10" />
+          <Avatar i={user.avatar} className="h-8 w-8" />
           {daily && <span className="absolute -right-0.5 -top-0.5 h-3 w-3 rounded-full border-2 border-bg-1 bg-gold" aria-label="Daily bonus available" />}
         </span>
         <span className="hidden min-w-[92px] text-left leading-tight xl:block">
-          <span className="block max-w-[120px] truncate text-[14px] font-semibold text-fg-1">{user.nickname}</span>
-          <span className="block text-[10px] font-bold uppercase tracking-[.14em]" style={{ color: t.color }}>{t.name}</span>
-          <span className="mt-1 block h-1 w-full overflow-hidden rounded-full bg-white/10">
+          <span className="block max-w-[120px] truncate text-[13px] font-semibold text-fg-1">{user.nickname}</span>
+          <span className="block text-[9px] font-bold uppercase tracking-[.14em]" style={{ color: t.color }}>{t.name}</span>
+          <span className="mt-0.5 block h-0.5 w-full overflow-hidden rounded-full bg-white/10">
             <span className="block h-full origin-left rounded-full" style={{ transform: `scaleX(${Math.max(0.04, t.progress)})`, background: t.color }} />
           </span>
         </span>

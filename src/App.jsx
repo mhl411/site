@@ -224,9 +224,14 @@ export default function App() {
         <AnimatePresence mode="wait">
           {view === "store" ? (
             <motion.div key="store" variants={page} initial="hidden" animate="show" exit="exit" className="space-y-10">
-              <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                <Segmented size="lg" label="Pack category" value={tab} onChange={setTab}
-                  options={tabs.map(t => ({ value: t.id, label: t.label, badge: t.id === "foryou" && dailyReady ? "Free" : PACKS.filter(p => p.tab === t.id && !p.hidden).length }))} />
+              {/* store tabs: centred, in a lit frame so they read as the page's main switch */}
+              <div className="flex flex-col items-center gap-3 text-center">
+                <div className="relative mx-auto w-fit max-w-full rounded-[18px] p-px [background:linear-gradient(90deg,transparent,rgb(var(--brand)/.55),rgb(168_85_247/.45),transparent)] shadow-[0_18px_50px_-24px_rgb(var(--brand)/.7)]">
+                  <div className="max-w-full rounded-[17px] bg-bg-0/90 p-1.5">
+                    <Segmented size="lg" label="Pack category" value={tab} onChange={setTab}
+                      options={tabs.map(t => ({ value: t.id, label: t.label, badge: t.id === "foryou" && dailyReady ? "Free" : PACKS.filter(p => p.tab === t.id && !p.hidden).length }))} />
+                  </div>
+                </div>
                 <p className="text-small text-fg-3">
                   <span className="hidden [@media(hover:hover)_and_(pointer:fine)]:inline">Hover a pack to inspect it. </span>Prices in demo coins or points.
                 </p>

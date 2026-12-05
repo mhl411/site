@@ -61,11 +61,10 @@ function Amount({ icon, value, label, tint }) {
     prev.current = value;
   }, [value]);
   return (
-    <div className="flex items-center gap-2" title={`${label}: ${fmt(value)}`}>
+    <div className="flex items-center gap-1.5" title={`${label}: ${fmt(value)}`} aria-label={`${label}: ${fmt(value)}`}>
       <span ref={iconRef} className="inline-flex">{icon}</span>
       <span className="leading-none">
-        <span className="hidden text-[10px] font-semibold uppercase tracking-[.16em] text-fg-3 xl:block">{label}</span>
-        <span className={`font-display text-[19px] font-bold leading-none sm:text-[21px] ${tint}`}>
+        <span className={`text-[13px] font-semibold leading-none tracking-[-.01em] sm:text-[14px] ${tint}`}>
           <span className="sm:hidden num">{fmtShort(value)}</span>
           <CountUp value={value} format={fmt} className="hidden sm:inline" />
         </span>
@@ -77,14 +76,14 @@ function Amount({ icon, value, label, tint }) {
 // Coins and points in one capsule, with a single free top-up button.
 function Balance({ coins, points, onTopUp }) {
   return (
-    <div className="flex h-11 items-center gap-3 rounded-[12px] border border-line bg-bg-1/70 pl-2.5 pr-1 shadow-hairline sm:h-12 sm:gap-4 sm:pl-3">
-      <Amount icon={<CoinIcon className="h-6 w-6 sm:h-7 sm:w-7" />} value={coins} label="Coins" tint="text-gold" />
-      <span className="h-6 w-px bg-line" aria-hidden="true" />
-      <Amount icon={<PointsIcon className="h-6 w-6 sm:h-7 sm:w-7" />} value={points} label="Points" tint="text-emerald" />
+    <div className="num flex h-9 items-center gap-2.5 rounded-[10px] border border-line bg-bg-1/70 pl-2.5 pr-1 shadow-hairline sm:gap-3">
+      <Amount icon={<CoinIcon className="h-4 w-4 sm:h-[18px] sm:w-[18px]" />} value={coins} label="Coins" tint="text-fg-1" />
+      <span className="h-4 w-px bg-line" aria-hidden="true" />
+      <Amount icon={<PointsIcon className="h-4 w-4 sm:h-[18px] sm:w-[18px]" />} value={points} label="Points" tint="text-fg-1" />
       <button type="button" onClick={onTopUp} aria-label="Top up balance for free" title="Free top up"
-        className={`pressable grid h-9 w-9 place-items-center rounded-field transition-colors duration-hover ease-out sm:h-10 sm:w-10
+        className={`pressable grid h-7 w-7 place-items-center rounded-[8px] transition-colors duration-hover ease-out
           ${coins < 15000 ? "bg-gold-fill text-[#3b2300] shadow-glow-gold" : "bg-white/[.05] text-fg-2 hover:bg-brand hover:text-bg-0"}`}>
-        <Plus className="h-4 w-4" strokeWidth={2.5} />
+        <Plus className="h-3.5 w-3.5" strokeWidth={2.5} />
       </button>
     </div>
   );
@@ -93,20 +92,20 @@ function Balance({ coins, points, onTopUp }) {
 // Desktop navigation (xl and up): a pill that slides between tabs on a snappy spring.
 function DesktopNav({ view, setView, badge }) {
   return (
-    <nav aria-label="Main" className="hidden items-center gap-1 rounded-[14px] border border-line bg-bg-1/60 p-1 shadow-hairline xl:flex">
+    <nav aria-label="Main" className="hidden items-center gap-0.5 rounded-[12px] border border-line bg-bg-1/60 p-[3px] shadow-hairline xl:flex">
       {NAV.map(({ id, label, Icon }) => {
         const on = view === id, b = id === "club" ? badge : 0;
         return (
           <button key={id} type="button" onClick={() => setView(id)} aria-current={on ? "page" : undefined}
-            className={`pressable relative flex h-10 items-center gap-2 whitespace-nowrap rounded-[10px] px-4 text-[14px] font-semibold transition-colors duration-hover ease-out
+            className={`pressable relative flex h-8 items-center gap-1.5 whitespace-nowrap rounded-[9px] px-3 text-[13px] font-medium transition-colors duration-hover ease-out
               ${on ? "text-fg-1" : "text-fg-3 hover:text-fg-1"}`}>
             {on && (
               <motion.span layoutId="nav-pill" transition={spring.snappy} aria-hidden="true"
-                className="absolute inset-0 rounded-[10px] border border-line-strong bg-[linear-gradient(180deg,rgb(var(--bg-3)),rgb(var(--bg-2)))] shadow-[inset_0_1px_0_rgb(255_255_255/.08),0_6px_16px_-8px_rgb(0_0_0/.8)]">
+                className="absolute inset-0 rounded-[9px] border border-line-strong bg-[linear-gradient(180deg,rgb(var(--bg-3)),rgb(var(--bg-2)))] shadow-[inset_0_1px_0_rgb(255_255_255/.08),0_6px_16px_-8px_rgb(0_0_0/.8)]">
                 <span className="absolute inset-x-4 -bottom-px h-px bg-gradient-to-r from-transparent via-brand to-transparent" />
               </motion.span>
             )}
-            <span className="relative inline-flex [&>svg]:h-[18px] [&>svg]:w-[18px]"><Icon className="h-[18px] w-[18px]" /></span>
+            <span className="relative inline-flex [&>svg]:h-4 [&>svg]:w-4"><Icon className="h-4 w-4" /></span>
             <span className="relative">{label}</span>
             {b > 0 && <span className="relative rounded-md bg-brand/15 px-1.5 text-[11px] font-bold text-brand">{b}</span>}
           </button>
@@ -127,7 +126,7 @@ function Header({ view, setView, coins, points, clubCount, packCount, onTopUp, a
   return (
     <header className="sticky top-0 z-40">
       <div aria-hidden="true" className={`glass absolute inset-0 border-x-0 border-t-0 transition-opacity duration-enter ease-out ${scrolled ? "opacity-100" : "opacity-0"}`} />
-      <div className="relative mx-auto grid h-16 max-w-content grid-cols-[auto_1fr_auto] items-center gap-3 px-4 sm:h-[72px] sm:gap-6 sm:px-8">
+      <div className="relative mx-auto grid h-14 max-w-content grid-cols-[auto_1fr_auto] items-center gap-3 px-4 sm:h-[60px] sm:gap-6 sm:px-8">
         <Logo onHome={() => setView("store")} />
         <div className="flex justify-center"><DesktopNav view={view} setView={setView} badge={clubCount + packCount} /></div>
         <div className="flex items-center gap-2 sm:gap-3">

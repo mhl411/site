@@ -257,7 +257,7 @@ export default function CoinShop({ points, onCreateOrder, onTopUp, orderCount = 
 
         {/* order summary */}
         <motion.aside aria-label="Order summary" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, delay: 0.15, ease: ease.out }}
-          className="min-w-0 lg:sticky lg:top-28 lg:self-start">
+          className="min-w-0 lg:sticky lg:top-24 lg:self-start">
           <Card tone={1} pad="none" accent spot="var(--gold)" className="overflow-hidden">
             <div className="p-5 sm:p-6">
               <div className="flex items-center justify-between gap-3">

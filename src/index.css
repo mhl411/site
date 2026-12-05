@@ -75,7 +75,7 @@
     --dur-page: 600ms;
 
     /* Layout */
-    --header-h: 72px;
+    --header-h: 60px;
     --safe-bottom: env(safe-area-inset-bottom, 0px);
 
     color-scheme: dark;
