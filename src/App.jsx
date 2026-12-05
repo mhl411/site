@@ -18,7 +18,6 @@ import StoreCarousel from "./components/StoreCarousel.jsx";
 import MilestoneBar from "./components/MilestoneBar.jsx";
 import { leftFor, recordBuy, lightningState, canPreview, PREVIEW_COOLDOWN } from "./store.js";
 import PackCard from "./components/PackCard.jsx";
-import Club from "./components/Club.jsx";
 import CoinShop from "./components/CoinShop.jsx";
 import CoinInfo from "./components/CoinInfo.jsx";
 import { OrderModal, OrdersPanel, useNow } from "./components/Orders.jsx";
@@ -43,7 +42,8 @@ import { DRAFT_COST, REWARDS as DRAFT_REWARDS } from "./draft.js";
 import { challengeById, rewardCard } from "./sbc.js";
 import AuthModal from "./components/AuthModal.jsx";
 import ProfileWidget from "./components/ProfileWidget.jsx";
-import Dashboard from "./components/Dashboard.jsx";
+import ClubHub from "./components/ClubHub.jsx";
+import { hubOf, squadOf, squadOvr, addResult, arcadeResult, addSold, spendRecovery, recoveryLeft } from "./club.js";
 import LinkAccounts from "./components/LinkAccounts.jsx";
 import Modal from "./components/Modal.jsx";
 import { useAuth, tierOf, WELCOME_BONUS, DAILY_BONUS, canClaimDaily, isAdmin } from "./auth.js";
@@ -202,14 +202,14 @@ export default function App() {
   };
   const sell = uids => {
     const set = new Set(uids), sold = s.players.filter(p => set.has(p.uid) && !p.clubOnly), ids = new Set(sold.map(p => p.uid)), gain = sold.reduce((a, p) => a + sellValue(p), 0); ledger("pack.quicksell", gain);
-    setS(v => ({ ...v, coins: v.coins + gain, players: v.players.filter(p => !ids.has(p.uid)) }));
+    setS(v => ({ ...v, coins: v.coins + gain, players: v.players.filter(p => !ids.has(p.uid)), recovery: addSold(v, sold) }));
     setToast({ kind: "sell", n: sold.length, gain });
   };
   // Duplicate storage: move back to the club, or quick sell everything sellable.
   const storageToClub = () => setS(v => ({ ...v, players: [...(v.storage || []), ...v.players], storage: [] }));
   const sellStorage = () => {
     const st = s.storage || [], sold = st.filter(p => !p.clubOnly), gain = sold.reduce((a, p) => a + sellValue(p), 0); ledger("pack.quicksell", gain);
-    setS(v => ({ ...v, coins: v.coins + gain, storage: (v.storage || []).filter(p => p.clubOnly) }));
+    setS(v => ({ ...v, coins: v.coins + gain, storage: (v.storage || []).filter(p => p.clubOnly), recovery: addSold(v, sold) }));
     if (sold.length) setToast({ kind: "sell", n: sold.length, gain });
   };
   const openReward = () => { const o = s.owned.find(x => x.id === "milestone"); if (o) open(o.uid); };
@@ -245,7 +245,7 @@ export default function App() {
   const finishSeason = (c, t) => {
     const me = standings(seasonById(c.season), c.turnover || 0, t).find(p => p.you), prize = c.turnover ? CUP_PRIZES[me.rank - 1] : null;
     setS(v => ({ ...v, coins: v.coins + (prize?.coins || 0), vip: v.vip || !!prize?.vip, codes: prize?.code ? [...new Set([...(v.codes || []), prize.code])] : v.codes,
-      freeSpins: (v.freeSpins || 0) + (prize?.spins || 0), cup: { season: seasonOf().id, turnover: 0, rounds: 0 } }));
+      freeSpins: (v.freeSpins || 0) + (prize?.spins || 0), raceWins: (v.raceWins || 0) + (c.turnover && me.rank === 1 ? 1 : 0), cup: { season: seasonOf().id, turnover: 0, rounds: 0 } }));
     setToast({ kind: "cup", rank: me.rank, prize });
   };
   useEffect(() => {
@@ -255,7 +255,7 @@ export default function App() {
   // ---- accounts ----
   const auth = useAuth(), user = auth.user;
   const afterOnboard = useRef(null);
-  const [authAsk, setAuthAsk] = useState(null), [onboard, setOnboard] = useState(false), [dashTab, setDashTab] = useState("overview");
+  const [authAsk, setAuthAsk] = useState(null), [onboard, setOnboard] = useState(false), [dashTab, setDashTab] = useState("squad");
   const volume = orders.filter(o => o.credited).reduce((a, o) => a + o.total, 0);
   const tier = tierOf(volume, user?.vipTier), personalPct = Math.max(user ? tier.discount : 0, s.vip ? 15 : 0);
   const personalLabel = s.vip && 15 >= tier.discount ? "Cup VIP" : tier.name;
@@ -293,9 +293,19 @@ export default function App() {
     return { text };
   };
   const closeOnboard = () => { setOnboard(false); const f = afterOnboard.current; afterOnboard.current = null; if (f) setTimeout(f, 250); };
-  const openDash = t => { setDashTab(t); setView("account"); window.scrollTo({ top: 0 }); };
-  useEffect(() => { if (view === "account" && !user) setView("store"); }, [view, user]);
-  const doTopUp = (kind, amount) => { setS(v => ({ ...v, [kind]: v[kind] + amount })); setToast({ kind: "topup", currency: kind, gain: amount }); };
+  const HUB_TAB = { overview: "squad", orders: "history", referrals: "settings", settings: "settings" };
+  const openDash = t => { setDashTab(HUB_TAB[t] || t); setView("club"); window.scrollTo({ top: 0 }); };
+  const hub = hubOf(s, user);
+  const onHub = patch => setS(v => ({ ...v, hub: { ...hubOf(v, user), ...patch } }));
+  const hubOvr = squadOvr(squadOf(hub, s.players).lineup);
+  const recover = uid => {
+    const c = (s.recovery?.list || []).find(p => p.uid === uid);
+    if (!c || recoveryLeft(s) <= 0 || s.coins < c.soldFor) return;
+    const { soldFor, soldAt, ...card } = c;
+    setS(v => ({ ...v, coins: v.coins - soldFor, players: [card, ...v.players], recovery: spendRecovery(v, uid) }));
+    setToast({ kind: "topup", currency: "coins", gain: -soldFor, label: `${card.first} ${card.name} is back in your club` });
+  };
+  const doTopUp = (kind, amount) => { setS(v => ({ ...v, [kind]: v[kind] + amount, history: kind === "coins" ? [{ id: `t${Date.now()}`, t: Date.now(), type: "topup", coins: amount }, ...(v.history || [])].slice(0, 50) : v.history })); setToast({ kind: "topup", currency: kind, gain: amount }); };
   const clubKeys = new Set(s.players.map(cardKey));
   // Short labels on phones; the row scrolls sideways if it still does not fit.
   const tabs = [
@@ -318,7 +328,7 @@ export default function App() {
       <Disclaimer />
       <Header top={<EventBar event={event} now={evNow} onActivate={activateEvent} happy={L.happyHour} />} view={view} setView={setView} coins={s.coins} points={s.points} badges={badges}
         onTopUp={() => setTopUp(true)}
-        account={<ProfileWidget user={user} volume={volume} coins={s.coins} onSignIn={() => setAuthAsk({ reason: null })} onOpen={openDash} onDaily={claimDaily} onSignOut={() => { auth.signOut(); if (view === "account") setView("store"); }} onAdmin={() => openAdmin()} />} />
+        account={<ProfileWidget user={user} volume={volume} coins={s.coins} club={{ name: hub.name, crest: hub.crest, ovr: hubOvr }} onSignIn={() => setAuthAsk({ reason: null })} onOpen={openDash} onDaily={claimDaily} onSignOut={() => auth.signOut()} onAdmin={() => openAdmin()} />} />
 
       {L.maintenance && isAdmin(user) && (
         <div className="relative z-30 border-b border-danger/30 bg-danger/10 px-4 py-2 text-center text-[12.5px] font-semibold text-danger">
@@ -371,13 +381,6 @@ export default function App() {
               <div className="mt-6"><Faq /></div>
               <div className="mt-6"><CoinInfo history={s.history || []} players={s.players} /></div>
             </motion.div>
-          ) : view === "account" && user ? (
-            <motion.div key="account" variants={page} initial="hidden" animate="show" exit="exit">
-              <Dashboard user={user} update={auth.update} tab={dashTab} setTab={setDashTab} orders={orders} stats={{ ...(s.arcadeStats || {}), draftTrophies: s.draftTrophies || 0 }} volume={volume} now={Date.now()} cupVip={!!s.vip}
-                onRepeat={o => setOrderDraft({ platform: o.platform, platformId: o.platformId, mode: o.mode, modeLabel: o.modeLabel, eta: o.eta, coins: o.coins, bonus: o.bonus, bonusPct: o.bonusPct, total: o.total - (o.wheelBonus || 0) - (o.eventBonus || 0), eventBonus: 0, promo: null, discount: 0, vipDiscount: o.vipDiscount, discountLabel: o.discountLabel, base: o.base, price: o.base - (o.vipDiscount || 0), wheelBonus: 0, id: newOrderId() })}
-                onReferralDemo={() => { auth.update(u => ({ ...u, referral: { ...u.referral, invited: u.referral.invited + 1, earned: u.referral.earned + 100000 } })); setS(v => ({ ...v, coins: v.coins + 100000 })); setToast({ kind: "topup", currency: "coins", gain: 100000, label: "Referral bonus" }); }}
-                onSignOut={() => { auth.signOut(); setView("store"); }} />
-            </motion.div>
           ) : view === "arcade" ? (
             <motion.div key="arcade" variants={page} initial="hidden" animate="show" exit="exit">
               {isAdmin(user) && (L.rtp.penalty !== 90 || Math.abs(L.rtp.crossbar - 61.2) > 0.05 || Math.abs(L.rtp.plinko - 90.2) > 0.05 || L.rtp.evolution !== 90) && (
@@ -393,7 +396,7 @@ export default function App() {
                 onAddDemo={() => doTopUp("coins", 500000)}
                 onRecord={e => { settle(e.stake, e.payout); track("arcade", { turnover: e.stake, margin: e.stake - e.payout }); ledger(`stake.${e.game}`, e.stake); ledger(`paid.${e.game}`, e.payout); if (e.payout > e.stake) emitActivity({ kind: "arcade", text: `You won x${+(e.payout / e.stake).toFixed(2)} in ${ARCADE_NAMES[e.game] || "the Arcade"} (+${fmt(e.payout)} coins).` }); setS(v => {
                   const st = v.arcadeStats || { rounds: 0, wins: 0 };
-                  return { ...v, arcade: [e, ...(v.arcade || [])].slice(0, 20), cup: addTurnover(v.cup, e.stake), arcadeStats: { rounds: st.rounds + 1, wins: st.wins + (e.payout > e.stake ? 1 : 0) } };
+                  return { ...v, record: addResult(v, arcadeResult(e.stake, e.payout)), arcade: [e, ...(v.arcade || [])].slice(0, 20), cup: addTurnover(v.cup, e.stake), arcadeStats: { rounds: st.rounds + 1, wins: st.wins + (e.payout > e.stake ? 1 : 0) } };
                 }); }}
                 onRace={() => setView("race")} />
             </motion.div>
@@ -406,6 +409,7 @@ export default function App() {
             <motion.div key="draft" variants={page} initial="hidden" animate="show" exit="exit">
               <DraftMode coins={s.coins} tokens={s.draftTokens ?? 1} trophies={s.draftTrophies || 0} draft={s.draft || null}
                 onSave={d => setS(v => ({ ...v, draft: d }))}
+                onMatch={r => setS(v => ({ ...v, record: addResult(v, r.pens ? "d" : r.win ? "w" : "l") }))}
                 onPay={kind => { track("draft", kind === "token" ? {} : { turnover: DRAFT_COST, margin: DRAFT_COST }); if (kind !== "token") ledger("draft.entry", DRAFT_COST); setS(v => (kind === "token" ? { ...v, draftTokens: Math.max(0, (v.draftTokens ?? 1) - 1) } : { ...v, coins: v.coins - DRAFT_COST, cup: addTurnover(v.cup, DRAFT_COST) })); }}
                 onClaim={wins => {
                   const r = DRAFT_REWARDS[wins], t = Date.now(); ledger("draft.reward", r.coins);
@@ -423,7 +427,11 @@ export default function App() {
             </motion.div>
           ) : (
             <motion.div key="club" variants={page} initial="hidden" animate="show" exit="exit">
-              <Club owned={s.owned} players={s.players} storage={s.storage || []} protectedIds={s.protected || []} onProtect={toggleProtect} onOpen={open} onSell={sell} onStorageToClub={storageToClub} onSellStorage={sellStorage} onInspect={setInspect} />
+              <ClubHub s={s} hub={hub} onHub={onHub} user={user} update={auth.update} tab={dashTab} setTab={setDashTab} orders={orders} volume={volume} now={Date.now()} onInspect={setInspect} onRecover={recover}
+                clubProps={{ owned: s.owned, players: s.players, storage: s.storage || [], protectedIds: s.protected || [], onProtect: toggleProtect, onOpen: open, onSell: sell, onStorageToClub: storageToClub, onSellStorage: sellStorage, onInspect: setInspect }}
+                onRepeat={user ? (o => setOrderDraft({ platform: o.platform, platformId: o.platformId, mode: o.mode, modeLabel: o.modeLabel, eta: o.eta, coins: o.coins, bonus: o.bonus, bonusPct: o.bonusPct, total: o.total - (o.wheelBonus || 0) - (o.eventBonus || 0), eventBonus: 0, promo: null, discount: 0, vipDiscount: o.vipDiscount, discountLabel: o.discountLabel, base: o.base, price: o.base - (o.vipDiscount || 0), wheelBonus: 0, id: newOrderId() })) : null}
+                onReferralDemo={() => { auth.update(u => ({ ...u, referral: { ...u.referral, invited: u.referral.invited + 1, earned: u.referral.earned + 100000 } })); setS(v => ({ ...v, coins: v.coins + 100000 })); setToast({ kind: "topup", currency: "coins", gain: 100000, label: "Referral bonus" }); }}
+                onSignIn={() => setAuthAsk({ reason: null })} onSignOut={() => { auth.signOut(); setDashTab("squad"); }} />
             </motion.div>
           )}
         </AnimatePresence>
@@ -443,7 +451,7 @@ export default function App() {
         ) : (
           <ToastBody icon={t.currency === "points" ? <PointsIcon /> : <CoinIcon />}
             title={t.kind === "sell" ? `Sold ${t.n} card${t.n > 1 ? "s" : ""}` : t.kind === "exchange" ? "Order completed" : t.label || "Balance topped up"}
-            detail={`+${fmt(t.gain)} ${t.currency === "points" ? "points" : "coins"}`} detailClass={t.currency === "points" ? "text-emerald" : "text-gold"} />
+            detail={`${t.gain < 0 ? "−" : "+"}${fmt(Math.abs(t.gain))} ${t.currency === "points" ? "points" : "coins"}`} detailClass={t.currency === "points" ? "text-emerald" : "text-gold"} />
         )}
       </Toast>
 

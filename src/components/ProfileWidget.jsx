@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { LogIn, ChevronDown, UserRound, Gift, ListOrdered, ShieldCheck, LogOut, BadgeCheck, LayoutDashboard } from "lucide-react";
+import { LogIn, ChevronDown, Shield, Gift, History, Settings2, LogOut, BadgeCheck, LayoutDashboard } from "lucide-react";
+import ClubCrest from "./ClubCrest.jsx";
 import { GoldCoinIcon } from "./CurrencyIcons.jsx";
-import Avatar from "./Avatars.jsx";
 import { tierOf, canClaimDaily, DAILY_BONUS } from "../auth.js";
-import { fmt } from "../data.js";
+import { fmt, fmtShort } from "../data.js";
 import { popover } from "../motion.js";
 
 // One row of the account menu.
@@ -25,7 +25,7 @@ function Item({ icon, children, onClick, disabled, danger, hint }) {
 // Signed in: avatar with tier and progress; opens a menu that grows from its top-right
 // corner. The menu closes on outside click, Escape, or after choosing an item, and
 // supports arrow-key navigation between items.
-export default function ProfileWidget({ user, volume, coins, onSignIn, onOpen, onDaily, onSignOut, onAdmin }) {
+export default function ProfileWidget({ user, volume, coins, club, onSignIn, onOpen, onDaily, onSignOut, onAdmin }) {
   const [open, setOpen] = useState(false);
   const ref = useRef(null), menu = useRef(null), trigger = useRef(null);
 
@@ -62,17 +62,18 @@ export default function ProfileWidget({ user, volume, coins, onSignIn, onOpen, o
 
   return (
     <div ref={ref} className="relative shrink-0">
-      <button ref={trigger} type="button" onClick={() => setOpen(o => !o)} aria-haspopup="menu" aria-expanded={open} aria-label="Account menu"
+      <button ref={trigger} type="button" onClick={() => setOpen(o => !o)} aria-haspopup="menu" aria-expanded={open} aria-label={`${club?.name || "My Club"}: account menu`}
         className="pressable flex h-9 items-center gap-2 rounded-[10px] border border-line bg-bg-1/70 p-0.5 shadow-hairline transition-colors duration-hover ease-out hover:border-line-strong sm:pr-2">
         <span className="relative">
-          <Avatar i={user.avatar} className="h-8 w-8" />
+          <ClubCrest crest={club?.crest} className="h-8 w-8" glow={false} />
+          {club?.ovr ? <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 rounded bg-brand px-0.5 font-display text-[9px] font-black leading-[11px] text-bg-0 2xl:hidden">{club.ovr}</span> : null}
           {daily && <span className="absolute -right-0.5 -top-0.5 h-3 w-3 rounded-full border-2 border-bg-1 bg-gold" aria-label="Daily bonus available" />}
         </span>
-        <span className="hidden min-w-[92px] text-left leading-tight 2xl:block">
-          <span className="flex max-w-[140px] items-center gap-1 text-[13px] font-semibold text-fg-1"><span className="truncate">{user.nickname}</span>{user.verified !== false && <BadgeCheck className="h-3.5 w-3.5 shrink-0 text-emerald" aria-label="Verified" />}</span>
-          <span className="block text-[9px] font-bold uppercase tracking-[.14em]" style={{ color: t.color }}>{t.name}</span>
-          <span className="mt-0.5 block h-0.5 w-full overflow-hidden rounded-full bg-white/10">
-            <span className="block h-full origin-left rounded-full" style={{ transform: `scaleX(${Math.max(0.04, t.progress)})`, background: t.color }} />
+        <span className="hidden min-w-[96px] text-left leading-tight 2xl:block">
+          <span className="block max-w-[150px] truncate font-display text-[13px] font-black uppercase italic text-fg-1" data-no-i18n>{club?.name}</span>
+          <span className="mt-0.5 flex items-center gap-1.5 text-[11px] font-semibold">
+            <span className="flex items-center gap-1 text-gold"><GoldCoinIcon className="h-3 w-3" glow={false} /><span className="num">{fmtShort(coins)}</span></span>
+            <span className="rounded bg-brand/15 px-1 font-display text-[10.5px] font-black text-brand">{club?.ovr || "—"} OVR</span>
           </span>
         </span>
         <ChevronDown className={`hidden h-4 w-4 text-fg-3 transition-transform duration-hover ease-out sm:block ${open ? "rotate-180" : ""}`} aria-hidden="true" />
@@ -84,8 +85,9 @@ export default function ProfileWidget({ user, volume, coins, onSignIn, onOpen, o
             style={{ transformOrigin: "top right" }}
             className="glass absolute right-0 top-[calc(100%+10px)] z-50 w-[min(18rem,calc(100vw-2rem))] overflow-hidden rounded-card shadow-e3">
             <div className="flex items-center gap-3 border-b border-line p-4">
-              <Avatar i={user.avatar} className="h-12 w-12" />
+              <ClubCrest crest={club?.crest} className="h-12 w-12" glow={false} />
               <div className="min-w-0">
+                <div className="truncate font-display text-[15px] font-black uppercase italic text-fg-1" data-no-i18n>{club?.name}</div>
                 <div className="flex items-center gap-1.5"><span className="truncate font-semibold text-fg-1">{user.nickname}</span>{user.verified !== false && <span className="flex shrink-0 items-center gap-0.5 rounded-full bg-emerald/15 px-1.5 py-0.5 text-[10px] font-bold text-emerald"><BadgeCheck className="h-3 w-3" />Verified</span>}</div>
                 <div className="truncate text-small text-fg-3">{user.telegram && user.contact === "telegram" ? user.telegram : user.email || `via ${user.provider}`}</div>
               </div>
@@ -106,9 +108,9 @@ export default function ProfileWidget({ user, volume, coins, onSignIn, onOpen, o
             </div>
             <div className="p-2">
               {user.role === "admin" && <Item icon={<LayoutDashboard />} onClick={go(onAdmin)} hint="ADMIN">Admin panel</Item>}
-              <Item icon={<UserRound />} onClick={go(() => onOpen("overview"))}>My profile</Item>
-              <Item icon={<ListOrdered />} onClick={go(() => onOpen("orders"))}>My orders</Item>
-              <Item icon={<ShieldCheck />} onClick={go(() => onOpen("settings"))}>Security</Item>
+              <Item icon={<Shield />} onClick={go(() => onOpen("squad"))} hint={club?.ovr ? `${club.ovr} OVR` : null}>My Club</Item>
+              <Item icon={<History />} onClick={go(() => onOpen("history"))}>Club history</Item>
+              <Item icon={<Settings2 />} onClick={go(() => onOpen("settings"))}>Club settings</Item>
               <Item icon={<Gift />} onClick={go(onDaily)} disabled={!daily} hint={daily ? `+${fmt(DAILY_BONUS)}` : null}>{daily ? "Daily bonus" : "Daily bonus claimed"}</Item>
               <div className="my-1 h-px bg-line" />
               <Item icon={<LogOut />} onClick={go(onSignOut)} danger>Sign out</Item>

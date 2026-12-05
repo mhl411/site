@@ -19,7 +19,7 @@ import {
 // Football Draft. The run is saved in the parent state (s.draft) after every step, so a
 // reload never loses a paid entry.
 //   phases: formation → captain → build → bracket → done
-export default function DraftMode({ coins, tokens = 0, trophies = 0, draft, onSave, onPay, onClaim, onTopUp }) {
+export default function DraftMode({ coins, tokens = 0, trophies = 0, draft, onSave, onPay, onClaim, onTopUp, onMatch }) {
   const [picker, setPicker] = useState(null);
   const d = draft;
   const st = useMemo(() => (d?.formation ? squadStats(d.formation, d.squad || {}) : null), [d?.formation, d?.squad]);
@@ -67,7 +67,7 @@ export default function DraftMode({ coins, tokens = 0, trophies = 0, draft, onSa
           </div>
         </div>
       )}
-      {(d.phase === "bracket" || d.phase === "done") && <Bracket d={d} onSave={onSave} onClaim={onClaim} />}
+      {(d.phase === "bracket" || d.phase === "done") && <Bracket d={d} onSave={onSave} onClaim={onClaim} onMatch={onMatch} />}
       <PickFan open={!!picker} slot={picker} cards={picker ? d.offers?.[picker] || [] : []} onPick={choosePlayer} onClose={() => setPicker(null)} />
     </div>
   );
@@ -291,7 +291,7 @@ function Opponents({ st }) {
 }
 
 // ---- knockout ---------------------------------------------------------------------
-function Bracket({ d, onSave, onClaim }) {
+function Bracket({ d, onSave, onClaim, onMatch }) {
   const [live, setLive] = useState(false);
   const wins = d.results.filter(r => r.win).length, over = d.phase === "done";
   const round = d.results.length;
@@ -299,6 +299,7 @@ function Bracket({ d, onSave, onClaim }) {
     const results = [...d.results, { ...r, opp: d.opps[round] }];
     const done = !r.win || results.length === 4;
     if (r.win) sfx.fanfare(results.length === 4); else sfx.lose();
+    onMatch?.(r);
     onSave({ ...d, results, phase: done ? "done" : "bracket" });
     setLive(false);
   };

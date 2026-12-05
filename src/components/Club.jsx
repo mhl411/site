@@ -13,9 +13,9 @@ import { PACKS, fmt } from "../data.js";
 import { RARITY } from "../players.js";
 import { sellValue, cardKey, DB_SIZE } from "../odds.js";
 
-const RANK = { legend: 4, star: 3, gold: 2, silver: 1, bronze: 0 };
+const RANK = { legend: 5, star: 4, weekly: 3, gold: 2, silver: 1, bronze: 0 };
 const FILTERS = [
-  ["all", "All"], ["legend", "Legends"], ["star", "Season Stars"], ["rare", "Rare gold"],
+  ["all", "All"], ["legend", "Legends"], ["star", "Season Stars"], ["weekly", "Stars of the Week"], ["rare", "Rare gold"],
   ["gold", "Gold"], ["other", "Silver & bronze"], ["dupes", "Duplicates"],
 ];
 const matches = (filter, p, dup) =>
@@ -34,8 +34,14 @@ const matches = (filter, p, dup) =>
 //   and a card grid. Filtering animates with shared layout (transform only); cards that
 //   are sold shrink away. The per-card "Sell" button shows on hover with a mouse and is
 //   always visible on touch screens, where there is no hover.
-export default function Club({ owned, players, storage = [], protectedIds = [], onProtect, onOpen, onSell, onStorageToClub, onSellStorage, onInspect }) {
+const POS = [["all", "All positions"], ["GK", "GK"], ["DEF", "DEF"], ["MID", "MID"], ["ATT", "ATT"]];
+const LINE = { GK: ["GK"], DEF: ["CB", "LB", "RB"], MID: ["CM", "CDM", "CAM"], ATT: ["ST", "LW", "RW"] };
+const SORTS = [["rating", "Rating: high to low"], ["low", "Rating: low to high"], ["value", "Quick-sell value"], ["new", "Newest first"]];
+
+export default function Club({ owned, players, storage = [], protectedIds = [], onProtect, onOpen, onSell, onStorageToClub, onSellStorage, onInspect, embedded = false, squadIds = null }) {
   const prot = new Set(protectedIds);
+  const xi = squadIds || new Set();
+  const [pos, setPos] = useState("all"), [sort, setSort] = useState("rating");
   const byId = Object.fromEntries(PACKS.map(p => [p.id, p]));
   const [filter, setFilter] = useState("all");
   const sm = useMedia("(min-width: 640px)");
@@ -57,10 +63,12 @@ export default function Club({ owned, players, storage = [], protectedIds = [], 
   const sellDupes = dupes.filter(p => !p.clubOnly);
   const dupeValue = sellDupes.reduce((a, p) => a + sellValue(p), 0);
   const clubValue = players.filter(p => !p.clubOnly).reduce((a, p) => a + sellValue(p), 0);
-  const allSellable = players.filter(p => !p.clubOnly && !prot.has(p.uid)), allValue = allSellable.reduce((a, p) => a + sellValue(p), 0);
+  const allSellable = players.filter(p => !p.clubOnly && !prot.has(p.uid) && !xi.has(p.uid)), allValue = allSellable.reduce((a, p) => a + sellValue(p), 0);
   const storeSellable = storage.filter(p => !p.clubOnly);
   const storeValue = storeSellable.reduce((a, p) => a + sellValue(p), 0);
-  const shown = list.filter(({ p, dup }) => matches(filter, p, dup));
+  const order = useMemo(() => Object.fromEntries(players.map((p, i) => [p.uid, i])), [players]);
+  const shown = list.filter(({ p, dup }) => matches(filter, p, dup) && (pos === "all" || LINE[pos].includes(p.pos)))
+    .sort((a, b) => sort === "low" ? a.p.rating - b.p.rating : sort === "value" ? sellValue(b.p) - sellValue(a.p) : sort === "new" ? order[a.p.uid] - order[b.p.uid] : 0);
   const filterOptions = FILTERS.map(([value, label]) => ({
     value, label,
     badge: value === "dupes" ? dupes.length || undefined : value === "all" ? players.length || undefined : undefined,
@@ -69,7 +77,7 @@ export default function Club({ owned, players, storage = [], protectedIds = [], 
   return (
     <div className="space-y-section-sm">
       {/* header */}
-      <Card as="section" tone={1} pad="none" radius="panel" className="overflow-hidden" aria-labelledby="club-title">
+      {!embedded && <Card as="section" tone={1} pad="none" radius="panel" className="overflow-hidden" aria-labelledby="club-title">
         <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[230px] opacity-45 [mask-image:linear-gradient(90deg,transparent,#000_45%)] sm:h-[300px] md:left-auto md:w-[72%] md:opacity-100 md:[mask-image:linear-gradient(90deg,transparent,#000_30%)]">
           <TrophyRoomScene className="h-full w-full" />
         </div>
@@ -92,7 +100,7 @@ export default function Club({ owned, players, storage = [], protectedIds = [], 
           <Stat label="Duplicates" value={dupes.length} tone={dupes.length ? "danger" : "fg"} />
           <Stat label="Quick-sell value" value={clubValue} tone="gold" icon={<CoinIcon />} />
         </div>
-      </Card>
+      </Card>}
 
       {/* unopened packs */}
       <section aria-labelledby="packs-title">
@@ -161,8 +169,14 @@ export default function Club({ owned, players, storage = [], protectedIds = [], 
           } />
 
         {players.length > 0 && (
-          <div className="mb-6">
+          <div className="mb-6 flex flex-wrap items-center gap-2">
             <Segmented size="sm" label="Filter cards" value={filter} onChange={setFilter} options={filterOptions} />
+            <select value={pos} onChange={e => setPos(e.target.value)} aria-label="Position" className="h-9 rounded-field border border-line bg-bg-1/70 px-2.5 text-[13px] font-semibold text-fg-2 outline-none focus:border-brand/60">
+              {POS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+            </select>
+            <select value={sort} onChange={e => setSort(e.target.value)} aria-label="Sort" className="h-9 rounded-field border border-line bg-bg-1/70 px-2.5 text-[13px] font-semibold text-fg-2 outline-none focus:border-brand/60">
+              {SORTS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+            </select>
           </div>
         )}
 
@@ -172,7 +186,7 @@ export default function Club({ owned, players, storage = [], protectedIds = [], 
               style={{ gridTemplateColumns: `repeat(auto-fill, ${cardW}px)` }}>
               <AnimatePresence mode="popLayout" initial={false}>
                 {shown.map(({ p, dup }, i) => (
-                  <SquadCard key={p.uid} p={p} dup={dup} count={counts[cardKey(p)]} w={cardW} index={i} onSell={() => onSell([p.uid])} prot={prot.has(p.uid)} onProtect={onProtect && (() => onProtect(p.uid))} onInspect={onInspect && (() => onInspect(p))} />
+                  <SquadCard key={p.uid} xi={xi.has(p.uid)} p={p} dup={dup} count={counts[cardKey(p)]} w={cardW} index={i} onSell={() => onSell([p.uid])} prot={prot.has(p.uid)} onProtect={onProtect && (() => onProtect(p.uid))} onInspect={onInspect && (() => onInspect(p))} />
                 ))}
               </AnimatePresence>
             </motion.ul>
@@ -205,7 +219,7 @@ function OwnedPack({ pack, index, w, onOpen }) {
 }
 
 // One card in the squad grid, with its duplicate / count badge and a sell button.
-function SquadCard({ p, dup, count, w, index, onSell, prot, onProtect, onInspect }) {
+function SquadCard({ p, dup, count, w, index, onSell, prot, onProtect, onInspect, xi }) {
   return (
     <motion.li layout className="group relative"
       initial={{ opacity: 0, y: 16 }}
@@ -222,6 +236,7 @@ function SquadCard({ p, dup, count, w, index, onSell, prot, onProtect, onInspect
           <Shield className="h-3.5 w-3.5" />
         </button>
       )}
+      {xi && <span className="absolute -right-1.5 -top-1.5 z-10 rounded-full bg-brand px-1.5 py-0.5 text-[9.5px] font-black text-bg-0 shadow-e1" title="In your active squad">XI</span>}
       {dup
         ? <Badge variant="solid" tone="danger" size="sm" className="absolute -top-1.5 left-1/2 -translate-x-1/2 shadow-e1">Duplicate</Badge>
         : count > 1 && <Badge variant="solid" tone="neutral" size="sm" className="absolute -top-1.5 left-1/2 -translate-x-1/2 !bg-fg-1 !text-bg-0 shadow-e1">×{count}</Badge>}
