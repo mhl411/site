@@ -11,7 +11,7 @@ import {
 import { useLive, setLive, DEFAULTS, DEFAULT_RATES } from "../live.js";
 import { lastDays, openTabs, resetMetrics } from "../metrics.js";
 import { ADMIN_STATUS, statusOf } from "../orders.js";
-import { ARCADE_ECONOMY_CONFIG as AC, rtpOf, PLINKO_RTP } from "../arcadeEconomy.js";
+import { ARCADE_ECONOMY_CONFIG as AC, rtpOf, PLINKO_RTP, simulateRtp } from "../arcadeEconomy.js";
 import { PRIZES } from "../components/BonusWheel.jsx";
 import { backend } from "../auth.js";
 import { fmt } from "../data.js";
@@ -273,9 +273,24 @@ function OrdersSection({ L, save, s, setS, onToast }) {
 const GAMES = [
   { id: "penalty", label: "Penalty Shootout", detail: () => Object.values(AC.penalty.zones).map(z => `${z.label} x${z.mult.toFixed(2)}`).join(" · ") },
   { id: "crossbar", label: "Crossbar Challenge", detail: () => `Net x${AC.crossbar.zones.goal.mult} · Crossbar x${AC.crossbar.zones.bar.mult.toFixed(2)}` },
-  { id: "plinko", label: "Pitch Plinko", detail: () => `Pockets ${AC.plinko.mult.slice(0, 5).map(m => `x${m}`).join(" ")}` },
-  { id: "evolution", label: "Evolution Rush", detail: () => `Whistle ${(AC.evolution.num || 1).toFixed(3)} / (1 − r), ${Math.round(AC.evolution.instant * 100)}% instant` },
+  { id: "plinko", label: "Pitch Plinko", detail: () => `Pockets ${AC.plinko.mult.slice(0, 5).map(m => `x${+m.toFixed(2)}`).join(" ")}` },
+  { id: "evolution", label: "Evolution Rush", detail: () => `Whistle ${rtpOf("evolution").toFixed(2)} / (1 − r) · ${Math.round((1 - rtpOf("evolution")) * 100)}% at once` },
 ];
+
+// Plays 200,000 rounds with the game's own draws and shows the measured return next to the target.
+function RtpTest({ game, target }) {
+  const [res, setRes] = useState(null), [busy, setBusy] = useState(false);
+  useEffect(() => setRes(null), [target]);
+  const run = () => { setBusy(true); setTimeout(() => { const n = 200000, t0 = performance.now(), v = simulateRtp(game, n) * 100; setRes({ v, n, ms: Math.round(performance.now() - t0) }); setBusy(false); }, 30); };
+  const diff = res ? res.v - target : 0;
+  return (
+    <div className="mt-2.5 flex flex-wrap items-center gap-2 border-t border-line pt-2.5">
+      <Btn size="sm" onClick={run} disabled={busy}>{busy ? "Playing…" : "Test 200,000 rounds"}</Btn>
+      {res && <span className="text-[12px] text-fg-2">Measured <b className="num text-fg-1">{res.v.toFixed(2)}%</b> vs target <b className="num">{target}%</b>
+        <span className={`ml-1.5 font-semibold ${Math.abs(diff) < 0.6 ? "text-emerald" : "text-gold"}`}>({diff >= 0 ? "+" : ""}{diff.toFixed(2)})</span></span>}
+    </div>
+  );
+}
 
 function EconomySection({ L, save }) {
   const [wheel, setWheel] = useState(() => (L.wheel || PRIZES.map(p => ({ label: p.label, sub: p.sub, coins: p.coins ?? null, weight: p.weight }))));
@@ -283,21 +298,22 @@ function EconomySection({ L, save }) {
   const setW = (i, k, v) => setWheel(w => w.map((p, j) => (j === i ? { ...p, [k]: v } : p)));
   return (
     <div className="space-y-5">
-      <Panel title="RTP engine" icon={SlidersHorizontal} desc="Return to player per game, 50–98%. Payout multipliers are recalculated at once; the chances shown in each game's Payouts panel stay true."
+      <Panel title="RTP engine" icon={SlidersHorizontal} desc="Return to player per game, 0–100%. Payout multipliers are recalculated at once; the chances shown in each game's Payouts panel stay true."
         right={<Btn size="sm" icon={RotateCcw} onClick={() => save({ rtp: DEFAULTS.rtp })}>Defaults</Btn>}>
         <div className="grid gap-x-8 gap-y-6 md:grid-cols-2">
           {GAMES.map(g => (
             <div key={g.id} className="rounded-[12px] border border-line bg-bg-2/30 p-3.5">
-              <Slider label={g.label} min={50} max={98} step={0.1} value={L.rtp[g.id]} onChange={v => save(c => ({ ...c, rtp: { ...c.rtp, [g.id]: v } }))}
-                color={L.rtp[g.id] > 95 ? "rgb(var(--danger))" : L.rtp[g.id] < 80 ? "rgb(var(--gold))" : "rgb(var(--brand))"} />
+              <Slider label={g.label} min={0} max={100} step={0.1} value={L.rtp[g.id]} onChange={v => save(c => ({ ...c, rtp: { ...c.rtp, [g.id]: v } }))}
+                color={L.rtp[g.id] > 98 ? "rgb(var(--danger))" : L.rtp[g.id] < 80 ? "rgb(var(--gold))" : "rgb(var(--brand))"} />
               <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-[11.5px] text-fg-3">
                 <span className="num">{g.detail()}</span>
-                <span>Real: <b className="text-fg-2">{(rtpOf(g.id) * 100).toFixed(1)}%</b></span>
+                <span>Formula: <b className="text-fg-2">{(rtpOf(g.id) * 100).toFixed(1)}%</b></span>
               </div>
+              <RtpTest game={g.id} target={L.rtp[g.id]} />
             </div>
           ))}
         </div>
-        <p className="mt-3 text-[11.5px] text-fg-3">Crossbar keeps x1 in the green zone (your earlier choice), so its slider moves the crossbar multiplier. Plinko now returns {(PLINKO_RTP * 100).toFixed(1)}%.</p>
+        <p className="mt-3 text-[11.5px] text-fg-3">Crossbar keeps x1 in the green zone (your earlier choice) and moves the crossbar multiplier; below 45% (the green share) the green zone pays less than x1. Plinko now returns {(PLINKO_RTP * 100).toFixed(1)}%.</p>
       </Panel>
 
       <Panel title="Anti-drain (hot streak cooldown)" icon={ShieldAlert} desc="Once a session is this far ahead, jackpot chances ease down. It is shown to the player while active, so the odds they see stay true.">

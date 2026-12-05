@@ -365,7 +365,7 @@ export default function EvolutionRush({ stake, coins, players = [], protectedIds
               <li key={x} className="rounded-md bg-white/[.04] px-1 py-1"><div className="font-bold text-white">x{x}</div><div className="text-slate-400">{pct(evoReach(x))}</div></li>
             ))}
           </ul>
-          <p className="mt-2 flex gap-1.5 text-[10px] leading-snug text-slate-500"><Info className="mt-px h-3 w-3 shrink-0" />Whistle drawn at kick-off: {Math.round(E.instant * 100)}% at once (x1.00–x{E.instantMax.toFixed(2)}), the rest {(E.num || 1).toFixed(2)} / (1 − r), max x{E.cap}. Returns {Math.round(rtpOf("evolution") * 100)}% of stakes. The card shown is the best card in our database the prize can buy; won cards are Club only. Demo coins only.</p>
+          <p className="mt-2 flex gap-1.5 text-[10px] leading-snug text-slate-500"><Info className="mt-px h-3 w-3 shrink-0" />Whistle drawn at kick-off: {(rtpOf("evolution")).toFixed(2)} / (1 − r), max x{E.cap}; {Math.round((1 - rtpOf("evolution")) * 100)}% of rounds are whistled at once (x1.00). Returns {Math.round(rtpOf("evolution") * 100)}% of stakes. The card shown is the best card in our database the prize can buy; won cards are Club only. Demo coins only.</p>
         </div>
       </div>
     </section>

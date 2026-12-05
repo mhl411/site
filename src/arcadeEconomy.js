@@ -31,10 +31,9 @@ export const ARCADE_ECONOMY_CONFIG = {
   plinko: { rows: 8, mult: [7.5, 2.8, 1.4, 0.7, 0.2, 0.7, 1.4, 2.8, 7.5] },
 
   // Evolution Rush: the multiplier climbs until the referee's whistle (offside).
-  // 10% of rounds are whistled at once (x1.00-x1.05). The rest draw the whistle point from
-  // 1 / (1 - r): the chance to still be running at xM is then 0.90 / M, so locking in at any
-  // target returns 90% of stakes over many rounds. (0.90 / (1 - r) on top of the 10% instant
-  // whistle would return only 81%, so the numerator is 1.)
+  // The whistle point is R / (1 - r) (R = RTP, 0.90 by default): the chance to still be running
+  // at xM is exactly R / M, so locking in at any target returns R of stakes over many rounds.
+  // Draws under x1 (a share of 1 - R) are whistled at once.
   evolution: { instant: 0.10, instantMax: 1.05, cap: 50, minAuto: 1.1, curve: { c: 0.195, T: 3 } }, // x1.05 at 1 s, x2 at ~5.5 s, x4.5 at 10 s
 
   // Session cooldown: once a session is well ahead, jackpot chances ease down by up to 5% (relative),
@@ -80,12 +79,14 @@ export let PLINKO_RTP = plinkoRtpOf(C.plinko.mult);
 // ---- Evolution Rush ----
 // The whistle point for one round, rounded down to 0.01.
 export function drawWhistle() {
-  const E = C.evolution;
-  const m = Math.random() < E.instant ? 1 + Math.random() * (E.instantMax - 1) : Math.min(E.cap, Math.max(1.01, (E.num || 1) / (1 - Math.random())));
-  return Math.floor(m * 100) / 100;
+  // R / (1 - r): the round is still running at xM with chance exactly R / M (R = RTP, set in the
+  // Admin panel). Draws under x1 are whistled at once (x1.00), so they pay nothing.
+  const R = C.evolution.rtp ?? 0.9;
+  const m = Math.min(C.evolution.cap, R / (1 - Math.random()));
+  return m < 1 ? 1 : Math.floor(m * 100) / 100;
 }
 // Chance that a round is still running at multiplier m (what a lock-in target at m wins).
-export const evoReach = m => (m <= 1 ? 1 : m > C.evolution.cap ? 0 : Math.min(1 - C.evolution.instant, (1 - C.evolution.instant) * (C.evolution.num || 1) / Math.max(1, m)) + (m < C.evolution.instantMax ? C.evolution.instant * (C.evolution.instantMax - m) / (C.evolution.instantMax - 1) : 0));
+export const evoReach = m => (m <= 1 ? 1 : m > C.evolution.cap ? 0 : Math.min(1, (C.evolution.rtp ?? 0.9) / m));
 // Multiplier after t seconds of a round: a slow start (t^2) that turns into steady exponential growth.
 export const evoAt = t => { const { c, T } = C.evolution.curve; return Math.exp(c * (t * t) / (t + T)); };
 
@@ -94,26 +95,47 @@ export const evoAt = t => { const { c, T } = C.evolution.curve; return Math.exp(
 // stays true: penalty and plinko multipliers scale by target / base; the crossbar keeps x1 for the
 // green zone and moves the crossbar multiplier; Evolution Rush scales the whistle numerator.
 const BASE = JSON.parse(JSON.stringify({ penalty: C.penalty.zones, crossbar: C.crossbar.zones, plinko: C.plinko.mult, antiDrain: C.antiDrain }));
-const r2 = v => Math.max(0, Math.round(v * 100) / 100);
+const r2 = v => Math.max(0, Math.round(v * 1000) / 1000);
 const PEN_BASE = 0.9, PLINKO_BASE = plinkoRtpOf(BASE.plinko);
 export function rtpOf(game) {
   if (game === "penalty") { const z = C.penalty.zones.center; return z.mult * z.chance; }
   if (game === "crossbar") { const z = C.crossbar.zones; return (z.goal.share * z.goal.mult + z.bar.share * z.bar.mult) / 100; }
   if (game === "plinko") return PLINKO_RTP;
-  if (game === "evolution") return (1 - C.evolution.instant) * (C.evolution.num || 1);
+  if (game === "evolution") return C.evolution.rtp ?? 0.9;
   return C.targetRtp;
 }
 export function applyArcade(rtp = {}, anti = {}) {
   const k = (rtp.penalty ?? 90) / 100 / PEN_BASE;
   for (const [id, z] of Object.entries(C.penalty.zones)) z.mult = r2(BASE.penalty[id].mult * k);
-  const cb = C.crossbar.zones, target = (rtp.crossbar ?? 83.3);
-  cb.bar.mult = Math.abs(target - 83.3) < 0.05 ? BASE.crossbar.bar.mult : r2(Math.max(0, target - cb.goal.share * cb.goal.mult) / cb.bar.share);
+  // Crossbar: green zone stays x1 down to 45% (its share); below that the green zone pays less too.
+  const cb = C.crossbar.zones, target = (rtp.crossbar ?? 83.3), g = cb.goal.share;
+  if (target < g) { cb.goal.mult = Math.round((target / g) * 1000) / 1000; cb.bar.mult = 0; }
+  else { cb.goal.mult = 1; cb.bar.mult = Math.abs(target - 83.3) < 0.05 ? BASE.crossbar.bar.mult : Math.round(((target - g) / cb.bar.share) * 1000) / 1000; }
   const kp = (rtp.plinko ?? 90.2) / 100 / PLINKO_BASE;
   BASE.plinko.forEach((m, i) => { C.plinko.mult[i] = Math.abs(kp - 1) < 0.002 ? m : r2(m * kp); });
   PLINKO_RTP = plinkoRtpOf(C.plinko.mult);
-  C.evolution.num = (rtp.evolution ?? 90) / 100 / (1 - C.evolution.instant);
+  C.evolution.rtp = (rtp.evolution ?? 90) / 100;
   C.targetRtp = (rtp.evolution ?? 90) / 100;
   C.antiDrain.from = +anti.from || BASE.antiDrain.from;
   C.antiDrain.full = Math.max(C.antiDrain.from * 2, BASE.antiDrain.full);
   C.antiDrain.cut = (anti.cut ?? 5) / 100;
+}
+
+// Monte Carlo check for the Admin panel: plays n rounds with the same draws the games use
+// (no anti-drain) and returns the measured return, stake 1 per round.
+export function simulateRtp(game, n = 200000) {
+  let paid = 0;
+  if (game === "penalty") {
+    const zs = Object.values(C.penalty.zones);
+    for (let i = 0; i < n; i++) { const z = zs[i % zs.length]; if (Math.random() < z.chance) paid += z.mult; }
+  } else if (game === "crossbar") {
+    const Z = crossbarZones(1);
+    for (let i = 0; i < n; i++) { const v = Math.random() * 100, zone = v < Z.goal[1] ? "goal" : v < Z.bar[1] ? "bar" : "over"; paid += crossbarMult(zone); }
+  } else if (game === "plinko") {
+    for (let i = 0; i < n; i++) { let k = 0; for (let r = 0; r < C.plinko.rows; r++) k += Math.random() < 0.5; paid += C.plinko.mult[k]; }
+  } else if (game === "evolution") {
+    const targets = [1.2, 1.5, 2, 3, 5, 10];
+    for (let i = 0; i < n; i++) { const t = targets[i % targets.length]; if (drawWhistle() >= t) paid += t; }
+  }
+  return paid / n;
 }
