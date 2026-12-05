@@ -43,3 +43,10 @@ export const REAL_ROSTER = [
   { q: "Cole_Palmer", pos: "CAM", rating: 84 },
   { q: "Jamal_Musiala", pos: "CAM", rating: 85 },
 ];
+
+// Live support chat across devices (Supabase). Leave both empty to keep chats in this browser only.
+// 1) Run supabase/support.sql in the Supabase SQL Editor.  2) Paste Project URL and the "anon public"
+// key from Settings → API below. The anon key is public by design: the database only lets it call
+// the support functions, and each visitor only sees their own chats. The operator key
+// (select admin_key from support_config;) is NOT put here: it is entered once in admin.html → Support.
+export const SUPPORT_SUPABASE = { url: "", anonKey: "" };

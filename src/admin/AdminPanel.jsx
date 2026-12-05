@@ -36,7 +36,7 @@ const NAV = [
 export default function AdminPanel({ s, setS, user, onExit, onToast, escToExit = false }) {
   const L = useLive();
   const bank = useBank(), low = lowReserve(bank);
-  const { list: tickets } = useTickets(), waiting = waitingCount(tickets);
+  const { list: tickets } = useTickets("op"), waiting = waitingCount(tickets);
   useOperatorHeartbeat(); // visitors see "Operator online" while this panel is open
   const [sec, setSec] = useState(() => sessionStorage.getItem("z1_admin_tab") || "overview");
   const [nav, setNav] = useState(false);

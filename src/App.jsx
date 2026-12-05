@@ -22,7 +22,7 @@ import Club from "./components/Club.jsx";
 import CoinShop from "./components/CoinShop.jsx";
 import CoinInfo from "./components/CoinInfo.jsx";
 import { OrderModal, OrdersPanel, useNow } from "./components/Orders.jsx";
-import { newOrderId, isDone } from "./orders.js";
+import { newOrderId, isDone, statusOf } from "./orders.js";
 import { Faq } from "./components/Extras.jsx";
 import SupportChat from "./components/SupportChat.jsx";
 import PackOpening from "./opening/PackOpening.jsx";
@@ -450,7 +450,9 @@ export default function App() {
       <AnimatePresence>{opening && <PackOpening key={opening.uid} pack={opening.pack} players={opening.players} clubKeys={clubKeys} onFinish={finish}
         preview={opening.preview ? { coins: s.coins, points: s.points, onBuy: previewBuy, onClose: () => setOpening(null), onTopUp: () => { setOpening(null); setTopUp(true); } } : null} />}</AnimatePresence>
 
-      <SupportChat raised={view === "coins"} user={user} vip={user ? tier.name : null} lastOrder={orders[0]?.id || null} />
+      <SupportChat raised={view === "coins"} user={user} vip={user ? tier.name : null} lastOrder={orders[0]?.id || null}
+        snap={{ coins: s.coins || 0, orders: orders.slice(0, 5).map(o => ({ id: o.id, total: o.total, status: statusOf(o) })) }}
+        onBonus={n => { setS(v => ({ ...v, coins: v.coins + n })); setToast({ kind: "topup", currency: "coins", gain: n, label: "Support bonus" }); }} />
       <RouteLoader show={switching} flash={flash} />
       <MobileNav view={view} setView={setView} badges={badges} />
       <OrderModal draft={orderDraft} order={viewOrder ? orders.find(o => o.id === viewOrder) : null} points={s.points} onConfirm={confirmOrder}

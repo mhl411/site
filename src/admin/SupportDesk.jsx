@@ -1,16 +1,15 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Search, Send, CheckCircle2, RotateCcw, Headset, Bot, User, Crown, Coins, ReceiptText, Gift, MessagesSquare, Zap } from "lucide-react";
-import { useTickets, sendOp, markOpRead, setStatus, setBonus, noteSystem, unreadForOp, awaiting, lastMsg, avgResponseMin } from "../support.js";
-import { backend } from "../auth.js";
+import { Search, Send, CheckCircle2, RotateCcw, Headset, Bot, User, Crown, Coins, ReceiptText, Gift, MessagesSquare, Zap, KeyRound, WifiOff, Cloud } from "lucide-react";
+import { useTickets, sendOp, markOpRead, setStatus, giveBonus, unreadForOp, awaiting, lastMsg, REMOTE, getOpKey, setOpKey } from "../support.js";
 import { statusOf } from "../orders.js";
 import { fmt } from "../data.js";
 import { sfx } from "../sfx.js";
 import { Btn, Pill, fmtK } from "./kit.jsx";
 
 // Support Desk (Intercom / Crisp style): conversations on the left, the chat in the middle,
-// the customer's file on the right. Chats come from the site's support widget through
-// localStorage, live across tabs of this browser.
+// the customer's file on the right. Chats come from the site's support widget: through Supabase
+// (any device, needs the operator key) or localStorage (tabs of this browser).
 const MACROS = {
   ru: ["Здравствуйте! Проверяем вашу заявку, ожидайте 5 минут", "Монеты успешно зачислены на ваш счёт!", "Уточните, пожалуйста, номер вашей заявки"],
   en: ["Hello! We're checking your order, please wait 5 minutes", "The coins have been credited to your account!", "Could you please tell me your order number?"],
@@ -22,8 +21,8 @@ const STATUS_TONE = { pending: "gold", processing: "info", completed: "emerald",
 
 export const waitingCount = list => list.filter(awaiting).length;
 
-export default function SupportDesk({ s, setS, user, onToast }) {
-  const { list } = useTickets();
+export default function SupportDesk({ s, user, onToast }) {
+  const { list, avg, error, ready } = useTickets("op");
   const [filter, setFilter] = useState("all"), [q, setQ] = useState(""), [sel, setSel] = useState(null);
   const [text, setText] = useState(""), [lang, setLang] = useState("ru");
   const end = useRef(null), heard = useRef(null);
@@ -44,18 +43,25 @@ export default function SupportDesk({ s, setS, user, onToast }) {
   useEffect(() => { if (heard.current && newest > heard.current) sfx.coin(); heard.current = newest; }, [newest]);
 
   const reply = txt => { if (!t || !txt.trim()) return; sendOp(t.id, txt, user?.nickname); setText(""); };
-  const orders = useMemo(() => !t ? [] : (s.orders || []).filter(o => (t.guest ? !o.user : o.user === t.nick)).slice(0, 5), [t, s.orders]);
-  const giveBonus = () => {
+  // the visitor's own snapshot (sent with each message); in local mode fall back to this browser's wallet
+  const orders = useMemo(() => !t ? [] : t.snap?.orders || (REMOTE ? [] : (s.orders || []).filter(o => (t.guest ? !o.user : o.user === t.nick)).slice(0, 5)), [t, s.orders]);
+  const coins = t?.snap ? t.snap.coins : REMOTE ? null : s.coins || 0;
+  const bonus = () => {
     if (!t || t.bonus) return;
-    if (t.userId) backend.adminGrant(t.userId, BONUS, "Support: bonus for waiting");
-    else setS(v => ({ ...v, coins: (v.coins || 0) + BONUS }));
-    setBonus(t.id, BONUS);
-    noteSystem(t.id, `+${fmt(BONUS)} bonus coins were credited to you for the wait.`);
-    onToast?.(`+${fmtK(BONUS)} credited to ${t.nick}`);
+    giveBonus(t.id, BONUS, `+${fmt(BONUS)} bonus coins were credited to you for the wait.`)
+      .then(() => onToast?.(`+${fmtK(BONUS)} credited to ${t.nick}`), e => onToast?.(`Bonus failed: ${e.message}`));
   };
-  const avg = avgResponseMin(list);
+
+  if (REMOTE && error === "key") return <KeyForm bad={!!getOpKey()} />;
 
   return (
+    <>
+    {REMOTE && (
+      <div className={`mb-2 flex items-center gap-2 text-[12px] ${error ? "text-danger" : "text-fg-3"}`}>
+        {error ? <><WifiOff className="h-3.5 w-3.5" />Support server unreachable, retrying…</> : <><Cloud className="h-3.5 w-3.5 text-brand" />{ready ? "Connected to the support server · chats from every device" : "Connecting…"}</>}
+        {!error && <button type="button" onClick={() => setOpKey("")} className="ml-auto text-fg-3 underline-offset-2 hover:text-fg-1 hover:underline">Sign out of the desk</button>}
+      </div>
+    )}
     <div className="grid h-[calc(100dvh-210px)] min-h-[520px] grid-cols-1 overflow-hidden rounded-[16px] border border-line bg-bg-1/80 shadow-hairline md:grid-cols-[300px_minmax(0,1fr)] xl:grid-cols-[300px_minmax(0,1fr)_300px]">
       {/* conversations */}
       <aside className="flex min-h-0 flex-col border-b border-line md:border-b-0 md:border-r">
@@ -76,7 +82,7 @@ export default function SupportDesk({ s, setS, user, onToast }) {
           </div>
         </div>
         <div className="min-h-0 flex-1 overflow-y-auto">
-          {!shown.length && <p className="p-5 text-center text-[13px] text-fg-3">No conversations yet. Open the site in another tab and write in the support chat (bottom right).</p>}
+          {!shown.length && <p className="p-5 text-center text-[13px] text-fg-3">{REMOTE ? "No conversations yet. They appear here when a visitor writes in the support chat (bottom right of the site)." : "No conversations yet. Open the site in another tab and write in the support chat (bottom right)."}</p>}
           {shown.map(x => {
             const lm = lastMsg(x), n = unreadForOp(x), on = x.id === sel;
             return (
@@ -167,10 +173,10 @@ export default function SupportDesk({ s, setS, user, onToast }) {
               </div>
               <dl className="space-y-2 text-[13px]">
                 {t.vip && <div className="flex items-center justify-between"><dt className="flex items-center gap-1.5 text-fg-3"><Crown className="h-3.5 w-3.5" />VIP</dt><dd className="font-semibold text-gold">{t.vip}</dd></div>}
-                <div className="flex items-center justify-between"><dt className="flex items-center gap-1.5 text-fg-3"><Coins className="h-3.5 w-3.5" />Coin balance</dt><dd className="num font-semibold text-fg-1">{fmt(s.coins || 0)}</dd></div>
+                <div className="flex items-center justify-between"><dt className="flex items-center gap-1.5 text-fg-3"><Coins className="h-3.5 w-3.5" />Coin balance</dt><dd className="num font-semibold text-fg-1">{coins == null ? "—" : fmt(coins)}</dd></div>
                 <div className="flex items-center justify-between"><dt className="flex items-center gap-1.5 text-fg-3"><ReceiptText className="h-3.5 w-3.5" />Last order</dt><dd className="num font-semibold text-fg-1">{t.lastOrder || "—"}</dd></div>
               </dl>
-              <p className="text-[11px] leading-snug text-fg-3">Balance and orders are this browser's wallet (demo storage).</p>
+              <p className="text-[11px] leading-snug text-fg-3">{t.snap ? "Balance and orders as the visitor's browser reported them with their last message." : "Balance and orders are this browser's wallet (demo storage)."}</p>
               <div>
                 <div className="mb-1.5 text-[11px] font-semibold uppercase tracking-[.14em] text-fg-3">Recent orders</div>
                 {!orders.length && <p className="text-[12.5px] text-fg-3">No orders.</p>}
@@ -184,14 +190,30 @@ export default function SupportDesk({ s, setS, user, onToast }) {
                   ); })}
                 </ul>
               </div>
-              <Btn tone="gold" icon={Gift} className="w-full" disabled={!!t.bonus} onClick={giveBonus}>
+              <Btn tone="gold" icon={Gift} className="w-full" disabled={!!t.bonus} onClick={bonus}>
                 {t.bonus ? `+${fmtK(t.bonus)} already credited` : `Credit +${fmtK(BONUS)} bonus coins for the wait`}
               </Btn>
-              <p className="text-[11px] leading-snug text-fg-3">{t.userId ? "Registered: credited when the account is signed in on the site." : "Guest: added to this browser's wallet at once."} The visitor sees a note in the chat.</p>
+              <p className="text-[11px] leading-snug text-fg-3">Credited by the visitor's own browser the next time the site is open there (demo wallets live in the browser). The visitor sees a note in the chat.</p>
             </motion.div>
           </AnimatePresence>
         )}
       </aside>
     </div>
+    </>
+  );
+}
+
+function KeyForm({ bad }) {
+  const [k, setK] = useState("");
+  return (
+    <form onSubmit={e => { e.preventDefault(); if (k.trim()) setOpKey(k); }}
+      className="mx-auto mt-10 max-w-md space-y-3 rounded-[16px] border border-line bg-bg-1/80 p-6 shadow-hairline">
+      <div className="flex items-center gap-2 text-[16px] font-semibold text-fg-1"><KeyRound className="h-5 w-5 text-gold" />Operator key</div>
+      <p className="text-[13px] leading-relaxed text-fg-3">The support chat runs on Supabase. Enter the operator key once on this device. Get it in Supabase → SQL Editor: <code className="rounded bg-bg-0 px-1 text-fg-2">select admin_key from support_config;</code></p>
+      {bad && <p className="text-[12.5px] text-danger">That key was not accepted.</p>}
+      <input value={k} onChange={e => setK(e.target.value)} placeholder="Operator key" aria-label="Operator key" autoComplete="off" spellCheck={false}
+        className="h-10 w-full rounded-[10px] border border-line bg-bg-0/60 px-3 font-mono text-[13px] text-fg-1 outline-none focus:border-brand/60" />
+      <Btn tone="brand" icon={KeyRound} type="submit" disabled={!k.trim()}>Open the Support Desk</Btn>
+    </form>
   );
 }

@@ -1,25 +1,27 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { MessageCircle, X, Send, Headset, Bot, Check, CheckCheck, Crown, ReceiptText, User } from "lucide-react";
 import { popover, fadeUp } from "../motion.js";
 import { useScrollState, useMedia } from "../ui/hooks.js";
 import { sfx } from "../sfx.js";
 import { translateText } from "../domI18n.js";
-import { useTickets, ticketOf, ownerKey, sendUser, markUserRead, unreadForUser, avgResponseMin, guest, setGuestName } from "../support.js";
+import { useTickets, ticketOf, ownerKey, sendUser, markUserRead, unreadForUser, guest, setGuestName, REMOTE } from "../support.js";
 
-// Live support widget. Messages go to the Support Desk in the Admin panel (admin.html) through
-// localStorage, so an operator in another tab of this browser answers here in real time.
+// Live support widget. Messages go to the Support Desk in the Admin panel (admin.html): through
+// Supabase when SUPPORT_SUPABASE is set (any device), otherwise through localStorage (this browser).
 // Shows the real state: "Operator online" only while a Support Desk tab is open, and the
 // average reply time measured from answered chats.
 const CHIPS = ["Where is my order?", "How does coin crediting work?", "Problem with a promo code"];
 
-export default function SupportChat({ raised = false, user = null, vip = null, lastOrder = null }) {
-  const { list, online } = useTickets();
+const CLAIMED = "support_bonus_claimed";
+const claimed = () => { try { return JSON.parse(localStorage.getItem(CLAIMED)) || {}; } catch { return {}; } };
+
+export default function SupportChat({ raised = false, user = null, vip = null, lastOrder = null, snap = null, onBonus }) {
+  const [open, setOpen] = useState(false), [input, setInput] = useState("");
+  const { list, online, avg } = useTickets("user", { fast: open });
   const owner = ownerKey(user);
   const ticket = ticketOf(list, owner);
   const unread = unreadForUser(ticket);
-  const avg = useMemo(() => avgResponseMin(list), [list]);
-  const [open, setOpen] = useState(false), [input, setInput] = useState("");
   const [name, setName] = useState(() => guest().name);
   const end = useRef(null), fab = useRef(null), seen = useRef(null);
   const { dir } = useScrollState(24);
@@ -35,6 +37,14 @@ export default function SupportChat({ raised = false, user = null, vip = null, l
     seen.current = lastOp.id;
   }, [lastOp?.id]);
   useEffect(() => { if (open && ticket && unread) markUserRead(ticket.id); }, [open, ticket?.id, unread]);
+  // a bonus the operator gave: this browser credits it to the wallet once
+  useEffect(() => {
+    if (!ticket?.bonus || !onBonus) return;
+    const c = claimed(), due = ticket.bonus - (c[ticket.id] || 0);
+    if (due <= 0) return;
+    try { localStorage.setItem(CLAIMED, JSON.stringify({ ...c, [ticket.id]: ticket.bonus })); } catch {}
+    onBonus(due);
+  }, [ticket?.id, ticket?.bonus]);
   useEffect(() => { end.current?.scrollIntoView({ behavior: "smooth", block: "end" }); }, [ticket?.msgs.length, open]);
   useEffect(() => {
     if (!open) return undefined;
@@ -48,7 +58,7 @@ export default function SupportChat({ raised = false, user = null, vip = null, l
     const g = user ? null : setGuestName(name);
     sendUser(owner, text, {
       nick: user ? user.nickname : (g.name || "Guest"), userId: user?.id || null, guest: !user,
-      vip: user ? vip : null, lastOrder: lastOrder || null,
+      vip: user ? vip : null, lastOrder: lastOrder || null, snap,
     });
     setInput(""); sfx.tap();
   };
@@ -139,7 +149,7 @@ export default function SupportChat({ raised = false, user = null, vip = null, l
                 className="h-10 min-w-0 flex-1 rounded-field border border-line bg-bg-2/80 px-3 text-[14px] text-fg-1 outline-none transition-[border-color,box-shadow] duration-hover ease-out placeholder:text-fg-3 focus:border-brand/60 focus:shadow-[0_0_0_3px_rgb(var(--brand)/.14)]" />
               <button type="submit" aria-label="Send" disabled={!input.trim()} className="pressable grid h-10 w-10 place-items-center rounded-field bg-brand text-bg-0 disabled:opacity-50"><Send className="h-4 w-4" /></button>
             </form>
-            <p className="px-3 pb-2 text-center text-[10.5px] text-fg-3">Demo: chats are kept in this browser. Never share passwords or card numbers.</p>
+            <p className="px-3 pb-2 text-center text-[10.5px] text-fg-3">{REMOTE ? "Chats are stored on the Z1-FUT support server. Never share passwords or card numbers." : "Demo: chats are kept in this browser. Never share passwords or card numbers."}</p>
           </motion.div>
         )}
       </AnimatePresence>
