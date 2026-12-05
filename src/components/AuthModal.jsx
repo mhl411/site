@@ -175,11 +175,11 @@ export default function AuthModal({ open, reason, onClose, onAuthed }) {
               <motion.form key="signup" {...slide} onSubmit={signUp} className="mt-4 space-y-3">
                 <Field icon={User} label="Portal nickname" right={<span className="flex items-center gap-1 rounded-md bg-amber-300/10 px-1.5 py-0.5 text-[10px] font-bold text-amber-200"><Gift className="h-3 w-3" />+{fmt(WELCOME_BONUS)} coins for a new account</span>}
                   error={nick && !nickOk ? "3–16 letters, digits, _ . -" : taken ? "This nickname is taken" : ""} hint={nickOk && !taken ? "Nickname is free" : ""}>
-                  <input value={nick} onChange={e => setNick(e.target.value)} maxLength={16} placeholder="e.g. RabonaKing" className={inputCls} autoComplete="username" />
+                  <input value={nick} onChange={e => setNick(e.target.value)} maxLength={16} placeholder="e.g. RabonaKing" className={inputCls} autoComplete="off" spellCheck={false} />
                   {nickOk && (taken ? <X className="h-4 w-4 text-rose-400" /> : <Check className="h-4 w-4 text-neon-mint" />)}
                 </Field>
                 <Field icon={kind === "telegram" ? AtSign : Mail} label="Email or Telegram" hint={kind === "telegram" ? "The code comes from @Z1FutBot (simulated)" : kind === "email" ? "The code comes by email (simulated)" : "you@example.com or @username"} error={contact && !kind && contact.length > 3 ? "Enter an email or a Telegram @username" : ""}>
-                  <input value={contact} onChange={e => setContact(e.target.value)} placeholder="you@example.com or @username" className={inputCls} autoComplete="email" />
+                  <input value={contact} onChange={e => setContact(e.target.value)} placeholder="you@example.com or @username" className={inputCls} autoComplete="off" spellCheck={false} />
                 </Field>
                 <Field icon={Lock} label="Password (for Z1-FUT only)">
                   <PasswordInput value={pw} onChange={setPw} placeholder="At least 8 characters" autoComplete="new-password" show={show} setShow={setShow} />
@@ -194,7 +194,7 @@ export default function AuthModal({ open, reason, onClose, onAuthed }) {
                   <AnimatePresence initial={false}>
                     {refOpen && (
                       <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden">
-                        <div className="pt-2"><Field icon={Ticket} label="Friend's code"><input value={ref} onChange={e => setRef(e.target.value.toUpperCase())} maxLength={12} placeholder="e.g. RABONA7QX" className={inputCls} /></Field></div>
+                        <div className="pt-2"><Field icon={Ticket} label="Friend's code"><input value={ref} onChange={e => setRef(e.target.value.toUpperCase())} maxLength={12} placeholder="e.g. RABONA7QX" className={inputCls} autoComplete="off" spellCheck={false} /></Field></div>
                       </motion.div>
                     )}
                   </AnimatePresence>
@@ -213,7 +213,7 @@ export default function AuthModal({ open, reason, onClose, onAuthed }) {
             {screen === "signin" && (
               <motion.form key="signin" {...slide} onSubmit={signIn} className="mt-4 space-y-3">
                 <Field icon={User} label="Nickname, email or @Telegram">
-                  <input value={ident} onChange={e => setIdent(e.target.value)} placeholder="RabonaKing or you@example.com" className={inputCls} autoComplete="username" />
+                  <input value={ident} onChange={e => setIdent(e.target.value)} placeholder="RabonaKing or you@example.com" className={inputCls} autoComplete="off" spellCheck={false} />
                 </Field>
                 <Field icon={Lock} label="Password" right={<button type="button" onClick={() => { setScreen("forgot"); setErr(""); }} className="font-semibold text-neon-mint hover:underline">Forgot password?</button>}>
                   <PasswordInput value={lpw} onChange={setLpw} placeholder="Your Z1-FUT password" autoComplete="current-password" show={show} setShow={setShow} />
@@ -229,7 +229,7 @@ export default function AuthModal({ open, reason, onClose, onAuthed }) {
             {screen === "forgot" && (
               <motion.form key="forgot" {...slide} onSubmit={forgot} className="mt-4 space-y-3">
                 <p className="text-sm text-slate-400">Enter your nickname, email or Telegram. We'll send a 6-digit code to the contact on your account.</p>
-                <Field icon={User} label="Nickname, email or @Telegram"><input value={ident} onChange={e => setIdent(e.target.value)} className={inputCls} autoComplete="username" /></Field>
+                <Field icon={User} label="Nickname, email or @Telegram"><input value={ident} onChange={e => setIdent(e.target.value)} className={inputCls} autoComplete="off" spellCheck={false} /></Field>
                 {err && <p className="rounded-lg bg-rose-500/10 px-3 py-2 text-sm text-rose-300">{err}</p>}
                 <button disabled={!ident || !!busy} className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-neon-mint font-display text-lg font-bold uppercase tracking-wider text-black disabled:opacity-40">{busy === "forgot" ? <Loader2 className="h-5 w-5 animate-spin" /> : "Send code"}</button>
                 <button type="button" onClick={() => { setScreen("signin"); setErr(""); }} className="mx-auto flex items-center gap-1 text-sm text-slate-400 hover:text-white"><ArrowLeft className="h-4 w-4" />Back to sign in</button>
@@ -255,7 +255,7 @@ export default function AuthModal({ open, reason, onClose, onAuthed }) {
                   {editing && (
                     <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden">
                       <div className="flex items-end gap-2 pt-1">
-                        <div className="flex-1"><Field icon={contactKind(newContact) === "telegram" ? AtSign : Mail} label="New email or Telegram"><input value={newContact} onChange={e => setNewContact(e.target.value)} className={inputCls} /></Field></div>
+                        <div className="flex-1"><Field icon={contactKind(newContact) === "telegram" ? AtSign : Mail} label="New email or Telegram"><input value={newContact} onChange={e => setNewContact(e.target.value)} className={inputCls} autoComplete="off" spellCheck={false} /></Field></div>
                         <button onClick={saveContact} disabled={!contactKind(newContact) || !!busy} className="h-[46px] rounded-xl bg-white px-4 text-sm font-bold text-black disabled:opacity-40">{busy === "contact" ? <Loader2 className="h-4 w-4 animate-spin" /> : "Send"}</button>
                       </div>
                     </motion.div>

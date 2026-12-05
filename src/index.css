@@ -107,6 +107,16 @@
     box-shadow: 0 0 0 2px rgb(var(--bg-0)), 0 0 0 4px rgb(var(--brand));
     transition: box-shadow var(--dur-hover) var(--ease-out);
   }
+  /* Text fields sit inside a framed box that shows focus itself: no inner ring. */
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):focus-visible,
+  textarea:focus-visible { box-shadow: none; }
+  /* Browser autofill must not paint its own box inside our fields. */
+  input:-webkit-autofill, input:-webkit-autofill:hover, input:-webkit-autofill:focus {
+    -webkit-text-fill-color: rgb(var(--fg-1));
+    caret-color: rgb(var(--fg-1));
+    -webkit-box-shadow: 0 0 0 1000px transparent inset;
+    transition: background-color 99999s ease-in-out 0s;
+  }
   /* Range inputs draw their own thumb, so the ring goes on the thumb's track instead. */
   input[type="range"]:focus-visible { box-shadow: 0 0 0 2px rgb(var(--bg-0)), 0 0 0 4px rgb(var(--brand) / .7); border-radius: 999px; }
 
