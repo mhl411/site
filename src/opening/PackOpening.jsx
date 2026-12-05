@@ -404,7 +404,7 @@ function Summary({ players, pack, clubKeys, onFinish, preview }) {
               </Button>
             </div>
           )}
-          {!preview && stores.length > 0 && <p className="mt-2 text-center text-[12px] text-fg-3">{stores.length} to duplicate storage (find it in My Club).</p>}
+          {!preview && stores.length > 0 && <p className="mt-2 text-center text-[12px] text-fg-3">{stores.length} to SBC storage (use them in Squad Challenges).</p>}
         </motion.div>
       </div>
     </motion.div>

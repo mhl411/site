@@ -116,6 +116,41 @@ export const PACKS = [
     coins: 0, points: 0, clubOnly: true,
     theme: { a: "#f472b6", b: "#22d3ee" },
   },
+  {
+    id: "sbc-small", tab: "reward", hidden: true, name: "Small Challenge Pack", short: "Small", tier: "Reward",
+    items: 3, rare: 0, guarantee: "3 gold players", min: "75+",
+    blurb: "Hall of Fame stage 1 reward.",
+    coins: 0, points: 0, clubOnly: true,
+    theme: { a: "#cd7f32", b: "#fbbf24" },
+  },
+  {
+    id: "sbc-rarepack", tab: "reward", hidden: true, name: "Rare Players Pack", short: "Rare", tier: "Reward",
+    items: 5, rare: 5, guarantee: "5 rare players", min: "79+",
+    blurb: "Hall of Fame stage 2 reward.",
+    coins: 0, points: 0, clubOnly: true,
+    theme: { a: "#fbbf24", b: "#f59e0b" },
+  },
+  {
+    id: "sbc-mega", tab: "reward", hidden: true, name: "Mega Pack", short: "Mega", tier: "Reward",
+    items: 12, rare: 3, guarantee: "3 players 84+", min: "84+",
+    blurb: "Hall of Fame stage 3 reward.",
+    coins: 0, points: 0, clubOnly: true,
+    theme: { a: "#22d3ee", b: "#a855f7" },
+  },
+  {
+    id: "sbc-81", tab: "reward", hidden: true, name: "81+ Player Pick", short: "81+", tier: "Reward",
+    items: 1, rare: 1, guarantee: "1 rare player 81+", min: "81+",
+    blurb: "81+ Upgrade reward.",
+    coins: 0, points: 0, clubOnly: true,
+    theme: { a: "#fbbf24", b: "#fde68a" },
+  },
+  {
+    id: "sbc-85x3", tab: "reward", hidden: true, name: "85+ x3 Players Pack", short: "85+ x3", tier: "Reward",
+    items: 3, rare: 3, guarantee: "3 players 85+", min: "85+",
+    blurb: "85+ x3 Upgrade reward.",
+    coins: 0, points: 0, clubOnly: true,
+    theme: { a: "#f97316", b: "#fde047" },
+  },
 ];
 export const packById = Object.fromEntries(PACKS.map(p => [p.id, p]));
 // Open this many packs to earn a Milestone 84+ Pack.

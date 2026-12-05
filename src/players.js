@@ -69,3 +69,11 @@ export function makePlayer(tier, min, max, extra = {}) {
 
 export const nationOf = id => NATIONS.find(x => x.id === id);
 export const clubOf = id => CLUBS.find(x => x.id === id);
+
+// Invented leagues: four clubs each. Used by squad chemistry (same league = a link).
+export const LEAGUES = [
+  { id: "coast", name: "Coastline Premier", clubs: ["hcf", "nra", "mrs", "kng"] },
+  { id: "conti", name: "Continental League", clubs: ["vmu", "spr", "ost", "cel"] },
+];
+export const leagueOf = clubId => LEAGUES.find(l => l.clubs.includes(clubId))?.id || null;
+export const leagueName = id => LEAGUES.find(l => l.id === id)?.name || "";

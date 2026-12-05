@@ -1,8 +1,8 @@
 import { forwardRef, useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Plus } from "lucide-react";
+import { Plus, Lock } from "lucide-react";
 import PlayerCard from "./PlayerCard.jsx";
-import { FORMATIONS, fits, linkStrength } from "../sbc.js";
+import { FORMATIONS, fits, linkStrength, neighbours } from "../sbc.js";
 import { spring } from "../motion.js";
 
 // Football pitch with formation slots, used by Squad Challenges (and the squad builder).
@@ -16,18 +16,25 @@ import { spring } from "../motion.js";
 // - Empty slots are shields with the slot's position; filled slots show the card with its
 //   chemistry (0–3 diamonds) and a warning colour when the player is out of position.
 // - The card width follows the pitch width (measured), so it fits from 320 px up.
-const LINK = ["rgb(255 255 255 / .07)", "rgb(var(--danger) / .45)", "rgb(var(--gold) / .7)", "rgb(var(--brand) / .9)"];
+// Link colour by how many of club / nation / league two neighbours share: none → red,
+// one → orange, two or three → green. Empty → faint dashes.
+const LINK = { "-1": "rgb(255 255 255 / .07)", 0: "rgb(var(--danger) / .5)", 1: "rgb(249 115 22 / .8)", 2: "rgb(var(--brand) / .9)", 3: "rgb(var(--brand))" };
+const DOT = n => (n >= 3 ? "bg-brand" : n >= 1 ? "bg-[#f97316]" : "bg-danger");
 
-function ChemDots({ n, off }) {
+function ChemDots({ n, off, lit }) {
   return (
-    <div className={`flex items-center gap-0.5 rounded-full px-1.5 py-0.5 shadow-e1 ${off ? "bg-danger" : "bg-bg-0/90"}`} aria-label={`Chemistry ${n} of 3${off ? ", out of position" : ""}`}>
-      {[0, 1, 2].map(i => <span key={i} className={`h-1.5 w-1.5 rotate-45 ${i < n ? "bg-brand" : off ? "bg-white/40" : "bg-white/20"}`} />)}
+    <div className={`flex items-center gap-0.5 rounded-full px-1.5 py-0.5 shadow-e1 transition-transform duration-hover ${lit ? "scale-125" : ""} ${off ? "bg-danger" : "bg-bg-0/90"}`} aria-label={`Chemistry ${n} of 3${off ? ", out of position" : ""}`}>
+      {[0, 1, 2].map(i => <span key={i} className={`h-1.5 w-1.5 rotate-45 ${i < n ? DOT(n) : off ? "bg-white/40" : "bg-white/20"}`} />)}
     </div>
   );
 }
 
-const Pitch = forwardRef(function Pitch({ formation, squad, per = {}, onSlot, active, cardRefs, hideCards = false }, outer) {
+const Pitch = forwardRef(function Pitch({ formation, squad, bricks = {}, per = {}, onSlot, active, cardRefs, hideCards = false }, outer) {
   const F = FORMATIONS[formation];
+  // Hover (or keyboard focus) on a player lights up his links and his neighbours' chemistry.
+  const [hover, setHover] = useState(null);
+  const lit = hover ? new Set([hover, ...neighbours(formation, hover)]) : null;
+  const full = { ...squad, ...bricks };
   const wrap = useRef(null), [w, setW] = useState(340);
   useEffect(() => {
     const el = wrap.current; if (!el) return undefined;
@@ -35,7 +42,7 @@ const Pitch = forwardRef(function Pitch({ formation, squad, per = {}, onSlot, ac
     return () => ro.disconnect();
   }, []);
   const big = F.slots.length <= 5;
-  const cw = Math.round(Math.min(big ? 120 : 104, w * (big ? 0.24 : 0.17)));
+  const cw = Math.round(Math.min(big ? 120 : 104, w * (big ? (F.slots.length <= 2 ? 0.3 : 0.24) : 0.17)));
   const at = id => F.slots.find(s => s.id === id);
 
   return (
@@ -57,16 +64,28 @@ const Pitch = forwardRef(function Pitch({ formation, squad, per = {}, onSlot, ac
           <path d="M41 22 A10 10 0 0 0 59 22" /><path d="M41 111.3 A10 10 0 0 1 59 111.3" />
         </g>
         {F.links.map(([a, b]) => {
-          const A = at(a), B = at(b), k = linkStrength(squad[a], squad[b]);
-          return <line key={a + b} x1={A.x} y1={A.y * 1.333} x2={B.x} y2={B.y * 1.333} stroke={LINK[k]} strokeWidth={k ? 0.7 : 0.45} strokeDasharray={k ? undefined : "1.2 1.2"} strokeLinecap="round" />;
+          const A = at(a), B = at(b), k = linkStrength(full[a], full[b]), on = hover && (a === hover || b === hover);
+          return <line key={a + b} x1={A.x} y1={A.y * 1.333} x2={B.x} y2={B.y * 1.333} stroke={LINK[k]} strokeWidth={on ? 1.3 : k >= 0 ? 0.7 : 0.45}
+            strokeDasharray={k >= 0 ? undefined : "1.2 1.2"} strokeLinecap="round" opacity={hover && !on ? 0.2 : 1} style={{ transition: "opacity .2s, stroke-width .2s" }} />;
         })}
       </svg>
 
       {/* slots */}
       {F.slots.map((s, i) => {
-        const p = squad[s.id], off = p && !fits(s.pos, p), on = active === s.id;
+        const p = squad[s.id], off = p && !fits(s.pos, p), on = active === s.id, brick = bricks[s.id];
+        const dim = lit && !lit.has(s.id);
+        if (brick) {
+          return (
+            <div key={s.id} className={`absolute -translate-x-1/2 -translate-y-1/2 transition-opacity duration-200 ${dim ? "opacity-40" : ""}`} style={{ left: `${s.x}%`, top: `${s.y}%`, width: cw }}
+              onMouseEnter={() => setHover(s.id)} onMouseLeave={() => setHover(null)} aria-label={`${s.id}: locked player from ${brick.club.toUpperCase()}, ${brick.nation}`} role="img">
+              <div className="opacity-60 grayscale-[.6]"><PlayerCard p={brick} w={cw} glow={false} /></div>
+              <div className="absolute inset-0 grid place-items-center"><span className="flex items-center gap-1 rounded-md bg-bg-0/85 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-fg-1 ring-1 ring-white/20"><Lock className="h-3 w-3" />Locked</span></div>
+            </div>
+          );
+        }
         return (
-          <div key={s.id} className="absolute -translate-x-1/2 -translate-y-1/2" style={{ left: `${s.x}%`, top: `${s.y}%`, width: cw }}>
+          <div key={s.id} className={`absolute -translate-x-1/2 -translate-y-1/2 transition-opacity duration-200 ${dim ? "opacity-40" : ""}`} style={{ left: `${s.x}%`, top: `${s.y}%`, width: cw }}
+            onMouseEnter={() => p && setHover(s.id)} onMouseLeave={() => setHover(null)} onFocus={() => p && setHover(s.id)} onBlur={() => setHover(null)}>
             <button type="button" onClick={() => onSlot?.(s.id)} aria-label={p ? `${s.id}: ${p.first} ${p.name}, ${p.rating}. Change player` : `${s.id}: empty. Add a player`}
               className={`pressable group relative block w-full rounded-[10px] outline-none focus-visible:ring-2 focus-visible:ring-brand ${on ? "ring-2 ring-brand ring-offset-2 ring-offset-[#06231a]" : ""}`}>
               <AnimatePresence mode="popLayout" initial={false}>
@@ -76,7 +95,7 @@ const Pitch = forwardRef(function Pitch({ formation, squad, per = {}, onSlot, ac
                     transition={{ ...spring.pop, delay: i * 0.01 }} className="relative">
                     {/* AnimatePresence (popLayout) takes the motion.div's ref, so measure this one */}
                     <div ref={el => { if (cardRefs) cardRefs.current[s.id] = el; }}><PlayerCard p={p} w={cw} glow={false} /></div>
-                    <div className="absolute -top-2 left-1/2 -translate-x-1/2"><ChemDots n={per[s.id] || 0} off={off} /></div>
+                    <div className="absolute -top-2 left-1/2 -translate-x-1/2"><ChemDots n={per[s.id] || 0} off={off} lit={lit?.has(s.id)} /></div>
                     {off && <div className="absolute -bottom-2 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-md bg-danger px-1 text-[9px] font-bold uppercase text-white">{p.pos}→{s.pos}</div>}
                   </motion.div>
                 ) : (

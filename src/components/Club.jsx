@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { motion, AnimatePresence, LayoutGroup } from "framer-motion";
+import { Shield } from "lucide-react";
 import PackVisual from "./PackVisual.jsx";
 import PlayerCard from "./PlayerCard.jsx";
 import { CoinIcon } from "./Icons.jsx";
@@ -32,7 +33,8 @@ const matches = (filter, p, dup) =>
 //   and a card grid. Filtering animates with shared layout (transform only); cards that
 //   are sold shrink away. The per-card "Sell" button shows on hover with a mouse and is
 //   always visible on touch screens, where there is no hover.
-export default function Club({ owned, players, storage = [], onOpen, onSell, onStorageToClub, onSellStorage }) {
+export default function Club({ owned, players, storage = [], protectedIds = [], onProtect, onOpen, onSell, onStorageToClub, onSellStorage }) {
+  const prot = new Set(protectedIds);
   const byId = Object.fromEntries(PACKS.map(p => [p.id, p]));
   const [filter, setFilter] = useState("all");
   const sm = useMedia("(min-width: 640px)");
@@ -53,7 +55,7 @@ export default function Club({ owned, players, storage = [], onOpen, onSell, onS
   const sellDupes = dupes.filter(p => !p.clubOnly);
   const dupeValue = sellDupes.reduce((a, p) => a + sellValue(p), 0);
   const clubValue = players.filter(p => !p.clubOnly).reduce((a, p) => a + sellValue(p), 0);
-  const allSellable = players.filter(p => !p.clubOnly), allValue = allSellable.reduce((a, p) => a + sellValue(p), 0);
+  const allSellable = players.filter(p => !p.clubOnly && !prot.has(p.uid)), allValue = allSellable.reduce((a, p) => a + sellValue(p), 0);
   const storeSellable = storage.filter(p => !p.clubOnly);
   const storeValue = storeSellable.reduce((a, p) => a + sellValue(p), 0);
   const shown = list.filter(({ p, dup }) => matches(filter, p, dup));
@@ -109,8 +111,8 @@ export default function Club({ owned, players, storage = [], onOpen, onSell, onS
       {/* duplicate storage: cards parked from the pack summary */}
       {storage.length > 0 && (
         <section aria-labelledby="storage-title">
-          <SectionHeader title={<span id="storage-title">Duplicate storage</span>}
-            description="Duplicates you parked after an opening. Move them to the club or quick sell them."
+          <SectionHeader title={<span id="storage-title">SBC storage · {storage.length}/50</span>}
+            description="Duplicates you parked after an opening. Use them in Squad Challenges, move them to the club or quick sell them."
             action={
               <div className="flex flex-wrap gap-2">
                 <Button variant="outline" size="md" onClick={onStorageToClub}>Move all to club</Button>
@@ -171,7 +173,7 @@ export default function Club({ owned, players, storage = [], onOpen, onSell, onS
               style={{ gridTemplateColumns: `repeat(auto-fill, ${cardW}px)` }}>
               <AnimatePresence mode="popLayout" initial={false}>
                 {shown.map(({ p, dup }, i) => (
-                  <SquadCard key={p.uid} p={p} dup={dup} count={counts[cardKey(p)]} w={cardW} index={i} onSell={() => onSell([p.uid])} />
+                  <SquadCard key={p.uid} p={p} dup={dup} count={counts[cardKey(p)]} w={cardW} index={i} onSell={() => onSell([p.uid])} prot={prot.has(p.uid)} onProtect={onProtect && (() => onProtect(p.uid))} />
                 ))}
               </AnimatePresence>
             </motion.ul>
@@ -204,7 +206,7 @@ function OwnedPack({ pack, index, w, onOpen }) {
 }
 
 // One card in the squad grid, with its duplicate / count badge and a sell button.
-function SquadCard({ p, dup, count, w, index, onSell }) {
+function SquadCard({ p, dup, count, w, index, onSell, prot, onProtect }) {
   return (
     <motion.li layout className="group relative"
       initial={{ opacity: 0, y: 16 }}
@@ -212,6 +214,13 @@ function SquadCard({ p, dup, count, w, index, onSell }) {
       exit={{ opacity: 0, scale: 0.6, y: -24, transition: { duration: 0.25, ease: ease.in } }}
       transition={spring.soft}>
       <PlayerCard p={p} w={w} glow={RARITY[p.tier].neon} interactive />
+      {/* protect: Squad Challenges auto-fill and templates never use protected cards */}
+      {onProtect && (
+        <button type="button" onClick={onProtect} aria-pressed={prot} aria-label={prot ? `Unprotect ${p.name}` : `Protect ${p.name} from Squad Challenges`} title={prot ? "Protected from Squad Challenges" : "Protect from Squad Challenges"}
+          className={`pressable absolute -left-1.5 -top-1.5 z-10 grid h-7 w-7 place-items-center rounded-full shadow-e1 transition-colors ${prot ? "bg-brand text-bg-0" : "bg-bg-0/80 text-fg-3 ring-1 ring-line hover:text-fg-1 [@media(hover:hover)_and_(pointer:fine)]:opacity-0 [@media(hover:hover)_and_(pointer:fine)]:group-hover:opacity-100"}`}>
+          <Shield className="h-3.5 w-3.5" />
+        </button>
+      )}
       {dup
         ? <Badge variant="solid" tone="danger" size="sm" className="absolute -top-1.5 left-1/2 -translate-x-1/2 shadow-e1">Duplicate</Badge>
         : count > 1 && <Badge variant="solid" tone="neutral" size="sm" className="absolute -top-1.5 left-1/2 -translate-x-1/2 !bg-fg-1 !text-bg-0 shadow-e1">×{count}</Badge>}

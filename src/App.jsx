@@ -114,8 +114,9 @@ export default function App() {
       coins: v.coins + gain,
       opened: (v.opened || 0) + (counts ? 1 : 0),
       owned: [...Array.from({ length: earned }, (_, k) => ({ uid: Date.now() + k + Math.random(), id: "milestone", currency: "reward" })), ...v.owned.filter(x => x.uid !== opening.uid)],
-      players: [...keep.map(tag), ...v.players],
-      storage: [...storage.map(tag), ...(v.storage || [])],
+      // SBC storage holds 50 cards; what doesn't fit goes to the club.
+      players: [...keep.map(tag), ...storage.slice(Math.max(0, 50 - (v.storage || []).length)).map(tag), ...v.players],
+      storage: [...storage.slice(0, Math.max(0, 50 - (v.storage || []).length)).map(tag), ...(v.storage || [])],
       history: [{ id: Date.now() + Math.random(), t: Date.now(), type: "pack", pack: pack.name, best: top ? `${top.rating} ${top.pos} ${top.name}` : "" }, ...(v.history || [])].slice(0, 50),
     }));
     setOpening(null);
@@ -143,18 +144,21 @@ export default function App() {
   const openReward = () => { const o = s.owned.find(x => x.id === "milestone"); if (o) open(o.uid); };
   // Squad Challenges: drafts per challenge, demo market buys, submit → reward walkout.
   const sbcDraft = (id, d) => setS(v => ({ ...v, sbcDraft: { ...(v.sbcDraft || {}), [id]: d } }));
-  const sbcBuy = card => {
-    if (s.coins < card.price) { setTopUp(true); return false; }
-    const { price, ...p } = card;
-    setS(v => ({ ...v, coins: v.coins - price, cup: addTurnover(v.cup, price), players: [p, ...v.players] }));
+  const sbcBuy = cards => {
+    const cost = cards.reduce((a, c) => a + c.price, 0);
+    if (s.coins < cost) { setTopUp(true); return false; }
+    const fresh = cards.map(({ price, ...p }) => p);
+    setS(v => ({ ...v, coins: v.coins - cost, cup: addTurnover(v.cup, cost), players: [...fresh, ...v.players] }));
     return true;
   };
+  const toggleProtect = uid => setS(v => { const set = new Set(v.protected || []); set.has(uid) ? set.delete(uid) : set.add(uid); return { ...v, protected: [...set] }; });
   const sbcSubmit = (id, uids) => {
     const ch = challengeById[id], t = Date.now(), gone = new Set(uids);
     setS(v => ({
       ...v,
       coins: v.coins + (ch.reward.coins || 0),
       players: v.players.filter(p => !gone.has(p.uid)),
+      storage: (v.storage || []).filter(p => !gone.has(p.uid)),
       sbcDone: recordBuy(ch, v.sbcDone || {}, t),
       sbcDraft: { ...(v.sbcDraft || {}), [id]: {} },
       badges: ch.reward.vipBadge ? [...new Set([...(v.badges || []), id])] : v.badges,
@@ -275,8 +279,8 @@ export default function App() {
             </motion.div>
           ) : view === "sbc" ? (
             <motion.div key="sbc" variants={page} initial="hidden" animate="show" exit="exit">
-              <SquadChallenges players={s.players} coins={s.coins} done={s.sbcDone || {}} drafts={s.sbcDraft || {}} badges={s.badges || []}
-                onDraft={sbcDraft} onBuyCard={sbcBuy} onSubmit={sbcSubmit} onTopUp={() => setTopUp(true)} />
+              <SquadChallenges players={s.players} storage={s.storage || []} protectedIds={s.protected || []} coins={s.coins} done={s.sbcDone || {}} drafts={s.sbcDraft || {}} badges={s.badges || []}
+                onDraft={sbcDraft} onBuyCards={sbcBuy} onSubmit={sbcSubmit} onTopUp={() => setTopUp(true)} />
             </motion.div>
           ) : view === "race" ? (
             <motion.div key="race" variants={page} initial="hidden" animate="show" exit="exit">
@@ -285,7 +289,7 @@ export default function App() {
             </motion.div>
           ) : (
             <motion.div key="club" variants={page} initial="hidden" animate="show" exit="exit">
-              <Club owned={s.owned} players={s.players} storage={s.storage || []} onOpen={open} onSell={sell} onStorageToClub={storageToClub} onSellStorage={sellStorage} />
+              <Club owned={s.owned} players={s.players} storage={s.storage || []} protectedIds={s.protected || []} onProtect={toggleProtect} onOpen={open} onSell={sell} onStorageToClub={storageToClub} onSellStorage={sellStorage} />
             </motion.div>
           )}
         </AnimatePresence>

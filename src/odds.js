@@ -7,6 +7,8 @@ export const CATEGORIES = {
   legend:     { label: "Legend", note: "Rated 91–96", color: "#fde68a", pool: p => p.tier === "legend" },
   star:       { label: "Season Star (promo)", note: "Rated 86–93", color: "#22d3ee", pool: p => p.tier === "star" },
   gold84:     { label: "Rare Gold 84+", color: "#fcd34d", pool: p => p.tier === "gold" && p.rare && p.rating >= 84 },
+  gold81:     { label: "Rare Gold 81+", color: "#fcd34d", pool: p => p.tier === "gold" && p.rare && p.rating >= 81 },
+  gold85:     { label: "Rare Gold 85+", color: "#fde047", pool: p => p.tier === "gold" && p.rare && p.rating >= 85 },
   goldRare:   { label: "Rare Gold 79–83", color: "#fbbf24", pool: p => p.tier === "gold" && p.rare && p.rating < 84 },
   gold:       { label: "Gold 75–80", color: "#e5b62c", pool: p => p.tier === "gold" && !p.rare },
   silverRare: { label: "Rare Silver", color: "#e2e8f0", make: () => makePlayer("silver", 68, 74, { rare: true }) },
@@ -31,6 +33,11 @@ export const SLOTS = {
   "milestone":        [{ gold84: 92, star: 8 }, ...rep(2, { goldRare: 100 })],
   "sbc-rare":         [{ gold84: 90, star: 10 }],
   "sbc-reward":       [{ star: 100 }],
+  "sbc-small":        rep(3, { gold: 80, goldRare: 20 }),
+  "sbc-rarepack":     rep(5, { goldRare: 85, gold84: 15 }),
+  "sbc-mega":         [...rep(3, { gold84: 95, star: 5 }), ...rep(9, { goldRare: 50, gold: 50 })],
+  "sbc-81":           [{ gold81: 97, star: 3 }],
+  "sbc-85x3":         rep(3, { gold85: 94, star: 6 }),
 };
 
 // Chance that one opened pack holds at least one item of each category.
