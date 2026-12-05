@@ -1,5 +1,7 @@
-// Weekly Arcade Cup: a single-player season against computer-controlled rivals.
+// Weekly Turnover Race: a single-player season against computer-controlled rivals.
 // Seasons run Monday 00:00 to Monday 00:00 in the visitor's local time.
+// Score = turnover: every demo coin the visitor spends or receives through the site in the
+// week (arcade stakes, packs bought with coins, coins from Coin Shop orders).
 
 export const CUP_PRIZES = [
   { coins: 2000000, extra: "VIP status: 15% off every Coin Shop order, forever", vip: true },
@@ -8,10 +10,13 @@ export const CUP_PRIZES = [
   ...Array.from({ length: 7 }, () => ({ coins: 150000 })),
 ];
 
-// XP for one arcade round: 1 per 10K staked, +3 for a winning round and +1 per 20K of profit.
-export function roundXp({ stake, payout }) {
-  const profit = payout - stake;
-  return Math.max(1, Math.round(stake / 10000)) + (profit > 0 ? 3 + Math.floor(profit / 20000) : 0);
+// Adds turnover to the current season's record (starting a new record for a new week).
+export function addTurnover(cup, amount, t = Date.now()) {
+  const id = seasonOf(t).id;
+  // A finished week waits for its prize to be paid out (App does that within a minute).
+  if (cup && cup.season !== id) return cup;
+  const c = cup || { season: id, turnover: 0, rounds: 0 };
+  return { ...c, turnover: (c.turnover || 0) + Math.max(0, Math.round(amount)), rounds: (c.rounds || 0) + 1 };
 }
 
 export function seasonOf(t = Date.now()) {
@@ -26,7 +31,7 @@ export function seasonById(id) {
   return seasonOf(new Date(y, m - 1, d, 12).getTime());
 }
 
-// Rival roster: final weekly XP targets, spread so the top 10 is reachable with steady play.
+// Rival roster: final weekly turnover targets, spread so the top 10 is reachable with steady play.
 const NAMES = ["NutmegNinja", "TopBins_Tomas", "VolleyQueen", "Rabona_Rui", "PanenkaPete", "SweeperKeeperX", "CurlerCarla", "BicycleKick88",
   "FalseNine_Femi", "TikiTakaTariq", "Overlap_Oskar", "ScorpionSofia", "LongBallLiam", "GegenPressGabi", "CornerFlagCam", "OffsideTrapOla"];
 const COLORS = ["#f43f5e", "#f59e0b", "#22d3ee", "#a855f7", "#10b981", "#3b82f6", "#ec4899", "#84cc16"];
@@ -36,17 +41,17 @@ export function rivals(season, t = Date.now()) {
   const frac = Math.min(1, Math.max(0, (t - season.start) / (season.end - season.start)));
   return NAMES.map((name, i) => {
     const r = hash(season.id + name);
-    const final = Math.round(3000 * Math.pow(.83, i) * (.9 + r * .2));          // ~3000 for the leader, ~560 for 10th
+    const final = Math.round(25e6 * Math.pow(.83, i) * (.9 + r * .2) / 1000) * 1000;   // ~25M for the leader, ~4.7M for 10th
     // each rival plays in bursts; progress follows the week with a personal rhythm
     const pace = Math.pow(frac, .85 + r * .3), wobble = Math.sin((t / 3.6e6) * (1 + r) + r * 10) * .015;
-    const xp = Math.max(0, Math.round(final * Math.min(1, pace + wobble * frac)));
-    return { id: name, name, xp, color: COLORS[i % COLORS.length], cpu: true };
+    const score = Math.max(0, Math.round(final * Math.min(1, pace + wobble * frac) / 1000) * 1000);
+    return { id: name, name, score, color: COLORS[i % COLORS.length], cpu: true };
   });
 }
 
-export function standings(season, userXp, t = Date.now()) {
-  const all = [...rivals(season, t), { id: "you", name: "You", xp: userXp, you: true }];
-  all.sort((a, b) => b.xp - a.xp || (a.you ? -1 : b.you ? 1 : 0));
+export function standings(season, userScore, t = Date.now()) {
+  const all = [...rivals(season, t), { id: "you", name: "You", score: userScore, you: true }];
+  all.sort((a, b) => b.score - a.score || (a.you ? -1 : b.you ? 1 : 0));
   return all.map((p, i) => ({ ...p, rank: i + 1 }));
 }
 

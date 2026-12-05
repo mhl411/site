@@ -4,7 +4,7 @@ import PlinkoGame from "./PlinkoGame.jsx";
 import TrophyShuffle from "./TrophyShuffle.jsx";
 import PowerShot from "./PowerShot.jsx";
 import { motion, AnimatePresence } from "framer-motion";
-import { Plus, Lock, Volume2, VolumeX, Trophy as TrophyIcon, History, Info, Play, RotateCcw } from "lucide-react";
+import { Plus, Lock, Volume2, VolumeX, Trophy as TrophyIcon, History, Info, Play, RotateCcw, ChevronRight } from "lucide-react";
 import { Ball, Goal, Trophy, Boot } from "./FootballArt.jsx";
 import { CoinIcon } from "./Icons.jsx";
 import PenaltyGame from "./PenaltyGame.jsx";
@@ -135,7 +135,7 @@ function PenaltyPanel({ stake, coins, onSpend, onWin, onRecord, onAddDemo, onBus
   );
 }
 
-export default function ArcadeHub({ coins, history = [], onSpend, onWin, onAddDemo, onRecord, cup }) {
+export default function ArcadeHub({ coins, history = [], onSpend, onWin, onAddDemo, onRecord, onRace }) {
   const [stake, setStake] = useState(25000), [game, setGame] = useState("penalty");
   const G = GAMES.find(g => g.id === game);
   const [active, setActive] = useState(false), [muted, setMuted] = useMuted();
@@ -212,7 +212,18 @@ export default function ArcadeHub({ coins, history = [], onSpend, onWin, onAddDe
         </section>
       )}
 
-      {cup}
+      {/* the weekly race moved to its own screen */}
+      {onRace && (
+        <button type="button" onClick={onRace}
+          className="pressable group flex w-full items-center gap-4 rounded-2xl border border-amber-300/25 bg-gradient-to-r from-amber-300/[.12] via-transparent to-rose-500/[.08] p-4 text-left transition-colors hover:border-amber-300/50 sm:p-5">
+          <TrophyIcon className="h-9 w-9 shrink-0 text-amber-300" />
+          <span className="min-w-0 flex-1">
+            <span className="block font-display text-2xl font-black uppercase italic leading-none">Weekly Turnover Race</span>
+            <span className="mt-1 block text-xs text-slate-400">Every stake here counts towards your weekly turnover. See the podium and the prizes.</span>
+          </span>
+          <ChevronRight className="h-5 w-5 shrink-0 text-slate-400 transition-transform group-hover:translate-x-1" />
+        </button>
+      )}
 
       {/* recent rounds */}
       <section className="rounded-2xl border border-white/[.08] bg-[#11151f]/90 p-5">

@@ -54,7 +54,7 @@ export function Wheel({ onResult, disabled, size = 420 }) {
   });
   const ticker = useSpring(kick, { stiffness: 520, damping: 22, mass: .6 });
 
-  const faceRef = useRef(null), angle = useRef(0);
+  const faceRef = useRef(null), bodyRef = useRef(null), angle = useRef(0);
   const spin = async () => {
     if (spinning || disabled) return;
     const i = pick(), turns = 5 + Math.floor(Math.random() * 2), jitter = (Math.random() - .5) * SEG * .5;
@@ -63,23 +63,49 @@ export function Wheel({ onResult, disabled, size = 420 }) {
     setSpinning(true); setWin(null);
     // The spin runs as a Web Animation on the compositor thread, so React renders,
     // blinking LEDs or a busy main thread can't make the wheel stutter.
-    const WIND = 280, MAIN = 7500, el = faceRef.current;
+    // Phases: a short wind-back, the main spin that overshoots the winning sector by a
+    // few degrees, then a damped swing back onto it (the wheel "settles" on the pin).
+    const WIND = 280, MAIN = 7200, SETTLE = 1100, O = 4.5, el = faceRef.current, total = WIND + MAIN + SETTLE;
+    const swing = u => target + O * Math.exp(-4 * u) * Math.cos(2.5 * Math.PI * u);
+    const settleFrames = Array.from({ length: 14 }, (_, k) => {
+      const u = (k + 1) / 14;
+      return { transform: `rotate(${swing(u)}deg)`, offset: (WIND + MAIN + u * SETTLE) / total, easing: "linear" };
+    });
     const anim = el.animate([
       { transform: `rotate(${cur}deg)`, easing: "ease-out" },
-      { transform: `rotate(${cur - 8}deg)`, offset: WIND / (WIND + MAIN), easing: "cubic-bezier(.4,.5,.25,1)" },
-      { transform: `rotate(${target}deg)` },
-    ], { duration: WIND + MAIN, fill: "forwards" });
+      { transform: `rotate(${cur - 8}deg)`, offset: WIND / total, easing: "cubic-bezier(.4,.5,.25,1)" },
+      { transform: `rotate(${target + O}deg)`, offset: (WIND + MAIN) / total, easing: "linear" },
+      ...settleFrames,
+    ], { duration: total, fill: "forwards" });
+    // The whole wheel shakes: a hard jolt on launch that fades out, a light hum while it
+    // is fast, and a thump when it lands. Transform only, on the compositor.
+    let shake = null;
+    if (bodyRef.current && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      const j = (x, y, r, sc = 1) => `translate(${x}px, ${y}px) rotate(${r}deg) scale(${sc})`;
+      const frames = [
+        [0, j(0, 0, 0)], [.012, j(0, 3, 0, .965)], [.03, j(-6, -3, -1.6, 1.025)], [.05, j(5, 2, 1.3, 1.01)], [.07, j(-4, -1, -1, 1)],
+        [.09, j(3, 2, .8)], [.11, j(-2.5, -1, -.6)], [.13, j(2, 1, .45)], [.155, j(-1.2, 0, -.3)],
+      ];
+      // hum while fast: small, irregular so it doesn't read as a loop
+      for (let k = 0; k < 18; k++) { const t = .17 + k * .022, a = 1.1 * (1 - k / 18); frames.push([t, j((k % 2 ? 1 : -1) * a, (k % 3 - 1) * a * .7, (k % 2 ? -1 : 1) * a * .25)]); }
+      const land = (WIND + MAIN) / total;
+      frames.push([land - .02, j(0, 0, 0)], [land, j(0, 4, 0, .985)], [land + .025, j(0, -2, 0, 1.012)], [land + .05, j(0, 1, 0)], [land + .075, j(0, 0, 0)], [1, j(0, 0, 0)]);
+      shake = bodyRef.current.animate(frames.map(([offset, transform]) => ({ offset, transform })), { duration: total, easing: "linear" });
+    }
     // The ticker follows the same curve on the main thread (only the ticker would notice a hiccup).
     const ease = bezier(.4, .5, .25, 1), t0 = performance.now();
     let raf;
     const tick = () => {
       const t = performance.now() - t0;
-      rot.set(t < WIND ? cur - 8 * Math.sin((t / WIND) * Math.PI / 2) : cur - 8 + (target - cur + 8) * ease(Math.min(1, (t - WIND) / MAIN)));
+      rot.set(t < WIND ? cur - 8 * Math.sin((t / WIND) * Math.PI / 2)
+        : t < WIND + MAIN ? cur - 8 + (target + O - cur + 8) * ease((t - WIND) / MAIN)
+          : swing(Math.min(1, (t - WIND - MAIN) / SETTLE)));
       raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
     await anim.finished;
     cancelAnimationFrame(raf);
+    shake?.cancel();
     el.style.transform = `rotate(${target}deg)`; anim.cancel();
     angle.current = target; rot.set(target);
     setSpinning(false); setWin(i); onResult?.(i);
@@ -122,6 +148,7 @@ export function Wheel({ onResult, disabled, size = 420 }) {
   ), [win]);
   return (
     <div className="relative mx-auto aspect-square" style={{ width: `min(${size}px, 86vw)` }}>
+     <div ref={bodyRef} className="absolute inset-0" style={{ willChange: "transform" }}>
       {/* glow */}
       <motion.div className="absolute -inset-6 rounded-full blur-2xl" animate={{ opacity: spinning ? .75 : .45 }} transition={{ duration: .6 }}
         style={{ willChange: "opacity", background: "radial-gradient(closest-side, rgba(245,158,11,.55), rgba(16,185,129,.18) 60%, transparent)" }} />
@@ -145,6 +172,7 @@ export function Wheel({ onResult, disabled, size = 420 }) {
         {!spinning && !disabled && <motion.span className="absolute inset-0 rounded-full border-[3px] border-[#10b981]" style={{ willChange: "transform, opacity" }} animate={{ scale: [1, 1.35], opacity: [.8, 0] }} transition={{ duration: 1.4, repeat: Infinity, ease: "easeOut" }} />}
         <span className="relative">{spinning ? "…" : "SPIN"}</span>
       </motion.button>
+     </div>
     </div>
   );
 }

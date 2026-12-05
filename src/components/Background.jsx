@@ -7,6 +7,7 @@ const TONES = {
   store: { a: "34 211 238", b: "168 85 247" }, // cyan + violet
   coins: { a: "251 191 36", b: "245 158 11" }, // warm gold
   arcade: { a: "25 245 166", b: "16 185 129" }, // stadium green
+  race: { a: "251 191 36", b: "244 63 94" }, // gold + crimson
   club: { a: "99 102 241", b: "34 211 238" }, // indigo + cyan
   account: { a: "25 245 166", b: "56 189 248" }, // brand + sky
 };

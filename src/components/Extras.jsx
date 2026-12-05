@@ -1,57 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Calculator, ChevronDown, MessageCircle, X, Send, Bot, Percent, ArrowRightLeft } from "lucide-react";
+import { ChevronDown, MessageCircle, X, Send, Bot } from "lucide-react";
 import { fmt } from "../data.js";
 import { popover, fadeUp, ease } from "../motion.js";
-import { Card, Badge, Segmented, Input } from "../ui/index.js";
+import { Card } from "../ui/index.js";
 import { useScrollState, useMedia } from "../ui/hooks.js";
 
-const TAX = .05;
-// Valid market price steps: prices snap to these increments.
-const step = p => (p < 1000 ? 50 : p < 10000 ? 100 : p < 50000 ? 250 : p < 100000 ? 500 : 1000);
-const snapUp = p => { const s = step(p); return Math.ceil(p / s) * s; };
-const num = v => parseInt(String(v).replace(/\D/g, ""), 10) || 0;
-
-// 1. Market tax calculator (5%).
-export function TaxCalculator() {
-  const [mode, setMode] = useState("sell"), [val, setVal] = useState("25,000");
-  const v = num(val);
-  const sell = mode === "sell" ? v : snapUp(Math.ceil(v / (1 - TAX))), tax = Math.floor(sell * TAX), net = sell - tax;
-  const exact = mode === "want" ? Math.ceil(v / (1 - TAX)) : null;
-  return (
-    <Card as="section" tone={1} pad="md" aria-labelledby="tax-title" className="min-w-0">
-      <div className="flex flex-wrap items-center gap-3">
-        <span className="grid h-9 w-9 place-items-center rounded-field bg-gold/15 text-gold"><Calculator className="h-5 w-5" /></span>
-        <h2 id="tax-title" className="font-display text-display-m uppercase text-fg-1">Market tax calculator</h2>
-        <Badge tone="neutral">5% tax</Badge>
-      </div>
-      <Segmented block size="md" tone="gold" label="Calculation" className="mt-4" value={mode} onChange={setMode}
-        options={[{ value: "sell", label: "I list for" }, { value: "want", label: "I want to receive" }]} />
-      <Input className="mt-4" size="lg" label={mode === "sell" ? "Listing price" : "Amount you want"} value={val} inputMode="numeric"
-        inputClassName="font-display text-[1.5rem] font-bold"
-        onChange={e => setVal(e.target.value.replace(/[^\d,]/g, ""))} onBlur={() => setVal(fmt(num(val)))} />
-      <dl className="mt-4 grid grid-cols-3 gap-2 text-center">
-        {[["List for", sell, "text-fg-1"], ["Tax 5%", -tax, "text-danger"], ["You receive", net, "text-emerald"]].map(([k, n, c]) => (
-          <div key={k} className="min-w-0 rounded-field border border-line bg-bg-2/40 px-2 py-3">
-            <dt className="text-[10px] font-semibold uppercase tracking-label text-fg-3">{k}</dt>
-            <dd className={`num mt-1 truncate font-display text-[1.25rem] font-bold leading-none ${c}`}>{n < 0 ? "−" + fmt(-n) : fmt(n)}</dd>
-          </div>
-        ))}
-      </dl>
-      <div aria-hidden="true" className="mt-3 flex h-2 overflow-hidden rounded-full">
-        <div className="w-[95%] bg-emerald" /><div className="flex-1 bg-danger" />
-      </div>
-      <p className="mt-3 flex items-start gap-1.5 text-[12px] leading-relaxed text-fg-3">
-        <ArrowRightLeft className="mt-px h-3.5 w-3.5 shrink-0" />
-        {mode === "want"
-          ? <>To receive {fmt(v)} you need {fmt(exact)} before tax, rounded up to the next valid price step ({fmt(step(exact))}).</>
-          : <>Tax is 5% of the listing price, rounded down. Prices move in steps of {fmt(step(v))} at this level.</>}
-      </p>
-    </Card>
-  );
-}
-
-// 2. FAQ accordion. Answers are reused by the help chat.
+// FAQ accordion. Answers are reused by the help chat.
 export const FAQ = [
   { q: "What is Z1-FUT?", a: "A free, fan-made pack opening simulator. Players and clubs are fictional, and it is not affiliated with EA or any game publisher.", k: ["what", "z1-fut", "z1", "about"] },
   { q: "Is any real money involved?", a: "No. Coins and points are demo currency. You can't buy them, sell them or cash them out, and you can top up points for free at any time.", k: ["money", "pay", "real", "price", "cost", "card"] },

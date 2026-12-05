@@ -91,7 +91,7 @@ export default function Dashboard({ user, update, tab, setTab, orders, stats, vo
                 <table className="w-full min-w-[640px] text-sm">
                   <thead><tr className="text-left text-[11px] uppercase tracking-[.16em] text-slate-500">{["Order", "Date", "Platform", "Coins", "Status", ""].map(h => <th key={h} className="px-2 pb-2 font-semibold">{h}</th>)}</tr></thead>
                   <tbody>
-                    {orders.map(o => {
+                    {orders.slice(0, 3).map(o => {
                       const done = o.credited || isDone(o, now);
                       return (
                         <tr key={o.id} className="border-t border-white/[.06]">

@@ -15,7 +15,7 @@ import CoinShop from "./components/CoinShop.jsx";
 import CoinInfo from "./components/CoinInfo.jsx";
 import { OrderModal, OrdersPanel, useNow } from "./components/Orders.jsx";
 import { newOrderId, isDone } from "./orders.js";
-import { TaxCalculator, Faq, HelpChat } from "./components/Extras.jsx";
+import { Faq, HelpChat } from "./components/Extras.jsx";
 import PackOpening from "./opening/PackOpening.jsx";
 import { openPack, sellValue, cardKey } from "./odds.js";
 import OddsModal from "./components/OddsModal.jsx";
@@ -24,14 +24,14 @@ import { PACKS, START, fmt, MILESTONE_GOAL } from "./data.js";
 import { CoinIcon, PointsIcon } from "./components/Icons.jsx";
 import { Trophy } from "./components/FootballArt.jsx";
 import ArcadeHub from "./components/ArcadeHub.jsx";
-import WeeklyCup from "./components/WeeklyCup.jsx";
+import TurnoverRace from "./components/TurnoverRace.jsx";
 import AuthModal from "./components/AuthModal.jsx";
 import ProfileWidget from "./components/ProfileWidget.jsx";
 import Dashboard from "./components/Dashboard.jsx";
 import LinkAccounts from "./components/LinkAccounts.jsx";
 import Modal from "./components/Modal.jsx";
 import { useAuth, tierOf, WELCOME_BONUS, DAILY_BONUS, canClaimDaily } from "./auth.js";
-import { seasonOf, seasonById, standings, CUP_PRIZES, roundXp } from "./cup.js";
+import { seasonOf, seasonById, standings, CUP_PRIZES, addTurnover } from "./cup.js";
 
 const load = () => { try { return JSON.parse(localStorage.getItem("pp_store_v3")) || null; } catch { return null; } };
 
@@ -48,7 +48,7 @@ export default function App() {
     const due = orders.filter(o => !o.credited && isDone(o, now));
     if (!due.length) return;
     const ids = new Set(due.map(o => o.id)), gain = due.reduce((a, o) => a + o.total, 0);
-    setS(v => ({ ...v, coins: v.coins + gain, orders: (v.orders || []).map(o => (ids.has(o.id) ? { ...o, credited: true } : o)),
+    setS(v => ({ ...v, coins: v.coins + gain, cup: addTurnover(v.cup, gain), orders: (v.orders || []).map(o => (ids.has(o.id) ? { ...o, credited: true } : o)),
       history: [...due.map(o => ({ id: o.id + "h", t: Date.now(), type: "exchange", coins: o.total, price: o.price, platform: o.platform, mode: o.modeLabel })), ...(v.history || [])].slice(0, 50) }));
     setToast({ kind: "exchange", currency: "coins", gain });
   }, [now]);
@@ -81,6 +81,7 @@ export default function App() {
     setS(v => ({
       ...v,
       ...(currency === "free" ? {} : { [currency]: v[currency] - price }),
+      ...(currency === "coins" ? { cup: addTurnover(v.cup, price) } : {}),
       buys: recordBuy(pack, v.buys || {}, t),
       previews: fromPreview ? { ...(v.previews || {}), [pack.id]: { ...pv, bought: true } } : v.previews,
       owned: [{ uid, id: pack.id, currency: currency === "free" ? "free" : currency }, ...v.owned],
@@ -138,12 +139,12 @@ export default function App() {
     if (sold.length) setToast({ kind: "sell", n: sold.length, gain });
   };
   const openReward = () => { const o = s.owned.find(x => x.id === "milestone"); if (o) open(o.uid); };
-  // Weekly Arcade Cup: XP per round, prizes when a season ends (or on the demo "end now" button)
-  const cup = s.cup && s.cup.season === seasonOf().id ? s.cup : { season: seasonOf().id, xp: 0, rounds: 0 };
+  // Weekly Turnover Race: demo coin turnover, prizes when a season ends (or on the demo "end now" button)
+  const cup = s.cup && s.cup.season === seasonOf().id ? s.cup : { season: seasonOf().id, turnover: 0, rounds: 0 };
   const finishSeason = (c, t) => {
-    const me = standings(seasonById(c.season), c.xp, t).find(p => p.you), prize = c.rounds ? CUP_PRIZES[me.rank - 1] : null;
+    const me = standings(seasonById(c.season), c.turnover || 0, t).find(p => p.you), prize = c.turnover ? CUP_PRIZES[me.rank - 1] : null;
     setS(v => ({ ...v, coins: v.coins + (prize?.coins || 0), vip: v.vip || !!prize?.vip, codes: prize?.code ? [...new Set([...(v.codes || []), prize.code])] : v.codes,
-      freeSpins: (v.freeSpins || 0) + (prize?.spins || 0), cup: { season: seasonOf().id, xp: 0, rounds: 0 } }));
+      freeSpins: (v.freeSpins || 0) + (prize?.spins || 0), cup: { season: seasonOf().id, turnover: 0, rounds: 0 } }));
     setToast({ kind: "cup", rank: me.rank, prize });
   };
   useEffect(() => {
@@ -227,7 +228,7 @@ export default function App() {
             <motion.div key="coins" variants={page} initial="hidden" animate="show" exit="exit">
               <CoinShop points={s.points} orderCount={orders[0]?.id} discountPct={personalPct} discountLabel={personalLabel} defaultPlatform={user?.gaming.primary || null} codes={s.codes || []} freeSpins={s.freeSpins || 0} onUseFreeSpin={() => setS(v => ({ ...v, freeSpins: Math.max(0, (v.freeSpins || 0) - 1) }))} onTopUp={() => setTopUp(true)} onCreateOrder={d => needAuth("Sign in to create an order.", () => setOrderDraft({ ...d, id: newOrderId() }))} />
               <div className="mt-6"><OrdersPanel orders={orders} onOpen={setViewOrder} onClear={() => setS(v => ({ ...v, orders: (v.orders || []).filter(o => !o.credited) }))} /></div>
-              <div className="mt-6 grid gap-6 lg:grid-cols-2"><TaxCalculator /><Faq /></div>
+              <div className="mt-6"><Faq /></div>
               <div className="mt-6"><CoinInfo history={s.history || []} players={s.players} /></div>
             </motion.div>
           ) : view === "account" && user ? (
@@ -244,11 +245,15 @@ export default function App() {
                 onWin={n => setS(v => ({ ...v, coins: v.coins + n }))}
                 onAddDemo={() => doTopUp("coins", 500000)}
                 onRecord={e => setS(v => {
-                  const c = v.cup && v.cup.season === seasonOf().id ? v.cup : { season: seasonOf().id, xp: 0, rounds: 0 };
                   const st = v.arcadeStats || { rounds: 0, wins: 0 };
-                  return { ...v, arcade: [e, ...(v.arcade || [])].slice(0, 20), cup: { ...c, xp: c.xp + roundXp(e), rounds: c.rounds + 1 }, arcadeStats: { rounds: st.rounds + 1, wins: st.wins + (e.payout > e.stake ? 1 : 0) } };
+                  return { ...v, arcade: [e, ...(v.arcade || [])].slice(0, 20), cup: addTurnover(v.cup, e.stake), arcadeStats: { rounds: st.rounds + 1, wins: st.wins + (e.payout > e.stake ? 1 : 0) } };
                 })}
-                cup={<WeeklyCup xp={cup.xp} rounds={cup.rounds} onEndSeason={() => finishSeason(cup, Date.now())} />} />
+                onRace={() => setView("race")} />
+            </motion.div>
+          ) : view === "race" ? (
+            <motion.div key="race" variants={page} initial="hidden" animate="show" exit="exit">
+              <TurnoverRace turnover={cup.turnover || 0} actions={cup.rounds || 0} onEndSeason={() => finishSeason(cup, Date.now())}
+                onArcade={() => setView("arcade")} onStore={() => setView("store")} />
             </motion.div>
           ) : (
             <motion.div key="club" variants={page} initial="hidden" animate="show" exit="exit">
@@ -263,7 +268,7 @@ export default function App() {
           <ToastBody icon={<Trophy />} title="Milestone reward unlocked" detail="A Milestone 84+ Pack is waiting in your club." detailClass="text-fg-3"
             actions={<Button size="sm" onClick={() => { openReward(); closeToast(); }}>Open now</Button>} />
         ) : t.kind === "cup" ? (
-          <ToastBody icon={<Trophy />} title={`Weekly Arcade Cup finished · #${t.rank}`}
+          <ToastBody icon={<Trophy />} title={`Turnover Race finished · #${t.rank}`}
             detail={t.prize ? `+${fmt(t.prize.coins)} coins${t.prize.vip ? " + VIP 15% off" : t.prize.code ? ` + code ${t.prize.code}` : t.prize.spins ? ` + ${t.prize.spins} free spins` : ""}` : "Outside the top 10, no prize this time"}
             detailClass={t.prize ? "text-gold" : "text-fg-3"} />
         ) : (

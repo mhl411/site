@@ -340,3 +340,11 @@ html[data-perf="low"] .neon-border::before { animation: none; }
 
 /* Walkout arch: a slow shimmer on the light strip (opacity only). */
 @keyframes carousel-progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+/* Turnover Race podium: floating prizes, twinkles and slowly swaying spotlights. */
+.race-float { animation: race-float 4.2s cubic-bezier(.45, 0, .55, 1) infinite alternate; }
+@keyframes race-float { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(0, -8px, 0); } }
+.race-twinkle { animation: race-twinkle 2.6s ease-in-out infinite; }
+@keyframes race-twinkle { 0%, 100% { transform: scale(.4) rotate(0deg); opacity: 0; } 50% { transform: scale(1) rotate(45deg); opacity: 1; } }
+.race-beam { transform-origin: 50% 0; animation: race-beam 9s cubic-bezier(.45, 0, .55, 1) infinite alternate; }
+@keyframes race-beam { from { transform: rotate(var(--from)); } to { transform: rotate(var(--to)); } }

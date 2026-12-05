@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { motion, AnimatePresence, LayoutGroup } from "framer-motion";
 import PackVisual from "./PackVisual.jsx";
 import PlayerCard from "./PlayerCard.jsx";
@@ -36,7 +36,10 @@ export default function Club({ owned, players, storage = [], onOpen, onSell, onS
   const byId = Object.fromEntries(PACKS.map(p => [p.id, p]));
   const [filter, setFilter] = useState("all");
   const sm = useMedia("(min-width: 640px)");
-  const cardW = sm ? 150 : 140;
+  const cardW = sm ? 116 : 100, packW = sm ? 72 : 60;
+  // "Quick sell all" asks once: the first press arms it for 4 s, the second sells.
+  const [armAll, setArmAll] = useState(false);
+  useEffect(() => { if (!armAll) return undefined; const t = setTimeout(() => setArmAll(false), 4000); return () => clearTimeout(t); }, [armAll]);
 
   // Best first. The first copy of a card is kept, later copies are duplicates.
   const { list, dupes, counts, unique } = useMemo(() => {
@@ -50,6 +53,7 @@ export default function Club({ owned, players, storage = [], onOpen, onSell, onS
   const sellDupes = dupes.filter(p => !p.clubOnly);
   const dupeValue = sellDupes.reduce((a, p) => a + sellValue(p), 0);
   const clubValue = players.filter(p => !p.clubOnly).reduce((a, p) => a + sellValue(p), 0);
+  const allSellable = players.filter(p => !p.clubOnly), allValue = allSellable.reduce((a, p) => a + sellValue(p), 0);
   const storeSellable = storage.filter(p => !p.clubOnly);
   const storeValue = storeSellable.reduce((a, p) => a + sellValue(p), 0);
   const shown = list.filter(({ p, dup }) => matches(filter, p, dup));
@@ -94,9 +98,9 @@ export default function Club({ owned, players, storage = [], onOpen, onSell, onS
         <SectionHeader title={<span id="packs-title">Unopened packs</span>} description="Packs you bought wait here. Open one to start the walkout."
           action={<Badge tone={owned.length ? "brand" : "neutral"} size="md">{owned.length} {owned.length === 1 ? "pack" : "packs"}</Badge>} />
         {owned.length ? (
-          <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-5">
+          <ul className="grid grid-cols-4 gap-2 sm:grid-cols-6 sm:gap-3 lg:grid-cols-8 xl:grid-cols-10">
             <AnimatePresence initial={false}>
-              {owned.map((o, i) => <OwnedPack key={o.uid} index={i} pack={byId[o.id]} currency={o.currency} onOpen={() => onOpen(o.uid)} />)}
+              {owned.map((o, i) => <OwnedPack key={o.uid} index={i} w={packW} pack={byId[o.id]} currency={o.currency} onOpen={() => onOpen(o.uid)} />)}
             </AnimatePresence>
           </ul>
         ) : <Empty text="No packs yet. Buy one in the store and it will appear here." />}
@@ -118,7 +122,7 @@ export default function Club({ owned, players, storage = [], onOpen, onSell, onS
                 )}
               </div>
             } />
-          <ul className="grid justify-center gap-x-3 gap-y-5 sm:justify-start sm:gap-x-4" style={{ gridTemplateColumns: `repeat(auto-fill, ${cardW}px)` }}>
+          <ul className="grid justify-center gap-x-2 gap-y-3 sm:justify-start sm:gap-x-3" style={{ gridTemplateColumns: `repeat(auto-fill, ${cardW}px)` }}>
             {storage.map(p => (
               <li key={p.uid} className="relative">
                 <PlayerCard p={p} w={cardW} glow={RARITY[p.tier].neon} />
@@ -134,6 +138,14 @@ export default function Club({ owned, players, storage = [], onOpen, onSell, onS
         <SectionHeader title={<span id="squad-title">My squad</span>}
           description="Every card you pulled, highest rated first. Sell duplicates for coins to open more packs."
           action={
+            <div className="flex flex-wrap justify-end gap-2">
+            {allSellable.length > 0 && (
+              <Button variant={armAll ? "danger" : "outline"} size="lg" onClick={() => { if (armAll) { setArmAll(false); onSell(allSellable.map(p => p.uid)); } else setArmAll(true); }}
+                aria-label={armAll ? `Confirm: quick sell all ${allSellable.length} cards` : `Quick sell all ${allSellable.length} cards`}
+                iconRight={<span className="inline-flex items-center gap-1 rounded-md bg-black/15 px-2 py-0.5 font-sans text-small font-bold"><CoinIcon className="h-4 w-4" />+{fmt(allValue)}</span>}>
+                {armAll ? "Confirm sell all" : `Quick sell all ${allSellable.length}`}
+              </Button>
+            )}
             <AnimatePresence>
               {sellDupes.length > 0 && (
                 <motion.div key="sell" initial={{ opacity: 0, scale: 0.92 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.92 }} transition={spring.snappy}>
@@ -144,6 +156,7 @@ export default function Club({ owned, players, storage = [], onOpen, onSell, onS
                 </motion.div>
               )}
             </AnimatePresence>
+            </div>
           } />
 
         {players.length > 0 && (
@@ -154,7 +167,7 @@ export default function Club({ owned, players, storage = [], onOpen, onSell, onS
 
         {players.length ? (
           <LayoutGroup>
-            <motion.ul layout className="grid justify-center gap-x-3 gap-y-5 sm:justify-start sm:gap-x-4"
+            <motion.ul layout className="grid justify-center gap-x-2 gap-y-3 sm:justify-start sm:gap-x-3"
               style={{ gridTemplateColumns: `repeat(auto-fill, ${cardW}px)` }}>
               <AnimatePresence mode="popLayout" initial={false}>
                 {shown.map(({ p, dup }, i) => (
@@ -171,20 +184,17 @@ export default function Club({ owned, players, storage = [], onOpen, onSell, onS
 }
 
 // One unopened pack. The pack tilts with the mouse; "Open" uses the pack's colour.
-function OwnedPack({ pack, currency, index, onOpen }) {
+function OwnedPack({ pack, index, w, onOpen }) {
   const ref = useRef(null);
   usePauseOffscreen(ref);
   return (
     <motion.li ref={ref} layout
       initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, scale: 0.9, transition: { duration: 0.18, ease: ease.in } }}
       transition={{ duration: 0.45, delay: staggerDelay(index), ease: ease.out }}>
-      <Card tone={1} pad="sm" interactive spot={hexToRgb(pack.theme.a)} className="flex h-full flex-col items-center gap-3 [perspective:900px]">
-        <PackVisual pack={pack} w={112} particles={false} interactive />
-        <div className="min-w-0 text-center">
-          <div className="truncate font-display text-[1.125rem] font-bold uppercase leading-none text-fg-1">{pack.name}</div>
-          <div className="mt-1 text-[11px] text-fg-3">Bought with {currency}</div>
-        </div>
-        <Button size="md" block onClick={onOpen} aria-label={`Open ${pack.name}`} className="mt-auto uppercase tracking-[.16em] !text-bg-0"
+      <Card tone={1} pad="none" interactive spot={hexToRgb(pack.theme.a)} className="flex h-full flex-col items-center gap-1.5 p-1.5 [perspective:900px] sm:p-2">
+        <PackVisual pack={pack} w={w} particles={false} interactive />
+        <div className="w-full min-w-0 truncate text-center font-display text-[11px] font-bold uppercase leading-none text-fg-1 sm:text-[12px]" title={pack.name}>{pack.name}</div>
+        <Button size="sm" block onClick={onOpen} aria-label={`Open ${pack.name}`} className="mt-auto !h-7 !px-1 !text-[11px] uppercase tracking-[.12em] !text-bg-0"
           style={{ background: `linear-gradient(135deg, #fff, ${pack.theme.a})`, boxShadow: `inset 0 1px 0 rgb(255 255 255 / .6), 0 8px 24px -10px ${pack.theme.a}` }}>
           Open
         </Button>
@@ -207,16 +217,16 @@ function SquadCard({ p, dup, count, w, index, onSell }) {
         : count > 1 && <Badge variant="solid" tone="neutral" size="sm" className="absolute -top-1.5 left-1/2 -translate-x-1/2 !bg-fg-1 !text-bg-0 shadow-e1">×{count}</Badge>}
       {/* touch: a button under the card; mouse: an overlay that appears on hover */}
       {p.clubOnly ? (
-        <div className="mt-2 flex h-9 items-center justify-center rounded-field text-[11px] font-bold uppercase tracking-wider text-fg-3 ring-1 ring-inset ring-line [@media(hover:hover)_and_(pointer:fine)]:hidden">Club only</div>
+        <div className="mt-1.5 flex h-7 items-center justify-center rounded-field text-[11px] font-bold uppercase tracking-wider text-fg-3 ring-1 ring-inset ring-line [@media(hover:hover)_and_(pointer:fine)]:hidden">Club only</div>
       ) : <button type="button" onClick={onSell} aria-label={`Sell ${p.name} for ${fmt(sellValue(p))} coins`}
         className={[
-          "pressable mt-2 flex h-9 w-full items-center justify-center gap-1.5 rounded-field bg-bg-1/80 text-small font-bold uppercase tracking-wider text-gold ring-1 ring-inset ring-gold/30",
+          "pressable mt-1.5 flex h-7 w-full items-center justify-center gap-1 rounded-field bg-bg-1/80 text-[11px] font-bold uppercase tracking-wider text-gold ring-1 ring-inset ring-gold/30",
           "transition-opacity duration-hover ease-out hover:bg-bg-0 focus-visible:opacity-100",
           "[@media(hover:hover)_and_(pointer:fine)]:absolute [@media(hover:hover)_and_(pointer:fine)]:inset-x-2.5 [@media(hover:hover)_and_(pointer:fine)]:bottom-2.5",
           "[@media(hover:hover)_and_(pointer:fine)]:mt-0 [@media(hover:hover)_and_(pointer:fine)]:w-auto [@media(hover:hover)_and_(pointer:fine)]:bg-bg-0/85",
           "[@media(hover:hover)_and_(pointer:fine)]:opacity-0 [@media(hover:hover)_and_(pointer:fine)]:group-hover:opacity-100",
         ].join(" ")}>
-        Sell <CoinIcon className="h-4 w-4" />{fmt(sellValue(p))}
+        Sell <CoinIcon className="h-3.5 w-3.5" />{fmt(sellValue(p))}
       </button>}
     </motion.li>
   );

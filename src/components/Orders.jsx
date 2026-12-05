@@ -155,7 +155,7 @@ export function OrdersPanel({ orders, onOpen, onClear }) {
       {orders.length ? (
         <ul className="mt-4 space-y-2">
           <AnimatePresence initial={false}>
-            {orders.slice(0, 6).map(o => {
+            {orders.slice(0, 3).map(o => {
               const i = stageIndex(o, now), fin = i === STAGES.length - 1;
               return (
                 <motion.li key={o.id} layout initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, x: 24 }} transition={{ duration: 0.3, ease: ease.out }}>
@@ -181,7 +181,7 @@ export function OrdersPanel({ orders, onOpen, onClear }) {
           </AnimatePresence>
         </ul>
       ) : (
-        <p className="mt-4 rounded-card border border-dashed border-line-strong px-4 py-8 text-center text-small text-fg-3">No orders yet. Create one with the calculator above and track it here.</p>
+        <p className="mt-4 rounded-card border border-dashed border-line-strong px-4 py-8 text-center text-small text-fg-3">No orders yet. Create one above and track it here. The last 3 orders are shown.</p>
       )}
     </Card>
   );
