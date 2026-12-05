@@ -5,7 +5,7 @@ import Header, { Disclaimer } from "./components/Header.jsx";
 import MobileNav from "./components/MobileNav.jsx";
 import Toast, { ToastBody } from "./components/Toast.jsx";
 import { Button, Segmented } from "./ui/index.js";
-import { page, getPerfSetting, setPerfSetting } from "./motion.js";
+import { page, t as tr, getPerfSetting, setPerfSetting } from "./motion.js";
 import Featured from "./components/Featured.jsx";
 import PackCard from "./components/PackCard.jsx";
 import Club from "./components/Club.jsx";
@@ -20,7 +20,7 @@ import OddsModal from "./components/OddsModal.jsx";
 import TopUpModal from "./components/TopUpModal.jsx";
 import { PACKS, START, fmt } from "./data.js";
 import { CoinIcon, PointsIcon } from "./components/Icons.jsx";
-import { Ball, Trophy } from "./components/FootballArt.jsx";
+import { Trophy } from "./components/FootballArt.jsx";
 import ArcadeHub from "./components/ArcadeHub.jsx";
 import WeeklyCup from "./components/WeeklyCup.jsx";
 import AuthModal from "./components/AuthModal.jsx";
@@ -114,7 +114,11 @@ export default function App() {
   const doTopUp = (kind, amount) => { setS(v => ({ ...v, [kind]: v[kind] + amount })); setToast({ kind: "topup", currency: kind, gain: amount }); };
   const clubKeys = new Set(s.players.map(cardKey));
   useEffect(() => { document.body.style.overflow = opening ? "hidden" : ""; }, [opening]);
-  const tabs = [{ id: "promo", label: "Promo Packs" }, { id: "classic", label: "Classic Packs" }];
+  // Short labels on phones so both tabs fit on one row at 360 px.
+  const tabs = [
+    { id: "promo", label: <><span className="sm:hidden">Promo</span><span className="hidden sm:inline">Promo Packs</span></> },
+    { id: "classic", label: <><span className="sm:hidden">Classic</span><span className="hidden sm:inline">Classic Packs</span></> },
+  ];
   const list = PACKS.filter(p => p.tab === tab && !(tab === "promo" && p.id === "season-stars"));
 
   return (
@@ -129,28 +133,24 @@ export default function App() {
         <AnimatePresence mode="wait">
           {view === "store" ? (
             <motion.div key="store" variants={page} initial="hidden" animate="show" exit="exit" className="space-y-10">
-              <div className="flex flex-wrap items-end justify-between gap-4 border-b border-white/[.08]">
-                <div className="flex gap-1">
-                  {tabs.map(t => (
-                    <button key={t.id} onClick={() => setTab(t.id)} className={`relative px-5 pb-4 pt-2 font-display text-2xl font-bold uppercase tracking-wide transition-colors ${tab === t.id ? "text-white" : "text-slate-500 hover:text-slate-300"}`}>
-                      {t.label}
-                      <span className="ml-2 align-middle text-sm text-slate-500">{PACKS.filter(p => p.tab === t.id).length}</span>
-                      {tab === t.id && <motion.span layoutId="tabLine" className="absolute inset-x-3 -bottom-px h-[3px] rounded-full bg-gradient-to-r from-neon-mint via-cyan-400 to-violet-500 shadow-[0_0_14px_rgba(34,211,238,.8)]" />}
-                    </button>
-                  ))}
-                </div>
-                <p className="flex items-center gap-2 pb-4 text-sm text-slate-400"><motion.span className="inline-block w-6" animate={{ rotate: 360 }} transition={{ duration: 8, repeat: Infinity, ease: "linear" }}><Ball className="w-full" /></motion.span>Hover a pack to inspect it. Prices in demo coins or points.</p>
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <Segmented size="lg" label="Pack category" className="max-sm:!flex max-sm:!w-full [&>button]:max-sm:flex-1" value={tab} onChange={setTab}
+                  options={tabs.map(t => ({ value: t.id, label: t.label, badge: PACKS.filter(p => p.tab === t.id).length }))} />
+                <p className="text-small text-fg-3">
+                  <span className="hidden [@media(hover:hover)_and_(pointer:fine)]:inline">Hover a pack to inspect it. </span>Prices in demo coins or points.
+                </p>
               </div>
-              <AnimatePresence mode="wait">
-                <motion.div key={tab} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: .15 } }} className="space-y-10">
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.div key={tab} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0, transition: tr.enter }} exit={{ opacity: 0, transition: tr.exit }} className="space-y-8 sm:space-y-10">
                   {s.coins < 15000 && (
-                    <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-300/25 bg-amber-300/[.07] px-5 py-3">
-                      <span className="flex items-center gap-3 text-sm text-amber-100"><CoinIcon className="h-6 w-6" />Running low on coins. Top up your demo balance for free, or sell duplicates in your club.</span>
-                      <button onClick={() => setTopUp(true)} className="rounded-lg bg-gradient-to-b from-amber-200 to-amber-500 px-4 py-2 font-display text-base font-bold uppercase tracking-wider text-black hover:brightness-110">Top up balance</button>
+                    <motion.div initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} transition={tr.enter} role="status"
+                      className="flex flex-col gap-3 rounded-card border border-gold/25 bg-gold/[.06] px-4 py-3 shadow-hairline sm:flex-row sm:items-center sm:justify-between sm:px-5">
+                      <span className="flex items-start gap-3 text-small text-[rgb(254_243_199)] sm:items-center"><CoinIcon className="h-6 w-6 shrink-0" />Running low on coins. Top up your demo balance for free, or sell duplicates in your club.</span>
+                      <Button variant="gold" size="md" className="shrink-0" onClick={() => setTopUp(true)}>Top up balance</Button>
                     </motion.div>
                   )}
                   {tab === "promo" && <Featured pack={PACKS[0]} coins={s.coins} points={s.points} onBuy={buy} onOdds={setOddsPack} onTopUp={() => setTopUp(true)} />}
-                  <div className={`grid gap-6 sm:grid-cols-2 ${list.length > 2 ? "xl:grid-cols-3" : ""}`}>
+                  <div className={`grid gap-5 sm:grid-cols-2 sm:gap-6 ${list.length > 2 ? "xl:grid-cols-3" : ""}`}>
                     {list.map((p, i) => <PackCard key={p.id} pack={p} index={i} coins={s.coins} points={s.points} onBuy={buy} onOdds={setOddsPack} onTopUp={() => setTopUp(true)} />)}
                   </div>
                 </motion.div>

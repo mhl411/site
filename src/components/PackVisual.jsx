@@ -5,6 +5,9 @@ import { LOOKS } from "../packLooks.js";
 
 // Foil booster pack. Designed at 240x348 and scaled to `w`.
 // Pass rx/ry/gx/gy motion values to drive tilt from a parent, or set `interactive` to tilt on its own.
+// Decorative loops (rays, sparks, bolts) are CSS keyframes on transform / opacity with the
+// .decor-loop class: they run on the compositor, stop in low-performance mode, and pause
+// with any .loop-paused ancestor (cards pause them while off screen).
 const W = 240, H = 348;
 
 // Crimped top and bottom edges: small teeth along the seal.
@@ -120,20 +123,21 @@ export default function PackVisual({ pack, w = 240, rx, ry, gx, gy, hovered = fa
           {look.main === "marble" ? <Marble uid={uid} /> : <div className="absolute inset-0" style={{ background: look.main }} />}
           {/* rays and particles behind the emblem */}
           <div className="absolute left-1/2 top-[118px] h-[420px] w-[420px] -translate-x-1/2 -translate-y-1/2">
-            <div className="absolute inset-0 animate-spin-slower" style={{ background: `repeating-conic-gradient(from 0deg, ${look.ray}88 0 3deg, transparent 3deg 11deg)`, maskImage: "radial-gradient(closest-side, #000 8%, transparent 62%)", WebkitMaskImage: "radial-gradient(closest-side, #000 8%, transparent 62%)" }} />
+            <div className="decor-loop absolute inset-0 animate-spin-slower" style={{ background: `repeating-conic-gradient(from 0deg, ${look.ray}88 0 3deg, transparent 3deg 11deg)`, maskImage: "radial-gradient(closest-side, #000 8%, transparent 62%)", WebkitMaskImage: "radial-gradient(closest-side, #000 8%, transparent 62%)" }} />
             <div className="absolute inset-[22%] rounded-full" style={{ background: `radial-gradient(closest-side, ${look.ray}cc, ${look.glow}55 45%, transparent)` }} />
           </div>
           {look.bolts && (
             <svg className="absolute inset-0" viewBox="0 0 240 348">
               {["M20 40 L52 86 L40 92 L70 140", "M226 60 L196 102 L210 108 L178 158", "M30 170 L58 150 L52 176 L84 160"].map((d, i) => (
-                <motion.path key={i} d={d} stroke="#a5f3ff" strokeWidth="1.6" fill="none" style={{ filter: "drop-shadow(0 0 4px #22d3ee)" }}
-                  animate={{ opacity: [0, 1, 0, .8, 0] }} transition={{ duration: 2.4, repeat: Infinity, delay: i * .8, times: [0, .05, .1, .15, .3] }} />
+                <path key={i} d={d} className="pack-bolt decor-loop" stroke="#a5f3ff" strokeWidth="1.6" fill="none"
+                  style={{ filter: "drop-shadow(0 0 4px #22d3ee)", animationDelay: `${i * 0.8}s` }} />
               ))}
             </svg>
           )}
           {dots.map((d, i) => (
-            <motion.span key={i} className="absolute rounded-full" style={{ left: d.x, top: d.y, width: d.r * 2, height: d.r * 2, background: "#fff", boxShadow: `0 0 6px 1px ${look.ray}` }}
-              animate={{ y: [0, -26], opacity: [0, 1, 0] }} transition={{ duration: d.d, delay: d.delay, repeat: Infinity, ease: "easeOut" }} />
+            <span key={i} className="pack-dot decor-loop absolute rounded-full"
+              style={{ left: d.x, top: d.y, width: d.r * 2, height: d.r * 2, background: "#fff", boxShadow: `0 0 6px 1px ${look.ray}`,
+                animationDuration: `${d.d}s`, animationDelay: `${d.delay}s` }} />
           ))}
 
           {/* lower panel with chevron top */}

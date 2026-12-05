@@ -275,3 +275,26 @@ html[data-perf="low"] .neon-border::before { animation: none; }
 
 /* Help chat button: slides out of the way while scrolling down, back on scroll up. */
 .fab-hide { transform: translate3d(0, calc(100% + 24px), 0); opacity: 0; pointer-events: none; }
+
+/* ------------------------------------------------------------- store */
+/* PackVisual sparks and lightning: CSS loops instead of per-frame JS. */
+.pack-dot { opacity: 0; animation: pack-dot 3s cubic-bezier(.16, 1, .3, 1) infinite both; will-change: transform, opacity; }
+@keyframes pack-dot {
+  0% { opacity: 0; transform: translate3d(0, 0, 0); }
+  30% { opacity: 1; }
+  100% { opacity: 0; transform: translate3d(0, -26px, 0); }
+}
+.pack-bolt { opacity: 0; animation: pack-bolt 2.4s linear infinite both; }
+@keyframes pack-bolt {
+  0%, 30%, 100% { opacity: 0; }
+  5% { opacity: 1; }
+  10% { opacity: 0; }
+  15% { opacity: .8; }
+}
+/* Static gradient hairline around the featured hero (replaces the travelling neon border). */
+.hero-frame::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none; z-index: 3;
+  background: linear-gradient(135deg, var(--n1), transparent 32%, transparent 68%, var(--n2));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
+  opacity: .7;
+}
