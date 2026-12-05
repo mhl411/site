@@ -13,6 +13,7 @@ import { cardKey, isWalkout, sellValue } from "../odds.js";
 import BuyButtons from "../components/BuyButtons.jsx";
 import { CoinIcon } from "../components/Icons.jsx";
 import { fmt } from "../data.js";
+import { Shirt, Archive } from "lucide-react";
 
 // Timeline in ms from the moment the overlay opens.
 export const T = { shake: 700, crack: 1100, burst: 2700, flag: 3500, rating: 4300, crest: 5100, reveal: 6400, cont: 7600 };
@@ -310,6 +311,17 @@ function Seams({ color }) {
 // be ticked for quick sell. One button at the bottom applies everything.
 // In preview mode the screen offers to buy exactly these players instead.
 const CHOICES = [["club", "Club"], ["storage", "Storage"], ["sell", "Sell"]];
+const CHOICE_ON = {
+  club: "bg-emerald/15 text-emerald ring-emerald/50",
+  storage: "bg-[#38bdf8]/15 text-[#7dd3fc] ring-[#38bdf8]/55",
+  sell: "bg-gold/15 text-gold ring-gold/55",
+};
+const CHOICE_TEXT = { club: "text-emerald", storage: "text-[#7dd3fc]", sell: "text-gold" };
+function ChoiceIcon({ k }) {
+  if (k === "club") return <Shirt className="h-4 w-4" strokeWidth={2.2} aria-hidden />;
+  if (k === "storage") return <Archive className="h-4 w-4" strokeWidth={2.2} aria-hidden />;
+  return <CoinIcon className="h-4 w-4" />;
+}
 
 function Summary({ players, pack, clubKeys, onFinish, preview }) {
   const dup = useMemo(() => {
@@ -379,12 +391,20 @@ function Summary({ players, pack, clubKeys, onFinish, preview }) {
                   )}
                 </button>
                 {dup[i] && !preview && (
-                  <div role="radiogroup" aria-label={`What to do with duplicate ${p.name}`} className="mt-2 grid grid-cols-3 gap-1 rounded-field border border-line bg-bg-1/80 p-1">
-                    {CHOICES.filter(([k]) => k !== "sell" || sellable).map(([k, label]) => (
-                      <button key={k} type="button" role="radio" aria-checked={c === k} onClick={() => setChoice(v => ({ ...v, [p.uid]: k }))}
-                        className={`pressable h-7 rounded-[7px] text-[11px] font-bold uppercase tracking-wide transition-colors duration-hover
-                          ${c === k ? (k === "sell" ? "bg-gold text-[#3b2300]" : "bg-fg-1 text-bg-0") : "text-fg-3 hover:text-fg-1"}`}>{label}</button>
-                    ))}
+                  <div className="mt-2 flex flex-col items-center gap-1">
+                    <div role="radiogroup" aria-label={`What to do with duplicate ${p.name}`} className="flex gap-1.5">
+                      {CHOICES.filter(([k]) => k !== "sell" || sellable).map(([k, label]) => (
+                        <button key={k} type="button" role="radio" aria-checked={c === k} title={label} aria-label={label}
+                          onClick={() => setChoice(v => ({ ...v, [p.uid]: k }))}
+                          className={`pressable grid h-8 w-8 place-items-center rounded-full ring-1 ring-inset transition-colors duration-hover
+                            ${c === k ? CHOICE_ON[k] : "bg-bg-1/70 text-fg-3 ring-line hover:text-fg-1 hover:ring-fg-3/40"}`}>
+                          <ChoiceIcon k={k} />
+                        </button>
+                      ))}
+                    </div>
+                    <span className={`flex items-center gap-1 text-[11px] font-semibold ${CHOICE_TEXT[c]}`} aria-hidden>
+                      {c === "club" ? "Keep in club" : c === "storage" ? "To SBC storage" : "Quick sell"}
+                    </span>
                   </div>
                 )}
               </motion.li>
