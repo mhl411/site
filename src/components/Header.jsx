@@ -1,6 +1,6 @@
 import { memo, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
-import { Gamepad2, ShieldCheck, Plus, Trophy, Puzzle } from "lucide-react";
+import { Gamepad2, ShieldCheck, Plus, Trophy, Puzzle, Swords } from "lucide-react";
 import { CoinIcon, PointsIcon, ClubIcon, StoreIcon } from "./Icons.jsx";
 import LogoMark from "./LogoMark.jsx";
 import { CountUp } from "../ui/Stat.jsx";
@@ -8,12 +8,13 @@ import { useScrollState } from "../ui/hooks.js";
 import { spring } from "../motion.js";
 import { fmt, fmtShort } from "../data.js";
 
-// The six screens, shared by the header navigation and the phone bottom bar.
+// The seven screens, shared by the header navigation and the phone bottom bar.
 export const NAV = [
   { id: "store", label: "Store", Icon: StoreIcon },
   { id: "coins", label: "Coin Shop", short: "Coins", Icon: p => <CoinIcon {...p} /> },
   { id: "arcade", label: "Arcade", Icon: Gamepad2 },
   { id: "sbc", label: "Challenges", short: "SBC", Icon: Puzzle },
+  { id: "draft", label: "Draft", Icon: Swords },
   { id: "race", label: "Race", Icon: Trophy },
   { id: "club", label: "Club", Icon: ClubIcon },
 ];
@@ -41,7 +42,7 @@ function Logo({ onHome }) {
       </span>
       <span className="hidden text-left leading-none min-[400px]:block">
         <span className="block whitespace-nowrap font-display text-[22px] font-bold tracking-[.1em] text-fg-1 sm:text-[24px]">Z1-<span className="text-brand">FUT</span></span>
-        <span className="mt-0.5 hidden text-[10px] font-semibold uppercase tracking-[.22em] text-fg-3 xl:block">Fan Pack Simulator</span>
+        <span className="mt-0.5 hidden text-[10px] font-semibold uppercase tracking-[.22em] text-fg-3 2xl:block">Fan Pack Simulator</span>
       </span>
     </button>
   );

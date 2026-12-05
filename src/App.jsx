@@ -30,6 +30,8 @@ import { Trophy } from "./components/FootballArt.jsx";
 import ArcadeHub from "./components/ArcadeHub.jsx";
 import TurnoverRace from "./components/TurnoverRace.jsx";
 import SquadChallenges from "./components/SquadChallenges.jsx";
+import DraftMode from "./components/DraftMode.jsx";
+import { DRAFT_COST, REWARDS as DRAFT_REWARDS } from "./draft.js";
 import { challengeById, rewardCard } from "./sbc.js";
 import AuthModal from "./components/AuthModal.jsx";
 import ProfileWidget from "./components/ProfileWidget.jsx";
@@ -293,7 +295,7 @@ export default function App() {
             </motion.div>
           ) : view === "account" && user ? (
             <motion.div key="account" variants={page} initial="hidden" animate="show" exit="exit">
-              <Dashboard user={user} update={auth.update} tab={dashTab} setTab={setDashTab} orders={orders} stats={s.arcadeStats || {}} volume={volume} now={Date.now()} cupVip={!!s.vip}
+              <Dashboard user={user} update={auth.update} tab={dashTab} setTab={setDashTab} orders={orders} stats={{ ...(s.arcadeStats || {}), draftTrophies: s.draftTrophies || 0 }} volume={volume} now={Date.now()} cupVip={!!s.vip}
                 onRepeat={o => setOrderDraft({ platform: o.platform, platformId: o.platformId, mode: o.mode, modeLabel: o.modeLabel, eta: o.eta, coins: o.coins, bonus: o.bonus, bonusPct: o.bonusPct, total: o.total - (o.wheelBonus || 0) - (o.eventBonus || 0), eventBonus: 0, promo: null, discount: 0, vipDiscount: o.vipDiscount, discountLabel: o.discountLabel, base: o.base, price: o.base - (o.vipDiscount || 0), wheelBonus: 0, id: newOrderId() })}
                 onReferralDemo={() => { auth.update(u => ({ ...u, referral: { ...u.referral, invited: u.referral.invited + 1, earned: u.referral.earned + 100000 } })); setS(v => ({ ...v, coins: v.coins + 100000 })); setToast({ kind: "topup", currency: "coins", gain: 100000, label: "Referral bonus" }); }}
                 onSignOut={() => { auth.signOut(); setView("store"); }} />
@@ -314,6 +316,20 @@ export default function App() {
             <motion.div key="sbc" variants={page} initial="hidden" animate="show" exit="exit">
               <SquadChallenges players={s.players} storage={s.storage || []} protectedIds={s.protected || []} coins={s.coins} done={s.sbcDone || {}} drafts={s.sbcDraft || {}} badges={s.badges || []}
                 onDraft={sbcDraft} onBuyCards={sbcBuy} onSubmit={sbcSubmit} onTopUp={() => setTopUp(true)} />
+            </motion.div>
+          ) : view === "draft" ? (
+            <motion.div key="draft" variants={page} initial="hidden" animate="show" exit="exit">
+              <DraftMode coins={s.coins} tokens={s.draftTokens ?? 1} trophies={s.draftTrophies || 0} draft={s.draft || null}
+                onSave={d => setS(v => ({ ...v, draft: d }))}
+                onPay={kind => setS(v => (kind === "token" ? { ...v, draftTokens: Math.max(0, (v.draftTokens ?? 1) - 1) } : { ...v, coins: v.coins - DRAFT_COST, cup: addTurnover(v.cup, DRAFT_COST) }))}
+                onClaim={wins => {
+                  const r = DRAFT_REWARDS[wins], t = Date.now();
+                  setS(v => ({ ...v, draft: null, coins: v.coins + r.coins, draftTrophies: (v.draftTrophies || 0) + (r.trophy ? 1 : 0),
+                    owned: [...r.packs.map((id, k) => ({ uid: t + k + Math.random(), id, currency: "reward" })), ...v.owned] }));
+                  setToast({ kind: "topup", currency: "coins", gain: r.coins, label: `Draft rewards · ${r.label} added to your club` });
+                  emitActivity({ kind: "arcade", text: wins === 4 ? "You won the Football Draft! Trophy added to your profile." : `Football Draft finished with ${wins} win${wins === 1 ? "" : "s"}.` });
+                }}
+                onTopUp={() => setTopUp(true)} />
             </motion.div>
           ) : view === "race" ? (
             <motion.div key="race" variants={page} initial="hidden" animate="show" exit="exit">

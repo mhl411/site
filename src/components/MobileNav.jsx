@@ -11,7 +11,7 @@ import { haptic } from "../ui/hooks.js";
 function MobileNav({ view, setView, badge }) {
   return (
     <nav aria-label="Main" className="glass fixed inset-x-0 bottom-0 z-[60] border-x-0 border-b-0 pb-[var(--safe-bottom)] xl:hidden">
-      <div className="mx-auto grid h-16 max-w-md grid-cols-6">
+      <div className="mx-auto grid h-16 max-w-lg grid-cols-7">
         {NAV.map(({ id, label, short, Icon }) => {
           const on = view === id, b = id === "club" ? badge : 0;
           return (

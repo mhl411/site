@@ -17,6 +17,54 @@ export const FORMATIONS = {
     links: [["GK", "LCB"], ["GK", "RCB"], ["LB", "LCB"], ["LCB", "RCB"], ["RCB", "RB"], ["LB", "LCM"], ["LB", "LW"], ["RB", "RCM"], ["RB", "RW"],
       ["LCB", "LCM"], ["RCB", "RCM"], ["LCM", "CM"], ["CM", "RCM"], ["LCM", "LW"], ["RCM", "RW"], ["CM", "ST"], ["LW", "ST"], ["RW", "ST"]],
   },
+  "4-2-3-1": {
+    label: "4-2-3-1",
+    slots: [
+      { id: "ST", pos: "ST", x: 50, y: 11 },
+      { id: "LM", pos: "LW", x: 17, y: 30 }, { id: "CAM", pos: "CM", x: 50, y: 32 }, { id: "RM", pos: "RW", x: 83, y: 30 },
+      { id: "LDM", pos: "CM", x: 35, y: 53 }, { id: "RDM", pos: "CM", x: 65, y: 53 },
+      { id: "LB", pos: "LB", x: 12, y: 71 }, { id: "LCB", pos: "CB", x: 37, y: 74 }, { id: "RCB", pos: "CB", x: 63, y: 74 }, { id: "RB", pos: "RB", x: 88, y: 71 },
+      { id: "GK", pos: "GK", x: 50, y: 90 },
+    ],
+    links: [["GK", "LCB"], ["GK", "RCB"], ["LB", "LCB"], ["LCB", "RCB"], ["RCB", "RB"], ["LB", "LM"], ["RB", "RM"], ["LCB", "LDM"], ["RCB", "RDM"],
+      ["LDM", "RDM"], ["LDM", "CAM"], ["RDM", "CAM"], ["LM", "CAM"], ["RM", "CAM"], ["CAM", "ST"], ["LM", "ST"], ["RM", "ST"]],
+  },
+  "4-1-2-1-2": {
+    label: "4-1-2-1-2",
+    slots: [
+      { id: "LS", pos: "ST", x: 36, y: 12 }, { id: "RS", pos: "ST", x: 64, y: 12 },
+      { id: "CAM", pos: "CM", x: 50, y: 29 },
+      { id: "LCM", pos: "CM", x: 25, y: 44 }, { id: "RCM", pos: "CM", x: 75, y: 44 },
+      { id: "CDM", pos: "CM", x: 50, y: 56 },
+      { id: "LB", pos: "LB", x: 12, y: 71 }, { id: "LCB", pos: "CB", x: 37, y: 75 }, { id: "RCB", pos: "CB", x: 63, y: 75 }, { id: "RB", pos: "RB", x: 88, y: 71 },
+      { id: "GK", pos: "GK", x: 50, y: 90 },
+    ],
+    links: [["GK", "LCB"], ["GK", "RCB"], ["LB", "LCB"], ["LCB", "RCB"], ["RCB", "RB"], ["LB", "LCM"], ["RB", "RCM"], ["LCB", "CDM"], ["RCB", "CDM"],
+      ["CDM", "LCM"], ["CDM", "RCM"], ["LCM", "CAM"], ["RCM", "CAM"], ["CAM", "LS"], ["CAM", "RS"], ["LS", "RS"], ["LCM", "LS"], ["RCM", "RS"]],
+  },
+  "4-4-2": {
+    label: "4-4-2",
+    slots: [
+      { id: "LS", pos: "ST", x: 36, y: 13 }, { id: "RS", pos: "ST", x: 64, y: 13 },
+      { id: "LM", pos: "LW", x: 13, y: 40 }, { id: "LCM", pos: "CM", x: 37, y: 46 }, { id: "RCM", pos: "CM", x: 63, y: 46 }, { id: "RM", pos: "RW", x: 87, y: 40 },
+      { id: "LB", pos: "LB", x: 12, y: 71 }, { id: "LCB", pos: "CB", x: 37, y: 74 }, { id: "RCB", pos: "CB", x: 63, y: 74 }, { id: "RB", pos: "RB", x: 88, y: 71 },
+      { id: "GK", pos: "GK", x: 50, y: 90 },
+    ],
+    links: [["GK", "LCB"], ["GK", "RCB"], ["LB", "LCB"], ["LCB", "RCB"], ["RCB", "RB"], ["LB", "LM"], ["RB", "RM"], ["LCB", "LCM"], ["RCB", "RCM"],
+      ["LM", "LCM"], ["LCM", "RCM"], ["RCM", "RM"], ["LM", "LS"], ["RM", "RS"], ["LCM", "LS"], ["RCM", "RS"], ["LS", "RS"]],
+  },
+  "3-5-2": {
+    label: "3-5-2",
+    slots: [
+      { id: "LS", pos: "ST", x: 36, y: 12 }, { id: "RS", pos: "ST", x: 64, y: 12 },
+      { id: "CAM", pos: "CM", x: 50, y: 30 },
+      { id: "LM", pos: "LW", x: 12, y: 44 }, { id: "LCM", pos: "CM", x: 34, y: 50 }, { id: "RCM", pos: "CM", x: 66, y: 50 }, { id: "RM", pos: "RW", x: 88, y: 44 },
+      { id: "LCB", pos: "CB", x: 25, y: 73 }, { id: "CB", pos: "CB", x: 50, y: 76 }, { id: "RCB", pos: "CB", x: 75, y: 73 },
+      { id: "GK", pos: "GK", x: 50, y: 90 },
+    ],
+    links: [["GK", "LCB"], ["GK", "CB"], ["GK", "RCB"], ["LCB", "CB"], ["CB", "RCB"], ["LCB", "LM"], ["RCB", "RM"], ["LCB", "LCM"], ["RCB", "RCM"],
+      ["LM", "LCM"], ["RM", "RCM"], ["LCM", "CAM"], ["RCM", "CAM"], ["CAM", "LS"], ["CAM", "RS"], ["LS", "RS"], ["LM", "LS"], ["RM", "RS"]],
+  },
   "pair": {
     label: "Two players",
     slots: [{ id: "L", pos: "CM", x: 30, y: 48 }, { id: "R", pos: "CM", x: 70, y: 48 }],
@@ -284,3 +332,4 @@ export function planSolution(ch, sol, pool, keep = {}) {
   return { plan, buy, cost: buy.reduce((a, p) => a + p.price, 0) };
 }
 export { NATIONS, CLUBS };
+export const FITS_FOR = slotPos => FITS[slotPos];

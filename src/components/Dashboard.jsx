@@ -63,11 +63,12 @@ export default function Dashboard({ user, update, tab, setTab, orders, stats, vo
           className="rounded-2xl border border-white/[.08] bg-[#11151f]/90 p-5 sm:p-7">
           {tab === "overview" && (
             <div className="space-y-6">
-              <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+              <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
                 <Stat icon={Percent} label="Personal discount" value={`${personal}%`} tint="text-neon-mint" />
                 <Stat icon={Gamepad2} label="Arcade rounds" value={fmt(stats.rounds || 0)} />
                 <Stat icon={Trophy} label="Arcade wins" value={fmt(stats.wins || 0)} tint="text-amber-200" />
                 <Stat icon={Coins} label="Coins ordered" value={fmt(volume)} />
+                <Stat icon={Trophy} label="Draft titles" value={fmt(stats.draftTrophies || 0)} tint="text-amber-200" />
               </div>
               <div>
                 <div className="mb-2 text-xs font-semibold uppercase tracking-[.2em] text-slate-400">VIP levels</div>
