@@ -250,7 +250,7 @@ export default function App() {
                   {tab === "foryou" && <TabIntro title="Picked for you" text="Your daily free pack and one-time offers. They refresh on their own timers." />}
                   {tab === "lightning" && <TabIntro title="Lightning rounds" text="Short rounds with a stock counter. The stock is a demo simulation: there are no other real players buying." />}
                   {tab === "classic" && <TabIntro title="Classic packs" text="Always available, no timers and no limits." />}
-                  <div className={`grid gap-5 sm:grid-cols-2 sm:gap-6 ${list.length > 2 ? "xl:grid-cols-3" : ""}`}>
+                  <div className={`grid gap-4 sm:grid-cols-2 lg:grid-cols-3 ${list.length > 3 ? "xl:grid-cols-4" : ""}`}>
                     {list.map((p, i) => <PackCard key={p.id} pack={p} index={i} {...packProps} />)}
                   </div>
                 </motion.div>

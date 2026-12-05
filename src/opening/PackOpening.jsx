@@ -146,7 +146,7 @@ export default function PackOpening({ pack, players, clubKeys, onFinish, preview
                 {/* light behind the pack, swells with the shake */}
                 <div className="absolute -inset-[30%] rounded-full"
                   style={{ background: `radial-gradient(closest-side, ${c1}, transparent)`, animation: `charge-glow ${T.burst}ms cubic-bezier(.7,0,.84,0) both` }} />
-                <PackVisual pack={pack} w={220} rx={4} ry={-12} hovered />
+                <PackVisual pack={pack} w={180} rx={4} ry={-12} hovered />
                 <Seams color={c1} />
               </motion.div>
             </motion.div>

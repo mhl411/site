@@ -51,22 +51,22 @@ export default function PackCard({ pack, coins, points, buys, previews, now, onB
         style={{ background: `radial-gradient(50% 70% at 50% 0%, ${t.a}30, transparent)` }} />
 
       {/* stage */}
-      <div className="relative flex h-[340px] items-center justify-center pt-14 [perspective:1100px]"
+      <div className="relative flex h-[250px] items-center justify-center pt-10 [perspective:1100px]"
         {...handlers}
         onPointerEnter={e => fine(e) && setHover(true)}
         onPointerLeave={e => { handlers.onPointerLeave(e); setHover(false); }}>
-        <span aria-hidden="true" className="absolute bottom-6 left-1/2 h-6 w-44 -translate-x-1/2 rounded-[50%] bg-black/70 blur-md" />
-        <span aria-hidden="true" className="absolute bottom-4 left-1/2 h-2 w-52 -translate-x-1/2 rounded-[50%] blur-md transition-opacity duration-enter ease-out"
+        <span aria-hidden="true" className="absolute bottom-5 left-1/2 h-5 w-32 -translate-x-1/2 rounded-[50%] bg-black/70 blur-md" />
+        <span aria-hidden="true" className="absolute bottom-3 left-1/2 h-2 w-36 -translate-x-1/2 rounded-[50%] blur-md transition-opacity duration-enter ease-out"
           style={{ background: t.a, opacity: hover ? 0.7 : 0.35 }} />
-        <motion.div animate={{ y: hover ? -12 : 0, scale: hover ? 1.04 : 1 }} transition={spring.soft}>
-          <PackVisual pack={pack} w={180} rx={rx} ry={ry} gx={gx} gy={gy} hovered={hover} />
+        <motion.div animate={{ y: hover ? -8 : 0, scale: hover ? 1.04 : 1 }} transition={spring.soft}>
+          <PackVisual pack={pack} w={128} rx={rx} ry={ry} gx={gx} gy={gy} hovered={hover} />
         </motion.div>
         <div className="absolute left-4 top-4"><PackBadges pack={pack} /></div>
         <div className="absolute right-4 top-4"><PackTimer pack={pack} buys={buys} now={now} /></div>
       </div>
 
       {/* info */}
-      <div className="relative flex flex-1 flex-col gap-3.5 border-t border-line p-5 sm:p-6">
+      <div className="relative flex flex-1 flex-col gap-3.5 border-t border-line p-4 sm:p-5">
         <div>
           <h3 id={`pack-${pack.id}`} className="font-display text-[1.75rem] font-bold uppercase leading-none tracking-[.01em] text-fg-1">{pack.name}</h3>
           <PackContents pack={pack} className="mt-2" />
