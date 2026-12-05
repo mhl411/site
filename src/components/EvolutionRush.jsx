@@ -71,7 +71,7 @@ function GrowthChart({ pts, color, lost }) {
   );
 }
 
-export default function EvolutionRush({ stake, coins, players = [], protectedIds = [], onSpend, onWin, onRecord, onAddDemo, onBusy, onTakeCard, onGiveCard }) {
+export default function EvolutionRush({ stake, coins, players = [], protectedIds = [], bankCap, onLimit, onSpend, onWin, onRecord, onAddDemo, onBusy, onTakeCard, onGiveCard }) {
   const [mode, setMode] = useState("coins");
   const [pickUid, setPickUid] = useState(null);
   const [autoOn, setAutoOn] = useState(false), [auto, setAuto] = useState("2.00");
@@ -132,7 +132,10 @@ export default function EvolutionRush({ stake, coins, players = [], protectedIds
     let base = null, st;
     if (mode === "coins") { st = stake; onSpend(stake); }
     else { base = { ...picked, value: cardStake }; st = cardStake; onTakeCard(picked.uid); setPickUid(null); }
-    const r = { base, stake: st, mode, seed: Math.floor(Math.random() * 1e6), whistle: drawWhistle(), start: performance.now() + 900, auto: autoOn ? autoVal : null, phase: "run", m: 1 };
+    const cap = bankCap ? bankCap(st) : E.cap;
+    if (cap < E.cap) onLimit?.(st, cap);
+    const lockAt = Math.min(autoOn ? autoVal : Infinity, cap < E.cap ? cap : Infinity);
+    const r = { base, stake: st, mode, seed: Math.floor(Math.random() * 1e6), whistle: drawWhistle(), start: performance.now() + 900, auto: Number.isFinite(lockAt) ? lockAt : null, cap, phase: "run", m: 1 };
     pts.current = [[0, 1]];
     live.current = r; setRound(r); setM(1);
     sfx.whistle();
@@ -345,6 +348,10 @@ export default function EvolutionRush({ stake, coins, players = [], protectedIds
           </>
         )}
 
+        {(() => { const c = round ? round.cap : bankCap ? bankCap(mode === "coins" ? stake : cardStake) : E.cap; return c < E.cap && (
+          <div role="status" className="rounded-xl border border-amber-300/30 bg-amber-300/[.07] px-3 py-2 text-[12px] leading-snug text-amber-100">
+            <b>Max x{c.toFixed(2)} this round</b> · prize pool limit. Reach it and the round locks in and pays x{c.toFixed(2)} automatically.
+          </div>); })()}
         {cta}
         {(round?.phase === "lost" || round?.phase === "done") && (
           <button onClick={() => setRound(null)} className="flex min-h-[92px] w-full items-center justify-center gap-2 rounded-2xl bg-neon-mint px-3 font-display text-2xl font-black uppercase tracking-[.1em] text-black shadow-[0_12px_36px_-12px_#19f5a6]"><RotateCcw className="h-5 w-5" />New round</button>

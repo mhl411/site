@@ -6,7 +6,7 @@ import { useEffect, useMemo, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   LayoutDashboard, ClipboardList, SlidersHorizontal, Package, UserPlus, TicketPercent, Users, ArrowLeft, Sparkles, Wrench, BellRing,
-  Coins, TrendingUp, MonitorSmartphone, Receipt, RotateCcw, Gamepad2, Monitor, Gamepad, Disc3, ShieldAlert, Zap, Radio, Menu, X,
+  Coins, TrendingUp, MonitorSmartphone, Receipt, RotateCcw, Gamepad2, Monitor, Gamepad, Disc3, ShieldAlert, Zap, Radio, Menu, X, PiggyBank, AlertTriangle, Plus,
 } from "lucide-react";
 import { useLive, setLive, DEFAULTS, DEFAULT_RATES } from "../live.js";
 import { lastDays, openTabs, resetMetrics, readLedger, resetLedger } from "../metrics.js";
@@ -17,6 +17,7 @@ import { backend } from "../auth.js";
 import { fmt } from "../data.js";
 import LogoMark from "../components/LogoMark.jsx";
 import { Panel, Switch, Field, Num, Select, Slider, Btn, Pill, Table, Text, fmtK } from "./kit.jsx";
+import { useBank, setBank, BANK_DEFAULTS, health, lowReserve, maxStake, evoCap, free } from "../bank.js";
 import { PacksSection, ContentSection, PromosSection, UsersSection } from "./AdminCatalog.jsx";
 
 const NAV = [
@@ -31,6 +32,7 @@ const NAV = [
 
 export default function AdminPanel({ s, setS, user, onExit, onToast }) {
   const L = useLive();
+  const bank = useBank(), low = lowReserve(bank);
   const [sec, setSec] = useState(() => sessionStorage.getItem("z1_admin_tab") || "overview");
   const [nav, setNav] = useState(false);
   const [saved, setSaved] = useState(0);
@@ -65,10 +67,17 @@ export default function AdminPanel({ s, setS, user, onExit, onToast }) {
                 <span className="relative font-mono text-[10px] text-fg-3">{i + 1}</span>
                 <n.icon className={`relative h-[18px] w-[18px] ${on ? "text-brand" : ""}`} />
                 <span className="relative truncate">{n.label}</span>
+                {n.id === "economy" && low && <span className="relative ml-auto h-2.5 w-2.5 shrink-0 animate-pulse rounded-full bg-gold" title="Low payout reserve" />}
               </button>
             );
           })}
         </nav>
+        {low && (
+          <button type="button" onClick={() => { setSec("economy"); setNav(false); }} className="mx-3 mb-2 flex items-start gap-2 rounded-[10px] border border-gold/40 bg-gold/10 px-3 py-2 text-left text-[12px] text-gold">
+            <AlertTriangle className="mt-px h-4 w-4 shrink-0" />
+            <span><b className="block">Low payout reserve</b>Prize pool {fmtK(bank.pool)} is within 10% of the {fmtK(bank.floor)} floor.</span>
+          </button>
+        )}
         <div className="space-y-2 border-t border-line p-3">
           <div className="flex items-center gap-2 rounded-[10px] bg-white/[.03] px-3 py-2 text-[12px]">
             <span className="grid h-7 w-7 place-items-center rounded-full bg-gold/15 font-bold text-gold">{(user?.nickname || "A")[0].toUpperCase()}</span>
@@ -340,6 +349,75 @@ function ProfitPanel({ L }) {
   );
 }
 
+// Prize Pool Bank: the coins the Arcade pays wins from. Open protection only: when the pool nears
+// the floor, players see lower stake limits (or Evolution's round cap) BEFORE a round; started
+// rounds always pay what the game shows.
+const KIND = { stake: "Stake limited", cap: "Round cap shown" };
+function BankPanel() {
+  const b = useBank(), [add, setAdd] = useState(1_000_000);
+  const h = health(b), hue = Math.round(h * 130);
+  const lim = id => { const v = maxStake(id, b); return v >= 250000 ? "all stakes" : v < 10000 ? "paused" : `≤ ${fmtK(v)}`; };
+  return (
+    <>
+      <Panel title="Prize Pool Bank" icon={PiggyBank} desc="Arcade wins are paid from this pool. Every lost stake adds the contribution rate to it; the rest is platform profit. Near the floor, players see lower stake limits before they play; a started round always pays what the game shows."
+        right={<Btn size="sm" icon={RotateCcw} onClick={() => setBank({ pool: BANK_DEFAULTS.pool, since: Date.now() })}>Reset pool</Btn>}>
+        <div className="grid gap-5 lg:grid-cols-[1.1fr_1fr]">
+          <div>
+            <div className="flex items-baseline gap-3">
+              <div className={`num font-display text-[2.6rem] font-black leading-none ${lowReserve(b) ? "text-gold" : "text-fg-1"}`}>{fmt(b.pool)}</div>
+              {lowReserve(b) && <Pill tone="gold">Low payout reserve</Pill>}
+            </div>
+            <div className="mt-1 text-[12px] text-fg-3">currentPrizePool · free above floor: <b className="num text-fg-2">{fmt(free(b))}</b></div>
+            <div className="mt-4">
+              <div className="mb-1 flex justify-between text-[11px] font-semibold uppercase tracking-[.14em] text-fg-3"><span>Pool health</span><span className="num">{Math.round(h * 100)}%</span></div>
+              <div className="h-3 overflow-hidden rounded-full bg-white/[.06]">
+                <div className="h-full origin-left rounded-full transition-transform duration-500" style={{ transform: `scaleX(${Math.max(0.02, h)})`, background: `linear-gradient(90deg, hsl(0 80% 55%), hsl(${hue} 75% 50%))` }} />
+              </div>
+              <div className="mt-1 text-[11px] text-fg-3">100% = the pool can pay the top win of any game at the top stake (250K).</div>
+            </div>
+            <div className="mt-4 flex flex-wrap items-end gap-2">
+              <Field label="Top up (coins)" className="w-40"><Num min={0} step={100000} value={add} onChange={v => setAdd(v === "" ? 0 : v)} /></Field>
+              <Btn tone="brand" icon={Plus} onClick={() => add > 0 && setBank(x => ({ pool: x.pool + add }))}>Add to pool</Btn>
+            </div>
+          </div>
+          <div className="space-y-4">
+            <Field label="minReserveFloor (N)" hint="The pool never pays a round whose top win would take it under this."><Num min={0} step={100000} value={b.floor} onChange={v => setBank({ floor: v === "" ? 0 : Math.max(0, v) })} /></Field>
+            <Slider label="Pool contribution (rest = profit)" min={0} max={100} value={b.rate} onChange={v => setBank({ rate: v })} color="rgb(var(--emerald))" />
+            <div className="rounded-[10px] border border-line bg-bg-2/30 p-3 text-[12px]">
+              <div className="mb-1.5 text-[10.5px] font-semibold uppercase tracking-[.14em] text-fg-3">Open to players right now</div>
+              <ul className="grid grid-cols-2 gap-1.5">
+                <li>Penalty: <b>{lim("penalty")}</b></li><li>Crossbar: <b>{lim("crossbar")}</b></li>
+                <li>Plinko: <b>{lim("plinko")}</b></li><li>Evolution (25K): <b>max x{evoCap(25000, b).toFixed(2)}</b></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </Panel>
+
+      <Panel title="Risk Guard log" icon={ShieldAlert} desc="Last 20 times the pool limit was shown to a player before a round (a lower stake or Evolution's round cap). Nothing here was taken from a round already in play."
+        right={<Btn size="sm" icon={RotateCcw} onClick={() => setBank({ log: [], events: 0, saved: 0 })}>Clear log</Btn>}>
+        <div className="mb-3 flex flex-wrap gap-x-6 gap-y-1 text-[13px]">
+          <span className="text-fg-2">Total limits applied: <b className="num text-fg-1">{b.events}</b></span>
+          <span className="text-fg-2">Bankroll protected (top wins not offered): <b className="num text-emerald">{fmt(b.saved)}</b> coins</span>
+        </div>
+        <Table head={["Time", "Player", "Game", "Asked", "Offered", "Type", "Reason"]} min={720} empty={!b.log.length && "No limits applied yet."}>
+          {b.log.map((e, i) => (
+            <tr key={i}>
+              <td className="num text-fg-3">{new Date(e.at).toLocaleTimeString()}</td>
+              <td className="font-semibold">{e.nick}</td>
+              <td>{GAME_NAMES[e.game] || e.game}</td>
+              <td className="num">{fmt(e.asked)}</td>
+              <td className="num">{e.allowed ? fmt(e.allowed) : "paused"}</td>
+              <td><Pill tone="gold">{KIND[e.kind] || e.kind}</Pill></td>
+              <td className="text-[12px] text-fg-3">{e.reason}</td>
+            </tr>
+          ))}
+        </Table>
+      </Panel>
+    </>
+  );
+}
+
 function EconomySection({ L, save }) {
   const [wheel, setWheel] = useState(() => (L.wheel || PRIZES.map(p => ({ label: p.label, sub: p.sub, coins: p.coins ?? null, weight: p.weight }))));
   const total = wheel.reduce((a, p) => a + (+p.weight || 0), 0);
@@ -365,6 +443,8 @@ function EconomySection({ L, save }) {
       </Panel>
 
       <ProfitPanel L={L} />
+
+      <BankPanel />
 
       <Panel title="Anti-drain (hot streak cooldown)" icon={ShieldAlert} desc="Once a session is this far ahead, jackpot chances ease down. It is shown to the player while active, so the odds they see stay true.">
         <div className="grid gap-4 sm:grid-cols-2">

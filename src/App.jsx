@@ -1,3 +1,4 @@
+import { settle } from "./bank.js";
 import { RARITY } from "./players.js";
 import { Suspense, lazy, useCallback, useEffect, useRef, useState, useTransition } from "react";
 import RouteLoader from "./components/RouteLoader.jsx";
@@ -398,7 +399,7 @@ export default function App() {
                 onSpend={n => setS(v => ({ ...v, coins: v.coins - n }))}
                 onWin={n => setS(v => ({ ...v, coins: v.coins + n }))}
                 onAddDemo={() => doTopUp("coins", 500000)}
-                onRecord={e => { track("arcade", { turnover: e.stake, margin: e.stake - e.payout }); ledger(`stake.${e.game}`, e.stake); ledger(`paid.${e.game}`, e.payout); if (e.payout > e.stake) emitActivity({ kind: "arcade", text: `You won x${+(e.payout / e.stake).toFixed(2)} in ${ARCADE_NAMES[e.game] || "the Arcade"} (+${fmt(e.payout)} coins).` }); setS(v => {
+                onRecord={e => { settle(e.stake, e.payout); track("arcade", { turnover: e.stake, margin: e.stake - e.payout }); ledger(`stake.${e.game}`, e.stake); ledger(`paid.${e.game}`, e.payout); if (e.payout > e.stake) emitActivity({ kind: "arcade", text: `You won x${+(e.payout / e.stake).toFixed(2)} in ${ARCADE_NAMES[e.game] || "the Arcade"} (+${fmt(e.payout)} coins).` }); setS(v => {
                   const st = v.arcadeStats || { rounds: 0, wins: 0 };
                   return { ...v, arcade: [e, ...(v.arcade || [])].slice(0, 20), cup: addTurnover(v.cup, e.stake), arcadeStats: { rounds: st.rounds + 1, wins: st.wins + (e.payout > e.stake ? 1 : 0) } };
                 }); }}

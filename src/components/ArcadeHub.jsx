@@ -11,6 +11,8 @@ import { fmt } from "../data.js";
 import { sfx } from "../sfx.js";
 import { ARCADE_ECONOMY_CONFIG, jackpotFactor, penaltyChance, rtpOf } from "../arcadeEconomy.js";
 import { useMuted } from "../sfx.js";
+import { useBank, maxStake, evoCap, logLimit } from "../bank.js";
+import { useAuth } from "../auth.js";
 
 export const STAKES = [10000, 25000, 50000, 100000, 250000];
 const short = n => (n >= 1e6 ? `${n / 1e6}M` : `${n / 1000}K`);
@@ -144,6 +146,20 @@ export default function ArcadeHub({ coins, history = [], players = [], protected
   const bump = d => setNet(n => { const v = n + d; try { sessionStorage.setItem("pp_arcade_session_net", String(v)); } catch {} return v; });
   const factor = jackpotFactor(sessionNetProfit);
   const spend = v => { onSpend(v); bump(-v); }, win = v => { onWin(v); bump(v); };
+  // Prize pool: a stake is offered only if its top win keeps the pool above the reserve (shown before the round)
+  const bank = useBank(), { user } = useAuth();
+  const limited = game && game !== "evolution";
+  const lim = limited ? maxStake(game, bank) : Infinity;
+  const allowed = v => v <= lim;
+  const paused = limited ? lim < STAKES[0] : game === "evolution" && evoCap(STAKES[0], bank) < 1.1;
+  useEffect(() => {
+    if (!limited || active || allowed(stake)) return;
+    const best = [...STAKES].reverse().find(allowed);
+    logLimit({ nick: user?.nickname, game, asked: stake, allowed: best || 0, kind: "stake" });
+    if (best) setStake(best);
+  }, [game, lim, stake, active]);
+  const bankCap = st => evoCap(st, bank);
+  const onLimit = (st, cap) => logLimit({ nick: user?.nickname, game: "evolution", asked: Math.round(st * ARCADE_ECONOMY_CONFIG.evolution.cap), allowed: Math.round(st * cap), kind: "cap" });
   const panel = { stake, coins, onSpend: spend, onWin: win, onRecord, onAddDemo, onBusy: setActive, factor };
 
   return (
@@ -246,8 +262,8 @@ export default function ArcadeHub({ coins, history = [], players = [], protected
           <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-white/[.08] bg-[#11151f]/90 px-3 py-2">
             <span className="text-[10px] font-semibold uppercase tracking-[.2em] text-slate-400">Stake</span>
             {STAKES.map(v => (
-              <button key={v} disabled={active} onClick={() => setStake(v)}
-                className={`rounded-lg border px-2.5 py-1 font-display text-base font-bold transition disabled:cursor-not-allowed disabled:opacity-50 ${stake === v ? "border-neon-mint bg-neon-mint/15 text-white" : "border-white/10 text-slate-300 hover:border-white/25"}`}>{short(v)}</button>
+              <button key={v} disabled={active || !allowed(v)} onClick={() => setStake(v)} title={allowed(v) ? undefined : "Over the prize pool limit right now"}
+                className={`rounded-lg border px-2.5 py-1 font-display text-base font-bold transition disabled:cursor-not-allowed disabled:opacity-50 ${!allowed(v) ? "border-white/5 text-slate-600 line-through" : stake === v ? "border-neon-mint bg-neon-mint/15 text-white" : "border-white/10 text-slate-300 hover:border-white/25"}`}>{short(v)}</button>
             ))}
             <div className="ml-auto flex items-center gap-2">
               <span className="flex items-center gap-1.5 rounded-lg border border-amber-300/25 bg-black/40 px-2.5 py-1 font-display text-base font-bold text-amber-200"><CoinIcon className="h-4 w-4" />{fmt(coins)}</span>
@@ -262,8 +278,20 @@ export default function ArcadeHub({ coins, history = [], players = [], protected
         </div>
       )}
 
+          {limited && !paused && lim < STAKES[STAKES.length - 1] && (
+            <div role="status" className="flex items-start gap-2 rounded-xl border border-amber-300/25 bg-amber-300/[.06] px-3 py-2 text-xs text-amber-100">
+              <Info className="mt-px h-3.5 w-3.5 shrink-0 text-amber-300" />
+              <span>Prize pool limit: the top win of a round must fit in the Arcade prize pool, so stakes up to {short([...STAKES].reverse().find(allowed))} are open right now. Every round you start pays exactly what the game shows.</span>
+            </div>
+          )}
           <motion.div key={game} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .3 }}>
-      {game === "evolution" ? <EvolutionRush {...panel} players={players} protectedIds={protectedIds} onTakeCard={onTakeCard} onGiveCard={onGiveCard} /> : game === "penalty" ? <PenaltyPanel {...panel} /> : game === "crossbar" ? <CrossbarGame {...panel} /> : game === "plinko" ? <PlinkoGame {...panel} /> : G.ready ? null : (
+      {paused ? (
+        <section role="status" className="grid place-items-center rounded-2xl border border-dashed border-amber-300/30 bg-[#0d1119]/70 px-6 py-16 text-center">
+          <div className="w-24 opacity-80">{G.art}</div>
+          <div className="mt-4 font-display text-3xl font-black uppercase italic">{G.name} is paused</div>
+          <p className="mt-1 max-w-md text-sm text-slate-400">The Arcade prize pool is at its payout reserve, so new rounds can't be covered right now. It refills as rounds are played in the other games. Nothing was taken from your balance.</p>
+        </section>
+      ) : game === "evolution" ? <EvolutionRush {...panel} bankCap={bankCap} onLimit={onLimit} players={players} protectedIds={protectedIds} onTakeCard={onTakeCard} onGiveCard={onGiveCard} /> : game === "penalty" ? <PenaltyPanel {...panel} /> : game === "crossbar" ? <CrossbarGame {...panel} /> : game === "plinko" ? <PlinkoGame {...panel} /> : G.ready ? null : (
         <section className="grid place-items-center rounded-2xl border border-dashed border-white/15 bg-[#0d1119]/70 px-6 py-16 text-center">
           <div className="w-28 opacity-80">{G.art}</div>
           <div className="mt-4 font-display text-3xl font-black uppercase italic">{G.name}</div>
