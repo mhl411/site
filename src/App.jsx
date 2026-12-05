@@ -37,7 +37,7 @@ const load = () => { try { return JSON.parse(localStorage.getItem("pp_store_v3")
 
 export default function App() {
   const [s, setS] = useState(() => load() || { coins: START.coins, points: START.points, owned: [], players: [] });
-  const [view, setView] = useState("store"), [tab, setTab] = useState("foryou"), [toast, setToast] = useState(null), [opening, setOpening] = useState(null);
+  const [view, setView] = useState("store"), [tab, setTab] = useState("promo"), [toast, setToast] = useState(null), [opening, setOpening] = useState(null);
   const [oddsPack, setOddsPack] = useState(null), [topUp, setTopUp] = useState(false);
   const [perf, setPerf] = useState(getPerfSetting);
   const [orderDraft, setOrderDraft] = useState(null), [viewOrder, setViewOrder] = useState(null);
@@ -174,10 +174,10 @@ export default function App() {
   const clubKeys = new Set(s.players.map(cardKey));
   // Short labels on phones; the row scrolls sideways if it still does not fit.
   const tabs = [
-    { id: "foryou", label: "For you" },
     { id: "promo", label: <><span className="sm:hidden">Promo</span><span className="hidden sm:inline">Promo Packs</span></> },
-    { id: "lightning", label: <><span className="sm:hidden">Lightning</span><span className="hidden sm:inline">Lightning Rounds</span></> },
     { id: "classic", label: <><span className="sm:hidden">Classic</span><span className="hidden sm:inline">Classic Packs</span></> },
+    { id: "foryou", label: "For you" },
+    { id: "lightning", label: <><span className="sm:hidden">Lightning</span><span className="hidden sm:inline">Lightning Rounds</span></> },
   ];
   const list = PACKS.filter(p => p.tab === tab && !p.hidden);
   const dailyReady = leftFor(byId["daily-free"], buys, storeNow) > 0;

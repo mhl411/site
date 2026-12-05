@@ -5,7 +5,6 @@ import PlayerCard from "../components/PlayerCard.jsx";
 import { Flag, Crest } from "../components/Emblems.jsx";
 import Tunnel from "./Tunnel.jsx";
 import Sparks from "./Sparks.jsx";
-import Arch from "./Arch.jsx";
 import Fireworks from "./Fireworks.jsx";
 import { Button, Badge, useFocusTrap, useScrollLock, useMedia } from "../ui/index.js";
 import { ease, usePrefersReducedMotion } from "../motion.js";
@@ -229,7 +228,6 @@ export default function PackOpening({ pack, players, clubKeys, onFinish, preview
           )}
 
           <div className="relative">
-            <Arch packId={pack.id} width={cardW * (sm ? 1.85 : 1.6)} offsetY={-cardW * 1.2} />
             <AnimatePresence mode="popLayout" initial={true}>
               <motion.div key={`card${ri}`} className="relative" style={{ perspective: 1400 }}
                 initial={ri === 0 ? { scale: 0.1, rotateY: -540, y: 80, opacity: 0 } : { scale: 0.7, y: -50, opacity: 0 }}
