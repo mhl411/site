@@ -73,17 +73,47 @@ export const crossbarMult = zone => C.crossbar.zones[zone].mult;
 // ---- Plinko ----
 const binom = (n, k) => { let c = 1; for (let i = 0; i < k; i++) c = (c * (n - i)) / (i + 1); return c / 2 ** n; };
 export const plinkoChance = k => binom(C.plinko.rows, k);
-export const PLINKO_RTP = C.plinko.mult.reduce((a, m, k) => a + m * plinkoChance(k), 0);
+const plinkoRtpOf = mult => mult.reduce((a, m, k) => a + m * plinkoChance(k), 0);
+export let PLINKO_RTP = plinkoRtpOf(C.plinko.mult);
 
 
 // ---- Evolution Rush ----
 // The whistle point for one round, rounded down to 0.01.
 export function drawWhistle() {
   const E = C.evolution;
-  const m = Math.random() < E.instant ? 1 + Math.random() * (E.instantMax - 1) : Math.min(E.cap, Math.max(1.01, 1 / (1 - Math.random())));
+  const m = Math.random() < E.instant ? 1 + Math.random() * (E.instantMax - 1) : Math.min(E.cap, Math.max(1.01, (E.num || 1) / (1 - Math.random())));
   return Math.floor(m * 100) / 100;
 }
 // Chance that a round is still running at multiplier m (what a lock-in target at m wins).
-export const evoReach = m => (m <= 1 ? 1 : m > C.evolution.cap ? 0 : (1 - C.evolution.instant) / Math.max(1, m) + (m < C.evolution.instantMax ? C.evolution.instant * (C.evolution.instantMax - m) / (C.evolution.instantMax - 1) : 0));
+export const evoReach = m => (m <= 1 ? 1 : m > C.evolution.cap ? 0 : Math.min(1 - C.evolution.instant, (1 - C.evolution.instant) * (C.evolution.num || 1) / Math.max(1, m)) + (m < C.evolution.instantMax ? C.evolution.instant * (C.evolution.instantMax - m) / (C.evolution.instantMax - 1) : 0));
 // Multiplier after t seconds of a round: a slow start (t^2) that turns into steady exponential growth.
 export const evoAt = t => { const { c, T } = C.evolution.curve; return Math.exp(c * (t * t) / (t + T)); };
+
+// ---- LiveOps (Admin panel) ----
+// RTP sliders rescale the payouts and keep the shown chances unchanged, so every Payouts panel
+// stays true: penalty and plinko multipliers scale by target / base; the crossbar keeps x1 for the
+// green zone and moves the crossbar multiplier; Evolution Rush scales the whistle numerator.
+const BASE = JSON.parse(JSON.stringify({ penalty: C.penalty.zones, crossbar: C.crossbar.zones, plinko: C.plinko.mult, antiDrain: C.antiDrain }));
+const r2 = v => Math.max(0, Math.round(v * 100) / 100);
+const PEN_BASE = 0.9, PLINKO_BASE = plinkoRtpOf(BASE.plinko);
+export function rtpOf(game) {
+  if (game === "penalty") { const z = C.penalty.zones.center; return z.mult * z.chance; }
+  if (game === "crossbar") { const z = C.crossbar.zones; return (z.goal.share * z.goal.mult + z.bar.share * z.bar.mult) / 100; }
+  if (game === "plinko") return PLINKO_RTP;
+  if (game === "evolution") return (1 - C.evolution.instant) * (C.evolution.num || 1);
+  return C.targetRtp;
+}
+export function applyArcade(rtp = {}, anti = {}) {
+  const k = (rtp.penalty ?? 90) / 100 / PEN_BASE;
+  for (const [id, z] of Object.entries(C.penalty.zones)) z.mult = r2(BASE.penalty[id].mult * k);
+  const cb = C.crossbar.zones, target = (rtp.crossbar ?? 83.3);
+  cb.bar.mult = Math.abs(target - 83.3) < 0.05 ? BASE.crossbar.bar.mult : r2(Math.max(0, target - cb.goal.share * cb.goal.mult) / cb.bar.share);
+  const kp = (rtp.plinko ?? 90.2) / 100 / PLINKO_BASE;
+  BASE.plinko.forEach((m, i) => { C.plinko.mult[i] = Math.abs(kp - 1) < 0.002 ? m : r2(m * kp); });
+  PLINKO_RTP = plinkoRtpOf(C.plinko.mult);
+  C.evolution.num = (rtp.evolution ?? 90) / 100 / (1 - C.evolution.instant);
+  C.targetRtp = (rtp.evolution ?? 90) / 100;
+  C.antiDrain.from = +anti.from || BASE.antiDrain.from;
+  C.antiDrain.full = Math.max(C.antiDrain.from * 2, BASE.antiDrain.full);
+  C.antiDrain.cut = (anti.cut ?? 5) / 100;
+}

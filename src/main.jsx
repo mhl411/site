@@ -3,6 +3,9 @@ import { createRoot } from "react-dom/client";
 import { MotionConfig } from "framer-motion";
 import App from "./App.jsx";
 import { initPerfMode } from "./motion.js";
+import { initLive } from "./live.js";
+import { ensureAdmin } from "./auth.js";
+import { startPresence } from "./metrics.js";
 import "./index.css";
 
 // The UI kit (design-system review page) loads only when the address ends with #ui.
@@ -10,6 +13,10 @@ const UiKit = lazy(() => import("./ui/UiKit.jsx"));
 
 // Set html[data-perf] before the first render, so heavy effects never start on slow GPUs.
 initPerfMode();
+// Admin panel settings are applied to packs, odds, cards and games before the first render.
+initLive();
+ensureAdmin();
+startPresence();
 
 function Root() {
   const [kit, setKit] = useState(() => location.hash === "#ui");

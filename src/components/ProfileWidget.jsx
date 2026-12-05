@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { LogIn, ChevronDown, UserRound, Gift, ListOrdered, ShieldCheck, LogOut, BadgeCheck } from "lucide-react";
+import { LogIn, ChevronDown, UserRound, Gift, ListOrdered, ShieldCheck, LogOut, BadgeCheck, LayoutDashboard } from "lucide-react";
 import { GoldCoinIcon } from "./CurrencyIcons.jsx";
 import Avatar from "./Avatars.jsx";
 import { tierOf, canClaimDaily, DAILY_BONUS } from "../auth.js";
@@ -25,7 +25,7 @@ function Item({ icon, children, onClick, disabled, danger, hint }) {
 // Signed in: avatar with tier and progress; opens a menu that grows from its top-right
 // corner. The menu closes on outside click, Escape, or after choosing an item, and
 // supports arrow-key navigation between items.
-export default function ProfileWidget({ user, volume, coins, onSignIn, onOpen, onDaily, onSignOut }) {
+export default function ProfileWidget({ user, volume, coins, onSignIn, onOpen, onDaily, onSignOut, onAdmin }) {
   const [open, setOpen] = useState(false);
   const ref = useRef(null), menu = useRef(null), trigger = useRef(null);
 
@@ -57,7 +57,7 @@ export default function ProfileWidget({ user, volume, coins, onSignIn, onOpen, o
     );
   }
 
-  const t = tierOf(volume), daily = canClaimDaily(user);
+  const t = tierOf(volume, user?.vipTier), daily = canClaimDaily(user);
   const go = f => () => { setOpen(false); f(); };
 
   return (
@@ -105,6 +105,7 @@ export default function ProfileWidget({ user, volume, coins, onSignIn, onOpen, o
               <div className="text-[12px] text-fg-3">{t.next ? `${fmt(t.toNext)} more coins in orders to ${t.next.name}` : "Top tier reached"}</div>
             </div>
             <div className="p-2">
+              {user.role === "admin" && <Item icon={<LayoutDashboard />} onClick={go(onAdmin)} hint="ADMIN">Admin panel</Item>}
               <Item icon={<UserRound />} onClick={go(() => onOpen("overview"))}>My profile</Item>
               <Item icon={<ListOrdered />} onClick={go(() => onOpen("orders"))}>My orders</Item>
               <Item icon={<ShieldCheck />} onClick={go(() => onOpen("settings"))}>Security</Item>

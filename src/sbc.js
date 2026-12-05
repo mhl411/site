@@ -2,6 +2,8 @@
 // cards in and get a reward. Also the shared squad maths (formations, team rating,
 // chemistry, bricks), the demo market, the auto-fill assistant and ready-made solutions.
 import { makePlayer, stats, NATIONS, CLUBS, leagueOf } from "./players.js";
+import DB from "./db/players.json";
+const DB_CARDS = () => DB;
 
 // ---- formations -------------------------------------------------------------------
 // x / y in % of the pitch (portrait, 3:4). `pos` is the natural position the slot wants.
@@ -121,6 +123,7 @@ export const linkStrength = (a, b) => (!a || !b ? -1 : (a.club === b.club) + (a.
 
 // ---- market (demo coins) --------------------------------------------------------------
 export function marketPrice(p) {
+  if (p.mv) return p.mv; // market value set in the Admin panel
   const mult = p.tier === "legend" ? 20 : p.tier === "star" ? 5 : p.tier === "weekly" ? 3 : p.tier === "gold" ? (p.rare ? 1.6 : 1) : p.tier === "silver" ? (p.rare ? 0.5 : 0.35) : (p.rare ? 0.3 : 0.2);
   const v = 600 * Math.pow(1.32, Math.max(-8, p.rating - 75)) * mult;
   const step = v >= 1e6 ? 10000 : v >= 1e5 ? 1000 : 100;
@@ -155,11 +158,13 @@ const REWARD_CARDS = {
   idol: { first: "Iker", name: "Solano", tier: "legend", rating: 94, pos: "CAM", nation: "ES", club: "cel" },
   hof: { first: "Teo", name: "Castell", tier: "legend", rating: 95, pos: "ST", nation: "AR", club: "mrs" },
 };
+const customCard = pid => { const p = DB_CARDS().find(x => x.pid === pid); return p && { first: p.first, name: p.name, tier: p.tier, rating: p.rating, pos: p.pos, nation: p.nation, club: p.club, pid: p.pid, photo: p.photo }; };
 export function rewardCard(kind) {
+  if (!REWARD_CARDS[kind]) { const c = customCard(kind); return { ...makePlayer(c.tier, c.rating, c.rating, { rare: true }), ...c, stats: stats(c.pos, c.rating), clubOnly: true, sbc: true }; }
   const base = REWARD_CARDS[kind], p = makePlayer(base.tier, base.rating, base.rating, { rare: true });
   return { ...p, ...base, stats: stats(base.pos, base.rating), clubOnly: true, sbc: true };
 }
-export const rewardPreview = kind => ({ ...REWARD_CARDS[kind], uid: `preview-${kind}`, rare: true, stats: stats(REWARD_CARDS[kind].pos, REWARD_CARDS[kind].rating) });
+export const rewardPreview = kind => { const b = REWARD_CARDS[kind] || customCard(kind) || REWARD_CARDS.hero; return { ...b, uid: `preview-${kind}`, rare: true, stats: stats(b.pos, b.rating) }; };
 
 // ---- challenges -----------------------------------------------------------------------
 // Repeat rules (shown as a badge):
@@ -228,6 +233,17 @@ export const CHALLENGES = [
     bricks: { LW: ghost("LW", "cel", "ES", 85), RW: ghost("RW", "vmu", "ES", 85) },
     reward: { kind: "card", card: "idol", vipBadge: true, label: "Legend · 94 OVR + profile badge" }, req: [R.players(9), R.ovr(87), R.promo(3), R.nation(3), R.chem(22)] },
 ];
+// Squad challenges made in the Admin panel: an 11-player squad with a minimum team rating and
+// chemistry; the reward is demo coins or one card from the database (90+ in the panel).
+export function makeChallenge(s) {
+  const reward = s.reward.kind === "coins"
+    ? { kind: "coins", coins: +s.reward.coins, label: `${fmtK(+s.reward.coins)} coins` }
+    : { kind: "card", card: s.reward.card, label: s.reward.label || "Exclusive card" };
+  return { id: s.id, section: "challenges", level: s.level || "Special", name: s.name, formation: s.formation || "4-3-3", perAccount: s.repeat ? undefined : 1, accent: s.accent || "#19f5a6", custom: true,
+    blurb: s.blurb || `Team rating ${s.ovr}+${s.chem ? `, chemistry ${s.chem}+` : ""}.`, reward,
+    req: [R.players(FORMATIONS[s.formation || "4-3-3"].slots.length), R.ovr(+s.ovr), ...(+s.chem ? [R.chem(+s.chem)] : [])] };
+}
+const fmtK = n => (n >= 1e6 ? `${+(n / 1e6).toFixed(2)}M` : `${Math.round(n / 1000)}K`);
 export const challengeById = Object.fromEntries(CHALLENGES.map(c => [c.id, c]));
 export const repeatOf = c => (!c.perAccount ? { kind: "unlimited", label: "Repeatable ∞" }
   : !c.refreshH ? { kind: "once", label: "Non-repeatable" }

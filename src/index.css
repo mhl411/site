@@ -455,3 +455,7 @@ html[data-perf="low"] .evo-spark, html[data-perf="low"] .evo-pulse, html[data-pe
   .fit-cross { max-width: min(720px, calc((100svh - 400px) * 1.302 + 64px)); }
   .fit-plinko { max-width: min(620px, calc((100svh - 420px) * 1.1)); }
 }
+
+/* Admin panel sliders */
+.admin-range::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 18px; height: 18px; border-radius: 999px; background: #fff; box-shadow: 0 0 0 3px rgb(var(--bg-0)), 0 2px 8px rgb(0 0 0 / .5); cursor: pointer; }
+.admin-range::-moz-range-thumb { width: 18px; height: 18px; border: 0; border-radius: 999px; background: #fff; box-shadow: 0 0 0 3px rgb(var(--bg-0)), 0 2px 8px rgb(0 0 0 / .5); cursor: pointer; }

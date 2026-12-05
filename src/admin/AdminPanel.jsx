@@ -1,0 +1,328 @@
+// Z1-FUT LiveOps / Admin Control Panel. Full-screen, opened from the footer link, #admin or the
+// account menu of an admin account. Every change is saved in localStorage (live.js) and applied
+// to the site at once, in this tab and in every other open tab.
+// Demo only: the admin role is checked in the browser. A real deployment needs server-side checks.
+import { useEffect, useMemo, useState } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import {
+  LayoutDashboard, ClipboardList, SlidersHorizontal, Package, UserPlus, TicketPercent, Users, ArrowLeft, Sparkles, Wrench, BellRing,
+  Coins, TrendingUp, MonitorSmartphone, Receipt, RotateCcw, Gamepad2, Monitor, Gamepad, Disc3, ShieldAlert, Zap, Radio, Menu, X,
+} from "lucide-react";
+import { useLive, setLive, DEFAULTS, DEFAULT_RATES } from "../live.js";
+import { lastDays, openTabs, resetMetrics } from "../metrics.js";
+import { ADMIN_STATUS, statusOf } from "../orders.js";
+import { ARCADE_ECONOMY_CONFIG as AC, rtpOf, PLINKO_RTP } from "../arcadeEconomy.js";
+import { PRIZES } from "../components/BonusWheel.jsx";
+import { backend } from "../auth.js";
+import { fmt } from "../data.js";
+import LogoMark from "../components/LogoMark.jsx";
+import { Panel, Switch, Field, Num, Select, Slider, Btn, Pill, Table, Text, fmtK } from "./kit.jsx";
+import { PacksSection, ContentSection, PromosSection, UsersSection } from "./AdminCatalog.jsx";
+
+const NAV = [
+  { id: "overview", label: "Overview & Live Metrics", short: "Overview", icon: LayoutDashboard },
+  { id: "orders", label: "Orders & Rates", short: "Orders", icon: ClipboardList },
+  { id: "economy", label: "Game Economy & RTP", short: "Economy", icon: SlidersHorizontal },
+  { id: "packs", label: "Pack & Store Builder", short: "Packs", icon: Package },
+  { id: "content", label: "Cards & SBC Creator", short: "Content", icon: UserPlus },
+  { id: "promos", label: "Promo Codes", short: "Promos", icon: TicketPercent },
+  { id: "users", label: "Users & Balances", short: "Users", icon: Users },
+];
+
+export default function AdminPanel({ s, setS, user, onExit, onToast }) {
+  const L = useLive();
+  const [sec, setSec] = useState(() => sessionStorage.getItem("z1_admin_tab") || "overview");
+  const [nav, setNav] = useState(false);
+  const [saved, setSaved] = useState(0);
+  useEffect(() => { sessionStorage.setItem("z1_admin_tab", sec); }, [sec]);
+  useEffect(() => { document.documentElement.style.overflow = "hidden"; return () => { document.documentElement.style.overflow = ""; }; }, []);
+  useEffect(() => { const k = e => e.key === "Escape" && !document.querySelector("[data-admin-modal]") && onExit(); window.addEventListener("keydown", k); return () => window.removeEventListener("keydown", k); }, [onExit]);
+  // every save flashes the "Saved · live" chip
+  const save = patch => { setLive(patch); setSaved(t => t + 1); };
+  const props = { L, save, s, setS, user, onToast };
+  const cur = NAV.find(n => n.id === sec) || NAV[0];
+
+  return (
+    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }}
+      className="fixed inset-0 z-[120] flex bg-bg-0 text-fg-1" role="dialog" aria-modal="true" aria-label="Admin panel">
+      {/* sidebar */}
+      <aside className={`fixed inset-y-0 left-0 z-20 flex w-[264px] flex-col border-r border-line bg-bg-1 transition-transform duration-300 lg:static lg:translate-x-0 ${nav ? "translate-x-0" : "-translate-x-full"}`}>
+        <div className="flex items-center gap-2.5 border-b border-line px-4 py-4">
+          <LogoMark className="h-9 w-9" />
+          <div className="min-w-0 flex-1 leading-tight">
+            <div className="font-display text-[19px] font-bold tracking-[.08em]">Z1-<span className="text-brand">FUT</span></div>
+            <div className="text-[10px] font-bold uppercase tracking-[.22em] text-gold">LiveOps Console</div>
+          </div>
+          <button type="button" className="grid h-8 w-8 place-items-center rounded-lg text-fg-3 hover:bg-white/5 lg:hidden" onClick={() => setNav(false)} aria-label="Close menu"><X className="h-4 w-4" /></button>
+        </div>
+        <nav className="flex-1 space-y-1 overflow-y-auto p-3">
+          {NAV.map((n, i) => {
+            const on = n.id === sec;
+            return (
+              <button key={n.id} type="button" onClick={() => { setSec(n.id); setNav(false); }} aria-current={on ? "page" : undefined}
+                className={`relative flex w-full items-center gap-3 rounded-[10px] px-3 py-2.5 text-left text-[13.5px] font-medium transition-colors ${on ? "text-fg-1" : "text-fg-3 hover:bg-white/[.04] hover:text-fg-2"}`}>
+                {on && <motion.span layoutId="admin-nav" className="absolute inset-0 rounded-[10px] bg-brand/10 ring-1 ring-inset ring-brand/25" transition={{ type: "spring", stiffness: 500, damping: 40 }} />}
+                <span className="relative font-mono text-[10px] text-fg-3">{i + 1}</span>
+                <n.icon className={`relative h-[18px] w-[18px] ${on ? "text-brand" : ""}`} />
+                <span className="relative truncate">{n.label}</span>
+              </button>
+            );
+          })}
+        </nav>
+        <div className="space-y-2 border-t border-line p-3">
+          <div className="flex items-center gap-2 rounded-[10px] bg-white/[.03] px-3 py-2 text-[12px]">
+            <span className="grid h-7 w-7 place-items-center rounded-full bg-gold/15 font-bold text-gold">{(user?.nickname || "A")[0].toUpperCase()}</span>
+            <span className="min-w-0 flex-1"><b className="block truncate text-fg-1">{user?.nickname}</b><span className="text-fg-3">Role: ADMIN</span></span>
+          </div>
+          <Btn tone="brand" icon={ArrowLeft} className="w-full" onClick={onExit}>Back to site</Btn>
+        </div>
+      </aside>
+      {nav && <div className="fixed inset-0 z-10 bg-black/60 lg:hidden" onClick={() => setNav(false)} />}
+
+      {/* main */}
+      <div className="flex min-w-0 flex-1 flex-col">
+        <header className="flex items-center gap-3 border-b border-line bg-bg-1/70 px-4 py-3 backdrop-blur sm:px-6">
+          <button type="button" className="grid h-9 w-9 place-items-center rounded-lg border border-line lg:hidden" onClick={() => setNav(true)} aria-label="Open menu"><Menu className="h-4 w-4" /></button>
+          <div className="min-w-0 flex-1">
+            <div className="text-[10.5px] font-bold uppercase tracking-[.2em] text-fg-3">Admin panel · section {NAV.indexOf(cur) + 1} of 7</div>
+            <h2 className="truncate font-display text-[1.6rem] font-bold uppercase leading-none tracking-wide">{cur.label}</h2>
+          </div>
+          <AnimatePresence mode="popLayout">
+            <motion.span key={saved} initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}
+              className="hidden items-center gap-1.5 rounded-full bg-emerald/10 px-3 py-1 text-[12px] font-semibold text-emerald ring-1 ring-inset ring-emerald/25 sm:flex">
+              <Radio className="h-3.5 w-3.5" />{saved ? "Saved · live on site" : "Live sync on"}
+            </motion.span>
+          </AnimatePresence>
+          <Btn tone="ghost" icon={ArrowLeft} onClick={onExit} className="hidden sm:inline-flex">Back to site</Btn>
+        </header>
+        <main className="flex-1 overflow-y-auto px-4 py-5 sm:px-6 sm:py-6">
+          <AnimatePresence mode="wait">
+            <motion.div key={sec} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.22 }} className="mx-auto max-w-[1280px]">
+              {sec === "overview" ? <Overview {...props} />
+                : sec === "orders" ? <OrdersSection {...props} />
+                : sec === "economy" ? <EconomySection {...props} />
+                : sec === "packs" ? <PacksSection {...props} />
+                : sec === "content" ? <ContentSection {...props} />
+                : sec === "promos" ? <PromosSection {...props} />
+                : <UsersSection {...props} />}
+            </motion.div>
+          </AnimatePresence>
+          <p className="mx-auto mt-8 max-w-[1280px] text-[11.5px] leading-relaxed text-fg-3">
+            Demo LiveOps console: all numbers are Z1-FUT demo coins and points in this browser. Settings are stored in localStorage and the admin role is checked on the client,
+            so a production build must move both to a server (Supabase / Firebase) with real role checks.
+          </p>
+        </main>
+      </div>
+    </motion.div>
+  );
+}
+
+// ---------------------------------------------------------------- 1. overview
+function useTick(ms = 2000) { const [t, setT] = useState(Date.now()); useEffect(() => { const i = setInterval(() => setT(Date.now()), ms); const f = () => setT(Date.now()); window.addEventListener("z1:metrics", f); return () => { clearInterval(i); window.removeEventListener("z1:metrics", f); }; }, [ms]); return t; }
+
+function Kpi({ icon: Icon, label, value, sub, tone = "brand", delay = 0 }) {
+  const c = { brand: "text-brand bg-brand/10", gold: "text-gold bg-gold/10", emerald: "text-emerald bg-emerald/10", info: "text-info bg-info/10" }[tone];
+  return (
+    <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay, duration: 0.35 }}
+      className="relative overflow-hidden rounded-[16px] border border-line bg-bg-1/80 p-4 shadow-hairline">
+      <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[.14em] text-fg-3"><span className={`grid h-7 w-7 place-items-center rounded-[8px] ${c}`}><Icon className="h-4 w-4" /></span>{label}</div>
+      <div className="num mt-3 font-display text-[2.1rem] font-black leading-none text-fg-1">{value}</div>
+      <div className="mt-1.5 text-[12px] text-fg-3">{sub}</div>
+    </motion.div>
+  );
+}
+
+function Overview({ L, save, s }) {
+  const t = useTick();
+  const days = useMemo(() => lastDays(7), [t]);
+  const users = useMemo(() => backend.listUsers(), [t]);
+  const sum = k => days.reduce((a, d) => a + d[k], 0);
+  const orders = s.orders || [];
+  const max = Math.max(1, ...days.map(d => d.turnover));
+  const modes = [["Packs", sum("packs"), "#fcd34d"], ["Arcade", sum("arcade"), "#19f5a6"], ["Draft", sum("draft"), "#a855f7"]];
+  const modesTotal = Math.max(1, modes.reduce((a, m) => a + m[1], 0));
+  const pending = orders.filter(o => !o.credited && statusOf(o) !== "cancelled" && statusOf(o) !== "completed").length;
+  return (
+    <div className="space-y-5">
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <Kpi icon={Coins} label="Coin turnover · 7 days" value={fmtK(sum("turnover"))} sub={`Today ${fmtK(days[6].turnover)} demo coins`} tone="gold" />
+        <Kpi icon={TrendingUp} label="Platform margin · 7 days" value={fmtK(sum("margin"))} sub="Packs + Draft entries + arcade stakes − payouts" tone="emerald" delay={0.05} />
+        <Kpi icon={MonitorSmartphone} label="Online now" value={openTabs()} sub={`Open site tabs in this browser · ${users.filter(u => u.verified).length} registered accounts`} tone="info" delay={0.1} />
+        <Kpi icon={Receipt} label="Orders created" value={orders.length} sub={`${pending} waiting · ${sum("orders")} in the last 7 days`} delay={0.15} />
+      </div>
+
+      <div className="grid gap-5 xl:grid-cols-[1.6fr_1fr]">
+        <Panel title="Coin turnover, last 7 days" icon={TrendingUp} desc="Demo coins spent on packs, arcade stakes, Draft entries and credited Coin Shop orders."
+          right={<Btn size="sm" icon={RotateCcw} onClick={() => resetMetrics()}>Reset stats</Btn>}>
+          <div className="flex h-56 items-end gap-2 sm:gap-3">
+            {days.map((d, i) => (
+              <div key={d.date} className="flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-1.5">
+                <span className="num text-[11px] font-semibold text-fg-2">{d.turnover ? fmtK(d.turnover) : ""}</span>
+                <div className="relative w-full flex-1">
+                  <motion.div initial={{ scaleY: 0 }} animate={{ scaleY: Math.max(0.015, d.turnover / max) }} transition={{ delay: i * 0.05, duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+                    className={`absolute inset-x-0 bottom-0 h-full origin-bottom rounded-t-[8px] ${i === 6 ? "bg-[linear-gradient(180deg,rgb(var(--brand)),rgb(var(--brand)/.35))]" : "bg-[linear-gradient(180deg,rgb(var(--gold)/.85),rgb(var(--gold)/.2))]"}`} />
+                  {d.margin > 0 && <motion.div initial={{ scaleY: 0 }} animate={{ scaleY: Math.min(1, d.margin / max) }} transition={{ delay: i * 0.05 + 0.2, duration: 0.6 }}
+                    className="absolute inset-x-[30%] bottom-0 h-full origin-bottom rounded-t-[4px] bg-emerald/80" title={`Margin ${fmt(d.margin)}`} />}
+                </div>
+                <span className={`text-[11px] font-semibold ${i === 6 ? "text-brand" : "text-fg-3"}`}>{i === 6 ? "Today" : d.label}</span>
+              </div>
+            ))}
+          </div>
+          <div className="mt-3 flex gap-4 text-[11.5px] text-fg-3"><span className="flex items-center gap-1.5"><i className="h-2.5 w-2.5 rounded-sm bg-gold" />Turnover</span><span className="flex items-center gap-1.5"><i className="h-2.5 w-2.5 rounded-sm bg-emerald" />Margin</span></div>
+        </Panel>
+
+        <Panel title="Mode popularity" icon={Gamepad2} desc="Packs opened, arcade rounds and Draft runs in the last 7 days.">
+          <div className="flex h-4 overflow-hidden rounded-full bg-white/[.06]">
+            {modes.map(([k, v, c]) => <motion.div key={k} initial={{ width: 0 }} animate={{ width: `${(v / modesTotal) * 100}%` }} transition={{ duration: 0.7 }} style={{ background: c }} />)}
+          </div>
+          <ul className="mt-4 space-y-3">
+            {modes.map(([k, v, c]) => (
+              <li key={k} className="flex items-center gap-3">
+                <i className="h-3 w-3 rounded-sm" style={{ background: c }} />
+                <span className="flex-1 text-[14px] text-fg-2">{k}</span>
+                <b className="num text-[14px]">{v}</b>
+                <span className="num w-12 text-right text-[12px] text-fg-3">{Math.round((v / modesTotal) * 100)}%</span>
+              </li>
+            ))}
+          </ul>
+          {modesTotal === 1 && !modes.some(m => m[1]) && <p className="mt-4 text-[12px] text-fg-3">No activity recorded yet. Open a pack or play an arcade round and it shows here.</p>}
+        </Panel>
+      </div>
+
+      <Panel title="Global switches" icon={Zap} desc="One click, live on every open tab of the site.">
+        <div className="grid gap-3 md:grid-cols-3">
+          <Switch icon={Sparkles} tone="gold" on={L.happyHour} onChange={v => save({ happyHour: v })} label="Happy hour · +20% bonus" desc="+20% coins on every Coin Shop order and a banner in the header." />
+          <Switch icon={Wrench} tone="danger" on={L.maintenance} onChange={v => save({ maintenance: v })} label="Maintenance mode" desc="Visitors see the maintenance screen. Admins keep access." />
+          <Switch icon={BellRing} on={L.liveToasts} onChange={v => save({ liveToasts: v })} label="Live pop-up notifications" desc="The visitor's own pulls, wins and credited orders, bottom left." />
+        </div>
+      </Panel>
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------- 2. orders & rates
+const PLAT = [{ id: "ps", label: "PlayStation 4/5", icon: Gamepad2 }, { id: "xbox", label: "Xbox", icon: Gamepad }, { id: "pc", label: "PC", icon: Monitor }];
+const STATUS_TONE = { pending: "gold", processing: "info", completed: "emerald", cancelled: "danger" };
+
+function OrdersSection({ L, save, s, setS, onToast }) {
+  useTick(1000);
+  const orders = s.orders || [];
+  const [q, setQ] = useState("");
+  const list = orders.filter(o => !q || `${o.id} ${o.user || ""} ${o.platform}`.toLowerCase().includes(q.toLowerCase()));
+  const setStatus = (id, status) => setS(v => {
+    const o = (v.orders || []).find(x => x.id === id); if (!o || o.credited) return v;
+    const refund = status === "cancelled" && !o.refunded ? o.price || 0 : 0;
+    return { ...v, points: v.points + refund, orders: v.orders.map(x => (x.id === id ? { ...x, status, ...(refund ? { refunded: true } : {}) } : x)) };
+  });
+  return (
+    <div className="space-y-5">
+      <Panel title="All orders" icon={ClipboardList} desc="Status changes show at once in the order tracker and in the user's account. Completed credits the coins; Cancelled refunds the points."
+        right={<div className="flex w-full flex-wrap items-center gap-2 sm:w-auto"><Text placeholder="Search ID, nickname, platform" value={q} onChange={e => setQ(e.target.value)} className="sm:w-64" /></div>}>
+        <Table head={["Order", "User", "Platform", "Coins", "Delivery", "Price", "Created", "Status"]} empty={list.length ? null : "No orders yet. Orders created in the Coin Shop show here."} min={900}>
+          {list.map(o => {
+            const st = statusOf(o);
+            return (
+              <tr key={o.id}>
+                <td className="num font-mono text-[12.5px] font-semibold">{o.id}</td>
+                <td>{o.user ? <b className="text-fg-1">{o.user}</b> : <span className="text-fg-3">guest</span>}</td>
+                <td className="text-fg-2">{o.platform}</td>
+                <td className="num font-semibold text-gold">{fmt(o.total)}</td>
+                <td className="text-fg-2">{o.modeLabel}</td>
+                <td className="num text-fg-2">{fmt(o.price)} pts</td>
+                <td className="whitespace-nowrap text-fg-3">{new Date(o.created).toLocaleString([], { dateStyle: "short", timeStyle: "short" })}</td>
+                <td>
+                  <div className="flex items-center gap-2">
+                    <Select value={st} disabled={o.credited || st === "cancelled"} onChange={e => { setStatus(o.id, e.target.value); onToast?.(`${o.id}: ${ADMIN_STATUS.find(x => x.id === e.target.value).label}`); }} className="h-8 w-[150px] text-[12.5px]">
+                      {ADMIN_STATUS.map(x => <option key={x.id} value={x.id}>{x.label}</option>)}
+                    </Select>
+                    <Pill tone={STATUS_TONE[st]}>{o.credited ? "Credited" : st === "cancelled" ? "Refunded" : o.status ? "Manual" : "Auto"}</Pill>
+                  </div>
+                </td>
+              </tr>
+            );
+          })}
+        </Table>
+      </Panel>
+
+      <div className="grid gap-5 xl:grid-cols-2">
+        <Panel title="Base rates" icon={Coins} desc="Points per 100K coins in the Coin Shop calculator, by platform.">
+          <div className="grid gap-3 sm:grid-cols-3">
+            {PLAT.map(p => (
+              <Field key={p.id} label={<span className="flex items-center gap-1.5"><p.icon className="h-3.5 w-3.5" />{p.label}</span>} hint={`Default ${DEFAULT_RATES[p.id]} pts`}>
+                <Num min={1} max={10000} value={L.rates[p.id]} onChange={v => save(c => ({ ...c, rates: { ...c.rates, [p.id]: v === "" ? DEFAULT_RATES[p.id] : Math.max(1, v) } }))} />
+              </Field>
+            ))}
+          </div>
+          <Btn size="sm" icon={RotateCcw} className="mt-3" onClick={() => save({ rates: DEFAULT_RATES })}>Reset rates</Btn>
+        </Panel>
+        <Panel title="Bonus wheel & order flow" icon={Disc3} desc="When an order unlocks a free wheel spin, and how orders move.">
+          <Field label="Free spin from (K coins)" hint={`Now: orders from ${fmt(L.wheelMin * 1000)} coins. Default 1,000K.`}>
+            <Num min={100} max={10000} step={50} value={L.wheelMin} onChange={v => save({ wheelMin: v === "" ? 1000 : Math.max(100, Math.min(10000, v)) })} />
+          </Field>
+          <div className="mt-3">
+            <Switch on={L.autoOrders} onChange={v => save({ autoOrders: v })} label="Auto-complete new orders"
+              desc={L.autoOrders ? "New orders go through the stages by themselves in seconds." : "New orders wait as Pending until you move them here."} />
+          </div>
+        </Panel>
+      </div>
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------- 3. economy & RTP
+const GAMES = [
+  { id: "penalty", label: "Penalty Shootout", detail: () => Object.values(AC.penalty.zones).map(z => `${z.label} x${z.mult.toFixed(2)}`).join(" · ") },
+  { id: "crossbar", label: "Crossbar Challenge", detail: () => `Net x${AC.crossbar.zones.goal.mult} · Crossbar x${AC.crossbar.zones.bar.mult.toFixed(2)}` },
+  { id: "plinko", label: "Pitch Plinko", detail: () => `Pockets ${AC.plinko.mult.slice(0, 5).map(m => `x${m}`).join(" ")}` },
+  { id: "evolution", label: "Evolution Rush", detail: () => `Whistle ${(AC.evolution.num || 1).toFixed(3)} / (1 − r), ${Math.round(AC.evolution.instant * 100)}% instant` },
+];
+
+function EconomySection({ L, save }) {
+  const [wheel, setWheel] = useState(() => (L.wheel || PRIZES.map(p => ({ label: p.label, sub: p.sub, coins: p.coins ?? null, weight: p.weight }))));
+  const total = wheel.reduce((a, p) => a + (+p.weight || 0), 0);
+  const setW = (i, k, v) => setWheel(w => w.map((p, j) => (j === i ? { ...p, [k]: v } : p)));
+  return (
+    <div className="space-y-5">
+      <Panel title="RTP engine" icon={SlidersHorizontal} desc="Return to player per game, 50–98%. Payout multipliers are recalculated at once; the chances shown in each game's Payouts panel stay true."
+        right={<Btn size="sm" icon={RotateCcw} onClick={() => save({ rtp: DEFAULTS.rtp })}>Defaults</Btn>}>
+        <div className="grid gap-x-8 gap-y-6 md:grid-cols-2">
+          {GAMES.map(g => (
+            <div key={g.id} className="rounded-[12px] border border-line bg-bg-2/30 p-3.5">
+              <Slider label={g.label} min={50} max={98} step={0.1} value={L.rtp[g.id]} onChange={v => save(c => ({ ...c, rtp: { ...c.rtp, [g.id]: v } }))}
+                color={L.rtp[g.id] > 95 ? "rgb(var(--danger))" : L.rtp[g.id] < 80 ? "rgb(var(--gold))" : "rgb(var(--brand))"} />
+              <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-[11.5px] text-fg-3">
+                <span className="num">{g.detail()}</span>
+                <span>Real: <b className="text-fg-2">{(rtpOf(g.id) * 100).toFixed(1)}%</b></span>
+              </div>
+            </div>
+          ))}
+        </div>
+        <p className="mt-3 text-[11.5px] text-fg-3">Crossbar keeps x1 in the green zone (your earlier choice), so its slider moves the crossbar multiplier. Plinko now returns {(PLINKO_RTP * 100).toFixed(1)}%.</p>
+      </Panel>
+
+      <Panel title="Anti-drain (hot streak cooldown)" icon={ShieldAlert} desc="Once a session is this far ahead, jackpot chances ease down. It is shown to the player while active, so the odds they see stay true.">
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Field label="Starts at session profit (coins)" hint={`Full effect at ${fmt(AC.antiDrain.full)}`}><Num min={50000} step={50000} value={L.antiDrain.from} onChange={v => save(c => ({ ...c, antiDrain: { ...c.antiDrain, from: v === "" ? 500000 : Math.max(50000, v) } }))} /></Field>
+          <Slider label="Jackpot chance cut" min={0} max={30} value={L.antiDrain.cut} onChange={v => save(c => ({ ...c, antiDrain: { ...c.antiDrain, cut: v } }))} color="rgb(var(--gold))" />
+        </div>
+      </Panel>
+
+      <Panel title="Bonus wheel sectors" icon={Disc3} desc="Names, coin amounts and weights of the 8 sectors. Chance = weight / total weight; the wheel's odds table shows the same numbers."
+        right={<div className="flex gap-2"><Btn size="sm" icon={RotateCcw} onClick={() => { save({ wheel: null }); setTimeout(() => setWheel(PRIZES.map(p => ({ label: p.label, sub: p.sub, coins: p.coins ?? null, weight: p.weight }))), 0); }}>Defaults</Btn><Btn size="sm" tone="brand" onClick={() => save({ wheel })}>Save wheel</Btn></div>}>
+        <Table head={["#", "Sector", "Label", "Caption", "Coins", "Weight", "Chance"]} min={680}>
+          {wheel.map((p, i) => (
+            <tr key={i}>
+              <td className="num text-fg-3">{i + 1}</td>
+              <td><span className="inline-block h-5 w-5 rounded-full ring-1 ring-white/20" style={{ background: `linear-gradient(135deg, ${PRIZES[i].fill[0]}, ${PRIZES[i].fill[1]})` }} /></td>
+              <td><Text value={p.label} maxLength={8} onChange={e => setW(i, "label", e.target.value)} className="h-8 w-28" /></td>
+              <td><Text value={p.sub} maxLength={14} onChange={e => setW(i, "sub", e.target.value)} className="h-8 w-36" /></td>
+              <td>{p.coins != null ? <Num value={p.coins} step={10000} min={0} onChange={v => setW(i, "coins", v)} className="h-8 w-32" /> : <span className="text-[12px] text-fg-3">promo code</span>}</td>
+              <td><Num value={p.weight} min={0} step={1} onChange={v => setW(i, "weight", v)} className="h-8 w-20" /></td>
+              <td className="num font-semibold">{total ? ((+p.weight || 0) / total * 100).toFixed(1) : 0}%</td>
+            </tr>
+          ))}
+        </Table>
+      </Panel>
+    </div>
+  );
+}

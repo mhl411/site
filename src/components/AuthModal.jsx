@@ -104,7 +104,7 @@ function IncomingCode({ msg, onPaste, onClose }) {
   );
 }
 
-export default function AuthModal({ open, reason, onClose, onAuthed }) {
+export default function AuthModal({ open, reason, onClose, onAuthed, mode }) {
   const [screen, setScreen] = useState("signup"); // signin | signup | code | forgot | newpw | done
   const [busy, setBusy] = useState(null), [err, setErr] = useState("");
   // sign-up
@@ -118,7 +118,7 @@ export default function AuthModal({ open, reason, onClose, onAuthed }) {
   const [resetToken, setResetToken] = useState(null), [done, setDone] = useState(null);
   const [msg, setMsg] = useState(null);
 
-  useEffect(() => { if (open) { setErr(""); setBusy(null); setPw(""); setPw2(""); setLpw(""); setCode(""); setCodeErr(""); setDone(null); setScreen(s => (s === "signin" ? "signin" : "signup")); } else setMsg(null); }, [open]);
+  useEffect(() => { if (open) { setErr(""); setBusy(null); setPw(""); setPw2(""); setLpw(""); setCode(""); setCodeErr(""); setDone(null); setScreen(s => (mode === "signin" || s === "signin" ? "signin" : "signup")); } else setMsg(null); }, [open]);
   useEffect(() => onCodeSent(m => { setMsg({ ...m, at: Date.now() }); }), []);
   useEffect(() => { if (screen !== "code") return; const t = setInterval(() => setLeft(Math.max(0, Math.ceil(((ch?.sentAt || 0) + RESEND_S * 1000 - Date.now()) / 1000))), 250); return () => clearInterval(t); }, [screen, ch?.sentAt]);
 

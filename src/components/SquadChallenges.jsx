@@ -7,6 +7,7 @@ import PackVisual from "./PackVisual.jsx";
 import Modal from "./Modal.jsx";
 import Timer from "./Timer.jsx";
 import { CoinIcon } from "./Icons.jsx";
+import { CoinBundleVisual, bundleLevel } from "./CurrencyIcons.jsx";
 import { Button, Card, Badge, Segmented, Input } from "../ui/index.js";
 import { ease, spring, usePrefersReducedMotion } from "../motion.js";
 import { fmt, fmtShort, packById } from "../data.js";
@@ -102,6 +103,8 @@ function RewardArt({ c, h = REWARD_H }) {
     <div className="grid place-items-center" style={box}>
       {c.reward.kind === "card"
         ? <PlayerCard p={rewardPreview(c.reward.card)} w={cardW(h)} glow={false} />
+        : c.reward.kind === "coins"
+        ? <CoinBundleVisual level={bundleLevel(c.reward.coins / 1000)} className="h-full w-full" />
         : <PackVisual pack={packById[c.reward.pack]} w={cardW(h)} particles={false} />}
     </div>
   );

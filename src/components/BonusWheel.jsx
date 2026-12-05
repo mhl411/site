@@ -24,7 +24,7 @@ export const PRIZE_TEXT = {
 const N = PRIZES.length, SEG = 360 / N, C = 200, R = 172;
 const pt = (a, r = R) => [C + r * Math.sin(a * Math.PI / 180), C - r * Math.cos(a * Math.PI / 180)];
 const arc = (a0, a1, r = R) => { const [x0, y0] = pt(a0, r), [x1, y1] = pt(a1, r); return `M${C} ${C} L${x0} ${y0} A${r} ${r} 0 0 1 ${x1} ${y1} Z`; };
-const pick = () => { let x = Math.random() * 100; for (let i = 0; i < N; i++) { x -= PRIZES[i].weight; if (x < 0) return i; } return 0; };
+const pick = () => { let x = Math.random() * PRIZES.reduce((a, p) => a + p.weight, 0); for (let i = 0; i < N; i++) { x -= PRIZES[i].weight; if (x < 0) return i; } return 0; };
 
 function Icon({ type, color, uid = "w" }) {
   if (type === "coin") return <svg x="-16" y="-16" width="32" height="32" viewBox="0 0 64 64" overflow="visible"><GoldCoinGlyph id={`wc${uid}`} /></svg>;
@@ -208,7 +208,7 @@ export function WheelModal({ open, demo, onClose, onApply, onSpun }) {
   const [prize, setPrize] = useState(null), [spent, setSpent] = useState(false), [burst, setBurst] = useState(0);
   useEffect(() => { if (open) { setPrize(null); setSpent(false); } }, [open]);
   const total = PRIZES.reduce((a, p) => a + p.weight, 0);
-  const sorted = useMemo(() => [...PRIZES].sort((a, b) => b.weight - a.weight), []);
+  const sorted = [...PRIZES].sort((a, b) => b.weight - a.weight);
   return (
     <Modal open={open} onClose={onClose} accent="#F59E0B" width={860} label="Bonus wheel">
       <div className="grid gap-6 p-5 sm:p-7 md:grid-cols-[1fr_250px]">
@@ -241,7 +241,7 @@ export function WheelModal({ open, demo, onClose, onApply, onSpun }) {
                   <svg viewBox="-24 -24 48 48" className="mx-auto my-2 w-14"><Icon type={prize.icon} uid={"m" + prize.id} color={prize.jackpot ? "#fcd34d" : prize.text} /></svg>
                   <div className="font-display text-5xl font-black italic leading-none" style={{ color: prize.text, textShadow: "2px 3px 0 rgba(0,0,0,.4)" }}>{prize.label}</div>
                   <div className="mt-1 font-semibold" style={{ color: prize.text }}>{prize.sub}</div>
-                  <p className="mt-2 text-xs leading-relaxed" style={{ color: prize.text, opacity: .85 }}>{PRIZE_TEXT[prize.id]}</p>
+                  <p className="mt-2 text-xs leading-relaxed" style={{ color: prize.text, opacity: .85 }}>{prize.coins != null ? `${prize.label} ${prize.sub}: +${prize.coins.toLocaleString("en-US")} bonus coins added to this order.` : PRIZE_TEXT[prize.id]}</p>
                   <button onClick={() => { onApply(prize); onClose(); }} className="mt-4 w-full rounded-xl bg-[#10B981] py-3 font-display text-lg font-bold uppercase tracking-[.14em] text-black shadow-[0_10px_30px_-10px_#10B981] hover:brightness-110">Apply to order</button>
                 </div>
               </motion.div>

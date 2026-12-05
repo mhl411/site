@@ -7,7 +7,7 @@ import { GoldCoinIcon } from "./CurrencyIcons.jsx";
 import { Button, Card, Badge, IconButton } from "../ui/index.js";
 import { ease, spring } from "../motion.js";
 import { fmt } from "../data.js";
-import { STAGES, stageIndex, stageTime, progress } from "../orders.js";
+import { STAGES, stageIndex, stageTime, progress, isCancelled } from "../orders.js";
 
 // Re-renders every `ms` while `active`, for live order status.
 export function useNow(active, ms = 200) {
@@ -83,7 +83,9 @@ export function OrderModal({ draft, order, onConfirm, onClose, points }) {
             <IconButton label={copied ? "Copied" : "Copy order ID"} size="sm" onClick={copy}>
               {copied ? <Check className="text-emerald" /> : <Copy />}
             </IconButton>
-            {order && <Badge tone={finished ? "emerald" : "gold"} variant={finished ? "solid" : "soft"} className="ml-auto" dot={!finished} pulse={!finished}>{STAGES[cur].label}</Badge>}
+            {order && (isCancelled(order)
+              ? <Badge tone="danger" variant="soft" className="ml-auto">Cancelled · points refunded</Badge>
+              : <Badge tone={finished ? "emerald" : "gold"} variant={finished ? "solid" : "soft"} className="ml-auto" dot={!finished} pulse={!finished}>{STAGES[cur].label}</Badge>)}
           </div>
 
           {/* order recap */}
@@ -162,7 +164,7 @@ export function OrderModal({ draft, order, onConfirm, onClose, points }) {
 
 // Compact list of recent orders with live status.
 export function OrdersPanel({ orders, onOpen, onClear }) {
-  const active = orders.some(o => stageIndex(o) < STAGES.length - 1);
+  const active = orders.some(o => !o.status && stageIndex(o) < STAGES.length - 1);
   const now = useNow(active, 300);
   return (
     <Card as="section" tone={1} pad="md" aria-labelledby="orders-title">
@@ -177,13 +179,13 @@ export function OrdersPanel({ orders, onOpen, onClear }) {
         <ul className="mt-4 space-y-2">
           <AnimatePresence initial={false}>
             {orders.slice(0, 3).map(o => {
-              const i = stageIndex(o, now), fin = i === STAGES.length - 1;
+              const i = stageIndex(o, now), fin = i === STAGES.length - 1, cx = isCancelled(o);
               return (
                 <motion.li key={o.id} layout initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, x: 24 }} transition={{ duration: 0.3, ease: ease.out }}>
                   <button type="button" onClick={() => onOpen(o.id)} aria-label={`Order ${o.id}, ${STAGES[i].label}`}
                     className="pressable grid w-full grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-card border border-line bg-bg-2/40 px-3 py-2.5 text-left transition-colors duration-hover hover:border-line-strong hover:bg-bg-2/70">
-                    <span className={`grid h-9 w-9 place-items-center rounded-field ${fin ? "bg-emerald/15 text-emerald" : "bg-gold/15 text-gold"}`}>
-                      {fin ? <Check className="h-4 w-4" strokeWidth={3} /> : <Loader2 className="h-4 w-4 animate-spin" />}
+                    <span className={`grid h-9 w-9 place-items-center rounded-field ${cx ? "bg-danger/15 text-danger" : fin ? "bg-emerald/15 text-emerald" : "bg-gold/15 text-gold"}`}>
+                      {cx ? <X className="h-4 w-4" strokeWidth={3} /> : fin ? <Check className="h-4 w-4" strokeWidth={3} /> : <Loader2 className="h-4 w-4 animate-spin" />}
                     </span>
                     <span className="min-w-0">
                       <span className="flex items-baseline gap-2"><b className="num font-display text-[1.125rem] tracking-wide text-fg-1">{o.id}</b><span className="truncate text-[12px] text-fg-3">{o.platform}</span></span>
@@ -193,7 +195,7 @@ export function OrdersPanel({ orders, onOpen, onClear }) {
                     </span>
                     <span className="text-right">
                       <span className="num block font-semibold text-gold">+{fmt(o.total)}</span>
-                      <span className={`block text-[11px] font-semibold uppercase tracking-wider ${fin ? "text-emerald" : "text-fg-3"}`}>{STAGES[i].label}</span>
+                      <span className={`block text-[11px] font-semibold uppercase tracking-wider ${cx ? "text-danger" : fin ? "text-emerald" : "text-fg-3"}`}>{cx ? "Cancelled" : STAGES[i].label}</span>
                     </span>
                   </button>
                 </motion.li>

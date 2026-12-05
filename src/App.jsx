@@ -1,5 +1,5 @@
 import { RARITY } from "./players.js";
-import { useCallback, useEffect, useRef, useState, useTransition } from "react";
+import { Suspense, lazy, useCallback, useEffect, useRef, useState, useTransition } from "react";
 import RouteLoader from "./components/RouteLoader.jsx";
 import { sfx } from "./sfx.js";
 import { EventBar, ActivityFeed, useClock, emitActivity } from "./components/Engage.jsx";
@@ -43,7 +43,12 @@ import ProfileWidget from "./components/ProfileWidget.jsx";
 import Dashboard from "./components/Dashboard.jsx";
 import LinkAccounts from "./components/LinkAccounts.jsx";
 import Modal from "./components/Modal.jsx";
-import { useAuth, tierOf, WELCOME_BONUS, DAILY_BONUS, canClaimDaily } from "./auth.js";
+import { useAuth, tierOf, WELCOME_BONUS, DAILY_BONUS, canClaimDaily, isAdmin } from "./auth.js";
+import { useLive, usePromo, findPromo } from "./live.js";
+import { track } from "./metrics.js";
+import { Wrench } from "lucide-react";
+// The Admin panel loads only when an admin opens it.
+const AdminPanel = lazy(() => import("./admin/AdminPanel.jsx"));
 import { seasonOf, seasonById, standings, CUP_PRIZES, addTurnover } from "./cup.js";
 
 const load = () => { try { return JSON.parse(localStorage.getItem("pp_store_v3")) || null; } catch { return null; } };
@@ -51,6 +56,7 @@ const load = () => { try { return JSON.parse(localStorage.getItem("pp_store_v3")
 const ARCADE_NAMES = { penalty: "Penalty Shootout", crossbar: "Crossbar Challenge", plinko: "Pitch Plinko", evolution: "Evolution Rush" };
 
 export default function App() {
+  const L = useLive();   // LiveOps config from the Admin panel; re-renders the site on every change
   const [s, setS] = useState(() => load() || { coins: START.coins, points: START.points, owned: [], players: [] });
   // tab switches run as transitions: the old screen stays interactive and, if the new one takes
   // a moment to render, the Z1-FUT loader shows (see RouteLoader)
@@ -75,7 +81,7 @@ export default function App() {
   const orders = s.orders || [];
   const [event, setEvent] = useState(() => loadEvent());
   const evNow = useClock(eventLive(event, Date.now()));
-  const eventOn = event.activated && eventLive(event, evNow);
+  const eventOn = (event.activated && eventLive(event, evNow)) || L.happyHour;
   const activateEvent = () => { setEvent(saveEvent({ ...event, activated: true })); setView("coins"); };
   const now = useNow(orders.some(o => !o.credited), 250);
   // credit coins once an order reaches "Completed"
@@ -86,12 +92,15 @@ export default function App() {
     setS(v => ({ ...v, coins: v.coins + gain, cup: addTurnover(v.cup, gain), orders: (v.orders || []).map(o => (ids.has(o.id) ? { ...o, credited: true } : o)),
       history: [...due.map(o => ({ id: o.id + "h", t: Date.now(), type: "exchange", coins: o.total, price: o.price, platform: o.platform, mode: o.modeLabel })), ...(v.history || [])].slice(0, 50) }));
     setToast({ kind: "exchange", currency: "coins", gain });
+    track("credit", { turnover: gain });
     due.forEach(o => emitActivity({ kind: "order", text: `Your order of ${fmt(o.total)} coins was credited (${o.eta}).` }));
   }, [now]);
   const confirmOrder = note => {
     const d = orderDraft; if (!d || s.points < d.price) return;
-    setS(v => ({ ...v, points: v.points - d.price, orders: [{ ...d, ...(note ? { note } : {}), created: Date.now(), credited: false }, ...(v.orders || [])].slice(0, 30) }));
-    if (d.eventBonus) setEvent(e => saveEvent({ ...e, used: true }));
+    setS(v => ({ ...v, points: v.points - d.price, orders: [{ ...d, ...(note ? { note } : {}), user: user?.nickname || null, ...(L.autoOrders ? {} : { status: "pending" }), created: Date.now(), credited: false }, ...(v.orders || [])].slice(0, 30) }));
+    if (d.eventBonus && !L.happyHour) setEvent(e => saveEvent({ ...e, used: true }));
+    if (d.promo && findPromo(d.promo)) usePromo(d.promo);
+    track("order", { coins: d.total });
     setOrderDraft(null); setViewOrder(d.id);
   };
   useEffect(() => { try { localStorage.setItem("pp_store_v3", JSON.stringify(s)); } catch {} }, [s]);
@@ -132,6 +141,7 @@ export default function App() {
       owned: [{ uid, id: pack.id, currency: currency === "free" ? "free" : currency }, ...v.owned],
     }));
     setToast(null);
+    track("pack", currency === "coins" ? { turnover: price, margin: price } : {});
     if (pack.pick) { sfx.packOpen(); setPick({ uid, pack, cards: openPack(pack.id) }); return; }
     setOpening({ uid, pack, players: fromPreview ? pv.players : openPack(pack.id), replay: fromPreview });
   };
@@ -221,6 +231,7 @@ export default function App() {
       sbcDraft: { ...(v.sbcDraft || {}), [id]: {} },
       badges: ch.reward.vipBadge ? [...new Set([...(v.badges || []), id])] : v.badges,
     }));
+    if (ch.reward.kind === "coins") { setS(v => ({ ...v, coins: v.coins + ch.reward.coins })); setToast({ kind: "topup", currency: "coins", gain: ch.reward.coins, label: `${ch.name} completed` }); return; }
     const pack = packById[ch.reward.kind === "pack" ? ch.reward.pack : "sbc-reward"];
     setOpening({ uid: `sbc-${t}`, pack, players: ch.reward.kind === "pack" ? openPack(pack.id) : [rewardCard(ch.reward.card)] });
   };
@@ -241,10 +252,11 @@ export default function App() {
   const afterOnboard = useRef(null);
   const [authAsk, setAuthAsk] = useState(null), [onboard, setOnboard] = useState(false), [dashTab, setDashTab] = useState("overview");
   const volume = orders.filter(o => o.credited).reduce((a, o) => a + o.total, 0);
-  const tier = tierOf(volume), personalPct = Math.max(user ? tier.discount : 0, s.vip ? 15 : 0);
+  const tier = tierOf(volume, user?.vipTier), personalPct = Math.max(user ? tier.discount : 0, s.vip ? 15 : 0);
   const personalLabel = s.vip && 15 >= tier.discount ? "Cup VIP" : tier.name;
   const needAuth = (reason, then) => { if (user) return then(); setAuthAsk({ reason, then }); };
-  const onAuthed = ({ isNew }) => {
+  const onAuthed = ({ isNew, user: u }) => {
+    if (isAdmin(u) && (authAsk?.admin || !isNew)) { setAuthAsk(null); openAdmin(true); return; }
     if (isNew) { setS(v => ({ ...v, coins: v.coins + WELCOME_BONUS })); setToast({ kind: "topup", currency: "coins", gain: WELCOME_BONUS, label: "Welcome bonus" }); setOnboard(true); }
     const then = authAsk?.then; setAuthAsk(null);
     if (then) { if (isNew) afterOnboard.current = then; else setTimeout(then, 50); }
@@ -253,6 +265,34 @@ export default function App() {
     if (user && !canClaimDaily(user)) return;
     auth.update({ dailyAt: Date.now() }); setS(v => ({ ...v, coins: v.coins + DAILY_BONUS })); setToast({ kind: "topup", currency: "coins", gain: DAILY_BONUS, label: "Daily bonus" });
   });
+  // ---- admin panel ----
+  const [admin, setAdmin] = useState(false), [adminNote, setAdminNote] = useState(null);
+  const openAdmin = (force = false) => {
+    if (force || isAdmin(user)) { setAdmin(true); if (location.hash !== "#admin") history.replaceState(null, "", "#admin"); }
+    else setAuthAsk({ reason: "Admin panel: sign in with an administrator account.", admin: true });
+  };
+  const closeAdmin = useCallback(() => { setAdmin(false); if (location.hash === "#admin") history.replaceState(null, "", location.pathname + location.search); }, []);
+  useEffect(() => { const f = () => { if (location.hash === "#admin") openAdmin(); }; f(); window.addEventListener("hashchange", f); return () => window.removeEventListener("hashchange", f); }, [user?.id]);
+  useEffect(() => { if (admin && user && !isAdmin(user)) closeAdmin(); if (admin && !user) closeAdmin(); }, [user?.id]);
+  useEffect(() => { if (!adminNote) return undefined; const t = setTimeout(() => setAdminNote(null), 2600); return () => clearTimeout(t); }, [adminNote]);
+  // Coins granted by an admin to this account: credited while it is signed in here.
+  useEffect(() => {
+    if (!user?.grants?.length) return;
+    const g = auth.takeGrants(user.id), n = g.reduce((a, x) => a + x.coins, 0);
+    if (!n) return;
+    setS(v => ({ ...v, coins: Math.max(0, v.coins + n) }));
+    setToast({ kind: "topup", currency: "coins", gain: n, label: n > 0 ? "Added by the Z1-FUT team" : "Balance corrected by the Z1-FUT team" });
+  }, [user?.grants?.length]);
+  // Promo codes from the Admin panel that give coins, Draft tickets or wheel spins (once per browser).
+  const redeem = p => {
+    if ((s.redeemed || []).includes(p.code)) return { error: "You already used this code." };
+    setS(v => ({ ...v, redeemed: [...(v.redeemed || []), p.code],
+      ...(p.type === "coins" ? { coins: v.coins + p.value } : p.type === "draft" ? { draftTokens: (v.draftTokens ?? 1) + p.value } : { freeSpins: (v.freeSpins || 0) + p.value }) }));
+    usePromo(p.code);
+    const text = p.type === "coins" ? `${p.code}: +${fmt(p.value)} coins added to your balance.` : p.type === "draft" ? `${p.code}: +${p.value} Draft ticket${p.value > 1 ? "s" : ""}.` : `${p.code}: +${p.value} free wheel spin${p.value > 1 ? "s" : ""}.`;
+    if (p.type === "coins") setToast({ kind: "topup", currency: "coins", gain: p.value, label: `Code ${p.code}` });
+    return { text };
+  };
   const closeOnboard = () => { setOnboard(false); const f = afterOnboard.current; afterOnboard.current = null; if (f) setTimeout(f, 250); };
   const openDash = t => { setDashTab(t); setView("account"); window.scrollTo({ top: 0 }); };
   useEffect(() => { if (view === "account" && !user) setView("store"); }, [view, user]);
@@ -277,9 +317,15 @@ export default function App() {
     <div className="relative min-h-dvh" style={{ paddingBottom: "var(--bottom-nav)" }}>
       <Background view={view} />
       <Disclaimer />
-      <Header top={<EventBar event={event} now={evNow} onActivate={activateEvent} />} view={view} setView={setView} coins={s.coins} points={s.points} badges={badges}
+      <Header top={<EventBar event={event} now={evNow} onActivate={activateEvent} happy={L.happyHour} />} view={view} setView={setView} coins={s.coins} points={s.points} badges={badges}
         onTopUp={() => setTopUp(true)}
-        account={<ProfileWidget user={user} volume={volume} coins={s.coins} onSignIn={() => setAuthAsk({ reason: null })} onOpen={openDash} onDaily={claimDaily} onSignOut={() => { auth.signOut(); if (view === "account") setView("store"); }} />} />
+        account={<ProfileWidget user={user} volume={volume} coins={s.coins} onSignIn={() => setAuthAsk({ reason: null })} onOpen={openDash} onDaily={claimDaily} onSignOut={() => { auth.signOut(); if (view === "account") setView("store"); }} onAdmin={() => openAdmin()} />} />
+
+      {L.maintenance && isAdmin(user) && (
+        <div className="relative z-30 border-b border-danger/30 bg-danger/10 px-4 py-2 text-center text-[12.5px] font-semibold text-danger">
+          <Wrench className="mr-1.5 inline h-3.5 w-3.5" />Maintenance mode is on: visitors see the maintenance screen. <button type="button" className="underline" onClick={() => openAdmin()}>Open admin panel</button>
+        </div>
+      )}
 
       <main className="mx-auto max-w-content px-4 pb-16 pt-6 sm:px-8 sm:pt-10">
         <AnimatePresence mode="wait">
@@ -321,7 +367,7 @@ export default function App() {
             </motion.div>
           ) : view === "coins" ? (
             <motion.div key="coins" variants={page} initial="hidden" animate="show" exit="exit">
-              <CoinShop points={s.points} orderCount={orders[0]?.id} discountPct={personalPct} discountLabel={personalLabel} defaultPlatform={user?.gaming.primary || null} codes={s.codes || []} freeSpins={s.freeSpins || 0} eventOn={eventOn} onUseFreeSpin={() => setS(v => ({ ...v, freeSpins: Math.max(0, (v.freeSpins || 0) - 1) }))} onTopUp={() => setTopUp(true)} onCreateOrder={d => needAuth("Sign in to create an order.", () => setOrderDraft({ ...d, id: newOrderId() }))} />
+              <CoinShop points={s.points} orderCount={orders[0]?.id} discountPct={personalPct} discountLabel={personalLabel} defaultPlatform={user?.gaming.primary || null} codes={s.codes || []} freeSpins={s.freeSpins || 0} eventOn={eventOn} onUseFreeSpin={() => setS(v => ({ ...v, freeSpins: Math.max(0, (v.freeSpins || 0) - 1) }))} onTopUp={() => setTopUp(true)} onRedeem={redeem} onCreateOrder={d => needAuth("Sign in to create an order.", () => setOrderDraft({ ...d, id: newOrderId() }))} />
               <div className="mt-6"><OrdersPanel orders={orders} onOpen={setViewOrder} onClear={() => setS(v => ({ ...v, orders: (v.orders || []).filter(o => !o.credited) }))} /></div>
               <div className="mt-6"><Faq /></div>
               <div className="mt-6"><CoinInfo history={s.history || []} players={s.players} /></div>
@@ -341,7 +387,7 @@ export default function App() {
                 onSpend={n => setS(v => ({ ...v, coins: v.coins - n }))}
                 onWin={n => setS(v => ({ ...v, coins: v.coins + n }))}
                 onAddDemo={() => doTopUp("coins", 500000)}
-                onRecord={e => { if (e.payout > e.stake) emitActivity({ kind: "arcade", text: `You won x${+(e.payout / e.stake).toFixed(2)} in ${ARCADE_NAMES[e.game] || "the Arcade"} (+${fmt(e.payout)} coins).` }); setS(v => {
+                onRecord={e => { track("arcade", { turnover: e.stake, margin: e.stake - e.payout }); if (e.payout > e.stake) emitActivity({ kind: "arcade", text: `You won x${+(e.payout / e.stake).toFixed(2)} in ${ARCADE_NAMES[e.game] || "the Arcade"} (+${fmt(e.payout)} coins).` }); setS(v => {
                   const st = v.arcadeStats || { rounds: 0, wins: 0 };
                   return { ...v, arcade: [e, ...(v.arcade || [])].slice(0, 20), cup: addTurnover(v.cup, e.stake), arcadeStats: { rounds: st.rounds + 1, wins: st.wins + (e.payout > e.stake ? 1 : 0) } };
                 }); }}
@@ -356,7 +402,7 @@ export default function App() {
             <motion.div key="draft" variants={page} initial="hidden" animate="show" exit="exit">
               <DraftMode coins={s.coins} tokens={s.draftTokens ?? 1} trophies={s.draftTrophies || 0} draft={s.draft || null}
                 onSave={d => setS(v => ({ ...v, draft: d }))}
-                onPay={kind => setS(v => (kind === "token" ? { ...v, draftTokens: Math.max(0, (v.draftTokens ?? 1) - 1) } : { ...v, coins: v.coins - DRAFT_COST, cup: addTurnover(v.cup, DRAFT_COST) }))}
+                onPay={kind => { track("draft", kind === "token" ? {} : { turnover: DRAFT_COST, margin: DRAFT_COST }); setS(v => (kind === "token" ? { ...v, draftTokens: Math.max(0, (v.draftTokens ?? 1) - 1) } : { ...v, coins: v.coins - DRAFT_COST, cup: addTurnover(v.cup, DRAFT_COST) })); }}
                 onClaim={wins => {
                   const r = DRAFT_REWARDS[wins], t = Date.now();
                   setS(v => ({ ...v, draft: null, coins: v.coins + r.coins, draftTrophies: (v.draftTrophies || 0) + (r.trophy ? 1 : 0),
@@ -379,7 +425,7 @@ export default function App() {
         </AnimatePresence>
       </main>
 
-      <ActivityFeed />
+      {L.liveToasts && <ActivityFeed />}
       <PlayerPick key={pick?.uid} pick={pick} onKeep={keepPick} />
       <CardDetails p={inspect} onClose={() => setInspect(null)} />
       <Toast toast={toast} onClose={closeToast}>
@@ -406,7 +452,7 @@ export default function App() {
       <OrderModal draft={orderDraft} order={viewOrder ? orders.find(o => o.id === viewOrder) : null} points={s.points} onConfirm={confirmOrder}
         onClose={() => { setOrderDraft(null); setViewOrder(null); }} />
       <OddsModal pack={oddsPack} onClose={() => setOddsPack(null)} />
-      <AuthModal open={!!authAsk} reason={authAsk?.reason} onClose={() => setAuthAsk(null)} onAuthed={onAuthed} />
+      <AuthModal open={!!authAsk} reason={authAsk?.reason} mode={authAsk?.admin ? "signin" : undefined} onClose={() => setAuthAsk(null)} onAuthed={onAuthed} />
       <Modal open={onboard && !!user} onClose={closeOnboard} accent="#19f5a6" width={560} label="Link your gaming profile">
         {user && <div className="p-6 sm:p-7">
           <div className="text-[11px] font-semibold uppercase tracking-[.3em] text-neon-mint">Welcome, {user.nickname}</div>
@@ -419,6 +465,20 @@ export default function App() {
           </div>
         </div>}
       </Modal>
+      <AnimatePresence>
+        {admin && isAdmin(user) && (
+          <Suspense fallback={null}>
+            <AdminPanel s={s} setS={setS} user={user} onExit={closeAdmin} onToast={setAdminNote} />
+          </Suspense>
+        )}
+      </AnimatePresence>
+      <AnimatePresence>
+        {admin && adminNote && (
+          <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} role="status"
+            className="fixed bottom-5 left-1/2 z-[150] -translate-x-1/2 rounded-full border border-emerald/30 bg-bg-1 px-4 py-2 text-[13px] font-semibold text-emerald shadow-2xl">{adminNote}</motion.div>
+        )}
+      </AnimatePresence>
+      {L.maintenance && !isAdmin(user) && <Maintenance onAdmin={() => openAdmin()} />}
       <TopUpModal open={topUp} onClose={() => setTopUp(false)} onTopUp={doTopUp} coins={s.coins} points={s.points} />
 
       <footer className="relative mt-section-sm border-t border-line sm:mt-section">
@@ -429,7 +489,10 @@ export default function App() {
             <p className="mt-2 text-[12px] text-fg-3">{playerSource === "thesportsdb"
               ? <>Real player names, photos and club badges from <a href="https://www.thesportsdb.com" target="_blank" rel="noreferrer" className="link-underline hover:text-fg-2">TheSportsDB</a>. Ratings are Z1-FUT's own; promo and Legend cards are fictional.</>
               : "Players and clubs are fictional (offline database)."}</p>
-            <a href="#ui" className="link-underline mt-3 inline-block text-small text-fg-3 hover:text-fg-2">Design system (UI kit)</a>
+            <span className="mt-3 flex flex-wrap gap-x-4 gap-y-1">
+              <a href="#ui" className="link-underline text-small text-fg-3 hover:text-fg-2">Design system (UI kit)</a>
+              <button type="button" onClick={() => openAdmin()} className="link-underline text-small text-fg-3/60 hover:text-fg-2">Admin Panel</button>
+            </span>
           </div>
           <div className="flex flex-col items-center gap-2 lg:items-end">
             <span className="text-label uppercase text-fg-3">Graphics</span>
@@ -439,6 +502,20 @@ export default function App() {
           </div>
         </div>
       </footer>
+    </div>
+  );
+}
+
+// Full-screen notice while the Admin panel's maintenance switch is on (admins skip it).
+function Maintenance({ onAdmin }) {
+  return (
+    <div className="fixed inset-0 z-[110] grid place-items-center bg-bg-0/95 p-6 text-center backdrop-blur" role="alertdialog" aria-label="Maintenance">
+      <div className="max-w-md">
+        <div className="mx-auto grid h-16 w-16 place-items-center rounded-2xl bg-gold/15 text-gold ring-1 ring-inset ring-gold/30"><Wrench className="h-8 w-8" /></div>
+        <h1 className="mt-5 font-display text-display-l uppercase">Technical works</h1>
+        <p className="mt-2 text-body text-fg-2">Z1-FUT is getting an update. Your club, coins and orders are safe. Please check back in a few minutes.</p>
+        <button type="button" onClick={onAdmin} className="mt-6 text-small text-fg-3 underline hover:text-fg-2">Admin sign-in</button>
+      </div>
     </div>
   );
 }

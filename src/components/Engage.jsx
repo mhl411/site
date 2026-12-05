@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Zap, X, Timer, Sparkles, Trophy, Gamepad2, Coins } from "lucide-react";
 import { ease } from "../motion.js";
 import { EVENT_PCT, eventLive, emitActivity, feedOff, setFeedOff } from "../engage.js";
+import { live as liveCfg } from "../live.js";
 
 export { emitActivity };
 const mmss = ms => { const s = Math.max(0, Math.ceil(ms / 1000)); return `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`; };
@@ -27,8 +28,8 @@ function StatusPills() {
 }
 
 // Top strip of the sticky header: the event bonus with its real countdown, plus live status.
-export function EventBar({ event, now, onActivate }) {
-  const live = eventLive(event, now);
+export function EventBar({ event, now, onActivate, happy = false }) {
+  const live = !happy && eventLive(event, now);
   return (
     <div className="relative border-b border-line bg-[linear-gradient(90deg,rgb(var(--gold)/.14),rgb(var(--bg-1)/.95)_35%,rgb(var(--bg-1)/.95)_65%,rgb(var(--emerald)/.12))]">
       <div className="mx-auto flex min-h-9 max-w-content items-center justify-between gap-3 px-4 py-1 sm:px-8">
@@ -51,6 +52,13 @@ export function EventBar({ event, now, onActivate }) {
                   className="pressable shrink-0 rounded-[6px] bg-gold-fill px-2.5 py-0.5 font-bold uppercase tracking-wider text-[#3b2300]">Activate</button>
               )}
             </motion.div>
+          ) : happy ? (
+            <motion.div key="happy" initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.3, ease: ease.out }}
+              className="flex min-w-0 flex-1 items-center justify-center gap-2 text-[12px]">
+              <Sparkles className="h-3.5 w-3.5 shrink-0 text-gold" aria-hidden="true" />
+              <span className="min-w-0 truncate text-fg-2"><b className="font-bold uppercase text-gold">Happy hour</b> · +{EVENT_PCT}% bonus coins on every Coin Shop order</span>
+              <span className="shrink-0 rounded-[6px] bg-emerald/15 px-2 py-0.5 font-bold uppercase tracking-wider text-emerald">Live</span>
+            </motion.div>
           ) : <span className="flex-1" />}
         </AnimatePresence>
         <span className="hidden w-[214px] lg:block" aria-hidden="true" />
@@ -61,8 +69,11 @@ export function EventBar({ event, now, onActivate }) {
 
 // Hint toward the next real reward threshold in the Coin Shop.
 export function MilestoneHint({ k, onAdd, fmtK }) {
-  const tier = k < 500 ? 0 : k < 1000 ? 1 : 2;
-  const need = tier === 0 ? 500 - k : 1000 - k;
+  // Thresholds: +50K at 500K, the wheel at live().wheelMin (Admin panel), +5% volume at 1M.
+  const W = liveCfg().wheelMin || 1000, top = Math.max(W, 1000);
+  const tier = k < 500 ? 0 : k < top ? 1 : 2;
+  const nextAt = tier === 0 ? 500 : [W, 1000].filter(x => x > k).sort((a, b) => a - b)[0] || top;
+  const need = nextAt - k;
   return (
     <AnimatePresence mode="wait" initial={false}>
       <motion.div key={tier} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.25, ease: ease.out }}
@@ -76,7 +87,7 @@ export function MilestoneHint({ k, onAdd, fmtK }) {
             <span className="min-w-0 flex-1 text-fg-2">
               {tier === 0
                 ? <>Add <b className="text-emerald">{fmtK(need)}</b> more to unlock a <b className="text-emerald">+50K</b> bonus</>
-                : <>Only <b className="text-gold">{fmtK(need)}</b> left to a free <b className="text-gold">Bonus Wheel</b> spin and +5% volume bonus</>}
+                : <>Only <b className="text-gold">{fmtK(need)}</b> left to {nextAt === W && W === 1000 ? <>a free <b className="text-gold">Bonus Wheel</b> spin and +5% volume bonus</> : nextAt === W ? <>a free <b className="text-gold">Bonus Wheel</b> spin</> : <>the <b className="text-gold">+5% volume bonus</b></>}</>}
             </span>
             <button type="button" onClick={() => onAdd(need)}
               className={`pressable shrink-0 rounded-[8px] px-2.5 py-1 text-[12px] font-bold uppercase tracking-wider ${tier === 0 ? "bg-emerald text-[#022c22]" : "bg-gold-fill text-[#3b2300]"}`}>+{fmtK(need)}</button>

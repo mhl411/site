@@ -9,12 +9,24 @@ export const STAGES = [
 const OFFSETS = { instant: [0, 600, 1300, 2100], boost: [0, 1500, 3200, 5000] };
 
 export const newOrderId = () => `#ORD-${Math.floor(10000 + Math.random() * 90000)}`;
+// Admin statuses. An order with a status is moved by hand (Admin panel); without one it follows
+// the timer above. "cancelled" refunds the points and never credits coins.
+export const ADMIN_STATUS = [
+  { id: "pending", label: "Pending", stage: 0 },
+  { id: "processing", label: "In progress", stage: 2 },
+  { id: "completed", label: "Completed ✓", stage: 3 },
+  { id: "cancelled", label: "Cancelled", stage: 0 },
+];
+export const isCancelled = o => o.status === "cancelled";
+export const statusOf = (o, now = Date.now()) => o.status || ["pending", "processing", "processing", "completed"][stageIndex(o, now)];
 export const stageIndex = (o, now = Date.now()) => {
+  if (o.status) return ADMIN_STATUS.find(s => s.id === o.status)?.stage ?? 0;
   const off = OFFSETS[o.mode] || OFFSETS.instant, el = now - o.created;
   let i = 0; off.forEach((t, k) => { if (el >= t) i = k; }); return i;
 };
 export const progress = (o, now = Date.now()) => {
+  if (o.status) return o.status === "cancelled" ? 0 : stageIndex(o, now) / (STAGES.length - 1);
   const off = OFFSETS[o.mode] || OFFSETS.instant; return Math.min(1, (now - o.created) / off[off.length - 1]);
 };
-export const isDone = (o, now = Date.now()) => stageIndex(o, now) === STAGES.length - 1;
+export const isDone = (o, now = Date.now()) => !isCancelled(o) && stageIndex(o, now) === STAGES.length - 1;
 export const stageTime = (o, i) => o.created + (OFFSETS[o.mode] || OFFSETS.instant)[i];

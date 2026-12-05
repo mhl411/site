@@ -8,7 +8,6 @@ import { crossbarZones, crossbarMult } from "../arcadeEconomy.js";
 
 // Meter zones, bottom = 0, top = 100.
 // Zone shares and multipliers live in arcadeEconomy.js.
-const CB_PAYOUT = { goal: crossbarMult("goal"), bar: crossbarMult("bar"), over: crossbarMult("over") };
 const PERIOD = 1050;                       // ms for a full bottom-top-bottom sweep at normal speed
 const BAR_X = 3;                           // the runner moves this many times faster across the gold bar zone
 // Meter value for a time fraction u (0..1) of one bottom-to-top pass, with the bar zone crossed BAR_X times faster.
@@ -62,7 +61,7 @@ export default function CrossbarGame({ stake, coins, onSpend, onWin, onRecord, o
   const kick = async () => {
     if (phase !== "aiming") return;
     const v = valueAt(performance.now()); stop.current = v; place(v);
-    const CZ = clock.current.Z, zone = zoneOf(v, CZ), mult = CB_PAYOUT[zone], st = clock.current.stake, payout = Math.round(st * mult);
+    const CZ = clock.current.Z, zone = zoneOf(v, CZ), mult = crossbarMult(zone), st = clock.current.stake, payout = Math.round(st * mult);
     setPhase("flying"); sfx.kick(.7);
     const r = scene.current.getBoundingClientRect(), W = r.width, H = r.height;
     const px = x => ((x - BALL.x) / 100) * W, py = y => ((y - BALL.y) / 100) * H;
@@ -197,7 +196,7 @@ export default function CrossbarGame({ stake, coins, onSpend, onWin, onRecord, o
             {[["bar", "Crossbar (gold line)", "bg-amber-300"], ["goal", "Into the net", "bg-emerald-400"], ["over", "Over the bar", "bg-rose-500"]].map(([z, label, dot]) => (
               <li key={z} className={`flex items-center justify-between rounded-lg px-3 py-1.5 ${res?.zone === z && phase === "done" ? "bg-neon-mint/15 ring-1 ring-neon-mint/50" : "bg-white/[.03]"}`}>
                 <span className="flex items-center gap-2"><span className={`h-2.5 w-2.5 rounded-sm ${dot}`} />{label}</span>
-                <span className={CB_PAYOUT[z] ? "font-bold text-amber-200" : "text-slate-500"}>{CB_PAYOUT[z] ? `x${CB_PAYOUT[z]} · ${fmt(Math.round(stake * CB_PAYOUT[z]))}` : "—"}</span>
+                <span className={crossbarMult(z) ? "font-bold text-amber-200" : "text-slate-500"}>{crossbarMult(z) ? `x${crossbarMult(z)} · ${fmt(Math.round(stake * crossbarMult(z)))}` : "—"}</span>
               </li>
             ))}
           </ul>

@@ -13,7 +13,10 @@ export const setPool = players => { POOL = players?.length ? players : DB; };
 const WEEK = 7 * 864e5, MONDAY0 = Date.UTC(2024, 0, 1);
 export const weekIndex = (t = Date.now()) => Math.floor((t - MONDAY0) / WEEK);
 export const weekEndsAt = (t = Date.now()) => MONDAY0 + (weekIndex(t) + 1) * WEEK;
+// The Admin panel can pin its own four cards (any card from the database).
+let PINNED = null;
 export function weeklyFeatured(t = Date.now()) {
+  if (PINNED?.length) { const pinned = PINNED.map(id => DB.find(p => p.pid === id)).filter(Boolean); if (pinned.length) return pinned.sort((a, b) => b.rating - a.rating); }
   const stars = DB.filter(p => p.tier === "star"), w = weekIndex(t), out = [];
   // stable per-week shuffle: order by a hash of (pid, week)
   const h = str => { let x = 2166136261 ^ w; for (let i = 0; i < str.length; i++) x = Math.imul(x ^ str.charCodeAt(i), 16777619); return x >>> 0; };
@@ -22,6 +25,10 @@ export function weeklyFeatured(t = Date.now()) {
 }
 let featWeek = -1, featIds = new Set();
 const featuredIds = () => { const w = weekIndex(); if (w !== featWeek) { featWeek = w; featIds = new Set(weeklyFeatured().map(p => p.pid)); } return featIds; };
+// Called by live.js after the database or the pinned cards change.
+export const refreshPool = pinned => { PINNED = pinned || null; featWeek = -1; };
+// Cards made in the Admin panel (pid c_…) also drop when real players fill the pool.
+const poolNow = () => (POOL === DB ? DB : POOL.concat(DB.filter(p => p.custom)));
 export const poolSource = () => (POOL === DB ? "local" : "api");
 import { makePlayer } from "./players.js";
 
@@ -87,7 +94,7 @@ export function openPack(id) {
   const out = SLOTS[id].map(slot => {
     const c = CATEGORIES[weighted(slot)];
     if (c.make) return c.make();
-    const pick = POOL.filter(c.pool), pool = pick.length ? pick : DB.filter(c.pool), fresh = pool.filter(p => !picked.has(p.pid));
+    const pick = poolNow().filter(c.pool), pool = pick.length ? pick : DB.filter(c.pool), fresh = pool.filter(p => !picked.has(p.pid));
     const p = (fresh.length ? fresh : pool)[Math.floor(Math.random() * (fresh.length ? fresh : pool).length)];
     picked.add(p.pid);
     return { ...p, uid: `${Date.now().toString(36)}${(u++).toString(36)}${Math.floor(Math.random() * 1e6).toString(36)}` };

@@ -166,6 +166,7 @@ export const backend = {
     await wait(550);
     const db = read(), user = findUser(db, ident);
     if (!user || !user.passwordHash || user.passwordHash !== await hashPw(password, user.salt)) throw new Error("Wrong nickname/email or password.");
+    if (user.banned) throw new Error("This account is blocked. Contact support.");
     if (!user.verified) return { needCode: true, ...(await sendCode(db, "verify", user)) };
     if (user.twoFA) return { needCode: true, ...(await sendCode(db, "login", user)) };
     startSession(db, user, remember); write(db);
@@ -192,11 +193,39 @@ export const backend = {
     const salt = newSalt(); db.users[u.id] = { ...u, salt, passwordHash: await hashPw(next, salt) }; write(db);
   },
   signOut() { const db = read(); db.session = null; write(db); },
+
+  // ---- Admin panel (demo: the role lives in this browser; a real backend checks it on the server) ----
+  listUsers() { return Object.values(read().users).sort((a, b) => b.createdAt - a.createdAt); },
+  adminPatch(id, patch) {
+    const db = read(), u = db.users[id]; if (!u) return;
+    db.users[id] = typeof patch === "function" ? patch(u) : { ...u, ...patch };
+    if (db.users[id].banned && db.session?.userId === id) db.session = null; // a ban ends the session
+    write(db);
+  },
+  // Coins for one account: added to the wallet the next time that account is signed in here.
+  adminGrant(id, coins, note = "") { this.adminPatch(id, u => ({ ...u, grants: [...(u.grants || []), { id: Math.random().toString(36).slice(2, 9), coins, note, at: Date.now() }] })); },
+  takeGrants(id) { const db = read(), u = db.users[id]; if (!u?.grants?.length) return []; const g = u.grants; db.users[id] = { ...u, grants: [] }; write(db); return g; },
+  // New temporary password, shown once to the admin; the user changes it after signing in.
+  async adminResetPassword(id) {
+    const db = read(), u = db.users[id]; if (!u) throw new Error("No such user.");
+    const tmp = "Z1-" + Math.random().toString(36).slice(2, 6).toUpperCase() + Math.floor(1000 + Math.random() * 9000), salt = newSalt();
+    db.users[id] = { ...u, salt, passwordHash: await hashPw(tmp, salt), mustChange: true }; write(db);
+    return tmp;
+  },
   update(patch) {
     const db = read(), id = db.session?.userId; if (!id) return;
     const u = db.users[id]; db.users[id] = typeof patch === "function" ? patch(u) : { ...u, ...patch }; write(db);
   },
 };
+
+// Demo admin account (nickname "admin"). Created once in this browser's portal database.
+export async function ensureAdmin() {
+  const db = read();
+  if (Object.values(db.users).some(u => u.role === "admin")) return;
+  const salt = newSalt(), u = newProfile({ nickname: "admin", email: "admin@z1-fut.local", provider: "email", passwordHash: await hashPw("admin123", salt), salt, verified: true });
+  db.users[u.id] = { ...u, role: "admin", onboarded: true, avatar: 3 }; write(db);
+}
+export const isAdmin = u => u?.role === "admin";
 
 export function useAuth() {
   const [db, setDb] = useState(read);
@@ -211,7 +240,8 @@ export const TIERS = [
   { id: "silver", name: "Silver VIP", from: 5e6, discount: 5, color: "#e2e8f0" },
   { id: "gold", name: "Gold VIP", from: 20e6, discount: 8, color: "#fcd34d" },
 ];
-export function tierOf(volume) {
+export function tierOf(volume, override) {
+  if (override && override !== "auto") { const i = TIERS.findIndex(t => t.id === override); if (i >= 0) return { ...TIERS[i], next: null, progress: 1, toNext: 0, manual: true }; }
   let i = 0; TIERS.forEach((t, k) => { if (volume >= t.from) i = k; });
   const cur = TIERS[i], next = TIERS[i + 1];
   return { ...cur, next, progress: next ? (volume - cur.from) / (next.from - cur.from) : 1, toNext: next ? next.from - volume : 0 };

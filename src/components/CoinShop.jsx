@@ -10,6 +10,7 @@ import { fmt } from "../data.js";
 import { WheelModal } from "./BonusWheel.jsx";
 import { MilestoneHint } from "./Engage.jsx";
 import { EVENT_PCT } from "../engage.js";
+import { live, findPromo, BASE_PROMOS } from "../live.js";
 
 // Coin Shop: exchange demo points for demo coins inside the simulator. No real money anywhere:
 // no real currencies, no payment fields, no game-account details.
@@ -30,9 +31,10 @@ const PRESETS = [
   { k: 5000, level: 4, badge: "+10% bonus" },
 ];
 const MIN = 100, MAX = 10000, STEP = 50;
-const PROMOS = { START: 5, LUCKY5: 5, SPIN10: 10, VIP20: 20, CUP10: 10 };
+// Built-in codes plus discount codes made in the Admin panel (live.js).
+const promoPct = c => BASE_PROMOS[c] ?? (findPromo(c)?.type === "discount" ? +findPromo(c).value : 0);
 const LOCKED_CODES = ["CUP10"]; // only valid once earned in the Weekly Arcade Cup
-const WHEEL_MIN = 1000;
+const wheelMin = () => live().wheelMin || 1000; // order size in K that unlocks a spin (Admin panel)
 export const volumeBonus = k => (k >= 5000 ? 10 : k >= 2000 ? 7 : k >= 1000 ? 5 : k >= 500 ? 2 : 0);
 const snap = k => Math.min(MAX, Math.max(MIN, Math.round(k / STEP) * STEP));
 const kLabel = k => (k >= 1000 ? `${+(k / 1000).toFixed(2)}M` : `${k}K`);
@@ -101,10 +103,10 @@ const radioKeys = (items, value, set) => (e, i) => {
 
 // Coin Shop page: steps on the left, a sticky order summary on the right (desktop), a fixed
 // total bar above the bottom navigation (phones and tablets).
-export default function CoinShop({ points, onCreateOrder, onTopUp, orderCount = 0, discountPct = 0, discountLabel = "VIP", defaultPlatform = null, codes = [], freeSpins = 0, onUseFreeSpin, eventOn = false }) {
+export default function CoinShop({ points, onCreateOrder, onTopUp, orderCount = 0, discountPct = 0, discountLabel = "VIP", defaultPlatform = null, codes = [], freeSpins = 0, onUseFreeSpin, eventOn = false, onRedeem }) {
   const [wheel, setWheel] = useState(null), [spinUsed, setSpinUsed] = useState(false), [wheelBonus, setWheelBonus] = useState(0);
   const [platform, setPlatform] = useState(defaultPlatform || "ps"), [mode, setMode] = useState("instant"), [k, setK] = useState(1000);
-  const [text, setText] = useState(fmt(1000 * 1000)), [promo, setPromo] = useState(""), [applied, setApplied] = useState(null), [promoErr, setPromoErr] = useState(false);
+  const [text, setText] = useState(fmt(1000 * 1000)), [promo, setPromo] = useState(""), [applied, setApplied] = useState(null), [promoErr, setPromoErr] = useState(false), [redeemed, setRedeemed] = useState("");
   const sliderId = useId();
   useEffect(() => { setSpinUsed(false); setWheelBonus(0); }, [orderCount]);
   useEffect(() => { if (defaultPlatform) setPlatform(defaultPlatform); }, [defaultPlatform]);
@@ -117,29 +119,33 @@ export default function CoinShop({ points, onCreateOrder, onTopUp, orderCount = 
     return () => { m.removeEventListener("change", set); root.style.removeProperty("--page-bar"); };
   }, []);
 
-  const P = PLATFORMS.find(p => p.id === platform), M = MODES.find(m => m.id === mode);
+  const rates = live().rates, PL = PLATFORMS.map(p => ({ ...p, rate: rates[p.id] ?? p.rate })), P = PL.find(p => p.id === platform), M = MODES.find(m => m.id === mode);
   const base = Math.ceil((P.rate * k) / 100);
   const vipDisc = discountPct ? Math.round(base * discountPct / 100) : 0;
-  const disc = applied ? Math.round((base - vipDisc) * PROMOS[applied] / 100) : 0;
+  const disc = applied ? Math.round((base - vipDisc) * promoPct(applied) / 100) : 0;
   const price = base - vipDisc - disc;
   const bonusPct = volumeBonus(k) + M.extra, bonus = Math.round(k * 1000 * bonusPct / 100);
   const milestoneBonus = k >= 500 ? 50000 : 0, eventBonus = eventOn ? Math.round(k * 1000 * EVENT_PCT / 100) : 0;
   const total = k * 1000 + bonus + wheelBonus + milestoneBonus + eventBonus;
-  const unlocked = k >= WHEEL_MIN;
+  const unlocked = k >= wheelMin();
   const enough = points >= price, pct = ((k - MIN) / (MAX - MIN)) * 100;
 
   const applyPrize = pr => { if (pr.coins) setWheelBonus(pr.coins); if (pr.code) { setPromo(pr.code); setApplied(pr.code); setPromoErr(false); } };
   const commitText = () => { const n = parseInt(text.replace(/\D/g, ""), 10), v = snap(isNaN(n) ? MIN : n / 1000); setK(v); setText(fmt(v * 1000)); };
   const applyPromo = () => {
     const c = promo.trim().toUpperCase();
-    if (PROMOS[c] && (!LOCKED_CODES.includes(c) || codes.includes(c))) { setApplied(c); setPromoErr(false); }
-    else { setApplied(null); setPromoErr(!!c); }
+    if (BASE_PROMOS[c] && (!LOCKED_CODES.includes(c) || codes.includes(c))) { setApplied(c); setPromoErr(false); setRedeemed(""); return; }
+    const lp = findPromo(c);
+    if (lp && !lp.ok) { setApplied(null); setPromoErr(lp.why); return; }
+    if (lp?.type === "discount") { setApplied(c); setPromoErr(false); setRedeemed(""); return; }
+    if (lp) { const r = onRedeem?.(lp); setApplied(null); if (r?.error) setPromoErr(r.error); else { setPromoErr(false); setRedeemed(r?.text || "Code redeemed."); setPromo(""); } return; }
+    setApplied(null); setPromoErr(!!c);
   };
   const buy = () => {
     if (!enough) return onTopUp();
     onCreateOrder({ platform: P.label, platformId: P.id, mode: M.id, modeLabel: M.label, eta: M.eta, coins: k * 1000, bonus, bonusPct, total, promo: applied, discount: disc, vipDiscount: vipDisc, discountLabel, base, price, wheelBonus, milestoneBonus, eventBonus });
   };
-  const platKeys = radioKeys(PLATFORMS, platform, setPlatform), modeKeys = radioKeys(MODES, mode, setMode);
+  const platKeys = radioKeys(PL, platform, setPlatform), modeKeys = radioKeys(MODES, mode, setMode);
   const wheelReady = unlocked && !spinUsed;
 
   return (
@@ -152,7 +158,7 @@ export default function CoinShop({ points, onCreateOrder, onTopUp, orderCount = 
             <div className="flex min-w-0 items-center gap-1 truncate text-[12px] text-fg-3">
               <PointsIcon className="h-3.5 w-3.5 shrink-0" /><Num v={fmt(price)} /> pts
               {bonusPct > 0 && <span className="ml-1 text-emerald">+{bonusPct}%</span>}
-              {applied && <span className="ml-1 text-emerald">−{PROMOS[applied]}%</span>}
+              {applied && <span className="ml-1 text-emerald">−{promoPct(applied)}%</span>}
             </div>
           </div>
           <button type="button" onClick={() => setWheel(wheelReady ? "real" : "demo")} aria-label={wheelReady ? "Spin the bonus wheel" : "Test spin the bonus wheel (demo)"}
@@ -195,7 +201,7 @@ export default function CoinShop({ points, onCreateOrder, onTopUp, orderCount = 
         <div className="min-w-0 space-y-6">
           <Step n={1} title="Platform" hint="Rate per 100K coins">
             <div role="radiogroup" aria-label="Platform" className="grid gap-3 sm:grid-cols-3">
-              {PLATFORMS.map((p, i) => (
+              {PL.map((p, i) => (
                 <Option key={p.id} on={p.id === platform} tabIndex={p.id === platform ? 0 : -1} onSelect={() => setPlatform(p.id)} onKeyDown={e => platKeys(e, i)}
                   icon={p.icon} title={p.label} meta={<><PointsIcon className="h-3.5 w-3.5" />{p.rate} pts</>} />
               ))}
@@ -312,8 +318,8 @@ export default function CoinShop({ points, onCreateOrder, onTopUp, orderCount = 
 
               <div className="mt-5">
                 <Input label="Promo code" value={promo} className="[&_input]:uppercase" prefix={<TicketPercent />}
-                  error={promoErr ? "This code doesn't exist. Try START." : undefined}
-                  hint={applied ? `${applied} applied: −${PROMOS[applied]}% on the price` : undefined}
+                  error={promoErr ? (typeof promoErr === "string" ? promoErr : "This code doesn't exist. Try START.") : undefined}
+                  hint={redeemed ? redeemed : applied ? `${applied} applied: −${promoPct(applied)}% on the price` : undefined}
                   onChange={e => { setPromo(e.target.value); setPromoErr(false); }} onKeyDown={e => e.key === "Enter" && applyPromo()}
                   suffix={<Button size="sm" variant="outline" onClick={applyPromo} className="uppercase tracking-wider">Apply</Button>} />
               </div>
@@ -361,13 +367,13 @@ export default function CoinShop({ points, onCreateOrder, onTopUp, orderCount = 
 
 // Progress toward the bonus wheel, and the buttons to spin it.
 function WheelBar({ k, unlocked, used, free = 0, onFree, onSpin, onDemo }) {
-  const pct = Math.min(1, k / WHEEL_MIN);
+  const pct = Math.min(1, k / wheelMin());
   return (
     <div className="mt-4 rounded-card border border-gold/25 bg-[linear-gradient(135deg,rgb(var(--gold)/.08),transparent)] p-3">
       <div className="flex items-center gap-2 text-small font-semibold">
         {unlocked ? <Disc3 className="decor-loop h-4 w-4 shrink-0 animate-spin-slow text-gold" /> : <Lock className="h-3.5 w-3.5 shrink-0 text-fg-3" />}
         <span className={unlocked ? "text-gold" : "text-fg-2"}>
-          {unlocked ? (used ? "Bonus wheel used for this order" : "Bonus wheel unlocked!") : `Add ${fmt(WHEEL_MIN - k)}K more coins to unlock the Bonus Wheel`}
+          {unlocked ? (used ? "Bonus wheel used for this order" : "Bonus wheel unlocked!") : `Add ${fmt(wheelMin() - k)}K more coins to unlock the Bonus Wheel`}
         </span>
       </div>
       <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-white/[.07]" role="progressbar" aria-label="Bonus wheel progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(pct * 100)}>

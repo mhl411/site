@@ -78,7 +78,7 @@ function SecurityPanel({ user, update }) {
 }
 
 export default function Dashboard({ user, update, tab, setTab, orders, stats, volume, now, cupVip, onRepeat, onReferralDemo, onSignOut }) {
-  const t = tierOf(volume), personal = Math.max(t.discount, cupVip ? 15 : 0);
+  const t = tierOf(volume, user.vipTier), personal = Math.max(t.discount, cupVip ? 15 : 0);
   const main = LINKS.find(l => l.platform === user.gaming.primary);
   const [copied, setCopied] = useState(false);
   const link = `${location.origin}${location.pathname}?ref=${user.referral.code}`;
@@ -152,14 +152,14 @@ export default function Dashboard({ user, update, tab, setTab, orders, stats, vo
                   <thead><tr className="text-left text-[11px] uppercase tracking-[.16em] text-slate-500">{["Order", "Date", "Platform", "Coins", "Status", ""].map(h => <th key={h} className="px-2 pb-2 font-semibold">{h}</th>)}</tr></thead>
                   <tbody>
                     {orders.slice(0, 3).map(o => {
-                      const done = o.credited || isDone(o, now);
+                      const done = o.status !== "cancelled" && (o.credited || isDone(o, now));
                       return (
                         <tr key={o.id} className="border-t border-white/[.06]">
                           <td className="px-2 py-3 font-mono text-xs">{o.id}</td>
                           <td className="px-2 py-3 text-slate-400">{new Date(o.created).toLocaleString([], { dateStyle: "short", timeStyle: "short" })}</td>
                           <td className="px-2 py-3">{o.platform}</td>
                           <td className="px-2 py-3 font-semibold text-amber-200">{fmt(o.total)}</td>
-                          <td className="px-2 py-3"><span className={`rounded-md px-2 py-1 text-xs font-bold ${done ? "bg-emerald-400/15 text-emerald-300" : "bg-amber-300/15 text-amber-200"}`}>{done ? "Completed" : "Processing"}</span></td>
+                          <td className="px-2 py-3"><span className={`rounded-md px-2 py-1 text-xs font-bold ${o.status === "cancelled" ? "bg-rose-400/15 text-rose-300" : done ? "bg-emerald-400/15 text-emerald-300" : "bg-amber-300/15 text-amber-200"}`}>{o.status === "cancelled" ? "Cancelled" : done ? "Completed" : o.status === "pending" ? "Pending" : "Processing"}</span></td>
                           <td className="px-2 py-3 text-right"><button onClick={() => onRepeat(o)} className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 px-3 py-1.5 text-xs font-semibold hover:bg-white/10"><RotateCcw className="h-3.5 w-3.5" />Repeat in 1 click</button></td>
                         </tr>
                       );
