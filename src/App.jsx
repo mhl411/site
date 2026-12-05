@@ -45,7 +45,8 @@ import LinkAccounts from "./components/LinkAccounts.jsx";
 import Modal from "./components/Modal.jsx";
 import { useAuth, tierOf, WELCOME_BONUS, DAILY_BONUS, canClaimDaily, isAdmin } from "./auth.js";
 import { useLive, usePromo, findPromo, setAdminView } from "./live.js";
-import { track } from "./metrics.js";
+import { track, ledger } from "./metrics.js";
+import { marketPrice } from "./sbc.js";
 import { Wrench } from "lucide-react";
 // The Admin panel loads only when an admin opens it.
 const AdminPanel = lazy(() => import("./admin/AdminPanel.jsx"));
@@ -142,6 +143,7 @@ export default function App() {
     }));
     setToast(null);
     track("pack", currency === "coins" ? { turnover: price, margin: price } : {});
+    if (currency === "coins") ledger("pack.sales", price);
     if (pack.pick) { sfx.packOpen(); setPick({ uid, pack, cards: openPack(pack.id) }); return; }
     setOpening({ uid, pack, players: fromPreview ? pv.players : openPack(pack.id), replay: fromPreview });
   };
@@ -172,7 +174,7 @@ export default function App() {
   const finish = ({ keep, storage, sell: sold }) => {
     const pack = opening.pack, all = [...keep, ...storage, ...sold], top = all.sort((a, b) => b.rating - a.rating)[0];
     const tag = p => (pack.clubOnly ? { ...p, clubOnly: true } : p);
-    const gain = sold.reduce((a, p) => a + sellValue(p), 0);
+    const gain = sold.reduce((a, p) => a + sellValue(p), 0); ledger("pack.quicksell", gain);
     const counts = !pack.hidden;
     const before = s.opened || 0, after = before + (counts ? 1 : 0);
     const earned = Math.floor(after / MILESTONE_GOAL) - Math.floor(before / MILESTONE_GOAL);
@@ -198,14 +200,14 @@ export default function App() {
     buy(pack, currency, true);
   };
   const sell = uids => {
-    const set = new Set(uids), sold = s.players.filter(p => set.has(p.uid) && !p.clubOnly), ids = new Set(sold.map(p => p.uid)), gain = sold.reduce((a, p) => a + sellValue(p), 0);
+    const set = new Set(uids), sold = s.players.filter(p => set.has(p.uid) && !p.clubOnly), ids = new Set(sold.map(p => p.uid)), gain = sold.reduce((a, p) => a + sellValue(p), 0); ledger("pack.quicksell", gain);
     setS(v => ({ ...v, coins: v.coins + gain, players: v.players.filter(p => !ids.has(p.uid)) }));
     setToast({ kind: "sell", n: sold.length, gain });
   };
   // Duplicate storage: move back to the club, or quick sell everything sellable.
   const storageToClub = () => setS(v => ({ ...v, players: [...(v.storage || []), ...v.players], storage: [] }));
   const sellStorage = () => {
-    const st = s.storage || [], sold = st.filter(p => !p.clubOnly), gain = sold.reduce((a, p) => a + sellValue(p), 0);
+    const st = s.storage || [], sold = st.filter(p => !p.clubOnly), gain = sold.reduce((a, p) => a + sellValue(p), 0); ledger("pack.quicksell", gain);
     setS(v => ({ ...v, coins: v.coins + gain, storage: (v.storage || []).filter(p => p.clubOnly) }));
     if (sold.length) setToast({ kind: "sell", n: sold.length, gain });
   };
@@ -222,6 +224,8 @@ export default function App() {
   const toggleProtect = uid => setS(v => { const set = new Set(v.protected || []); set.has(uid) ? set.delete(uid) : set.add(uid); return { ...v, protected: [...set] }; });
   const sbcSubmit = (id, uids) => {
     const ch = challengeById[id], t = Date.now(), gone = new Set(uids);
+    ledger("sbc.burned", [...s.players, ...(s.storage || [])].filter(p => gone.has(p.uid)).reduce((a, p) => a + marketPrice(p), 0));
+    ledger("sbc.reward", ch.reward.coins || 0);
     setS(v => ({
       ...v,
       coins: v.coins + (ch.reward.coins || 0),
@@ -394,7 +398,7 @@ export default function App() {
                 onSpend={n => setS(v => ({ ...v, coins: v.coins - n }))}
                 onWin={n => setS(v => ({ ...v, coins: v.coins + n }))}
                 onAddDemo={() => doTopUp("coins", 500000)}
-                onRecord={e => { track("arcade", { turnover: e.stake, margin: e.stake - e.payout }); if (e.payout > e.stake) emitActivity({ kind: "arcade", text: `You won x${+(e.payout / e.stake).toFixed(2)} in ${ARCADE_NAMES[e.game] || "the Arcade"} (+${fmt(e.payout)} coins).` }); setS(v => {
+                onRecord={e => { track("arcade", { turnover: e.stake, margin: e.stake - e.payout }); ledger(`stake.${e.game}`, e.stake); ledger(`paid.${e.game}`, e.payout); if (e.payout > e.stake) emitActivity({ kind: "arcade", text: `You won x${+(e.payout / e.stake).toFixed(2)} in ${ARCADE_NAMES[e.game] || "the Arcade"} (+${fmt(e.payout)} coins).` }); setS(v => {
                   const st = v.arcadeStats || { rounds: 0, wins: 0 };
                   return { ...v, arcade: [e, ...(v.arcade || [])].slice(0, 20), cup: addTurnover(v.cup, e.stake), arcadeStats: { rounds: st.rounds + 1, wins: st.wins + (e.payout > e.stake ? 1 : 0) } };
                 }); }}
@@ -409,9 +413,9 @@ export default function App() {
             <motion.div key="draft" variants={page} initial="hidden" animate="show" exit="exit">
               <DraftMode coins={s.coins} tokens={s.draftTokens ?? 1} trophies={s.draftTrophies || 0} draft={s.draft || null}
                 onSave={d => setS(v => ({ ...v, draft: d }))}
-                onPay={kind => { track("draft", kind === "token" ? {} : { turnover: DRAFT_COST, margin: DRAFT_COST }); setS(v => (kind === "token" ? { ...v, draftTokens: Math.max(0, (v.draftTokens ?? 1) - 1) } : { ...v, coins: v.coins - DRAFT_COST, cup: addTurnover(v.cup, DRAFT_COST) })); }}
+                onPay={kind => { track("draft", kind === "token" ? {} : { turnover: DRAFT_COST, margin: DRAFT_COST }); if (kind !== "token") ledger("draft.entry", DRAFT_COST); setS(v => (kind === "token" ? { ...v, draftTokens: Math.max(0, (v.draftTokens ?? 1) - 1) } : { ...v, coins: v.coins - DRAFT_COST, cup: addTurnover(v.cup, DRAFT_COST) })); }}
                 onClaim={wins => {
-                  const r = DRAFT_REWARDS[wins], t = Date.now();
+                  const r = DRAFT_REWARDS[wins], t = Date.now(); ledger("draft.reward", r.coins);
                   setS(v => ({ ...v, draft: null, coins: v.coins + r.coins, draftTrophies: (v.draftTrophies || 0) + (r.trophy ? 1 : 0),
                     owned: [...r.packs.map((id, k) => ({ uid: t + k + Math.random(), id, currency: "reward" })), ...v.owned] }));
                   setToast({ kind: "topup", currency: "coins", gain: r.coins, label: `Draft rewards · ${r.label} added to your club` });

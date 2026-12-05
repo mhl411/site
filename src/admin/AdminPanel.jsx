@@ -9,7 +9,7 @@ import {
   Coins, TrendingUp, MonitorSmartphone, Receipt, RotateCcw, Gamepad2, Monitor, Gamepad, Disc3, ShieldAlert, Zap, Radio, Menu, X,
 } from "lucide-react";
 import { useLive, setLive, DEFAULTS, DEFAULT_RATES } from "../live.js";
-import { lastDays, openTabs, resetMetrics } from "../metrics.js";
+import { lastDays, openTabs, resetMetrics, readLedger, resetLedger } from "../metrics.js";
 import { ADMIN_STATUS, statusOf } from "../orders.js";
 import { ARCADE_ECONOMY_CONFIG as AC, rtpOf, PLINKO_RTP, simulateRtp, plinkoChance, PLINKO_MIN_RTP } from "../arcadeEconomy.js";
 import { PRIZES } from "../components/BonusWheel.jsx";
@@ -292,6 +292,54 @@ function RtpTest({ game, target }) {
   );
 }
 
+// All-time profit of the site in demo coins, and the real RTP of each game next to its setting.
+const GAME_NAMES = { penalty: "Penalty Shootout", crossbar: "Crossbar Challenge", plinko: "Pitch Plinko", evolution: "Evolution Rush" };
+function ProfitPanel({ L }) {
+  const t = useTick(2000);
+  const l = useMemo(() => readLedger(), [t]);
+  const g = k => l[k] || 0;
+  const games = Object.keys(GAME_NAMES).map(id => ({ id, stake: g(`stake.${id}`), paid: g(`paid.${id}`) }));
+  const stakes = games.reduce((a, x) => a + x.stake, 0), paid = games.reduce((a, x) => a + x.paid, 0);
+  const rows = [
+    ["Arcade: stakes − payouts", stakes - paid],
+    ["Draft: entry fees − coin rewards", g("draft.entry") - g("draft.reward")],
+    ["SBC: cards handed in (market value) − coin rewards", g("sbc.burned") - g("sbc.reward")],
+    ["Packs: coin sales − quick-sell payouts", g("pack.sales") - g("pack.quicksell")],
+  ];
+  const net = rows.reduce((a, r) => a + r[1], 0);
+  const sign = v => `${v >= 0 ? "+" : "−"}${fmt(Math.abs(v))}`;
+  return (
+    <Panel title="Net platform profit" icon={TrendingUp} desc={`All time${l.since ? ` since ${new Date(l.since).toLocaleDateString()}` : ""}, in demo coins, from what was really played in this browser.`}
+      right={<Btn size="sm" icon={RotateCcw} onClick={resetLedger}>Reset</Btn>}>
+      <div className="grid gap-5 lg:grid-cols-[1fr_1.4fr]">
+        <div>
+          <div className={`num font-display text-[2.6rem] font-black leading-none ${net >= 0 ? "text-emerald" : "text-danger"}`}>{sign(net)}</div>
+          <div className="mt-1 text-[12px] text-fg-3">coins kept by the site (negative = players are ahead)</div>
+          <ul className="mt-4 space-y-2 text-[13px]">
+            {rows.map(([k, v]) => <li key={k} className="flex justify-between gap-3"><span className="text-fg-2">{k}</span><b className={`num ${v >= 0 ? "text-fg-1" : "text-danger"}`}>{sign(v)}</b></li>)}
+          </ul>
+        </div>
+        <div>
+          <div className="mb-2 flex items-baseline justify-between"><span className="text-[11px] font-semibold uppercase tracking-[.14em] text-fg-3">Real RTP = payouts / stakes</span>
+            <b className="num text-fg-1">{stakes ? (paid / stakes * 100).toFixed(2) : "—"}%</b></div>
+          <Table head={["Game", "Staked", "Paid out", "Real RTP", "Set RTP"]} min={420}>
+            {games.map(x => (
+              <tr key={x.id}>
+                <td className="font-semibold">{GAME_NAMES[x.id]}</td>
+                <td className="num text-fg-2">{fmt(x.stake)}</td>
+                <td className="num text-fg-2">{fmt(x.paid)}</td>
+                <td className="num font-bold">{x.stake ? `${(x.paid / x.stake * 100).toFixed(1)}%` : "—"}</td>
+                <td className="num text-fg-3">{DEFAULTS.rtp[x.id]}%{L.rtp[x.id] !== DEFAULTS.rtp[x.id] ? ` (test ${L.rtp[x.id]}%)` : ""}</td>
+              </tr>
+            ))}
+          </Table>
+          <p className="mt-2 text-[11.5px] text-fg-3">With few rounds the real RTP swings a lot; it settles toward the set value after thousands of rounds.</p>
+        </div>
+      </div>
+    </Panel>
+  );
+}
+
 function EconomySection({ L, save }) {
   const [wheel, setWheel] = useState(() => (L.wheel || PRIZES.map(p => ({ label: p.label, sub: p.sub, coins: p.coins ?? null, weight: p.weight }))));
   const total = wheel.reduce((a, p) => a + (+p.weight || 0), 0);
@@ -315,6 +363,8 @@ function EconomySection({ L, save }) {
         </div>
         <p className="mt-3 text-[11.5px] text-fg-3">Penalty: scoring chance per zone. Crossbar: the zones keep their size on screen; the runner's speed in each zone changes how much of every sweep it spends there. Plinko: pocket chances (its lowest pocket pays x0.2, so it starts at 20%; now {(PLINKO_RTP * 100).toFixed(1)}%). Evolution Rush: how long rounds run.</p>
       </Panel>
+
+      <ProfitPanel L={L} />
 
       <Panel title="Anti-drain (hot streak cooldown)" icon={ShieldAlert} desc="Once a session is this far ahead, jackpot chances ease down. It is shown to the player while active, so the odds they see stay true.">
         <div className="grid gap-4 sm:grid-cols-2">

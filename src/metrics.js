@@ -49,3 +49,17 @@ export function startPresence() {
   ping(); setInterval(ping, 4000);
 }
 export const openTabs = () => { const t = Date.now(); for (const [k, v] of seen) if (t - v > 10000) seen.delete(k); return Math.max(1, seen.size); };
+
+// ---- all-time ledger (Net Platform Profit) ----
+// Demo coins only. arcade: stakes and payouts per game (for the real RTP); draft: entry fees and
+// coin rewards; sbc: market value of cards handed in and coin rewards; packs: coin sales and
+// quick-sell payouts.
+const ALL = "z1_ledger_v1";
+export const readLedger = () => { try { return JSON.parse(localStorage.getItem(ALL)) || {}; } catch { return {}; } };
+export function ledger(path, amount) {
+  if (!amount) return;
+  const l = readLedger(); l[path] = (l[path] || 0) + amount; l.since = l.since || Date.now();
+  try { localStorage.setItem(ALL, JSON.stringify(l)); } catch {}
+  window.dispatchEvent(new Event("z1:metrics"));
+}
+export const resetLedger = () => { try { localStorage.removeItem(ALL); } catch {} window.dispatchEvent(new Event("z1:metrics")); };
