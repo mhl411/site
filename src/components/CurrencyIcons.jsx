@@ -1,7 +1,7 @@
 import { useId } from "react";
 
-// Original currency art: a minted gold coin with a shield-and-pentagon emblem, and a faceted
-// emerald "P" crystal. No real logos, letters or marks from any game publisher.
+// Original currency art in the Z1 logo style: a minted gold coin struck with the Z1 monogram
+// over an etched pitch, and Points as a small pitch tile (like the logo) with a mint "P". No real logos, letters or marks from any game publisher.
 const useSid = () => "c" + useId().replace(/[^a-zA-Z0-9]/g, "");
 
 // Coin face drawn in a 64x64 box; usable inside any <svg> (the wheel uses it as a nested svg).
@@ -15,6 +15,7 @@ export function GoldCoinGlyph({ id }) {
         <linearGradient id={`${id}well`} x1=".8" y1="1" x2=".2" y2="0"><stop offset="0" stopColor="#FDE68A" /><stop offset=".5" stopColor="#F59E0B" /><stop offset="1" stopColor="#b45309" /></linearGradient>
         <radialGradient id={`${id}inner`} cx=".5" cy=".5" r=".55"><stop offset=".75" stopColor="#000" stopOpacity="0" /><stop offset="1" stopColor="#5b2a06" stopOpacity=".55" /></radialGradient>
         <linearGradient id={`${id}gloss`} x1="0" y1="0" x2="1" y2="1"><stop offset=".28" stopColor="#fff" stopOpacity="0" /><stop offset=".42" stopColor="#fff" stopOpacity="1" /><stop offset=".55" stopColor="#fff" stopOpacity="0" /></linearGradient>
+        <linearGradient id={`${id}mono`} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#FFFBEB" /><stop offset=".5" stopColor="#FDE68A" /><stop offset="1" stopColor="#F59E0B" /></linearGradient>
         <clipPath id={`${id}clip`}><ellipse cx="31" cy="29" rx="26" ry="24.5" /></clipPath>
       </defs>
       {/* reeded edge: the disc is tilted, so the rim shows below and to the right */}
@@ -29,15 +30,21 @@ export function GoldCoinGlyph({ id }) {
       <ellipse cx="31.6" cy="29.6" rx="19.5" ry="18.3" fill="none" stroke="#FEF08A" strokeOpacity=".75" strokeWidth=".9" />
       <ellipse cx="31" cy="29" rx="17.6" ry="16.5" fill={`url(#${id}well)`} />
       <ellipse cx="31" cy="29" rx="17.6" ry="16.5" fill={`url(#${id}inner)`} />
-      {/* embossed shield with a ball pentagon */}
-      <g transform="translate(31 29)">
-        <path d="M0 -12.5 L10 -8.5 V0 C10 6.5 5.5 10.5 0 13 C-5.5 10.5 -10 6.5 -10 0 V-8.5 Z" fill="#FEF3C7" opacity=".55" transform="translate(-.7 -.7)" />
-        <path d="M0 -12.5 L10 -8.5 V0 C10 6.5 5.5 10.5 0 13 C-5.5 10.5 -10 6.5 -10 0 V-8.5 Z" fill="#b45309" opacity=".7" transform="translate(.8 .8)" />
-        <path d="M0 -12.5 L10 -8.5 V0 C10 6.5 5.5 10.5 0 13 C-5.5 10.5 -10 6.5 -10 0 V-8.5 Z" fill="#F59E0B" />
-        <path d="M0 -9.5 L7.5 -6.5 V0 C7.5 4.8 4 7.8 0 9.8 C-4 7.8 -7.5 4.8 -7.5 0 V-6.5 Z" fill="none" stroke="#FEF08A" strokeOpacity=".8" strokeWidth=".8" />
-        <path d="M0 -4.6 L4.4 -1.4 L2.7 3.8 H-2.7 L-4.4 -1.4 Z" fill="#92400E" />
-        <path d="M0 -4.6 L4.4 -1.4 L2.7 3.8 H-2.7 L-4.4 -1.4 Z" fill="none" stroke="#FEF08A" strokeOpacity=".7" strokeWidth=".6" transform="translate(-.4 -.4)" />
-        <path d="M0 -4.6 V-8 M4.4 -1.4 L7.2 -2.6 M2.7 3.8 L4.4 6.6 M-2.7 3.8 L-4.4 6.6 M-4.4 -1.4 L-7.2 -2.6" stroke="#92400E" strokeWidth="1" strokeLinecap="round" />
+      {/* etched pitch: halfway line and centre circle, like the Z1 logo tile */}
+      <g fill="none" stroke="#92400E" strokeOpacity=".55" strokeWidth=".9">
+        <path d="M13.6 29h34.8" /><ellipse cx="31" cy="29" rx="7.2" ry="6.8" />
+      </g>
+      {/* raised Z1 monogram (same strokes as the site logo) */}
+      <g transform="translate(6.8 2.9) scale(.8)" fill="none" strokeLinecap="round" strokeLinejoin="round" strokeWidth="5.6">
+        <g stroke="#78350f" strokeOpacity=".75" transform="translate(1.1 1.1)"><path d="M17 23h15L17 42h15" /><path d="M39 26l4.5-3V42" /></g>
+        <g stroke="#FEF9C3" strokeOpacity=".9" transform="translate(-.6 -.6)"><path d="M17 23h15L17 42h15" /><path d="M39 26l4.5-3V42" /></g>
+        <path d="M17 23h15L17 42h15" stroke={`url(#${id}mono)`} />
+        <path d="M39 26l4.5-3V42" stroke="#FFFBEB" />
+      </g>
+      {/* the ball flying into the top corner */}
+      <g transform="translate(46 14.8)">
+        <circle r="3.3" fill="#FFFBEB" stroke="#92400E" strokeWidth=".8" />
+        <path d="M0-1.4l1.35 1-.5 1.6h-1.7l-.5-1.6z" fill="#92400E" />
       </g>
       {/* gloss */}
       <g clipPath={`url(#${id}clip)`}><rect x="-10" y="-10" width="84" height="84" fill={`url(#${id}gloss)`} opacity=".4" /></g>
@@ -57,32 +64,25 @@ export function GoldCoinIcon({ className = "h-5 w-5", glow = true, title }) {
 
 export function ProPointsIcon({ className = "h-5 w-5", glow = true, title }) {
   const id = useSid();
-  // elongated hexagon with chamfered corners, split into facets
-  const O = "32,2 52,12 56,20 56,44 52,52 32,62 12,52 8,44 8,20 12,12";
   return (
-    <svg viewBox="0 0 64 64" className={`${className} shrink-0 ${glow ? "drop-shadow-[0_0_6px_rgba(52,211,153,.7)]" : ""}`} role={title ? "img" : undefined} aria-label={title} aria-hidden={title ? undefined : true}>
+    <svg viewBox="0 0 64 64" className={`${className} shrink-0 ${glow ? "drop-shadow-[0_0_6px_rgba(25,245,166,.6)]" : ""}`} role={title ? "img" : undefined} aria-label={title} aria-hidden={title ? undefined : true}>
       <defs>
-        <linearGradient id={`${id}t`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#A7F3D0" /><stop offset="1" stopColor="#34D399" /></linearGradient>
-        <linearGradient id={`${id}c`} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#34D399" /><stop offset=".55" stopColor="#10B981" /><stop offset="1" stopColor="#065F46" /></linearGradient>
-        <linearGradient id={`${id}g`} x1="0" y1="0" x2="1" y2="1"><stop offset=".3" stopColor="#fff" stopOpacity="0" /><stop offset=".45" stopColor="#fff" stopOpacity=".55" /><stop offset=".6" stopColor="#fff" stopOpacity="0" /></linearGradient>
-        <clipPath id={`${id}k`}><polygon points={O} /></clipPath>
+        <linearGradient id={`${id}p`} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#B9FFE6" /><stop offset=".5" stopColor="#19F5A6" /><stop offset="1" stopColor="#08B276" /></linearGradient>
+        <linearGradient id={`${id}b`} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#B9FFE6" /><stop offset="1" stopColor="#0E9F6E" /></linearGradient>
+        <radialGradient id={`${id}glow`} cx=".5" cy=".5" r=".5"><stop offset="0" stopColor="#19F5A6" stopOpacity=".3" /><stop offset="1" stopColor="#19F5A6" stopOpacity="0" /></radialGradient>
+        <clipPath id={`${id}k`}><rect x="5" y="4" width="54" height="56" rx="10" /></clipPath>
       </defs>
-      <polygon points={O} fill="#064e3b" />
-      {/* facets */}
-      <polygon points="32,2 12,12 20,20 32,15" fill={`url(#${id}t)`} />
-      <polygon points="32,2 52,12 44,20 32,15" fill="#6EE7B7" />
-      <polygon points="12,12 8,20 8,44 12,52 20,44 20,20" fill="#10B981" />
-      <polygon points="52,12 56,20 56,44 52,52 44,44 44,20" fill="#065F46" />
-      <polygon points="12,52 32,62 52,52 44,44 32,49 20,44" fill="#047857" />
-      <polygon points="20,20 32,15 44,20 44,44 32,49 20,44" fill={`url(#${id}c)`} />
-      <polyline points="20,20 32,15 44,20" fill="none" stroke="#A7F3D0" strokeOpacity=".8" strokeWidth=".8" />
-      <g clipPath={`url(#${id}k)`}><rect x="0" y="0" width="64" height="64" fill={`url(#${id}g)`} /></g>
-      {/* italic sport "P" */}
-      <g transform="translate(32 33) skewX(-14)">
-        <path d="M-7 12 V-12 H3 C9.5 -12 12 -8.5 12 -4 C12 0.8 9 4 3 4 H-0.5 V12 Z M-0.5 -2 H2.5 C4.8 -2 5.6 -3 5.6 -4 C5.6 -5.2 4.8 -6 2.5 -6 H-0.5 Z"
-          fill="#ffffff" stroke="#022c22" strokeWidth="2.2" strokeLinejoin="round" paintOrder="stroke" style={{ filter: "drop-shadow(0 0 2px rgba(255,255,255,.8))" }} />
+      {/* pitch tile with mown stripes */}
+      <g clipPath={`url(#${id}k)`}>
+        <rect x="5" y="4" width="54" height="56" fill="#0A1F18" />
+        {[0, 2, 4, 6, 8].map(i => <rect key={i} x="5" y={4 + i * 6.2} width="54" height="6.2" fill="#0E2A20" />)}
+        <circle cx="32" cy="32" r="24" fill={`url(#${id}glow)`} />
+        <g fill="none" stroke="rgb(134 255 211 / .45)" strokeWidth="1.5"><path d="M5 32h54" /><circle cx="32" cy="32" r="9" /><path d="M21 4v7h22V4M21 60v-7h22v7" /></g>
       </g>
-      <polygon points={O} fill="none" stroke="#34D399" strokeWidth="1.8" strokeLinejoin="round" />
+      <rect x="5" y="4" width="54" height="56" rx="10" fill="none" stroke={`url(#${id}b)`} strokeWidth="2.6" />
+      {/* "P" in the logo's monogram stroke */}
+      <path d="M24 45V20h9.5a7.5 7.5 0 0 1 0 15H24" fill="none" stroke="#04140f" strokeOpacity=".7" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" transform="translate(1 1)" />
+      <path d="M24 45V20h9.5a7.5 7.5 0 0 1 0 15H24" fill="none" stroke={`url(#${id}p)`} strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }
