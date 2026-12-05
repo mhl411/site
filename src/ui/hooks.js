@@ -100,3 +100,28 @@ export function useInViewOnce(ref, fn, amount = 0.3) {
 
 // Short haptic tick on phones that support it; silently does nothing elsewhere.
 export const haptic = (ms = 8) => { try { navigator.vibrate?.(ms); } catch { /* not supported */ } };
+
+// Page scroll state for the shell: whether the page is scrolled past `threshold`, and the
+// last scroll direction ("up" | "down"). One passive listener, read once per frame, and
+// React state changes only when one of the two values actually flips.
+export function useScrollState(threshold = 24) {
+  const [state, setState] = useState(() => ({ scrolled: typeof window !== "undefined" && window.scrollY > threshold, dir: "up" }));
+  useEffect(() => {
+    let last = window.scrollY, raf = 0;
+    const read = () => {
+      raf = 0;
+      const y = window.scrollY, d = y - last;
+      // ignore tiny jitter (iOS rubber-banding, trackpad noise)
+      const dir = Math.abs(d) < 6 ? null : d > 0 ? "down" : "up";
+      if (Math.abs(d) >= 6) last = y;
+      setState(s => {
+        const scrolled = y > threshold, nd = y < 80 ? "up" : dir || s.dir;
+        return s.scrolled === scrolled && s.dir === nd ? s : { scrolled, dir: nd };
+      });
+    };
+    const onScroll = () => { if (!raf) raf = requestAnimationFrame(read); };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => { window.removeEventListener("scroll", onScroll); cancelAnimationFrame(raf); };
+  }, [threshold]);
+  return state;
+}

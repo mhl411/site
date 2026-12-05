@@ -74,7 +74,7 @@ export default function CoinShop({ points, onCreateOrder, onTopUp, orderCount = 
   return (
     <div className="space-y-6 pb-20 lg:pb-0">
       {/* mobile: fixed bottom bar with the total */}
-      <div className="fixed inset-x-0 bottom-0 z-[70] border-t border-white/10 bg-[#0B0E14]/95 px-4 py-3 backdrop-blur-sm lg:hidden">
+      <div className="glass fixed inset-x-0 z-[55] border-x-0 border-b-0 px-4 py-3 lg:hidden" style={{ bottom: "var(--bottom-nav)" }}>
         <div className="mx-auto flex max-w-xl items-center gap-3">
           <div className="min-w-0 flex-1 leading-tight">
             <div className="flex items-center gap-1.5 font-display text-xl font-black text-[#F59E0B]"><GoldCoinIcon className="h-5 w-5" /><Num v={fmt(total)} /></div>

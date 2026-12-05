@@ -7,4 +7,4 @@ export { default as Segmented } from "./Segmented.jsx";
 export { default as Input } from "./Input.jsx";
 export { default as Reveal, RevealGroup } from "./Reveal.jsx";
 export { default as Modal } from "../components/Modal.jsx";
-export { useFocusTrap, useScrollLock, useMedia, useInViewOnce, haptic } from "./hooks.js";
+export { useFocusTrap, useScrollLock, useMedia, useInViewOnce, useScrollState, haptic } from "./hooks.js";

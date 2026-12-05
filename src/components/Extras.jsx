@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Calculator, ChevronDown, MessageCircle, X, Send, Bot, Percent, ArrowRightLeft } from "lucide-react";
 import { fmt } from "../data.js";
+import { popover, fadeUp } from "../motion.js";
+import { useScrollState, useMedia } from "../ui/hooks.js";
 
 const card = "rounded-2xl border border-white/[.06] bg-[#151A23]";
 const TAX = .05;
@@ -97,48 +99,77 @@ const answer = text => {
 export function HelpChat({ raised = false }) {
   const [open, setOpen] = useState(false), [msgs, setMsgs] = useState([{ from: "bot", text: "Hi! I'm the Z1-FUT helper. I answer common questions about the simulator automatically." }]);
   const [typing, setTyping] = useState(false), [input, setInput] = useState("");
-  const end = useRef(null);
-  useEffect(() => { end.current?.scrollIntoView({ behavior: "smooth" }); }, [msgs, typing, open]);
+  const end = useRef(null), panel = useRef(null), fab = useRef(null);
+  const { dir } = useScrollState(24);
+  const wide = useMedia("(min-width: 1024px)"); // the Coin Shop bar shows below lg
+  // On phones the Coin Shop has its own bar above the bottom navigation: sit above both.
+  const bottom = `calc(var(--bottom-nav) + 16px${raised && !wide ? " + 68px" : ""})`;
+  const hidden = !open && dir === "down";
+
+  useEffect(() => { end.current?.scrollIntoView({ behavior: "smooth", block: "end" }); }, [msgs, typing, open]);
+  useEffect(() => {
+    if (!open) return;
+    const key = e => { if (e.key === "Escape") { setOpen(false); fab.current?.focus(); } };
+    document.addEventListener("keydown", key);
+    return () => document.removeEventListener("keydown", key);
+  }, [open]);
+
   const ask = text => {
     if (!text.trim() || typing) return;
     setMsgs(m => [...m, { from: "me", text }]); setInput(""); setTyping(true);
     setTimeout(() => { setMsgs(m => [...m, { from: "bot", text: answer(text) }]); setTyping(false); }, 700 + Math.random() * 500);
   };
+
   return (
-    <div className={`fixed right-4 z-[80] sm:right-6 ${raised ? "bottom-24 lg:bottom-6" : "bottom-6"}`}>
+    <div className="fixed right-4 z-[65] transition-[bottom] duration-enter ease-out sm:right-6" style={{ bottom }}>
       <AnimatePresence>
         {open && (
-          <motion.div initial={{ opacity: 0, y: 20, scale: .95 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 20, scale: .95 }} transition={{ type: "spring", stiffness: 320, damping: 28 }}
-            className="absolute bottom-16 right-0 flex h-[min(520px,70vh)] w-[min(360px,calc(100vw-2rem))] origin-bottom-right flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#151A23] shadow-[0_30px_80px_-20px_rgba(0,0,0,.9)]">
-            <div className="flex items-center gap-3 border-b border-white/[.06] bg-[#0B0E14] px-4 py-3">
-              <span className="relative grid h-9 w-9 place-items-center rounded-full bg-[#10B981]/15 text-[#10B981]"><Bot className="h-5 w-5" /><span className="absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full border-2 border-[#0B0E14] bg-[#10B981]" /></span>
-              <div className="leading-tight"><div className="font-semibold">Z1-FUT Help</div><div className="text-[11px] text-slate-500">Automated answers</div></div>
-              <button onClick={() => setOpen(false)} className="ml-auto rounded-lg p-1.5 text-slate-400 hover:bg-white/10 hover:text-white" aria-label="Close chat"><X className="h-4 w-4" /></button>
+          <motion.div ref={panel} role="dialog" aria-label="Help chat" variants={popover} initial="hidden" animate="show" exit="exit"
+            style={{ transformOrigin: "bottom right" }}
+            className="glass absolute bottom-[60px] right-0 flex h-[min(520px,calc(100dvh-var(--bottom-nav)-140px))] w-[min(360px,calc(100vw-2rem))] flex-col overflow-hidden rounded-card shadow-e3">
+            <div className="flex items-center gap-3 border-b border-line px-4 py-3">
+              <span className="relative grid h-9 w-9 place-items-center rounded-full bg-brand/15 text-brand">
+                <Bot className="h-5 w-5" />
+                <span className="absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full border-2 border-bg-1 bg-brand" />
+              </span>
+              <div className="leading-tight"><div className="text-[14px] font-semibold text-fg-1">Z1-FUT Help</div><div className="text-[12px] text-fg-3">Automated answers</div></div>
+              <button type="button" onClick={() => setOpen(false)} aria-label="Close chat"
+                className="pressable ml-auto grid h-9 w-9 place-items-center rounded-field text-fg-3 transition-colors duration-hover ease-out hover:bg-white/[.07] hover:text-fg-1"><X className="h-4 w-4" /></button>
             </div>
-            <div className="flex-1 space-y-2 overflow-y-auto p-4">
+            <div className="flex-1 space-y-2 overflow-y-auto overscroll-contain p-4" aria-live="polite">
               {msgs.map((m, i) => (
-                <motion.div key={i} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className={`max-w-[85%] rounded-2xl px-3.5 py-2 text-sm leading-relaxed ${m.from === "me" ? "ml-auto rounded-br-md bg-[#10B981] text-black" : "rounded-bl-md bg-[#0B0E14] text-slate-200"}`}>{m.text}</motion.div>
+                <motion.div key={i} variants={fadeUp} initial="hidden" animate="show"
+                  className={`max-w-[85%] rounded-2xl px-3.5 py-2 text-[14px] leading-relaxed ${m.from === "me" ? "ml-auto rounded-br-md bg-brand text-bg-0" : "rounded-bl-md border border-line bg-bg-2/80 text-fg-1"}`}>{m.text}</motion.div>
               ))}
-              {typing && <div className="flex w-fit gap-1 rounded-2xl rounded-bl-md bg-[#0B0E14] px-3.5 py-3">{[0, 1, 2].map(i => <motion.span key={i} className="h-1.5 w-1.5 rounded-full bg-slate-400" animate={{ y: [0, -4, 0] }} transition={{ repeat: Infinity, duration: .8, delay: i * .15 }} />)}</div>}
+              {typing && (
+                <div className="flex w-fit gap-1 rounded-2xl rounded-bl-md border border-line bg-bg-2/80 px-3.5 py-3" aria-label="Typing">
+                  {[0, 1, 2].map(i => <span key={i} className="h-1.5 w-1.5 animate-float-sm rounded-full bg-fg-3" style={{ animationDuration: "800ms", animationDelay: `${i * 150}ms` }} />)}
+                </div>
+              )}
               <div ref={end} />
             </div>
-            <div className="flex gap-1.5 overflow-x-auto px-3 pb-2">
-              {FAQ.slice(1, 6).map(f => <button key={f.q} onClick={() => ask(f.q)} className="shrink-0 rounded-full border border-white/10 px-3 py-1 text-xs text-slate-300 hover:border-[#10B981]/60 hover:text-white">{f.q}</button>)}
+            <div className="no-scrollbar flex gap-1.5 overflow-x-auto px-3 pb-2">
+              {FAQ.slice(1, 6).map(f => (
+                <button key={f.q} type="button" onClick={() => ask(f.q)}
+                  className="pressable shrink-0 rounded-full border border-line px-3 py-1.5 text-[12px] text-fg-2 transition-colors duration-hover ease-out hover:border-brand/50 hover:text-fg-1">{f.q}</button>
+              ))}
             </div>
-            <form onSubmit={e => { e.preventDefault(); ask(input); }} className="flex items-center gap-2 border-t border-white/[.06] p-3">
-              <input value={input} onChange={e => setInput(e.target.value)} placeholder="Ask about the simulator…" aria-label="Message" className="min-w-0 flex-1 rounded-lg bg-[#0B0E14] px-3 py-2 text-sm outline-none placeholder:text-slate-600 focus:ring-1 focus:ring-[#10B981]/60" />
-              <button className="grid h-9 w-9 place-items-center rounded-lg bg-[#10B981] text-black hover:brightness-110" aria-label="Send"><Send className="h-4 w-4" /></button>
+            <form onSubmit={e => { e.preventDefault(); ask(input); }} className="flex items-center gap-2 border-t border-line p-3">
+              <input value={input} onChange={e => setInput(e.target.value)} placeholder="Ask about the simulator…" aria-label="Message" data-autofocus
+                className="h-10 min-w-0 flex-1 rounded-field border border-line bg-bg-2/80 px-3 text-[14px] text-fg-1 outline-none transition-[border-color,box-shadow] duration-hover ease-out placeholder:text-fg-3 focus:border-brand/60 focus:shadow-[0_0_0_3px_rgb(var(--brand)/.14)]" />
+              <button type="submit" aria-label="Send" className="pressable grid h-10 w-10 place-items-center rounded-field bg-brand text-bg-0"><Send className="h-4 w-4" /></button>
             </form>
           </motion.div>
         )}
       </AnimatePresence>
-      <motion.button onClick={() => setOpen(o => !o)} whileHover={{ scale: 1.06 }} whileTap={{ scale: .94 }} aria-label="Help chat"
-        className="relative grid h-14 w-14 place-items-center rounded-full bg-[#10B981] text-black shadow-[0_12px_30px_-8px_#10B981]">
-        {!open && <span className="absolute inset-0 animate-ping rounded-full bg-[#10B981] opacity-20" />}
+      <button ref={fab} type="button" onClick={() => setOpen(o => !o)} aria-label={open ? "Close help chat" : "Open help chat"} aria-expanded={open}
+        className={`relative grid h-12 w-12 place-items-center rounded-full bg-brand-fill text-bg-0 shadow-[inset_0_1px_0_rgb(255_255_255/.45),0_10px_28px_-8px_rgb(var(--brand)/.7)] transition-[transform,opacity] duration-enter ease-out ${hidden ? "fab-hide" : ""}`}>
         <AnimatePresence mode="wait" initial={false}>
-          <motion.span key={open ? "x" : "c"} initial={{ rotate: -90, opacity: 0 }} animate={{ rotate: 0, opacity: 1 }} exit={{ rotate: 90, opacity: 0 }}>{open ? <X className="h-6 w-6" /> : <MessageCircle className="h-6 w-6" />}</motion.span>
+          <motion.span key={open ? "x" : "c"} initial={{ rotate: -90, opacity: 0 }} animate={{ rotate: 0, opacity: 1 }} exit={{ rotate: 90, opacity: 0 }} transition={{ duration: .16 }}>
+            {open ? <X className="h-5 w-5" /> : <MessageCircle className="h-5 w-5" />}
+          </motion.span>
         </AnimatePresence>
-      </motion.button>
+      </button>
     </div>
   );
 }

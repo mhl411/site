@@ -1,70 +1,140 @@
-import { motion, AnimatePresence } from "framer-motion";
+import { memo, useEffect, useRef } from "react";
+import { motion } from "framer-motion";
+import { Gamepad2, ShieldCheck, Plus } from "lucide-react";
 import { CoinIcon, PointsIcon, ClubIcon, StoreIcon } from "./Icons.jsx";
-import { fmt } from "../data.js";
-import { Gamepad2 } from "lucide-react";
+import { CountUp } from "../ui/Stat.jsx";
+import { useScrollState } from "../ui/hooks.js";
+import { spring } from "../motion.js";
+import { fmt, fmtShort } from "../data.js";
 
-function Currency({ icon, value, label, onAdd, tint }) {
+// The four screens, shared by the header navigation and the phone bottom bar.
+export const NAV = [
+  { id: "store", label: "Store", Icon: StoreIcon },
+  { id: "coins", label: "Coin Shop", short: "Coins", Icon: p => <CoinIcon {...p} /> },
+  { id: "arcade", label: "Arcade", Icon: Gamepad2 },
+  { id: "club", label: "Club", Icon: ClubIcon },
+];
+
+// Slim disclaimer line above the header. Same message as before, quieter styling.
+export function Disclaimer() {
   return (
-    <div className={`group flex items-center gap-2.5 rounded-xl border border-white/10 bg-ink-900/80 py-1.5 pl-2.5 pr-1.5 shadow-[inset_0_1px_0_rgba(255,255,255,.06)]`}>
-      {icon}
-      <div className="leading-none">
-        <div className="text-[10px] font-semibold uppercase tracking-[.18em] text-slate-400">{label}</div>
-        <AnimatePresence mode="popLayout" initial={false}>
-          <motion.div key={value} initial={{ y: -10, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 10, opacity: 0 }}
-            className={`font-display text-[22px] font-bold tabular-nums ${tint}`}>{fmt(value)}</motion.div>
-        </AnimatePresence>
-      </div>
-      <button onClick={onAdd} aria-label="Top up balance" title="Top up balance (free)"
-        className="ml-1 grid h-8 w-8 place-items-center rounded-lg bg-white/5 text-lg font-bold text-slate-300 transition hover:bg-neon-mint hover:text-ink-950">+</button>
+    <div className="border-b border-line bg-bg-1/80">
+      <p className="mx-auto flex max-w-content items-center justify-center gap-2 px-4 py-1.5 text-center text-[12px] leading-snug text-fg-3 sm:px-8">
+        <ShieldCheck className="hidden h-3.5 w-3.5 shrink-0 text-fg-3 sm:block" aria-hidden="true" />
+        <span className="lg:hidden">Fan-made simulator · not affiliated with EA · demo currency only</span>
+        <span className="hidden lg:inline">Independent fan-made interface, not affiliated with EA or any game publisher. Players and clubs are fictional. Coins and points are free demo currency with no real value.</span>
+      </p>
     </div>
   );
 }
 
-export default function Header({ view, setView, coins, points, clubCount, packCount, onTopUp, account }) {
-  const nav = [
-    { id: "store", label: "Store", icon: <StoreIcon /> },
-    { id: "coins", label: "Coin Shop", icon: <CoinIcon className="h-[18px] w-[18px]" /> },
-    { id: "arcade", label: "Arcade", icon: <Gamepad2 className="h-[18px] w-[18px]" /> },
-    { id: "club", label: "Club", icon: <ClubIcon />, badge: clubCount + packCount },
-  ];
+// Brand mark: the Z1 monogram in a shield, plus the wordmark. A light glint crosses the
+// mark on hover (one-shot sheen, transform only).
+function Logo({ onHome }) {
   return (
-    <header className="relative top-0 z-30 sm:sticky border-b border-white/[.07] bg-ink-950/95">
-      <div className="mx-auto flex max-w-[1320px] flex-wrap items-center gap-x-6 gap-y-3 px-4 py-3 sm:px-8">
-        <div className="flex w-full items-center gap-3 sm:w-auto">
-          <div className="relative grid h-10 w-10 place-items-center rounded-xl bg-gradient-to-br from-neon-mint via-cyan-400 to-violet-500 shadow-[0_0_24px_-4px_rgba(34,211,238,.7)]">
-            <span className="font-display text-xl font-black italic text-ink-950">Z1</span>
-          </div>
-          <div className="leading-none">
-            <div className="font-display text-[26px] font-bold tracking-[.12em]">Z1-<span className="text-neon-mint">FUT</span></div>
-            <div className="text-[10px] font-semibold uppercase tracking-[.25em] text-slate-500">Fan Pack Simulator</div>
-          </div>
-          <div className="ml-auto sm:hidden">{account}</div>
-        </div>
+    <button type="button" onClick={onHome} aria-label="Z1-FUT home" className="group flex shrink-0 items-center gap-2.5 rounded-field">
+      <span className="sheen-on-hover relative grid h-9 w-9 place-items-center rounded-[10px] border border-brand/40 bg-bg-1 shadow-[inset_0_1px_0_rgb(255_255_255/.08),0_6px_20px_-8px_rgb(var(--brand)/.6)] sm:h-10 sm:w-10">
+        <svg viewBox="0 0 64 64" className="h-6 w-6 sm:h-7 sm:w-7" aria-hidden="true">
+          <defs><linearGradient id="logo-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#86FFD3" /><stop offset=".55" stopColor="#19F5A6" /><stop offset="1" stopColor="#08B276" /></linearGradient></defs>
+          <path d="M19 22h15l-15 20h15" fill="none" stroke="url(#logo-g)" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" />
+          <path d="M40 22l4-3v23" fill="none" stroke="#F1F5F9" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      </span>
+      <span className="hidden text-left leading-none min-[400px]:block">
+        <span className="block whitespace-nowrap font-display text-[22px] font-bold tracking-[.1em] text-fg-1 sm:text-[24px]">Z1-<span className="text-brand">FUT</span></span>
+        <span className="mt-0.5 hidden text-[10px] font-semibold uppercase tracking-[.22em] text-fg-3 xl:block">Fan Pack Simulator</span>
+      </span>
+    </button>
+  );
+}
 
-        <nav className="order-3 flex w-full gap-1 rounded-xl border border-white/10 bg-white/[.03] p-1 sm:order-none sm:ml-6 sm:w-auto">
-          {nav.map(n => (
-            <button key={n.id} onClick={() => setView(n.id)}
-              className={`relative flex flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-lg px-1.5 py-2.5 text-[13px] font-semibold sm:px-5 sm:text-sm transition-colors sm:flex-none ${view === n.id ? "text-white" : "text-slate-400 hover:text-slate-200"}`}>
-              {view === n.id && (
-                <motion.span layoutId="navPill" className="absolute inset-0 rounded-lg border border-white/15 bg-gradient-to-b from-white/[.14] to-white/[.04] shadow-[0_0_20px_-6px_rgba(25,245,166,.6)]"
-                  transition={{ type: "spring", stiffness: 420, damping: 34 }} />
-              )}
-              <span className="relative flex items-center gap-1.5 sm:gap-2"><span className="hidden min-[420px]:inline-flex">{n.icon}</span>{n.label}
-                {n.badge > 0 && <span className="rounded-md bg-neon-mint/15 px-1.5 text-xs text-neon-mint">{n.badge}</span>}</span>
-            </button>
-          ))}
-        </nav>
+// One currency inside the balance capsule. The number rolls to its new value, and the icon
+// gives a short bump when the balance goes up (WAAPI transform, no re-render).
+function Amount({ icon, value, label, tint }) {
+  const iconRef = useRef(null), prev = useRef(value);
+  useEffect(() => {
+    if (value > prev.current && iconRef.current) {
+      iconRef.current.animate([{ transform: "scale(1)" }, { transform: "scale(1.25) rotate(-8deg)" }, { transform: "scale(1)" }], { duration: 420, easing: "cubic-bezier(.16,1,.3,1)" });
+    }
+    prev.current = value;
+  }, [value]);
+  return (
+    <div className="flex items-center gap-2" title={`${label}: ${fmt(value)}`}>
+      <span ref={iconRef} className="inline-flex">{icon}</span>
+      <span className="leading-none">
+        <span className="hidden text-[10px] font-semibold uppercase tracking-[.16em] text-fg-3 xl:block">{label}</span>
+        <span className={`font-display text-[19px] font-bold leading-none sm:text-[21px] ${tint}`}>
+          <span className="sm:hidden num">{fmtShort(value)}</span>
+          <CountUp value={value} format={fmt} className="hidden sm:inline" />
+        </span>
+      </span>
+    </div>
+  );
+}
 
-        <div className="ml-auto flex items-center gap-2">
-          <Currency label="Coins" value={coins} onAdd={onTopUp} tint="text-amber-200" icon={<CoinIcon className="h-8 w-8" />} />
-          <Currency label="Points" value={points} onAdd={onTopUp} tint="text-emerald-200" icon={<PointsIcon className="h-8 w-8" />} />
-          <motion.button onClick={onTopUp} whileTap={{ scale: .95 }}
-            className={`hidden h-[50px] items-center gap-2 rounded-xl px-4 font-display text-base font-bold uppercase tracking-[.14em] transition 2xl:flex ${coins < 15000 ? "bg-gradient-to-b from-amber-200 to-amber-500 text-black shadow-[0_0_24px_-4px_rgba(252,211,77,.8)]" : "border border-white/10 bg-white/[.04] text-slate-200 hover:bg-white/10"}`}>
-            <span className="text-xl leading-none">+</span> Top up
-          </motion.button>
-          <div className="hidden sm:block">{account}</div>
+// Coins and points in one capsule, with a single free top-up button.
+function Balance({ coins, points, onTopUp }) {
+  return (
+    <div className="flex h-11 items-center gap-3 rounded-[12px] border border-line bg-bg-1/70 pl-2.5 pr-1 shadow-hairline sm:h-12 sm:gap-4 sm:pl-3">
+      <Amount icon={<CoinIcon className="h-6 w-6 sm:h-7 sm:w-7" />} value={coins} label="Coins" tint="text-gold" />
+      <span className="h-6 w-px bg-line" aria-hidden="true" />
+      <Amount icon={<PointsIcon className="h-6 w-6 sm:h-7 sm:w-7" />} value={points} label="Points" tint="text-emerald" />
+      <button type="button" onClick={onTopUp} aria-label="Top up balance for free" title="Free top up"
+        className={`pressable grid h-9 w-9 place-items-center rounded-field transition-colors duration-hover ease-out sm:h-10 sm:w-10
+          ${coins < 15000 ? "bg-gold-fill text-[#3b2300] shadow-glow-gold" : "bg-white/[.05] text-fg-2 hover:bg-brand hover:text-bg-0"}`}>
+        <Plus className="h-4 w-4" strokeWidth={2.5} />
+      </button>
+    </div>
+  );
+}
+
+// Desktop navigation (xl and up): a pill that slides between tabs on a snappy spring.
+function DesktopNav({ view, setView, badge }) {
+  return (
+    <nav aria-label="Main" className="hidden items-center gap-1 rounded-[14px] border border-line bg-bg-1/60 p-1 shadow-hairline xl:flex">
+      {NAV.map(({ id, label, Icon }) => {
+        const on = view === id, b = id === "club" ? badge : 0;
+        return (
+          <button key={id} type="button" onClick={() => setView(id)} aria-current={on ? "page" : undefined}
+            className={`pressable relative flex h-10 items-center gap-2 whitespace-nowrap rounded-[10px] px-4 text-[14px] font-semibold transition-colors duration-hover ease-out
+              ${on ? "text-fg-1" : "text-fg-3 hover:text-fg-1"}`}>
+            {on && (
+              <motion.span layoutId="nav-pill" transition={spring.snappy} aria-hidden="true"
+                className="absolute inset-0 rounded-[10px] border border-line-strong bg-[linear-gradient(180deg,rgb(var(--bg-3)),rgb(var(--bg-2)))] shadow-[inset_0_1px_0_rgb(255_255_255/.08),0_6px_16px_-8px_rgb(0_0_0/.8)]">
+                <span className="absolute inset-x-4 -bottom-px h-px bg-gradient-to-r from-transparent via-brand to-transparent" />
+              </motion.span>
+            )}
+            <span className="relative inline-flex [&>svg]:h-[18px] [&>svg]:w-[18px]"><Icon className="h-[18px] w-[18px]" /></span>
+            <span className="relative">{label}</span>
+            {b > 0 && <span className="relative rounded-md bg-brand/15 px-1.5 text-[11px] font-bold text-brand">{b}</span>}
+          </button>
+        );
+      })}
+    </nav>
+  );
+}
+
+// Site header: one row on every width.
+// - At the top of the page it is transparent; after 24 px of scroll it turns into glass
+//   (bg-1 at 72% with a 16 px backdrop blur and a hairline). Only the glass layer's opacity
+//   changes, so the transition costs nothing.
+// - xl and up: logo, centred navigation, balance, account.
+// - Below xl: logo, balance, account; navigation moves to the bottom bar (MobileNav).
+function Header({ view, setView, coins, points, clubCount, packCount, onTopUp, account }) {
+  const { scrolled } = useScrollState(24);
+  return (
+    <header className="sticky top-0 z-40">
+      <div aria-hidden="true" className={`glass absolute inset-0 border-x-0 border-t-0 transition-opacity duration-enter ease-out ${scrolled ? "opacity-100" : "opacity-0"}`} />
+      <div className="relative mx-auto grid h-16 max-w-content grid-cols-[auto_1fr_auto] items-center gap-3 px-4 sm:h-[72px] sm:gap-6 sm:px-8">
+        <Logo onHome={() => setView("store")} />
+        <div className="flex justify-center"><DesktopNav view={view} setView={setView} badge={clubCount + packCount} /></div>
+        <div className="flex items-center gap-2 sm:gap-3">
+          <Balance coins={coins} points={points} onTopUp={onTopUp} />
+          {account}
         </div>
       </div>
     </header>
   );
 }
+
+export default memo(Header);

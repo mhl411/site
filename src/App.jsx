@@ -1,7 +1,11 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import Background from "./components/Background.jsx";
-import Header from "./components/Header.jsx";
+import Header, { Disclaimer } from "./components/Header.jsx";
+import MobileNav from "./components/MobileNav.jsx";
+import Toast, { ToastBody } from "./components/Toast.jsx";
+import { Button, Segmented } from "./ui/index.js";
+import { page, getPerfSetting, setPerfSetting } from "./motion.js";
 import Featured from "./components/Featured.jsx";
 import PackCard from "./components/PackCard.jsx";
 import Club from "./components/Club.jsx";
@@ -16,7 +20,7 @@ import OddsModal from "./components/OddsModal.jsx";
 import TopUpModal from "./components/TopUpModal.jsx";
 import { PACKS, START, fmt } from "./data.js";
 import { CoinIcon, PointsIcon } from "./components/Icons.jsx";
-import { Ball } from "./components/FootballArt.jsx";
+import { Ball, Trophy } from "./components/FootballArt.jsx";
 import ArcadeHub from "./components/ArcadeHub.jsx";
 import WeeklyCup from "./components/WeeklyCup.jsx";
 import AuthModal from "./components/AuthModal.jsx";
@@ -33,6 +37,7 @@ export default function App() {
   const [s, setS] = useState(() => load() || { coins: START.coins, points: START.points, owned: [], players: [] });
   const [view, setView] = useState("store"), [tab, setTab] = useState("promo"), [toast, setToast] = useState(null), [opening, setOpening] = useState(null);
   const [oddsPack, setOddsPack] = useState(null), [topUp, setTopUp] = useState(false);
+  const [perf, setPerf] = useState(getPerfSetting);
   const [orderDraft, setOrderDraft] = useState(null), [viewOrder, setViewOrder] = useState(null);
   const orders = s.orders || [];
   const now = useNow(orders.some(o => !o.credited), 250);
@@ -51,7 +56,9 @@ export default function App() {
     setOrderDraft(null); setViewOrder(d.id);
   };
   useEffect(() => { try { localStorage.setItem("pp_store_v3", JSON.stringify(s)); } catch {} }, [s]);
-  useEffect(() => { if (!toast) return; const t = setTimeout(() => setToast(null), 5000); return () => clearTimeout(t); }, [toast]);
+  const closeToast = useCallback(() => setToast(null), []);
+  // New screen starts at the top (instant, the crossfade hides the jump).
+  useEffect(() => { if (window.scrollY > 0) window.scrollTo({ top: 0, behavior: "instant" }); }, [view]);
 
   const buy = (pack, currency) => {
     const price = currency === "coins" ? pack.coins : pack.points;
@@ -111,17 +118,17 @@ export default function App() {
   const list = PACKS.filter(p => p.tab === tab && !(tab === "promo" && p.id === "season-stars"));
 
   return (
-    <div className="relative min-h-screen">
+    <div className="relative min-h-dvh" style={{ paddingBottom: "var(--bottom-nav)" }}>
       <Background view={view} />
-      <div className="bg-amber-950/70 px-4 py-1.5 text-center text-[12px] text-amber-200/90">Independent fan-made interface, not affiliated with EA or any game publisher. Players and clubs are fictional. Coins and points are free demo currency with no real value.</div>
+      <Disclaimer />
       <Header view={view} setView={setView} coins={s.coins} points={s.points} clubCount={s.players.length} packCount={s.owned.length}
         onTopUp={() => setTopUp(true)}
         account={<ProfileWidget user={user} volume={volume} coins={s.coins} onSignIn={() => setAuthAsk({ reason: null })} onOpen={openDash} onDaily={claimDaily} onSignOut={() => { auth.signOut(); if (view === "account") setView("store"); }} />} />
 
-      <main className="mx-auto max-w-[1320px] px-4 pb-24 pt-8 sm:px-8">
+      <main className="mx-auto max-w-content px-4 pb-16 pt-6 sm:px-8 sm:pt-10">
         <AnimatePresence mode="wait">
           {view === "store" ? (
-            <motion.div key="store" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="space-y-10">
+            <motion.div key="store" variants={page} initial="hidden" animate="show" exit="exit" className="space-y-10">
               <div className="flex flex-wrap items-end justify-between gap-4 border-b border-white/[.08]">
                 <div className="flex gap-1">
                   {tabs.map(t => (
@@ -150,21 +157,21 @@ export default function App() {
               </AnimatePresence>
             </motion.div>
           ) : view === "coins" ? (
-            <motion.div key="coins" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+            <motion.div key="coins" variants={page} initial="hidden" animate="show" exit="exit">
               <CoinShop points={s.points} orderCount={orders[0]?.id} discountPct={personalPct} discountLabel={personalLabel} defaultPlatform={user?.gaming.primary || null} codes={s.codes || []} freeSpins={s.freeSpins || 0} onUseFreeSpin={() => setS(v => ({ ...v, freeSpins: Math.max(0, (v.freeSpins || 0) - 1) }))} onTopUp={() => setTopUp(true)} onCreateOrder={d => needAuth("Sign in to create an order.", () => setOrderDraft({ ...d, id: newOrderId() }))} />
               <div className="mt-6"><OrdersPanel orders={orders} onOpen={setViewOrder} onClear={() => setS(v => ({ ...v, orders: (v.orders || []).filter(o => !o.credited) }))} /></div>
               <div className="mt-6 grid gap-6 lg:grid-cols-2"><TaxCalculator /><Faq /></div>
               <div className="mt-6"><CoinInfo history={s.history || []} players={s.players} /></div>
             </motion.div>
           ) : view === "account" && user ? (
-            <motion.div key="account" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+            <motion.div key="account" variants={page} initial="hidden" animate="show" exit="exit">
               <Dashboard user={user} update={auth.update} tab={dashTab} setTab={setDashTab} orders={orders} stats={s.arcadeStats || {}} volume={volume} now={Date.now()} cupVip={!!s.vip}
                 onRepeat={o => setOrderDraft({ platform: o.platform, platformId: o.platformId, mode: o.mode, modeLabel: o.modeLabel, eta: o.eta, coins: o.coins, bonus: o.bonus, bonusPct: o.bonusPct, total: o.total - (o.wheelBonus || 0), promo: null, discount: 0, vipDiscount: o.vipDiscount, discountLabel: o.discountLabel, base: o.base, price: o.base - (o.vipDiscount || 0), wheelBonus: 0, id: newOrderId() })}
                 onReferralDemo={() => { auth.update(u => ({ ...u, referral: { ...u.referral, invited: u.referral.invited + 1, earned: u.referral.earned + 100000 } })); setS(v => ({ ...v, coins: v.coins + 100000 })); setToast({ kind: "topup", currency: "coins", gain: 100000, label: "Referral bonus" }); }}
                 onSignOut={() => { auth.signOut(); setView("store"); }} />
             </motion.div>
           ) : view === "arcade" ? (
-            <motion.div key="arcade" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+            <motion.div key="arcade" variants={page} initial="hidden" animate="show" exit="exit">
               <ArcadeHub coins={s.coins} history={s.arcade || []}
                 onSpend={n => setS(v => ({ ...v, coins: v.coins - n }))}
                 onWin={n => setS(v => ({ ...v, coins: v.coins + n }))}
@@ -177,36 +184,36 @@ export default function App() {
                 cup={<WeeklyCup xp={cup.xp} rounds={cup.rounds} onEndSeason={() => finishSeason(cup, Date.now())} />} />
             </motion.div>
           ) : (
-            <motion.div key="club" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+            <motion.div key="club" variants={page} initial="hidden" animate="show" exit="exit">
               <Club owned={s.owned} players={s.players} onOpen={open} onSell={sell} />
             </motion.div>
           )}
         </AnimatePresence>
       </main>
 
-      <AnimatePresence>
-        {toast && (
-          <motion.div initial={{ y: 80, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 80, opacity: 0 }} transition={{ type: "spring", stiffness: 300, damping: 26 }}
-            className="fixed bottom-24 left-1/2 z-50 flex w-max lg:bottom-6 max-w-[calc(100vw-2rem)] -translate-x-1/2 flex-wrap items-center gap-3 rounded-xl border border-white/10 bg-ink-800/95 px-5 py-3 shadow-2xl">
-            {toast.kind === "buy" ? (<>
-              {toast.currency === "coins" ? <CoinIcon className="h-6 w-6" /> : <PointsIcon className="h-6 w-6" />}
-              <span className="text-sm"><b className="font-semibold">{toast.pack.name}</b> added to your club · −{fmt(toast.price)}</span>
-              <button onClick={() => { open(toast.uid); setToast(null); }} className="ml-2 rounded-md bg-neon-mint px-3 py-1 text-xs font-bold uppercase tracking-wider text-black hover:brightness-110">Open now</button>
-              <button onClick={() => { setView("club"); setToast(null); }} className="text-sm font-semibold text-slate-300 hover:underline">Club</button>
-            </>) : toast.kind === "cup" ? (<>
-              <span className="text-xl">🏆</span>
-              <span className="text-sm">Weekly Arcade Cup finished · you placed <b>#{toast.rank}</b>{toast.prize ? <> · <b className="text-amber-200">+{fmt(toast.prize.coins)} coins</b>{toast.prize.vip ? " + VIP 15% off" : toast.prize.code ? ` + code ${toast.prize.code}` : toast.prize.spins ? ` + ${toast.prize.spins} free spins` : ""}</> : " · outside the top 10, no prize this time"}</span>
-            </>) : (<>
-              {toast.currency === "points" ? <PointsIcon className="h-6 w-6" /> : <CoinIcon className="h-6 w-6" />}
-              <span className="text-sm">{toast.kind === "sell" ? <>Sold <b>{toast.n}</b> card{toast.n > 1 ? "s" : ""}</> : toast.kind === "exchange" ? "Order completed" : toast.label || "Balance topped up"} · <b className={toast.currency === "points" ? "text-sky-200" : "text-amber-200"}>+{fmt(toast.gain)}</b></span>
-            </>)}
-          </motion.div>
+      <Toast toast={toast} onClose={closeToast}>
+        {t => t.kind === "buy" ? (
+          <ToastBody icon={t.currency === "coins" ? <CoinIcon /> : <PointsIcon />} title="Added to your club"
+            detail={`${t.pack.name} · −${fmt(t.price)}`} detailClass="text-fg-3"
+            actions={<>
+              <Button size="sm" onClick={() => { open(t.uid); closeToast(); }}>Open now</Button>
+              <Button size="sm" variant="ghost" className="hidden sm:inline-flex" onClick={() => { setView("club"); closeToast(); }}>Club</Button>
+            </>} />
+        ) : t.kind === "cup" ? (
+          <ToastBody icon={<Trophy />} title={`Weekly Arcade Cup finished · #${t.rank}`}
+            detail={t.prize ? `+${fmt(t.prize.coins)} coins${t.prize.vip ? " + VIP 15% off" : t.prize.code ? ` + code ${t.prize.code}` : t.prize.spins ? ` + ${t.prize.spins} free spins` : ""}` : "Outside the top 10, no prize this time"}
+            detailClass={t.prize ? "text-gold" : "text-fg-3"} />
+        ) : (
+          <ToastBody icon={t.currency === "points" ? <PointsIcon /> : <CoinIcon />}
+            title={t.kind === "sell" ? `Sold ${t.n} card${t.n > 1 ? "s" : ""}` : t.kind === "exchange" ? "Order completed" : t.label || "Balance topped up"}
+            detail={`+${fmt(t.gain)} ${t.currency === "points" ? "points" : "coins"}`} detailClass={t.currency === "points" ? "text-emerald" : "text-gold"} />
         )}
-      </AnimatePresence>
+      </Toast>
 
       <AnimatePresence>{opening && <PackOpening key={opening.uid} pack={opening.pack} players={opening.players} clubKeys={clubKeys} onFinish={finish} />}</AnimatePresence>
 
       <HelpChat raised={view === "coins"} />
+      <MobileNav view={view} setView={setView} badge={s.players.length + s.owned.length} />
       <OrderModal draft={orderDraft} order={viewOrder ? orders.find(o => o.id === viewOrder) : null} points={s.points} onConfirm={confirmOrder}
         onClose={() => { setOrderDraft(null); setViewOrder(null); }} />
       <OddsModal pack={oddsPack} onClose={() => setOddsPack(null)} />
@@ -225,9 +232,20 @@ export default function App() {
       </Modal>
       <TopUpModal open={topUp} onClose={() => setTopUp(false)} onTopUp={doTopUp} coins={s.coins} points={s.points} />
 
-      <footer className="relative mt-section-sm border-t border-line pb-safe pt-8 text-center sm:mt-section">
-        <p className="mx-auto max-w-prose px-4 text-small text-fg-3">Z1-FUT is an independent fan-made simulator. Not an official EA store and not affiliated with Electronic Arts or any game publisher. No real money is accepted or paid out.</p>
-        <a href="#ui" className="link-underline mt-3 inline-block text-small text-fg-3 hover:text-fg-2">Design system (UI kit)</a>
+      <footer className="relative mt-section-sm border-t border-line sm:mt-section">
+        <div className="mx-auto flex max-w-content flex-col items-center gap-5 px-4 py-10 text-center sm:px-8 lg:flex-row lg:justify-between lg:text-left">
+          <div className="max-w-prose">
+            <div className="font-display text-[20px] font-bold tracking-[.1em] text-fg-1">Z1-<span className="text-brand">FUT</span></div>
+            <p className="mt-2 text-small text-fg-3">Z1-FUT is an independent fan-made simulator. Not an official EA store and not affiliated with Electronic Arts or any game publisher. No real money is accepted or paid out.</p>
+            <a href="#ui" className="link-underline mt-3 inline-block text-small text-fg-3 hover:text-fg-2">Design system (UI kit)</a>
+          </div>
+          <div className="flex flex-col items-center gap-2 lg:items-end">
+            <span className="text-label uppercase text-fg-3">Graphics</span>
+            <Segmented label="Graphics quality" size="sm" value={perf} onChange={v => { setPerf(v); setPerfSetting(v); }}
+              options={[{ value: "auto", label: "Auto" }, { value: "high", label: "High" }, { value: "low", label: "Low" }]} />
+            <span className="text-[12px] text-fg-3">Low turns off background motion and glass blur.</span>
+          </div>
+        </div>
       </footer>
     </div>
   );

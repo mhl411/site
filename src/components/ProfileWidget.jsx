@@ -5,47 +5,111 @@ import { GoldCoinIcon } from "./CurrencyIcons.jsx";
 import Avatar from "./Avatars.jsx";
 import { tierOf, canClaimDaily, DAILY_BONUS } from "../auth.js";
 import { fmt } from "../data.js";
+import { popover } from "../motion.js";
 
-export default function ProfileWidget({ user, volume, coins, onSignIn, onOpen, onDaily, onSignOut }) {
-  const [open, setOpen] = useState(false), ref = useRef(null);
-  useEffect(() => { const f = e => !ref.current?.contains(e.target) && setOpen(false); document.addEventListener("pointerdown", f); return () => document.removeEventListener("pointerdown", f); }, []);
-  if (!user) return (
-    <button onClick={onSignIn} className="flex h-[50px] items-center gap-2 rounded-xl bg-neon-mint px-4 text-sm font-bold text-black shadow-[0_0_24px_-6px_#19f5a6] hover:brightness-110">
-      <LogIn className="h-4 w-4" /><span className="hidden sm:inline">Sign in / Register</span><span className="sm:hidden">Sign in</span>
+// One row of the account menu.
+function Item({ icon, children, onClick, disabled, danger, hint }) {
+  return (
+    <button type="button" role="menuitem" onClick={onClick} disabled={disabled}
+      className={`flex w-full items-center gap-3 rounded-field px-3 py-2.5 text-left text-[14px] font-medium transition-colors duration-hover ease-out disabled:cursor-not-allowed disabled:opacity-50
+        ${danger ? "text-danger hover:bg-danger/10" : "text-fg-1 hover:bg-white/[.05]"}`}>
+      <span className={`inline-flex [&>svg]:h-[18px] [&>svg]:w-[18px] ${danger ? "" : "text-fg-3"}`}>{icon}</span>
+      <span className="flex-1">{children}</span>
+      {hint && <span className="text-[12px] font-semibold text-gold">{hint}</span>}
     </button>
   );
+}
+
+// Account control in the header.
+// Signed out: a brand "Sign in" button (icon only on narrow phones).
+// Signed in: avatar with tier and progress; opens a menu that grows from its top-right
+// corner. The menu closes on outside click, Escape, or after choosing an item, and
+// supports arrow-key navigation between items.
+export default function ProfileWidget({ user, volume, coins, onSignIn, onOpen, onDaily, onSignOut }) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef(null), menu = useRef(null), trigger = useRef(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const away = e => { if (!ref.current?.contains(e.target)) setOpen(false); };
+    const key = e => {
+      if (e.key === "Escape") { setOpen(false); trigger.current?.focus(); }
+      if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+        const items = [...(menu.current?.querySelectorAll("[role=menuitem]:not([disabled])") || [])];
+        if (!items.length) return;
+        e.preventDefault();
+        const i = items.indexOf(document.activeElement);
+        items[(i + (e.key === "ArrowDown" ? 1 : -1) + items.length) % items.length].focus();
+      }
+    };
+    document.addEventListener("pointerdown", away);
+    document.addEventListener("keydown", key);
+    return () => { document.removeEventListener("pointerdown", away); document.removeEventListener("keydown", key); };
+  }, [open]);
+
+  if (!user) {
+    return (
+      <button type="button" onClick={onSignIn}
+        className="pressable flex h-11 shrink-0 items-center justify-center gap-2 rounded-[12px] bg-brand-fill px-3 text-[14px] font-semibold text-bg-0 shadow-[inset_0_1px_0_rgb(255_255_255/.45),0_8px_24px_-10px_rgb(var(--brand)/.7)] transition-shadow duration-hover ease-out hover:shadow-[inset_0_1px_0_rgb(255_255_255/.5),0_12px_30px_-10px_rgb(var(--brand)/.85)] sm:h-12 sm:px-4">
+        <LogIn className="h-[18px] w-[18px]" aria-hidden="true" />
+        <span className="sr-only sm:not-sr-only">Sign in</span>
+      </button>
+    );
+  }
+
   const t = tierOf(volume), daily = canClaimDaily(user);
   const go = f => () => { setOpen(false); f(); };
+
   return (
-    <div ref={ref} className="relative">
-      <button onClick={() => setOpen(o => !o)} aria-expanded={open} className="flex h-[50px] items-center gap-2.5 rounded-xl border border-white/10 bg-ink-900/80 py-1.5 pl-1.5 pr-2.5 hover:bg-white/[.06]">
-        <div className="relative"><Avatar i={user.avatar} className="h-9 w-9" />{daily && <span className="absolute -right-0.5 -top-0.5 h-3 w-3 rounded-full border-2 border-ink-900 bg-amber-400" />}</div>
-        <div className="hidden min-w-[96px] text-left leading-tight sm:block">
-          <div className="max-w-[120px] truncate text-sm font-semibold">{user.nickname}</div>
-          <div className="text-[10px] font-bold uppercase tracking-wider" style={{ color: t.color }}>{t.name}</div>
-          <div className="mt-0.5 h-1 w-full overflow-hidden rounded-full bg-white/10"><div className="h-full rounded-full" style={{ width: `${Math.max(4, t.progress * 100)}%`, background: t.color }} /></div>
-        </div>
-        <ChevronDown className={`h-4 w-4 text-slate-400 transition ${open ? "rotate-180" : ""}`} />
+    <div ref={ref} className="relative shrink-0">
+      <button ref={trigger} type="button" onClick={() => setOpen(o => !o)} aria-haspopup="menu" aria-expanded={open} aria-label="Account menu"
+        className="pressable flex h-11 items-center gap-2.5 rounded-[12px] border border-line bg-bg-1/70 p-1 shadow-hairline transition-colors duration-hover ease-out hover:border-line-strong sm:h-12 sm:pr-2.5">
+        <span className="relative">
+          <Avatar i={user.avatar} className="h-9 w-9 sm:h-10 sm:w-10" />
+          {daily && <span className="absolute -right-0.5 -top-0.5 h-3 w-3 rounded-full border-2 border-bg-1 bg-gold" aria-label="Daily bonus available" />}
+        </span>
+        <span className="hidden min-w-[92px] text-left leading-tight xl:block">
+          <span className="block max-w-[120px] truncate text-[14px] font-semibold text-fg-1">{user.nickname}</span>
+          <span className="block text-[10px] font-bold uppercase tracking-[.14em]" style={{ color: t.color }}>{t.name}</span>
+          <span className="mt-1 block h-1 w-full overflow-hidden rounded-full bg-white/10">
+            <span className="block h-full origin-left rounded-full" style={{ transform: `scaleX(${Math.max(0.04, t.progress)})`, background: t.color }} />
+          </span>
+        </span>
+        <ChevronDown className={`hidden h-4 w-4 text-fg-3 transition-transform duration-hover ease-out sm:block ${open ? "rotate-180" : ""}`} aria-hidden="true" />
       </button>
+
       <AnimatePresence>
         {open && (
-          <motion.div initial={{ opacity: 0, y: -6, scale: .97 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: -6, scale: .97 }} transition={{ duration: .15 }}
-            className="absolute right-0 top-[calc(100%+8px)] z-50 w-72 overflow-hidden rounded-2xl border border-white/10 bg-ink-900 shadow-2xl">
-            <div className="flex items-center gap-3 border-b border-white/[.07] p-4">
+          <motion.div ref={menu} role="menu" aria-label="Account" variants={popover} initial="hidden" animate="show" exit="exit"
+            style={{ transformOrigin: "top right" }}
+            className="glass absolute right-0 top-[calc(100%+10px)] z-50 w-[min(18rem,calc(100vw-2rem))] overflow-hidden rounded-card shadow-e3">
+            <div className="flex items-center gap-3 border-b border-line p-4">
               <Avatar i={user.avatar} className="h-12 w-12" />
-              <div className="min-w-0"><div className="truncate font-semibold">{user.nickname}</div><div className="truncate text-xs text-slate-400">{user.email || `via ${user.provider}`}</div></div>
+              <div className="min-w-0">
+                <div className="truncate font-semibold text-fg-1">{user.nickname}</div>
+                <div className="truncate text-small text-fg-3">{user.email || `via ${user.provider}`}</div>
+              </div>
             </div>
-            <div className="space-y-2 border-b border-white/[.07] p-4 text-sm">
-              <div className="flex items-center justify-between"><span className="flex items-center gap-1.5 text-slate-400"><GoldCoinIcon className="h-4 w-4" glow={false} />Balance</span><b className="text-amber-200">{fmt(coins)}</b></div>
-              <div className="flex items-center justify-between"><span className="text-slate-400">{t.name}</span><span className="text-xs" style={{ color: t.color }}>{t.discount}% off orders</span></div>
-              <div className="h-1.5 overflow-hidden rounded-full bg-white/10"><div className="h-full rounded-full" style={{ width: `${Math.max(3, t.progress * 100)}%`, background: t.color }} /></div>
-              <div className="text-[11px] text-slate-500">{t.next ? `${fmt(t.toNext)} more coins in orders to ${t.next.name}` : "Top tier reached"}</div>
+            <div className="space-y-2.5 border-b border-line p-4 text-[14px]">
+              <div className="flex items-center justify-between">
+                <span className="flex items-center gap-1.5 text-fg-2"><GoldCoinIcon className="h-4 w-4" glow={false} />Balance</span>
+                <b className="num text-gold">{fmt(coins)}</b>
+              </div>
+              <div className="flex items-center justify-between">
+                <span className="text-fg-2">{t.name}</span>
+                <span className="text-small font-semibold" style={{ color: t.color }}>{t.discount}% off orders</span>
+              </div>
+              <div className="h-1.5 overflow-hidden rounded-full bg-white/10">
+                <div className="h-full origin-left rounded-full" style={{ transform: `scaleX(${Math.max(0.03, t.progress)})`, background: t.color }} />
+              </div>
+              <div className="text-[12px] text-fg-3">{t.next ? `${fmt(t.toNext)} more coins in orders to ${t.next.name}` : "Top tier reached"}</div>
             </div>
-            <div className="p-2 text-sm">
-              <button onClick={go(() => onOpen("overview"))} className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 hover:bg-white/5"><LayoutDashboard className="h-4 w-4 text-slate-400" />My dashboard</button>
-              <button onClick={go(onDaily)} disabled={!daily} className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 hover:bg-white/5 disabled:opacity-50"><Gift className="h-4 w-4 text-amber-300" />{daily ? `Daily bonus · +${fmt(DAILY_BONUS)}` : "Daily bonus claimed"}</button>
-              <button onClick={go(() => onOpen("settings"))} className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 hover:bg-white/5"><Link2 className="h-4 w-4 text-slate-400" />Linked platforms</button>
-              <button onClick={go(onSignOut)} className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-rose-300 hover:bg-rose-500/10"><LogOut className="h-4 w-4" />Sign out</button>
+            <div className="p-2">
+              <Item icon={<LayoutDashboard />} onClick={go(() => onOpen("overview"))}>My dashboard</Item>
+              <Item icon={<Gift />} onClick={go(onDaily)} disabled={!daily} hint={daily ? `+${fmt(DAILY_BONUS)}` : null}>{daily ? "Daily bonus" : "Daily bonus claimed"}</Item>
+              <Item icon={<Link2 />} onClick={go(() => onOpen("settings"))}>Linked platforms</Item>
+              <div className="my-1 h-px bg-line" />
+              <Item icon={<LogOut />} onClick={go(onSignOut)} danger>Sign out</Item>
             </div>
           </motion.div>
         )}
