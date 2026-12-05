@@ -65,9 +65,9 @@ export default function SquadChallenges({ players, storage = [], protectedIds = 
 
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-[2fr_3fr]">
       {[["upgrades", "Upgrades", "Turn spare cards into better ones."], ["challenges", "Challenges", "One squad, one big reward."]].map(([sec, title, desc]) => (
-        <section key={sec} aria-labelledby={`sec-${sec}`} className="min-w-0">
+        <section key={sec} aria-labelledby={`sec-${sec}`} className="flex min-w-0 flex-col">
           <div className="mb-1.5 flex items-baseline gap-3"><h2 id={`sec-${sec}`} className="font-display text-[1.35rem] font-bold uppercase leading-none text-fg-1">{title}</h2><span className="truncate text-[12px] text-fg-3">{desc}</span></div>
-          <ul className={`grid gap-3 ${sec === "upgrades" ? "sm:grid-cols-2" : "sm:grid-cols-2 md:grid-cols-3"}`}>
+          <ul className={`grid flex-1 gap-3 ${sec === "upgrades" ? "sm:grid-cols-2" : "sm:grid-cols-2 md:grid-cols-3"}`}>
             {CHALLENGES.filter(c => c.section === sec).map((c, i) => <ChallengeCard key={c.id} c={c} i={i} st={status(c)} now={now} onOpen={() => setOpenId(c.id)} />)}
           </ul>
         </section>
@@ -95,9 +95,16 @@ function Stamp({ small }) {
 // Every reward picture is sized by height, so packs and player cards line up at one scale.
 const REWARD_H = 78;
 const cardW = h => Math.round((h * 300) / 440), packW = h => Math.round((h * 240) / 348);
+// Both kinds sit in the same fixed box (card proportions), centred, so they read as one size.
 function RewardArt({ c, h = REWARD_H }) {
-  if (c.reward.kind === "card") return <PlayerCard p={rewardPreview(c.reward.card)} w={cardW(h)} glow />;
-  return <PackVisual pack={packById[c.reward.pack]} w={packW(h)} particles={false} />;
+  const box = { width: cardW(h), height: h };
+  return (
+    <div className="grid place-items-center" style={box}>
+      {c.reward.kind === "card"
+        ? <PlayerCard p={rewardPreview(c.reward.card)} w={cardW(h)} glow={false} />
+        : <PackVisual pack={packById[c.reward.pack]} w={cardW(h)} particles={false} />}
+    </div>
+  );
 }
 
 function ChallengeCard({ c, i, st, now, onOpen }) {
@@ -106,7 +113,7 @@ function ChallengeCard({ c, i, st, now, onOpen }) {
     <motion.li initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, delay: i * 0.08, ease: ease.out }}>
       <Card tone={1} pad="none" interactive spot={c.accent} className="flex h-full flex-col overflow-hidden">
         <div className="relative grid h-24 place-items-center overflow-hidden border-b border-line" style={{ background: `radial-gradient(70% 80% at 50% 40%, ${c.accent}33, transparent 70%)` }}>
-          <div className="race-float decor-loop"><RewardArt c={c} /></div>
+          <RewardArt c={c} />
           {c.level && <div className="absolute left-2 top-2"><Badge tone={LEVEL_TONE[c.level]} variant="solid" size="sm">{c.level}</Badge></div>}
           {used && once && <Stamp small />}
         </div>
