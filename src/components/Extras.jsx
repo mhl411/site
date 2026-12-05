@@ -2,10 +2,10 @@ import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Calculator, ChevronDown, MessageCircle, X, Send, Bot, Percent, ArrowRightLeft } from "lucide-react";
 import { fmt } from "../data.js";
-import { popover, fadeUp } from "../motion.js";
+import { popover, fadeUp, ease } from "../motion.js";
+import { Card, Badge, Segmented, Input } from "../ui/index.js";
 import { useScrollState, useMedia } from "../ui/hooks.js";
 
-const card = "rounded-2xl border border-white/[.06] bg-[#151A23]";
 const TAX = .05;
 // Valid market price steps: prices snap to these increments.
 const step = p => (p < 1000 ? 50 : p < 10000 ? 100 : p < 50000 ? 250 : p < 100000 ? 500 : 1000);
@@ -19,41 +19,35 @@ export function TaxCalculator() {
   const sell = mode === "sell" ? v : snapUp(Math.ceil(v / (1 - TAX))), tax = Math.floor(sell * TAX), net = sell - tax;
   const exact = mode === "want" ? Math.ceil(v / (1 - TAX)) : null;
   return (
-    <section className={`${card} p-5 sm:p-6`}>
+    <Card as="section" tone={1} pad="md" aria-labelledby="tax-title" className="min-w-0">
       <div className="flex flex-wrap items-center gap-3">
-        <span className="grid h-9 w-9 place-items-center rounded-lg bg-[#F59E0B]/15 text-[#F59E0B]"><Calculator className="h-5 w-5" /></span>
-        <h3 className="font-display text-2xl font-bold uppercase tracking-wide">Market tax calculator</h3>
-        <span className="rounded-md bg-white/5 px-2 py-0.5 text-xs font-semibold text-slate-400">5% tax</span>
+        <span className="grid h-9 w-9 place-items-center rounded-field bg-gold/15 text-gold"><Calculator className="h-5 w-5" /></span>
+        <h2 id="tax-title" className="font-display text-display-m uppercase text-fg-1">Market tax calculator</h2>
+        <Badge tone="neutral">5% tax</Badge>
       </div>
-      <div className="mt-4 flex rounded-xl border border-white/10 bg-[#0B0E14] p-1">
-        {[["sell", "I list for"], ["want", "I want to receive"]].map(([id, label]) => (
-          <button key={id} onClick={() => setMode(id)} className={`relative flex-1 rounded-lg px-3 py-2 text-sm font-semibold transition-colors ${mode === id ? "text-black" : "text-slate-400 hover:text-white"}`}>
-            {mode === id && <motion.span layoutId="taxTab" className="absolute inset-0 rounded-lg bg-[#F59E0B]" transition={{ type: "spring", stiffness: 420, damping: 34 }} />}
-            <span className="relative">{label}</span>
-          </button>
-        ))}
-      </div>
-      <label className="mt-4 flex items-center gap-2 rounded-xl border border-white/10 bg-[#0B0E14] px-3 py-2.5 focus-within:border-[#F59E0B]/70">
-        <span className="text-sm text-slate-500">{mode === "sell" ? "Listing price" : "Amount you want"}</span>
-        <input value={val} onChange={e => setVal(e.target.value.replace(/[^\d,]/g, ""))} onBlur={() => setVal(fmt(num(val)))} inputMode="numeric" aria-label="Price"
-          className="min-w-0 flex-1 bg-transparent text-right font-display text-2xl font-bold tabular-nums outline-none" />
-      </label>
-      <div className="mt-4 grid grid-cols-3 gap-2 text-center">
-        {[["List for", sell, "text-white"], ["Tax 5%", -tax, "text-rose-400"], ["You receive", net, "text-[#10B981]"]].map(([k, n, c]) => (
-          <div key={k} className="rounded-xl bg-[#0B0E14]/70 px-2 py-3">
-            <div className="text-[10px] font-semibold uppercase tracking-[.16em] text-slate-500">{k}</div>
-            <motion.div key={n} initial={{ y: -6, opacity: 0 }} animate={{ y: 0, opacity: 1 }} className={`font-display text-xl font-bold tabular-nums ${c}`}>{n < 0 ? "−" + fmt(-n) : fmt(n)}</motion.div>
+      <Segmented block size="md" tone="gold" label="Calculation" className="mt-4" value={mode} onChange={setMode}
+        options={[{ value: "sell", label: "I list for" }, { value: "want", label: "I want to receive" }]} />
+      <Input className="mt-4" size="lg" label={mode === "sell" ? "Listing price" : "Amount you want"} value={val} inputMode="numeric"
+        inputClassName="font-display text-[1.5rem] font-bold"
+        onChange={e => setVal(e.target.value.replace(/[^\d,]/g, ""))} onBlur={() => setVal(fmt(num(val)))} />
+      <dl className="mt-4 grid grid-cols-3 gap-2 text-center">
+        {[["List for", sell, "text-fg-1"], ["Tax 5%", -tax, "text-danger"], ["You receive", net, "text-emerald"]].map(([k, n, c]) => (
+          <div key={k} className="min-w-0 rounded-field border border-line bg-bg-2/40 px-2 py-3">
+            <dt className="text-[10px] font-semibold uppercase tracking-label text-fg-3">{k}</dt>
+            <dd className={`num mt-1 truncate font-display text-[1.25rem] font-bold leading-none ${c}`}>{n < 0 ? "−" + fmt(-n) : fmt(n)}</dd>
           </div>
         ))}
+      </dl>
+      <div aria-hidden="true" className="mt-3 flex h-2 overflow-hidden rounded-full">
+        <div className="w-[95%] bg-emerald" /><div className="flex-1 bg-danger" />
       </div>
-      <div className="mt-3 flex h-2 overflow-hidden rounded-full">
-        <motion.div className="bg-[#10B981]" animate={{ width: "95%" }} /><div className="flex-1 bg-rose-500" />
-      </div>
-      <p className="mt-3 flex items-start gap-1.5 text-xs leading-relaxed text-slate-500">
+      <p className="mt-3 flex items-start gap-1.5 text-[12px] leading-relaxed text-fg-3">
         <ArrowRightLeft className="mt-px h-3.5 w-3.5 shrink-0" />
-        {mode === "want" ? <>To receive {fmt(v)} you need {fmt(exact)} before tax, rounded up to the next valid price step ({fmt(step(exact))}).</> : <>Tax is 5% of the listing price, rounded down. Prices move in steps of {fmt(step(v))} at this level.</>}
+        {mode === "want"
+          ? <>To receive {fmt(v)} you need {fmt(exact)} before tax, rounded up to the next valid price step ({fmt(step(exact))}).</>
+          : <>Tax is 5% of the listing price, rounded down. Prices move in steps of {fmt(step(v))} at this level.</>}
       </p>
-    </section>
+    </Card>
   );
 }
 
@@ -67,27 +61,39 @@ export const FAQ = [
   { q: "What happens to duplicates?", a: "They're marked in My club. Use Quick sell duplicates to turn them into coins in one click.", k: ["duplicate", "sell", "club"] },
   { q: "Where is my progress saved?", a: "In this browser only. Clearing site data resets your wallet, club and order history.", k: ["save", "data", "progress", "reset", "account", "login", "password"] },
 ];
+
+// Accordion: one answer open at a time. The answer fades and slides in (transform /
+// opacity); the row height changes once per click, not every frame of a loop.
 export function Faq() {
   const [open, setOpen] = useState(0);
   return (
-    <section className={`${card} p-5 sm:p-6`}>
-      <h3 className="font-display text-2xl font-bold uppercase tracking-wide">FAQ</h3>
-      <div className="mt-4 divide-y divide-white/[.06]">
-        {FAQ.map((f, i) => (
-          <div key={f.q}>
-            <button onClick={() => setOpen(open === i ? -1 : i)} className="flex w-full items-center justify-between gap-3 py-3.5 text-left font-semibold hover:text-[#F59E0B]" aria-expanded={open === i}>
-              {f.q}<motion.span animate={{ rotate: open === i ? 180 : 0 }}><ChevronDown className="h-4 w-4 text-slate-400" /></motion.span>
-            </button>
-            <AnimatePresence initial={false}>
-              {open === i && (
-                <motion.p initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ type: "spring", stiffness: 300, damping: 32 }}
-                  className="overflow-hidden pb-4 text-sm leading-relaxed text-slate-400">{f.a}</motion.p>
-              )}
-            </AnimatePresence>
-          </div>
-        ))}
+    <Card as="section" tone={1} pad="md" aria-labelledby="faq-title" className="min-w-0">
+      <h2 id="faq-title" className="font-display text-display-m uppercase text-fg-1">FAQ</h2>
+      <div className="mt-3 divide-y divide-line">
+        {FAQ.map((f, i) => {
+          const on = open === i, id = `faq-${i}`;
+          return (
+            <div key={f.q}>
+              <h3>
+                <button type="button" onClick={() => setOpen(on ? -1 : i)} aria-expanded={on} aria-controls={id}
+                  className={`flex min-h-12 w-full items-center justify-between gap-3 py-3 text-left font-semibold transition-colors duration-hover ${on ? "text-gold" : "text-fg-1 hover:text-gold"}`}>
+                  {f.q}
+                  <ChevronDown className={`h-4 w-4 shrink-0 text-fg-3 transition-transform duration-hover ease-out ${on ? "rotate-180" : ""}`} />
+                </button>
+              </h3>
+              <AnimatePresence initial={false}>
+                {on && (
+                  <motion.div id={id} role="region" initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }}
+                    transition={{ duration: 0.28, ease: ease.out }} className="overflow-hidden">
+                    <p className="pb-4 text-small leading-relaxed text-fg-2">{f.a}</p>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
+          );
+        })}
       </div>
-    </section>
+    </Card>
   );
 }
 

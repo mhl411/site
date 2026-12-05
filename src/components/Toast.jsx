@@ -34,7 +34,7 @@ export default function Toast({ toast, onClose, duration = 5000, children }) {
 
   return (
     <div className="pointer-events-none fixed inset-x-0 z-[70] flex justify-center px-4 xl:justify-end xl:px-6"
-      style={{ bottom: "calc(var(--bottom-nav) + 16px)" }}>
+      style={{ bottom: "calc(var(--bottom-nav) + var(--page-bar, 0px) + 16px)" }}>
       <AnimatePresence mode="popLayout">
         {toast && (
           <motion.div key={id} role="status" aria-live="polite"

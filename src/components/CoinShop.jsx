@@ -1,13 +1,16 @@
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Disc3, Lock, Gamepad2, Gamepad, Monitor, Zap, Sparkles, TicketPercent, Clock, Check, ShieldCheck, Info } from "lucide-react";
+import { Disc3, Lock, Gamepad2, Gamepad, Monitor, Zap, Sparkles, TicketPercent, Clock, Check, ShieldCheck, Info, Gift } from "lucide-react";
 import { GoldCoinIcon, CoinBundleVisual, bundleLevel } from "./CurrencyIcons.jsx";
 import { Boot, Ball } from "./FootballArt.jsx";
 import { PointsIcon } from "./Icons.jsx";
+import { Button, Card, Badge, Input } from "../ui/index.js";
+import { ease, spring, staggerDelay, canHover } from "../motion.js";
 import { fmt } from "../data.js";
 import { WheelModal } from "./BonusWheel.jsx";
 
-// Coin Shop: exchange demo points for demo coins inside the simulator. No real money anywhere.
+// Coin Shop: exchange demo points for demo coins inside the simulator. No real money anywhere:
+// no real currencies, no payment fields, no game-account details.
 const PLATFORMS = [
   { id: "ps", label: "PlayStation 4/5", icon: Gamepad2, rate: 100 },
   { id: "xbox", label: "Xbox One / Series X|S", icon: Gamepad, rate: 104 },
@@ -18,11 +21,11 @@ const MODES = [
   { id: "boost", label: "Boosted delivery", badge: "+3% coins", desc: "Longer tracked delivery, 3% extra coins.", icon: Sparkles, eta: "~5 sec", extra: 3 },
 ];
 const PRESETS = [
-  { k: 300, art: <CoinBundleVisual level={1} className="h-20" /> },
-  { k: 500, art: <CoinBundleVisual level={2} className="h-20" />, badge: "+2% BONUS" },
-  { k: 1000, art: <CoinBundleVisual level={3} className="h-20" />, badge: "POPULAR", hot: true },
-  { k: 2000, art: <CoinBundleVisual level={4} className="h-20" />, badge: "+7% BONUS" },
-  { k: 5000, art: <CoinBundleVisual level={4} className="h-20" />, badge: "+10% BONUS" },
+  { k: 300, level: 1 },
+  { k: 500, level: 2, badge: "+2% bonus" },
+  { k: 1000, level: 3, badge: "Popular", hot: true },
+  { k: 2000, level: 4, badge: "+7% bonus" },
+  { k: 5000, level: 4, badge: "+10% bonus" },
 ];
 const MIN = 100, MAX = 10000, STEP = 50;
 const PROMOS = { START: 5, LUCKY5: 5, SPIN10: 10, VIP20: 20, CUP10: 10 };
@@ -32,145 +35,219 @@ export const volumeBonus = k => (k >= 5000 ? 10 : k >= 2000 ? 7 : k >= 1000 ? 5 
 const snap = k => Math.min(MAX, Math.max(MIN, Math.round(k / STEP) * STEP));
 const kLabel = k => (k >= 1000 ? `${+(k / 1000).toFixed(2)}M` : `${k}K`);
 
-const card = "rounded-2xl border border-white/[.06] bg-[#151A23]";
-const Step = ({ n, title, hint, children }) => (
-  <motion.section initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: n * .06, type: "spring", stiffness: 200, damping: 24 }} className={`${card} p-5 sm:p-6`}>
-    <div className="mb-4 flex items-baseline gap-3">
-      <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-[#F59E0B]/15 font-display text-base font-bold text-[#F59E0B]">{n}</span>
-      <h3 className="font-display text-2xl font-bold uppercase tracking-wide">{title}</h3>
-      {hint && <span className="ml-auto text-xs text-slate-500">{hint}</span>}
-    </div>
-    {children}
-  </motion.section>
-);
-const Num = ({ v, className = "" }) => (
-  <AnimatePresence mode="popLayout" initial={false}>
-    <motion.span key={v} initial={{ y: -8, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 8, opacity: 0 }} transition={{ duration: .18 }} className={`inline-block tabular-nums ${className}`}>{v}</motion.span>
-  </AnimatePresence>
-);
+// Numbered step card.
+function Step({ n, title, hint, children }) {
+  return (
+    <Card as="section" tone={1} pad="md" aria-labelledby={`step-${n}`}
+      initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, delay: staggerDelay(n), ease: ease.out }}>
+      <div className="mb-4 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+        <span className="grid h-7 w-7 shrink-0 place-items-center rounded-[8px] bg-gold/15 font-display text-[1rem] font-bold text-gold">{n}</span>
+        <h2 id={`step-${n}`} className="font-display text-display-m uppercase text-fg-1">{title}</h2>
+        {hint && <span className="ml-auto text-small text-fg-3">{hint}</span>}
+      </div>
+      {children}
+    </Card>
+  );
+}
 
+// A value that rolls in when it changes (transform + opacity only).
+function Num({ v, className = "" }) {
+  return (
+    <span className="relative inline-flex overflow-hidden align-bottom">
+      <AnimatePresence mode="popLayout" initial={false}>
+        <motion.span key={v} initial={{ y: "-60%", opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: "60%", opacity: 0 }}
+          transition={{ duration: 0.18, ease: ease.out }} className={`num inline-block ${className}`}>{v}</motion.span>
+      </AnimatePresence>
+    </span>
+  );
+}
+
+// Selectable option tile used for platforms and delivery modes (WAI-ARIA radio).
+function Option({ on, onSelect, onKeyDown, tone = "gold", icon: Icon, title, meta, desc, badge, tabIndex }) {
+  const c = tone === "gold"
+    ? { ring: "border-gold/60 bg-gold/[.07] shadow-[inset_0_0_24px_rgb(var(--gold)/.12)]", chip: "bg-gold text-[#3b2300]", dot: "border-gold bg-gold" }
+    : { ring: "border-emerald/60 bg-emerald/[.07] shadow-[inset_0_0_24px_rgb(var(--emerald)/.12)]", chip: "bg-emerald text-[#022c22]", dot: "border-emerald bg-emerald" };
+  return (
+    <button type="button" role="radio" aria-checked={on} tabIndex={tabIndex} onClick={onSelect} onKeyDown={onKeyDown}
+      className={`pressable relative flex min-w-0 items-start gap-3 rounded-card border p-4 text-left transition-[border-color,background-color,box-shadow] duration-hover ease-out
+        ${on ? c.ring : "border-line bg-bg-2/40 hover:border-line-strong hover:bg-bg-2/70"}`}>
+      <span className={`grid h-11 w-11 shrink-0 place-items-center rounded-field transition-colors duration-hover ${on ? c.chip : "bg-white/[.05] text-fg-2"}`}><Icon className="h-5 w-5" /></span>
+      <span className="min-w-0 flex-1 pr-5">
+        <span className="flex flex-wrap items-center gap-2 font-semibold text-fg-1">
+          <span className="min-w-0 break-words">{title}</span>
+          {badge && <span className={`rounded-[6px] px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider ${on ? c.chip : "bg-white/[.08] text-fg-2"}`}>{badge}</span>}
+        </span>
+        {meta && <span className="mt-0.5 flex items-center gap-1 text-small text-fg-3">{meta}</span>}
+        {desc && <span className="mt-0.5 block text-small text-fg-2">{desc}</span>}
+      </span>
+      <span aria-hidden="true" className={`absolute right-3.5 top-3.5 grid h-5 w-5 place-items-center rounded-full border-2 transition-colors duration-hover ${on ? c.dot : "border-fg-3/50"}`}>
+        {on && <Check className="h-3 w-3 text-bg-0" strokeWidth={3.5} />}
+      </span>
+    </button>
+  );
+}
+
+// Arrow-key handling for a row of radio options.
+const radioKeys = (items, value, set) => (e, i) => {
+  const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+  if (!d) return;
+  e.preventDefault();
+  const next = items[(i + d + items.length) % items.length];
+  set(next.id);
+  e.currentTarget.parentElement.children[(i + d + items.length) % items.length]?.focus();
+};
+
+// Coin Shop page: steps on the left, a sticky order summary on the right (desktop), a fixed
+// total bar above the bottom navigation (phones and tablets).
 export default function CoinShop({ points, onCreateOrder, onTopUp, orderCount = 0, discountPct = 0, discountLabel = "VIP", defaultPlatform = null, codes = [], freeSpins = 0, onUseFreeSpin }) {
   const [wheel, setWheel] = useState(null), [spinUsed, setSpinUsed] = useState(false), [wheelBonus, setWheelBonus] = useState(0);
-  useEffect(() => { setSpinUsed(false); setWheelBonus(0); }, [orderCount]);
-  useEffect(() => { if (defaultPlatform) setPlatform(defaultPlatform); }, [defaultPlatform]);
   const [platform, setPlatform] = useState(defaultPlatform || "ps"), [mode, setMode] = useState("instant"), [k, setK] = useState(1000);
   const [text, setText] = useState(fmt(1000 * 1000)), [promo, setPromo] = useState(""), [applied, setApplied] = useState(null), [promoErr, setPromoErr] = useState(false);
+  const sliderId = useId();
+  useEffect(() => { setSpinUsed(false); setWheelBonus(0); }, [orderCount]);
+  useEffect(() => { if (defaultPlatform) setPlatform(defaultPlatform); }, [defaultPlatform]);
   useEffect(() => setText(fmt(k * 1000)), [k]);
+  // The fixed total bar (below lg) is 76 px tall: toasts sit above it while this page is open.
+  useEffect(() => {
+    const root = document.documentElement, m = window.matchMedia("(max-width: 1023px)");
+    const set = () => root.style.setProperty("--page-bar", m.matches ? "76px" : "0px");
+    set(); m.addEventListener("change", set);
+    return () => { m.removeEventListener("change", set); root.style.removeProperty("--page-bar"); };
+  }, []);
 
   const P = PLATFORMS.find(p => p.id === platform), M = MODES.find(m => m.id === mode);
-  const base = Math.ceil((P.rate * k) / 100), vipDisc = discountPct ? Math.round(base * discountPct / 100) : 0, disc = applied ? Math.round((base - vipDisc) * PROMOS[applied] / 100) : 0, price = base - vipDisc - disc;
+  const base = Math.ceil((P.rate * k) / 100);
+  const vipDisc = discountPct ? Math.round(base * discountPct / 100) : 0;
+  const disc = applied ? Math.round((base - vipDisc) * PROMOS[applied] / 100) : 0;
+  const price = base - vipDisc - disc;
   const bonusPct = volumeBonus(k) + M.extra, bonus = Math.round(k * 1000 * bonusPct / 100), total = k * 1000 + bonus + wheelBonus;
   const unlocked = k >= WHEEL_MIN;
-  const applyPrize = pr => { if (pr.coins) setWheelBonus(pr.coins); if (pr.code) { setPromo(pr.code); setApplied(pr.code); setPromoErr(false); } };
   const enough = points >= price, pct = ((k - MIN) / (MAX - MIN)) * 100;
 
-  const commitText = () => { const n = parseInt(text.replace(/\D/g, ""), 10); setK(snap(isNaN(n) ? MIN : n / 1000)); setText(fmt(snap(isNaN(n) ? MIN : n / 1000) * 1000)); };
-  const applyPromo = () => { const c = promo.trim().toUpperCase(); if (PROMOS[c] && (!LOCKED_CODES.includes(c) || codes.includes(c))) { setApplied(c); setPromoErr(false); } else { setApplied(null); setPromoErr(!!c); } };
+  const applyPrize = pr => { if (pr.coins) setWheelBonus(pr.coins); if (pr.code) { setPromo(pr.code); setApplied(pr.code); setPromoErr(false); } };
+  const commitText = () => { const n = parseInt(text.replace(/\D/g, ""), 10), v = snap(isNaN(n) ? MIN : n / 1000); setK(v); setText(fmt(v * 1000)); };
+  const applyPromo = () => {
+    const c = promo.trim().toUpperCase();
+    if (PROMOS[c] && (!LOCKED_CODES.includes(c) || codes.includes(c))) { setApplied(c); setPromoErr(false); }
+    else { setApplied(null); setPromoErr(!!c); }
+  };
   const buy = () => {
     if (!enough) return onTopUp();
     onCreateOrder({ platform: P.label, platformId: P.id, mode: M.id, modeLabel: M.label, eta: M.eta, coins: k * 1000, bonus, bonusPct, total, promo: applied, discount: disc, vipDiscount: vipDisc, discountLabel, base, price, wheelBonus });
   };
+  const platKeys = radioKeys(PLATFORMS, platform, setPlatform), modeKeys = radioKeys(MODES, mode, setMode);
+  const wheelReady = unlocked && !spinUsed;
 
   return (
-    <div className="space-y-6 pb-20 lg:pb-0">
-      {/* mobile: fixed bottom bar with the total */}
+    <div className="space-y-6 pb-24 lg:pb-0">
+      {/* phones and tablets: fixed total bar above the bottom navigation */}
       <div className="glass fixed inset-x-0 z-[55] border-x-0 border-b-0 px-4 py-3 lg:hidden" style={{ bottom: "var(--bottom-nav)" }}>
-        <div className="mx-auto flex max-w-xl items-center gap-3">
+        <div className="mx-auto flex max-w-xl items-center gap-2.5">
           <div className="min-w-0 flex-1 leading-tight">
-            <div className="flex items-center gap-1.5 font-display text-xl font-black text-[#F59E0B]"><GoldCoinIcon className="h-5 w-5" /><Num v={fmt(total)} /></div>
-            <div className="flex items-center gap-1 text-xs text-slate-400"><PointsIcon className="h-3.5 w-3.5" /><Num v={fmt(price)} /> pts{applied && <span className="ml-1 text-[#10B981]">−{PROMOS[applied]}%</span>}{bonusPct > 0 && <span className="ml-1 text-[#10B981]">+{bonusPct}% bonus</span>}</div>
+            <div className="flex items-center gap-1.5 font-display text-[1.25rem] font-black text-gold"><GoldCoinIcon className="h-5 w-5 shrink-0" /><Num v={fmt(total)} /></div>
+            <div className="flex min-w-0 items-center gap-1 truncate text-[12px] text-fg-3">
+              <PointsIcon className="h-3.5 w-3.5 shrink-0" /><Num v={fmt(price)} /> pts
+              {bonusPct > 0 && <span className="ml-1 text-emerald">+{bonusPct}%</span>}
+              {applied && <span className="ml-1 text-emerald">−{PROMOS[applied]}%</span>}
+            </div>
           </div>
-          <button onClick={() => setWheel(unlocked && !spinUsed ? "real" : "demo")} aria-label="Bonus wheel" className={`grid h-12 w-12 shrink-0 place-items-center rounded-xl border ${unlocked && !spinUsed ? "animate-pulse border-[#F59E0B] bg-[#F59E0B]/15 text-[#F59E0B]" : "border-white/10 text-slate-400"}`}><Disc3 className="h-5 w-5" /></button>
-          <motion.button onClick={buy} whileTap={{ scale: .96 }} className={`h-12 shrink-0 rounded-xl px-5 font-display text-lg font-bold uppercase tracking-wider ${enough ? "bg-[#10B981] text-black shadow-[0_8px_24px_-8px_#10B981]" : "border border-dashed border-[#F59E0B]/50 text-[#F59E0B]"}`}>{enough ? "Create order" : "Top up"}</motion.button>
+          <button type="button" onClick={() => setWheel(wheelReady ? "real" : "demo")} aria-label={wheelReady ? "Spin the bonus wheel" : "Test spin the bonus wheel (demo)"}
+            className={`pressable relative grid h-12 w-12 shrink-0 place-items-center rounded-[12px] border transition-colors duration-hover ${wheelReady ? "border-gold bg-gold/15 text-gold" : "border-line text-fg-3"}`}>
+            {wheelReady && <span aria-hidden="true" className="ping-ring decor-loop absolute inset-0 rounded-[12px] border-2 border-gold" />}
+            <Disc3 className="h-5 w-5" />
+          </button>
+          <Button variant={enough ? "emerald" : "outline"} size="lg" onClick={buy}
+            className={`shrink-0 !px-4 uppercase tracking-wider ${enough ? "" : "border-dashed !border-gold/50 text-gold"}`}>
+            {enough ? "Order" : "Top up"}
+          </Button>
         </div>
       </div>
-      {/* hero strip */}
-      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="relative overflow-hidden rounded-3xl border border-white/[.06] bg-[#0B0E14] p-6 sm:p-10">
-        <div className="absolute -right-24 -top-24 h-80 w-80 rounded-full bg-[#F59E0B]/20 blur-3xl" />
-        <div className="absolute -bottom-32 left-1/3 h-72 w-72 rounded-full bg-[#10B981]/10 blur-3xl" />
-        <div className="relative flex flex-wrap items-center justify-between gap-6">
-          <div className="max-w-xl">
-            <div className="mb-3 flex flex-wrap gap-2 text-[11px] font-semibold uppercase tracking-[.18em]">
-              <span className="flex items-center gap-1.5 rounded-md bg-[#10B981]/15 px-2 py-1 text-[#10B981]"><span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#10B981]" />Online</span>
-              <span className="flex items-center gap-1.5 rounded-md bg-white/5 px-2 py-1 text-slate-300"><ShieldCheck className="h-3.5 w-3.5" />Demo currency only</span>
+
+      {/* hero */}
+      <Card as="section" tone={1} pad="none" radius="panel" className="overflow-hidden" aria-labelledby="coinshop-title"
+        initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, ease: ease.out }}>
+        <div aria-hidden="true" className="absolute inset-0 bg-[radial-gradient(60%_90%_at_100%_0%,rgb(var(--gold)/.18),transparent_60%),radial-gradient(50%_70%_at_30%_120%,rgb(var(--emerald)/.1),transparent_60%)]" />
+        <div className="relative flex flex-col gap-6 p-5 sm:p-10 md:flex-row md:items-center md:justify-between">
+          <div className="min-w-0 max-w-xl">
+            <div className="mb-3 flex flex-wrap gap-2">
+              <Badge tone="emerald" dot pulse>Online</Badge>
+              <Badge tone="neutral" icon={<ShieldCheck />}>Demo currency only</Badge>
             </div>
-            <h1 className="font-display text-[clamp(40px,5.4vw,72px)] font-black uppercase italic leading-[.9]">Coin <span className="bg-gradient-to-r from-[#fde68a] to-[#F59E0B] bg-clip-text text-transparent">Shop</span></h1>
-            <p className="mt-3 text-[15px] leading-relaxed text-slate-400">Swap your demo points for coins to open more packs. Pick a platform, choose how much you want and watch the bonus grow with bigger orders.</p>
+            <h1 id="coinshop-title" className="font-display text-[clamp(2.75rem,5.4vw,4.5rem)] font-black uppercase italic leading-[.9] text-fg-1">
+              Coin <span className="text-gold-grad pr-1">Shop</span>
+            </h1>
+            <p className="mt-3 max-w-prose text-body text-fg-2">Swap your demo points for coins to open more packs. Pick a platform, choose how much you want and watch the bonus grow with bigger orders.</p>
           </div>
-          <div className="relative flex items-end gap-2">
-            <Boot className="absolute -left-40 bottom-0 hidden w-44 -rotate-6 drop-shadow-[0_10px_16px_rgba(0,0,0,.6)] md:block" upper="#151A23" accent="#F59E0B" />
-            <CoinBundleVisual level={3} className="h-28" /><CoinBundleVisual level={5} className="h-28" />
-            <motion.div className="absolute -right-2 -top-10 w-14" animate={{ y: [0, -10, 0], rotate: [0, 20, 0] }} transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}><Ball className="w-full" /></motion.div>
+          <div aria-hidden="true" className="relative flex shrink-0 items-end justify-center gap-2 self-center md:self-auto">
+            <Boot className="absolute -left-40 bottom-0 hidden w-44 -rotate-6 drop-shadow-[0_10px_16px_rgba(0,0,0,.6)] lg:block" upper="#151A23" accent="#F59E0B" />
+            <CoinBundleVisual level={3} className="h-24 sm:h-28" />
+            <CoinBundleVisual level={5} className="h-24 sm:h-28" />
+            <div className="decor-loop absolute -right-1 -top-9 w-12 animate-float sm:w-14"><Ball className="w-full" /></div>
           </div>
         </div>
-      </motion.div>
+      </Card>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
         <div className="min-w-0 space-y-6">
           <Step n={1} title="Platform" hint="Rate per 100K coins">
-            <div className="grid gap-3 sm:grid-cols-3">
-              {PLATFORMS.map(p => {
-                const on = p.id === platform, Icon = p.icon;
-                return (
-                  <motion.button key={p.id} onClick={() => setPlatform(p.id)} whileTap={{ scale: .97 }}
-                    className={`relative flex items-center gap-3 overflow-hidden rounded-xl border p-4 text-left transition-colors ${on ? "border-[#F59E0B]/70 bg-[#F59E0B]/[.08]" : "border-white/[.07] bg-[#0B0E14]/60 hover:border-white/20"}`}>
-                    {on && <motion.span layoutId="platGlow" className="absolute inset-0 shadow-[inset_0_0_30px_rgba(245,158,11,.25)]" transition={{ type: "spring", stiffness: 400, damping: 32 }} />}
-                    <span className={`grid h-11 w-11 shrink-0 place-items-center rounded-lg ${on ? "bg-[#F59E0B] text-black" : "bg-white/5 text-slate-300"}`}><Icon className="h-6 w-6" /></span>
-                    <span className="relative min-w-0">
-                      <span className="block truncate font-semibold">{p.label}</span>
-                      <span className="flex items-center gap-1 text-xs text-slate-400"><PointsIcon className="h-3.5 w-3.5" />{p.rate} pts</span>
-                    </span>
-                    {on && <Check className="absolute right-3 top-3 h-4 w-4 text-[#F59E0B]" />}
-                  </motion.button>
-                );
-              })}
+            <div role="radiogroup" aria-label="Platform" className="grid gap-3 sm:grid-cols-3">
+              {PLATFORMS.map((p, i) => (
+                <Option key={p.id} on={p.id === platform} tabIndex={p.id === platform ? 0 : -1} onSelect={() => setPlatform(p.id)} onKeyDown={e => platKeys(e, i)}
+                  icon={p.icon} title={p.label} meta={<><PointsIcon className="h-3.5 w-3.5" />{p.rate} pts</>} />
+              ))}
             </div>
           </Step>
 
           <Step n={2} title="Delivery">
-            <div className="relative grid gap-3 sm:grid-cols-2">
-              {MODES.map(m => {
-                const on = m.id === mode, Icon = m.icon;
-                return (
-                  <button key={m.id} onClick={() => setMode(m.id)} className={`relative flex gap-3 rounded-xl border p-4 text-left transition-colors ${on ? "border-[#10B981]/70 bg-[#10B981]/[.07]" : "border-white/[.07] bg-[#0B0E14]/60 hover:border-white/20"}`}>
-                    <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-lg ${on ? "bg-[#10B981] text-black" : "bg-white/5 text-slate-300"}`}><Icon className="h-5 w-5" /></span>
-                    <span>
-                      <span className="flex items-center gap-2 font-semibold">{m.label}<span className={`rounded px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider ${on ? "bg-[#10B981] text-black" : "bg-white/10 text-slate-300"}`}>{m.badge}</span></span>
-                      <span className="mt-0.5 block text-sm text-slate-400">{m.desc}</span>
-                    </span>
-                    <span className={`absolute right-4 top-4 h-4 w-4 rounded-full border-2 ${on ? "border-[#10B981] bg-[#10B981] shadow-[0_0_10px_#10B981]" : "border-slate-600"}`} />
-                  </button>
-                );
-              })}
+            <div role="radiogroup" aria-label="Delivery" className="grid gap-3 sm:grid-cols-2">
+              {MODES.map((m, i) => (
+                <Option key={m.id} tone="emerald" on={m.id === mode} tabIndex={m.id === mode ? 0 : -1} onSelect={() => setMode(m.id)} onKeyDown={e => modeKeys(e, i)}
+                  icon={m.icon} title={m.label} badge={m.badge} desc={m.desc} />
+              ))}
             </div>
           </Step>
 
           <Step n={3} title="Amount" hint="100K – 10M, step 50K">
-            <div className="flex flex-wrap items-center gap-4">
-              <div className="flex items-center gap-2 rounded-xl border border-white/10 bg-[#0B0E14] px-3 py-2 focus-within:border-[#F59E0B]/70">
-                <GoldCoinIcon className="h-6 w-6" />
-                <input value={text} onChange={e => setText(e.target.value.replace(/[^\d,]/g, ""))} onBlur={commitText} onKeyDown={e => e.key === "Enter" && e.currentTarget.blur()}
-                  inputMode="numeric" aria-label="Coins amount" className="w-40 bg-transparent font-display text-2xl font-bold tabular-nums outline-none" />
-                <span className="text-sm text-slate-500">coins</span>
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-4">
+              <Input size="lg" label="Coins" value={text} inputMode="numeric" className="sm:w-72"
+                prefix={<GoldCoinIcon />} suffix={<span className="text-small text-fg-3">coins</span>}
+                inputClassName="font-display text-[1.5rem] font-bold"
+                onChange={e => setText(e.target.value.replace(/[^\d,]/g, ""))} onBlur={commitText}
+                onKeyDown={e => e.key === "Enter" && e.currentTarget.blur()} />
+              <div className="flex items-center gap-3">
+                <div className="font-display text-[2.25rem] font-black leading-none text-gold"><Num v={kLabel(k)} /></div>
+                <AnimatePresence mode="wait" initial={false}>
+                  {volumeBonus(k) > 0 && (
+                    <motion.span key={volumeBonus(k)} initial={{ scale: 0.7, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.8, opacity: 0 }} transition={spring.pop}>
+                      <Badge tone="emerald">+{volumeBonus(k)}% volume bonus</Badge>
+                    </motion.span>
+                  )}
+                </AnimatePresence>
               </div>
-              <div className="font-display text-4xl font-black text-[#F59E0B]"><Num v={kLabel(k)} /></div>
-              {volumeBonus(k) > 0 && <motion.span key={volumeBonus(k)} initial={{ scale: .6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="rounded-md bg-[#10B981]/15 px-2 py-1 text-xs font-bold uppercase tracking-wider text-[#10B981]">+{volumeBonus(k)}% volume bonus</motion.span>}
             </div>
+
             <div className="mt-6">
-              <input type="range" min={MIN} max={MAX} step={STEP} value={k} onChange={e => setK(+e.target.value)} aria-label="Coins slider" className="gold-range w-full"
-                style={{ background: `linear-gradient(90deg, #F59E0B ${pct}%, rgba(255,255,255,.08) ${pct}%)` }} />
-              <div className="mt-2 flex justify-between text-[11px] font-semibold text-slate-500">{["100K", "2.5M", "5M", "7.5M", "10M"].map(l => <span key={l}>{l}</span>)}</div>
+              <label htmlFor={sliderId} className="sr-only">Coins amount slider</label>
+              <input id={sliderId} type="range" min={MIN} max={MAX} step={STEP} value={k} onChange={e => setK(+e.target.value)}
+                aria-valuetext={`${kLabel(k)} coins`} className="gold-range w-full"
+                style={{ background: `linear-gradient(90deg, rgb(var(--gold)) ${pct}%, rgb(255 255 255 / .08) ${pct}%)` }} />
+              <div aria-hidden="true" className="mt-2 flex justify-between text-[11px] font-semibold text-fg-3">{["100K", "2.5M", "5M", "7.5M", "10M"].map(l => <span key={l}>{l}</span>)}</div>
             </div>
-            <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-5">
+
+            <div role="group" aria-label="Quick amounts" className="mt-6 grid grid-cols-2 gap-3 min-[420px]:grid-cols-3 sm:grid-cols-5">
               {PRESETS.map(p => {
                 const on = p.k === k;
                 return (
-                  <motion.button key={p.k} onClick={() => setK(p.k)} whileHover={{ y: -4 }} whileTap={{ scale: .96 }}
-                    className={`relative flex flex-col items-center rounded-xl border px-2 pb-3 pt-5 transition-colors ${on ? "border-[#F59E0B] bg-[#F59E0B]/[.08] shadow-[0_0_24px_-6px_rgba(245,158,11,.6)]" : "border-white/[.07] bg-[#0B0E14]/60 hover:border-white/20"}`}>
-                    {p.badge && <span className={`absolute -top-2.5 left-1/2 -translate-x-1/2 whitespace-nowrap rounded px-1.5 py-0.5 text-[9px] font-black uppercase tracking-wider ${p.hot ? "bg-[#10B981] text-black" : "bg-[#F59E0B] text-black"}`}>{p.badge}</span>}
-                    {p.art}
-                    <span className="mt-1 font-display text-2xl font-bold">{kLabel(p.k)}</span>
-                    <span className="flex items-center gap-1 text-xs text-slate-400"><PointsIcon className="h-3.5 w-3.5" />{fmt(Math.ceil(P.rate * p.k / 100))}</span>
+                  <motion.button key={p.k} type="button" onClick={() => setK(p.k)} aria-pressed={on}
+                    {...(canHover() ? { whileHover: { y: -4 } } : {})} whileTap={{ scale: 0.97 }} transition={spring.snappy}
+                    className={`relative flex min-w-0 flex-col items-center rounded-card border px-2 pb-3 pt-5 transition-[border-color,background-color,box-shadow] duration-hover ease-out
+                      ${on ? "border-gold bg-gold/[.08] shadow-glow-gold" : "border-line bg-bg-2/40 hover:border-line-strong"}`}>
+                    {p.badge && (
+                      <span className={`absolute -top-2.5 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-[6px] px-1.5 py-0.5 text-[9px] font-black uppercase tracking-wider ${p.hot ? "bg-emerald text-[#022c22]" : "bg-gold text-[#3b2300]"}`}>{p.badge}</span>
+                    )}
+                    <CoinBundleVisual level={p.level} className="h-16 sm:h-20" />
+                    <span className="mt-1 font-display text-[1.5rem] font-bold leading-none text-fg-1">{kLabel(p.k)}</span>
+                    <span className="mt-1 flex items-center gap-1 text-[12px] text-fg-3"><PointsIcon className="h-3.5 w-3.5" />{fmt(Math.ceil(P.rate * p.k / 100))}</span>
                   </motion.button>
                 );
               })}
@@ -178,93 +255,110 @@ export default function CoinShop({ points, onCreateOrder, onTopUp, orderCount = 
           </Step>
         </div>
 
-        {/* summary */}
-        <motion.aside initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: .15 }} className="lg:sticky lg:top-28 lg:self-start">
-          <div className={`${card} relative overflow-hidden`}>
-            <div className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-transparent via-[#F59E0B] to-transparent" />
-            <div className="p-6">
+        {/* order summary */}
+        <motion.aside aria-label="Order summary" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, delay: 0.15, ease: ease.out }}
+          className="min-w-0 lg:sticky lg:top-28 lg:self-start">
+          <Card tone={1} pad="none" accent spot="var(--gold)" className="overflow-hidden">
+            <div className="p-5 sm:p-6">
               <div className="flex items-center justify-between gap-3">
-                <h3 className="font-display text-2xl font-bold uppercase tracking-wide">Order summary</h3>
+                <h2 className="font-display text-display-m uppercase text-fg-1">Order summary</h2>
                 <AnimatePresence mode="wait" initial={false}>
-                  <motion.div key={bundleLevel(k)} initial={{ opacity: 0, scale: .8, y: 6 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: .9 }} transition={{ duration: .25 }}>
-                    <CoinBundleVisual level={bundleLevel(k)} className="h-16" />
+                  <motion.div key={bundleLevel(k)} initial={{ opacity: 0, scale: 0.8, y: 6 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.9 }} transition={{ duration: 0.25, ease: ease.out }}>
+                    <CoinBundleVisual level={bundleLevel(k)} className="h-14" />
                   </motion.div>
                 </AnimatePresence>
               </div>
-              <dl className="mt-4 space-y-2.5 text-sm">
+
+              <dl className="mt-4 space-y-2.5 text-small">
                 {[["Platform", P.label], ["Delivery", M.label], ["Coins", fmt(k * 1000)]].map(([a, b]) => (
-                  <div key={a} className="flex justify-between gap-3"><dt className="text-slate-400">{a}</dt><dd className="text-right font-semibold"><Num v={b} /></dd></div>
+                  <div key={a} className="flex justify-between gap-3"><dt className="text-fg-3">{a}</dt><dd className="min-w-0 text-right font-semibold text-fg-1"><Num v={b} /></dd></div>
                 ))}
-                <div className="flex justify-between gap-3"><dt className="flex items-center gap-1.5 text-slate-400"><Sparkles className="h-3.5 w-3.5 text-[#10B981]" />Bonus {bonusPct > 0 && `(+${bonusPct}%)`}</dt><dd className="font-semibold text-[#10B981]"><Num v={bonus ? `+${fmt(bonus)}` : "—"} /></dd></div>
-                {wheelBonus > 0 && <div className="flex justify-between gap-3"><dt className="flex items-center gap-1.5 text-slate-400"><Disc3 className="h-3.5 w-3.5 text-[#F59E0B]" />Wheel bonus</dt><dd className="font-semibold text-[#F59E0B]">+{fmt(wheelBonus)}</dd></div>}
+                <div className="flex justify-between gap-3">
+                  <dt className="flex items-center gap-1.5 text-fg-3"><Sparkles className="h-3.5 w-3.5 text-emerald" />Bonus {bonusPct > 0 && `(+${bonusPct}%)`}</dt>
+                  <dd className="font-semibold text-emerald"><Num v={bonus ? `+${fmt(bonus)}` : "—"} /></dd>
+                </div>
+                {wheelBonus > 0 && (
+                  <div className="flex justify-between gap-3">
+                    <dt className="flex items-center gap-1.5 text-fg-3"><Disc3 className="h-3.5 w-3.5 text-gold" />Wheel bonus</dt>
+                    <dd className="font-semibold text-gold">+{fmt(wheelBonus)}</dd>
+                  </div>
+                )}
               </dl>
+
               <WheelBar k={k} unlocked={unlocked} used={spinUsed} free={freeSpins} onFree={() => setWheel("free")} onSpin={() => setWheel("real")} onDemo={() => setWheel("demo")} />
-              <div className="my-4 h-px bg-white/[.07]" />
-              <div className="flex items-end justify-between">
-                <span className="text-sm text-slate-400">You get</span>
-                <span className="flex items-center gap-2 font-display text-3xl font-black text-[#F59E0B]"><GoldCoinIcon className="h-7 w-7" /><Num v={fmt(total)} /></span>
+
+              <div className="my-4 h-px bg-line" />
+              <div className="flex items-end justify-between gap-3">
+                <span className="text-small text-fg-3">You get</span>
+                <span className="flex items-center gap-2 font-display text-[1.875rem] font-black leading-none text-gold"><GoldCoinIcon className="h-7 w-7" /><Num v={fmt(total)} /></span>
               </div>
 
               <div className="mt-5">
-                <div className={`flex items-center gap-2 rounded-xl border bg-[#0B0E14] px-3 py-1.5 ${applied ? "border-[#10B981]/60" : promoErr ? "border-rose-500/60" : "border-white/10"}`}>
-                  <TicketPercent className="h-4 w-4 text-slate-400" />
-                  <input value={promo} onChange={e => { setPromo(e.target.value); setPromoErr(false); }} onKeyDown={e => e.key === "Enter" && applyPromo()} placeholder="Promo code" aria-label="Promo code"
-                    className="min-w-0 flex-1 bg-transparent py-1.5 text-sm uppercase outline-none placeholder:normal-case placeholder:text-slate-600" />
-                  <button onClick={applyPromo} className="rounded-lg bg-white/5 px-3 py-1.5 text-xs font-bold uppercase tracking-wider hover:bg-white/10">Apply</button>
-                </div>
-                <AnimatePresence>
-                  {(applied || promoErr) && (
-                    <motion.p initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} className={`mt-1.5 text-xs ${applied ? "text-[#10B981]" : "text-rose-400"}`}>
-                      {applied ? `${applied} applied: −${PROMOS[applied]}% on the price` : "This code doesn't exist. Try START."}
-                    </motion.p>
-                  )}
-                </AnimatePresence>
+                <Input label="Promo code" value={promo} className="[&_input]:uppercase" prefix={<TicketPercent />}
+                  error={promoErr ? "This code doesn't exist. Try START." : undefined}
+                  hint={applied ? `${applied} applied: −${PROMOS[applied]}% on the price` : undefined}
+                  onChange={e => { setPromo(e.target.value); setPromoErr(false); }} onKeyDown={e => e.key === "Enter" && applyPromo()}
+                  suffix={<Button size="sm" variant="outline" onClick={applyPromo} className="uppercase tracking-wider">Apply</Button>} />
               </div>
 
-              <div className="mt-5 space-y-1.5 text-sm">
-                {vipDisc > 0 && <div className="flex justify-between text-amber-300"><span>{discountLabel}</span><span>−{fmt(vipDisc)} pts ({discountPct}%)</span></div>}
-                {(applied || vipDisc > 0) && <div className="flex justify-between text-slate-400"><span>Price</span><span className="line-through">{fmt(base)} pts</span></div>}
-                {applied && <div className="flex justify-between text-[#10B981]"><span>Promo {applied}</span><span>−{fmt(disc)} pts</span></div>}
-                <div className="flex items-end justify-between">
-                  <span className="text-slate-400">Total</span>
-                  <span className="flex items-center gap-2 font-display text-4xl font-black"><PointsIcon className="h-7 w-7" /><Num v={fmt(price)} /></span>
+              <div className="mt-5 space-y-1.5 text-small">
+                {vipDisc > 0 && <div className="flex justify-between gap-3 text-gold"><span>{discountLabel}</span><span className="num">−{fmt(vipDisc)} pts ({discountPct}%)</span></div>}
+                {(applied || vipDisc > 0) && <div className="flex justify-between gap-3 text-fg-3"><span>Price</span><span className="num line-through">{fmt(base)} pts</span></div>}
+                {applied && <div className="flex justify-between gap-3 text-emerald"><span>Promo {applied}</span><span className="num">−{fmt(disc)} pts</span></div>}
+                <div className="flex items-end justify-between gap-3">
+                  <span className="text-fg-3">Total</span>
+                  <span className="flex items-center gap-2 font-display text-[2.25rem] font-black leading-none text-fg-1"><PointsIcon className="h-7 w-7" /><Num v={fmt(price)} /></span>
                 </div>
-                <div className="flex justify-between text-xs text-slate-500"><span className="flex items-center gap-1"><Clock className="h-3.5 w-3.5" />Delivery {M.eta}</span><span>Balance {fmt(points)} pts</span></div>
+                <div className="flex justify-between gap-3 text-[12px] text-fg-3">
+                  <span className="flex items-center gap-1"><Clock className="h-3.5 w-3.5" />Delivery {M.eta}</span>
+                  <span className="num">Balance {fmt(points)} pts</span>
+                </div>
               </div>
 
-              <motion.button onClick={buy} whileTap={{ scale: .97 }}
-                className={`relative mt-5 flex h-14 w-full items-center justify-center gap-2 overflow-hidden rounded-xl font-display text-xl font-bold uppercase tracking-[.14em] transition ${enough ? "bg-[#10B981] text-black shadow-[0_12px_36px_-12px_#10B981] hover:brightness-110" : "border border-dashed border-[#F59E0B]/50 bg-[#F59E0B]/[.06] text-[#F59E0B]"}`}>
-                {enough && <span className="absolute inset-y-0 left-0 w-1/3 animate-sheen bg-gradient-to-r from-transparent via-white/50 to-transparent" />}
-                <span className="relative">{enough ? "Create order" : "Not enough points · Top up"}</span>
-              </motion.button>
-              <p className="mt-3 flex items-start gap-1.5 text-[11px] leading-relaxed text-slate-500"><Info className="mt-px h-3.5 w-3.5 shrink-0" />Simulator only. Points and coins are free demo currency with no real value and can't be bought or cashed out.</p>
+              <Button variant={enough ? "emerald" : "outline"} size="lg" block magnetic={enough} sheen={enough} onClick={buy}
+                className={`mt-5 uppercase tracking-[.12em] ${enough ? "" : "border-dashed !border-gold/50 text-gold"}`}>
+                {enough ? "Create order" : "Not enough points · Top up"}
+              </Button>
+              <p className="mt-3 flex items-start gap-1.5 text-[12px] leading-relaxed text-fg-3">
+                <Info className="mt-px h-3.5 w-3.5 shrink-0" />Simulator only. Points and coins are free demo currency with no real value and can't be bought or cashed out.
+              </p>
             </div>
-          </div>
+          </Card>
         </motion.aside>
       </div>
+
       <WheelModal open={!!wheel} demo={wheel === "demo"} onClose={() => setWheel(null)}
         onSpun={() => { if (wheel === "real") setSpinUsed(true); if (wheel === "free") onUseFreeSpin?.(); }} onApply={applyPrize} />
     </div>
   );
 }
 
+// Progress toward the bonus wheel, and the buttons to spin it.
 function WheelBar({ k, unlocked, used, free = 0, onFree, onSpin, onDemo }) {
-  const pct = Math.min(100, (k / WHEEL_MIN) * 100);
+  const pct = Math.min(1, k / WHEEL_MIN);
   return (
-    <div className="mt-4 rounded-xl border border-[#F59E0B]/25 bg-gradient-to-br from-[#F59E0B]/[.08] to-transparent p-3">
-      <div className="flex items-center gap-2 text-xs font-semibold">
-        {unlocked ? <Disc3 className="h-4 w-4 animate-spin-slower text-[#F59E0B]" /> : <Lock className="h-3.5 w-3.5 text-slate-400" />}
-        <span className={unlocked ? "text-[#fcd34d]" : "text-slate-300"}>{unlocked ? (used ? "Bonus wheel used for this order" : "Bonus wheel unlocked!") : `Add ${fmt(WHEEL_MIN - k)}K more coins to unlock the Bonus Wheel`}</span>
+    <div className="mt-4 rounded-card border border-gold/25 bg-[linear-gradient(135deg,rgb(var(--gold)/.08),transparent)] p-3">
+      <div className="flex items-center gap-2 text-small font-semibold">
+        {unlocked ? <Disc3 className="decor-loop h-4 w-4 shrink-0 animate-spin-slow text-gold" /> : <Lock className="h-3.5 w-3.5 shrink-0 text-fg-3" />}
+        <span className={unlocked ? "text-gold" : "text-fg-2"}>
+          {unlocked ? (used ? "Bonus wheel used for this order" : "Bonus wheel unlocked!") : `Add ${fmt(WHEEL_MIN - k)}K more coins to unlock the Bonus Wheel`}
+        </span>
       </div>
-      <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-white/[.07]">
-        <motion.div className="h-full rounded-full bg-gradient-to-r from-[#b45309] via-[#F59E0B] to-[#fde68a]" animate={{ width: `${pct}%` }} transition={{ type: "spring", stiffness: 120, damping: 20 }} />
+      <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-white/[.07]" role="progressbar" aria-label="Bonus wheel progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(pct * 100)}>
+        <div className="h-full origin-left rounded-full bg-gold-fill transition-transform duration-page ease-out" style={{ transform: `scaleX(${pct})` }} />
       </div>
-      <div className="mt-3 flex gap-2">
-        {unlocked && !used && <button onClick={onSpin} className="relative flex-1 rounded-lg bg-gradient-to-r from-[#fde68a] to-[#F59E0B] py-2 text-xs font-black uppercase tracking-wider text-black active:scale-[.97]">
-          <motion.span className="pointer-events-none absolute inset-0 rounded-lg border-2 border-[#F59E0B]" style={{ willChange: "transform, opacity" }} animate={{ scale: [1, 1.12], opacity: [.8, 0] }} transition={{ repeat: Infinity, duration: 1.4, ease: "easeOut" }} />
-          <span className="relative">Spin the bonus wheel</span></button>}
-        {free > 0 && <button onClick={onFree} className="flex-1 rounded-lg bg-gradient-to-r from-violet-300 to-fuchsia-400 py-2 text-xs font-black uppercase tracking-wider text-black">Free spin · {free} left</button>}
-        <button onClick={onDemo} className={`${unlocked && !used ? "" : "flex-1"} rounded-lg border border-white/10 px-3 py-2 text-xs font-semibold text-slate-300 hover:bg-white/5`}>Test spin (demo)</button>
+      <div className="mt-3 flex flex-wrap gap-2">
+        {unlocked && !used && (
+          <Button variant="gold" size="sm" className="relative min-w-0 flex-1 uppercase tracking-wider" icon={<Disc3 />} onClick={onSpin}>
+            Spin the wheel
+          </Button>
+        )}
+        {free > 0 && (
+          <Button variant="outline" size="sm" className="min-w-0 flex-1 !border-[rgb(196_181_253/.5)] text-[rgb(221_214_254)]" icon={<Gift />} onClick={onFree}>
+            Free spin · {free} left
+          </Button>
+        )}
+        <Button variant="ghost" size="sm" className={`border border-line ${unlocked && !used ? "" : "flex-1"}`} onClick={onDemo}>Test spin (demo)</Button>
       </div>
     </div>
   );

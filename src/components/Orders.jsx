@@ -4,38 +4,46 @@ import { Check, Loader2, ClipboardList, Copy, BellRing, X } from "lucide-react";
 import Modal from "./Modal.jsx";
 import { PointsIcon } from "./Icons.jsx";
 import { GoldCoinIcon } from "./CurrencyIcons.jsx";
+import { Button, Card, Badge, IconButton } from "../ui/index.js";
+import { ease, spring } from "../motion.js";
 import { fmt } from "../data.js";
 import { STAGES, stageIndex, stageTime, progress } from "../orders.js";
 
+// Re-renders every `ms` while `active`, for live order status.
 export function useNow(active, ms = 200) {
   const [now, setNow] = useState(Date.now());
-  useEffect(() => { if (!active) return; const i = setInterval(() => setNow(Date.now()), ms); return () => clearInterval(i); }, [active, ms]);
+  useEffect(() => {
+    if (!active) return undefined;
+    const i = setInterval(() => setNow(Date.now()), ms);
+    return () => clearInterval(i);
+  }, [active, ms]);
   return now;
 }
 const time = t => new Date(t).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
 
-// Vertical status stepper for one order.
+// Vertical status stepper for one order. The filled line grows with scaleY (transform only);
+// the active step breathes with a CSS loop.
 export function Tracker({ order, now }) {
   const cur = stageIndex(order, now);
   return (
-    <ol className="relative space-y-4">
-      <div className="absolute bottom-3 left-[15px] top-3 w-[2px] bg-white/[.07]" />
-      <motion.div className="absolute left-[15px] top-3 w-[2px] origin-top bg-[#10B981] shadow-[0_0_10px_#10B981]" style={{ height: "calc(100% - 24px)" }}
-        animate={{ scaleY: cur / (STAGES.length - 1) }} transition={{ type: "spring", stiffness: 120, damping: 20 }} />
+    <ol className="relative space-y-4" aria-label="Order status">
+      <span aria-hidden="true" className="absolute bottom-3 left-[15px] top-3 w-[2px] bg-white/[.07]" />
+      <span aria-hidden="true" className="absolute left-[15px] top-3 w-[2px] origin-top bg-emerald transition-transform duration-page ease-out"
+        style={{ height: "calc(100% - 24px)", transform: `scaleY(${cur / (STAGES.length - 1)})` }} />
       {STAGES.map((st, i) => {
         const done = i < cur || (i === cur && i === STAGES.length - 1), active = i === cur && !done;
         return (
-          <li key={st.id} className="relative flex items-start gap-3">
-            <motion.span animate={{ scale: active ? [1, 1.12, 1] : 1 }} transition={{ repeat: active ? Infinity : 0, duration: 1.2 }}
-              className={`relative z-10 grid h-8 w-8 shrink-0 place-items-center rounded-full border-2 ${done ? "border-[#10B981] bg-[#10B981] text-black" : active ? "border-[#F59E0B] bg-[#0B0E14] text-[#F59E0B]" : "border-white/15 bg-[#0B0E14] text-slate-600"}`}>
-              {done ? <Check className="h-4 w-4" strokeWidth={3} /> : active ? <Loader2 className="h-4 w-4 animate-spin" /> : <span className="text-xs font-bold">{i + 1}</span>}
-            </motion.span>
+          <li key={st.id} className="relative flex items-start gap-3" aria-current={active ? "step" : undefined}>
+            <span className={`relative z-10 grid h-8 w-8 shrink-0 place-items-center rounded-full border-2 transition-colors duration-hover
+              ${done ? "border-emerald bg-emerald text-[#022c22]" : active ? "step-pulse border-gold bg-bg-0 text-gold" : "border-line-strong bg-bg-0 text-fg-3"}`}>
+              {done ? <Check className="h-4 w-4" strokeWidth={3} /> : active ? <Loader2 className="h-4 w-4 animate-spin" /> : <span className="text-[12px] font-bold">{i + 1}</span>}
+            </span>
             <div className="min-w-0 flex-1 pt-0.5">
               <div className="flex items-baseline justify-between gap-2">
-                <span className={`font-semibold ${i > cur ? "text-slate-500" : ""}`}>{st.label}</span>
-                {i <= cur && <motion.span initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="text-[11px] tabular-nums text-slate-500">{time(stageTime(order, i))}</motion.span>}
+                <span className={`font-semibold ${i > cur ? "text-fg-3" : "text-fg-1"}`}>{st.label}</span>
+                {i <= cur && <motion.span initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="num text-[11px] text-fg-3">{time(stageTime(order, i))}</motion.span>}
               </div>
-              <div className="text-xs text-slate-500">{st.note}</div>
+              <div className="text-[12px] text-fg-3">{st.note}</div>
             </div>
           </li>
         );
@@ -52,63 +60,76 @@ export function OrderModal({ draft, order, onConfirm, onClose, points }) {
   const cur = order ? stageIndex(order, now) : -1, finished = order && cur === STAGES.length - 1;
   const [copied, setCopied] = useState(false);
   const rows = o ? [
-    ["Platform", o.platform], ["Delivery", o.modeLabel], ["Coins", fmt(o.coins)], ["Bonus", o.bonus ? `+${fmt(o.bonus)} (+${o.bonusPct}%)` : "—"], ...(o.wheelBonus ? [["Wheel bonus", `+${fmt(o.wheelBonus)}`]] : []),
+    ["Platform", o.platform], ["Delivery", o.modeLabel], ["Coins", fmt(o.coins)],
+    ["Bonus", o.bonus ? `+${fmt(o.bonus)} (+${o.bonusPct}%)` : "—"],
+    ...(o.wheelBonus ? [["Wheel bonus", `+${fmt(o.wheelBonus)}`]] : []),
     ...(o.vipDiscount ? [[o.discountLabel || "VIP discount", `−${fmt(o.vipDiscount)} pts`]] : []),
     ...(o.promo ? [["Promo " + o.promo, `−${fmt(o.discount)} pts`]] : []),
   ] : [];
+  const copy = () => { navigator.clipboard?.writeText(o.id); setCopied(true); setTimeout(() => setCopied(false), 1200); };
+
   return (
-    <Modal open={open} onClose={onClose} accent={finished ? "#10B981" : "#F59E0B"} width={520} label="Order summary">
+    <Modal open={open} onClose={onClose} accent={finished ? "#34D399" : "#FBBF24"} width={520} label={order ? "Order tracking" : "Review your order"}>
       {o && (
         <div className="p-6 sm:p-7">
-          <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[.3em] text-slate-400"><ClipboardList className="h-4 w-4" />{order ? "Order tracking" : "Review your order"}</div>
-          <div className="mt-1 flex items-center gap-3">
-            <h3 className="font-display text-4xl font-black tracking-wide">{o.id}</h3>
-            <button onClick={() => { navigator.clipboard?.writeText(o.id); setCopied(true); setTimeout(() => setCopied(false), 1200); }} className="rounded-md p-1.5 text-slate-400 hover:bg-white/10 hover:text-white" aria-label="Copy order ID">
-              {copied ? <Check className="h-4 w-4 text-[#10B981]" /> : <Copy className="h-4 w-4" />}
-            </button>
-            {order && <span className={`ml-auto rounded-md px-2 py-1 text-[10px] font-bold uppercase tracking-wider ${finished ? "bg-[#10B981] text-black" : "bg-[#F59E0B]/15 text-[#F59E0B]"}`}>{STAGES[cur].label}</span>}
+          <div className="flex items-center gap-2 text-label uppercase text-fg-3"><ClipboardList className="h-4 w-4" />{order ? "Order tracking" : "Review your order"}</div>
+          <div className="mt-1.5 flex flex-wrap items-center gap-2 pr-8">
+            <h2 className="num font-display text-[2.25rem] font-black leading-none tracking-wide text-fg-1">{o.id}</h2>
+            <IconButton label={copied ? "Copied" : "Copy order ID"} size="sm" onClick={copy}>
+              {copied ? <Check className="text-emerald" /> : <Copy />}
+            </IconButton>
+            {order && <Badge tone={finished ? "emerald" : "gold"} variant={finished ? "solid" : "soft"} className="ml-auto" dot={!finished} pulse={!finished}>{STAGES[cur].label}</Badge>}
           </div>
 
-          <AnimatePresence mode="wait">
+          <AnimatePresence mode="wait" initial={false}>
             {!order ? (
-              <motion.div key="review" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }}>
-                <dl className="mt-5 space-y-2 rounded-xl border border-white/[.06] bg-[#0B0E14]/70 p-4 text-sm">
-                  {rows.map(([a, b]) => <div key={a} className="flex justify-between gap-3"><dt className="text-slate-400">{a}</dt><dd className={`text-right font-semibold ${a.startsWith("Promo") ? "text-[#10B981]" : ""}`}>{b}</dd></div>)}
-                  <div className="my-2 h-px bg-white/[.07]" />
-                  <div className="flex items-center justify-between"><dt className="text-slate-400">You get</dt><dd className="flex items-center gap-1.5 font-display text-2xl font-black text-[#F59E0B]"><GoldCoinIcon className="h-6 w-6" />{fmt(o.total)}</dd></div>
-                  <div className="flex items-center justify-between"><dt className="text-slate-400">You pay</dt><dd className="flex items-center gap-1.5 font-display text-2xl font-black"><PointsIcon className="h-5 w-5" />{fmt(o.price)}</dd></div>
-                  <div className="flex justify-between text-xs text-slate-500"><span>Estimated delivery {o.eta}</span><span>Balance after {fmt(points - o.price)} pts</span></div>
+              <motion.div key="review" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.25, ease: ease.out }}>
+                <dl className="mt-5 space-y-2 rounded-card border border-line bg-bg-0/50 p-4 text-small">
+                  {rows.map(([a, b]) => (
+                    <div key={a} className="flex justify-between gap-3">
+                      <dt className="text-fg-3">{a}</dt>
+                      <dd className={`num text-right font-semibold ${a.startsWith("Promo") ? "text-emerald" : "text-fg-1"}`}>{b}</dd>
+                    </div>
+                  ))}
+                  <div className="!my-3 h-px bg-line" />
+                  <div className="flex items-center justify-between gap-3"><dt className="text-fg-3">You get</dt><dd className="num flex items-center gap-1.5 font-display text-[1.5rem] font-black text-gold"><GoldCoinIcon className="h-6 w-6" />{fmt(o.total)}</dd></div>
+                  <div className="flex items-center justify-between gap-3"><dt className="text-fg-3">You pay</dt><dd className="num flex items-center gap-1.5 font-display text-[1.5rem] font-black text-fg-1"><PointsIcon className="h-5 w-5" />{fmt(o.price)}</dd></div>
+                  <div className="flex flex-wrap justify-between gap-x-3 text-[12px] text-fg-3"><span>Estimated delivery {o.eta}</span><span className="num">Balance after {fmt(points - o.price)} pts</span></div>
                 </dl>
-                <div className="mt-4 flex items-start gap-2 rounded-xl bg-[#10B981]/[.07] p-3 text-xs leading-relaxed text-slate-300 ring-1 ring-[#10B981]/20">
-                  <BellRing className="mt-px h-4 w-4 shrink-0 text-[#10B981]" />Status updates appear right here and as notifications on the page. No contact details needed.
+                <div className="mt-4 flex items-start gap-2 rounded-card bg-emerald/[.07] p-3 text-[12px] leading-relaxed text-fg-2 ring-1 ring-inset ring-emerald/20">
+                  <BellRing className="mt-px h-4 w-4 shrink-0 text-emerald" />Status updates appear right here and as notifications on the page. No contact details needed.
                 </div>
                 <div className="mt-5 flex gap-3">
-                  <button onClick={onClose} className="flex-1 rounded-xl border border-white/10 py-3 font-semibold text-slate-300 hover:bg-white/5">Cancel</button>
-                  <motion.button whileTap={{ scale: .97 }} onClick={onConfirm} className="relative flex-[2] overflow-hidden rounded-xl bg-[#10B981] py-3 font-display text-lg font-bold uppercase tracking-[.14em] text-black shadow-[0_12px_36px_-12px_#10B981] hover:brightness-110">
-                    <span className="absolute inset-y-0 left-0 w-1/3 animate-sheen bg-gradient-to-r from-transparent via-white/50 to-transparent" /><span className="relative">Confirm order</span>
-                  </motion.button>
+                  <Button variant="outline" size="lg" onClick={onClose} className="flex-1 !font-sans !text-[0.9375rem] !font-semibold !tracking-normal">Cancel</Button>
+                  <Button variant="emerald" size="lg" magnetic sheen data-autofocus onClick={onConfirm} className="flex-[2] uppercase tracking-[.12em]">Confirm order</Button>
                 </div>
               </motion.div>
             ) : (
-              <motion.div key="track" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="mt-5">
-                <div className="mb-5 h-2 overflow-hidden rounded-full bg-white/[.07]">
-                  <motion.div className="h-full rounded-full bg-gradient-to-r from-[#F59E0B] to-[#10B981]" animate={{ width: `${progress(order, now) * 100}%` }} transition={{ ease: "linear", duration: .2 }} />
+              <motion.div key="track" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.25, ease: ease.out }} className="mt-5">
+                <div className="mb-5 h-2 overflow-hidden rounded-full bg-white/[.07]" role="progressbar" aria-label="Delivery progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress(order, now) * 100)}>
+                  <div className="h-full origin-left rounded-full bg-[linear-gradient(90deg,rgb(var(--gold)),rgb(var(--emerald)))] transition-transform duration-200 ease-linear"
+                    style={{ transform: `scaleX(${progress(order, now)})` }} />
                 </div>
                 <Tracker order={order} now={now} />
                 <AnimatePresence>
                   {finished && (
-                    <motion.div initial={{ opacity: 0, scale: .9 }} animate={{ opacity: 1, scale: 1 }} transition={{ type: "spring", stiffness: 260, damping: 18 }}
-                      className="relative mt-5 flex items-center gap-3 overflow-hidden rounded-xl bg-[#10B981]/10 p-4 ring-1 ring-[#10B981]/40">
-                      <span className="grid h-10 w-10 place-items-center rounded-full bg-[#10B981] shadow-[0_0_24px_#10B981]"><Check className="h-5 w-5 text-black" strokeWidth={3} /></span>
-                      <div><div className="font-display text-2xl font-black text-[#F59E0B]">+{fmt(order.total)}</div><div className="text-xs text-slate-300">coins added to your wallet</div></div>
+                    <motion.div role="status" initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} transition={spring.pop}
+                      className="relative mt-5 flex items-center gap-3 overflow-hidden rounded-card bg-emerald/10 p-4 ring-1 ring-inset ring-emerald/40">
+                      <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-emerald shadow-glow-emerald"><Check className="h-5 w-5 text-[#022c22]" strokeWidth={3} /></span>
+                      <div>
+                        <div className="num font-display text-[1.5rem] font-black leading-none text-gold">+{fmt(order.total)}</div>
+                        <div className="mt-1 text-[12px] text-fg-2">coins added to your wallet</div>
+                      </div>
                       {Array.from({ length: 10 }, (_, i) => (
-                        <motion.span key={i} className="absolute left-8 top-1/2 h-2 w-2 rounded-full bg-[#F59E0B]" initial={{ x: 0, y: 0, opacity: 1 }}
-                          animate={{ x: 60 + i * 28, y: (i % 2 ? -1 : 1) * (10 + i * 3), opacity: 0 }} transition={{ duration: .9, ease: "easeOut" }} />
+                        <motion.span key={i} aria-hidden="true" className="absolute left-8 top-1/2 h-2 w-2 rounded-full bg-gold" initial={{ x: 0, y: 0, opacity: 1 }}
+                          animate={{ x: 60 + i * 28, y: (i % 2 ? -1 : 1) * (10 + i * 3), opacity: 0 }} transition={{ duration: 0.9, ease: ease.out }} />
                       ))}
                     </motion.div>
                   )}
                 </AnimatePresence>
-                <button onClick={onClose} className="mt-5 w-full rounded-xl border border-white/10 py-3 font-semibold text-slate-300 hover:bg-white/5">{finished ? "Close" : "Hide · keeps running in My orders"}</button>
+                <Button variant="outline" size="lg" block onClick={onClose} className="mt-5 !font-sans !text-[0.9375rem] !font-semibold !tracking-normal">
+                  {finished ? "Close" : "Hide · keeps running in My orders"}
+                </Button>
               </motion.div>
             )}
           </AnimatePresence>
@@ -123,11 +144,13 @@ export function OrdersPanel({ orders, onOpen, onClear }) {
   const active = orders.some(o => stageIndex(o) < STAGES.length - 1);
   const now = useNow(active, 300);
   return (
-    <section className="rounded-2xl border border-white/[.06] bg-[#151A23] p-5 sm:p-6">
+    <Card as="section" tone={1} pad="md" aria-labelledby="orders-title">
       <div className="flex items-center gap-2">
-        <ClipboardList className="h-5 w-5 text-[#F59E0B]" />
-        <h3 className="font-display text-2xl font-bold uppercase tracking-wide">My orders</h3>
-        {orders.length > 0 && <button onClick={onClear} className="ml-auto flex items-center gap-1 text-xs text-slate-500 hover:text-slate-300"><X className="h-3.5 w-3.5" />Clear finished</button>}
+        <ClipboardList className="h-5 w-5 text-gold" />
+        <h2 id="orders-title" className="font-display text-display-m uppercase text-fg-1">My orders</h2>
+        {orders.length > 0 && (
+          <Button variant="ghost" size="sm" className="ml-auto" icon={<X />} onClick={onClear}>Clear finished</Button>
+        )}
       </div>
       {orders.length ? (
         <ul className="mt-4 space-y-2">
@@ -135,16 +158,21 @@ export function OrdersPanel({ orders, onOpen, onClear }) {
             {orders.slice(0, 6).map(o => {
               const i = stageIndex(o, now), fin = i === STAGES.length - 1;
               return (
-                <motion.li key={o.id} layout initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, x: 30 }}>
-                  <button onClick={() => onOpen(o.id)} className="grid w-full grid-cols-[auto_1fr_auto] items-center gap-3 rounded-xl border border-white/[.05] bg-[#0B0E14]/70 px-3 py-2.5 text-left transition hover:border-white/15">
-                    <span className={`grid h-9 w-9 place-items-center rounded-lg ${fin ? "bg-[#10B981]/15 text-[#10B981]" : "bg-[#F59E0B]/15 text-[#F59E0B]"}`}>{fin ? <Check className="h-4 w-4" strokeWidth={3} /> : <Loader2 className="h-4 w-4 animate-spin" />}</span>
+                <motion.li key={o.id} layout initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, x: 24 }} transition={{ duration: 0.3, ease: ease.out }}>
+                  <button type="button" onClick={() => onOpen(o.id)} aria-label={`Order ${o.id}, ${STAGES[i].label}`}
+                    className="pressable grid w-full grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-card border border-line bg-bg-2/40 px-3 py-2.5 text-left transition-colors duration-hover hover:border-line-strong hover:bg-bg-2/70">
+                    <span className={`grid h-9 w-9 place-items-center rounded-field ${fin ? "bg-emerald/15 text-emerald" : "bg-gold/15 text-gold"}`}>
+                      {fin ? <Check className="h-4 w-4" strokeWidth={3} /> : <Loader2 className="h-4 w-4 animate-spin" />}
+                    </span>
                     <span className="min-w-0">
-                      <span className="flex items-baseline gap-2"><b className="font-display text-lg tracking-wide">{o.id}</b><span className="truncate text-xs text-slate-500">{o.platform}</span></span>
-                      <span className="mt-1 block h-1 overflow-hidden rounded-full bg-white/[.07]"><span className="block h-full rounded-full bg-gradient-to-r from-[#F59E0B] to-[#10B981] transition-[width] duration-300" style={{ width: `${progress(o, now) * 100}%` }} /></span>
+                      <span className="flex items-baseline gap-2"><b className="num font-display text-[1.125rem] tracking-wide text-fg-1">{o.id}</b><span className="truncate text-[12px] text-fg-3">{o.platform}</span></span>
+                      <span className="mt-1 block h-1 overflow-hidden rounded-full bg-white/[.07]">
+                        <span className="block h-full origin-left rounded-full bg-[linear-gradient(90deg,rgb(var(--gold)),rgb(var(--emerald)))] transition-transform duration-300 ease-linear" style={{ transform: `scaleX(${progress(o, now)})` }} />
+                      </span>
                     </span>
                     <span className="text-right">
-                      <span className="block font-semibold text-[#F59E0B]">+{fmt(o.total)}</span>
-                      <span className={`block text-[11px] font-semibold uppercase tracking-wider ${fin ? "text-[#10B981]" : "text-slate-400"}`}>{STAGES[i].label}</span>
+                      <span className="num block font-semibold text-gold">+{fmt(o.total)}</span>
+                      <span className={`block text-[11px] font-semibold uppercase tracking-wider ${fin ? "text-emerald" : "text-fg-3"}`}>{STAGES[i].label}</span>
                     </span>
                   </button>
                 </motion.li>
@@ -152,7 +180,9 @@ export function OrdersPanel({ orders, onOpen, onClear }) {
             })}
           </AnimatePresence>
         </ul>
-      ) : <p className="mt-4 rounded-xl border border-dashed border-white/10 px-4 py-8 text-center text-sm text-slate-500">No orders yet. Create one with the calculator above and track it here.</p>}
-    </section>
+      ) : (
+        <p className="mt-4 rounded-card border border-dashed border-line-strong px-4 py-8 text-center text-small text-fg-3">No orders yet. Create one with the calculator above and track it here.</p>
+      )}
+    </Card>
   );
 }
