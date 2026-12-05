@@ -102,7 +102,7 @@ export default function CrossbarGame({ stake, coins, onSpend, onWin, onRecord, o
           <div className="mt-1 text-xs text-slate-400">Stop the runner on the meter. Hit the gold line to ring the crossbar.</div>
         </div>
 
-        <div className="mx-auto flex max-w-[720px] gap-3 sm:gap-4">
+        <div className="fit-cross mx-auto flex max-w-[720px] gap-3 sm:gap-4">
           {/* scene */}
           <motion.div animate={shake} className="relative min-w-0 flex-1">
             <div ref={scene} className="relative aspect-[560/430] w-full select-none overflow-hidden rounded-2xl">

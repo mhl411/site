@@ -2,8 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import CrossbarGame from "./CrossbarGame.jsx";
 import PlinkoGame from "./PlinkoGame.jsx";
 import EvolutionRush from "./EvolutionRush.jsx";
-import { motion, AnimatePresence } from "framer-motion";
-import { Plus, Lock, Volume2, VolumeX, Trophy as TrophyIcon, History, Info, Play, RotateCcw, ChevronRight } from "lucide-react";
+import { motion, AnimatePresence, LayoutGroup } from "framer-motion";
+import { Plus, Lock, Volume2, VolumeX, Trophy as TrophyIcon, History, Info, Play, RotateCcw, ChevronRight, LayoutGrid } from "lucide-react";
 import { Ball, Goal, Trophy } from "./FootballArt.jsx";
 import { CoinIcon } from "./Icons.jsx";
 import PenaltyGame from "./PenaltyGame.jsx";
@@ -134,8 +134,10 @@ function PenaltyPanel({ stake, coins, onSpend, onWin, onRecord, onAddDemo, onBus
 }
 
 export default function ArcadeHub({ coins, history = [], players = [], protectedIds = [], onTakeCard, onGiveCard, onSpend, onWin, onAddDemo, onRecord, onRace }) {
-  const [stake, setStake] = useState(25000), [game, setGame] = useState("evolution");
-  const G = GAMES.find(g => g.id === game);
+  const [stake, setStake] = useState(25000), [game, setGame] = useState(null);
+  const G = GAMES.find(g => g.id === game) || null;
+  // opening a game scrolls the page to the top so the game sits in the middle of the screen
+  const openGame = id => { if (active) return; setGame(id); requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: "smooth" })); };
   const [active, setActive] = useState(false), [muted, setMuted] = useMuted();
   // net result of this browser session (stakes out, wins in); drives the jackpot cooldown
   const [sessionNetProfit, setNet] = useState(() => { try { return +sessionStorage.getItem("pp_arcade_session_net") || 0; } catch { return 0; } });
@@ -146,6 +148,9 @@ export default function ArcadeHub({ coins, history = [], players = [], protected
 
   return (
     <div className="space-y-6">
+      <LayoutGroup>
+      {!G ? (
+        <>
       {/* top bar: balance + stake */}
       <section className="relative overflow-hidden rounded-2xl border border-white/[.08] bg-[#11151f]/90 p-5 sm:p-7">
         <div className="pointer-events-none absolute -right-20 -top-24 h-72 w-72 rounded-full bg-[radial-gradient(circle,rgba(25,245,166,.18),transparent_65%)]" />
@@ -191,12 +196,12 @@ export default function ArcadeHub({ coins, history = [], players = [], protected
         {GAMES.map(g => {
           const on = game === g.id;
           return (
-            <motion.button key={g.id} onClick={() => !active && setGame(g.id)} whileHover={{ y: -3 }} disabled={active && !on}
+            <motion.button key={g.id} layoutId={`game-${g.id}`} onClick={() => openGame(g.id)} whileHover={{ y: -3 }}
               className={`group relative overflow-hidden rounded-2xl border p-3 text-left transition disabled:opacity-50 ${on ? "bg-white/[.07]" : "border-white/[.08] bg-[#11151f]/80 hover:border-white/20"}`}
               style={on ? { borderColor: g.accent, boxShadow: `0 0 0 1px ${g.accent}55, 0 16px 40px -20px ${g.accent}` } : undefined}>
               <div className="relative mx-auto grid h-24 w-28 place-items-center">
                 <div className="absolute inset-0 rounded-full opacity-40 blur-xl" style={{ background: `radial-gradient(closest-side, ${g.accent}, transparent)` }} />
-                <div className="relative w-24">{g.art}</div>
+                <motion.div layoutId={`art-${g.id}`} className="relative w-24">{g.art}</motion.div>
               </div>
               <div className="mt-2 font-display text-lg font-bold uppercase leading-tight">{g.name}</div>
               <div className="text-[11px] text-slate-400">{g.desc}</div>
@@ -214,7 +219,50 @@ export default function ArcadeHub({ coins, history = [], players = [], protected
         </div>
       )}
 
-      {/* game area */}
+        </>
+      ) : (
+        <>
+      {/* play mode: the chosen game in the middle, the other games on a slim rail */}
+      <div className="grid gap-4 lg:grid-cols-[96px_minmax(0,1fr)]">
+        <nav aria-label="Games" className="flex gap-2 overflow-x-auto pb-1 lg:sticky lg:top-24 lg:flex-col lg:self-start lg:overflow-visible lg:pb-0">
+          <button onClick={() => !active && setGame(null)} disabled={active} title="All games"
+            className="pressable flex shrink-0 items-center justify-center gap-1.5 rounded-xl border border-white/10 bg-black/30 px-3 py-2 text-[11px] font-semibold text-slate-300 hover:text-white disabled:opacity-40 lg:flex-col lg:px-1 lg:py-2.5">
+            <LayoutGrid className="h-4 w-4" />All games
+          </button>
+          {GAMES.map(g => {
+            const on = game === g.id;
+            return (
+              <motion.button key={g.id} layoutId={`game-${g.id}`} onClick={() => !active && openGame(g.id)} disabled={active && !on} title={g.name} aria-current={on ? "true" : undefined}
+                className={`relative flex shrink-0 items-center gap-2 rounded-xl border px-2 py-1.5 text-left transition-colors disabled:opacity-40 lg:flex-col lg:gap-1 lg:px-1 lg:py-2 lg:text-center ${on ? "bg-white/[.07]" : "border-white/[.08] bg-[#11151f]/80 opacity-70 hover:opacity-100"}`}
+                style={on ? { borderColor: g.accent, boxShadow: `0 0 0 1px ${g.accent}55, 0 10px 30px -16px ${g.accent}` } : undefined}>
+                <motion.div layoutId={`art-${g.id}`} className="w-9 lg:w-12">{g.art}</motion.div>
+                <span className="text-[10px] font-bold uppercase leading-tight">{g.name}</span>
+              </motion.button>
+            );
+          })}
+        </nav>
+        <div className="min-w-0 space-y-3">
+          {/* compact stake + balance bar */}
+          <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-white/[.08] bg-[#11151f]/90 px-3 py-2">
+            <span className="text-[10px] font-semibold uppercase tracking-[.2em] text-slate-400">Stake</span>
+            {STAKES.map(v => (
+              <button key={v} disabled={active} onClick={() => setStake(v)}
+                className={`rounded-lg border px-2.5 py-1 font-display text-base font-bold transition disabled:cursor-not-allowed disabled:opacity-50 ${stake === v ? "border-neon-mint bg-neon-mint/15 text-white" : "border-white/10 text-slate-300 hover:border-white/25"}`}>{short(v)}</button>
+            ))}
+            <div className="ml-auto flex items-center gap-2">
+              <span className="flex items-center gap-1.5 rounded-lg border border-amber-300/25 bg-black/40 px-2.5 py-1 font-display text-base font-bold text-amber-200"><CoinIcon className="h-4 w-4" />{fmt(coins)}</span>
+              <button onClick={() => setMuted(!muted)} aria-pressed={!muted} aria-label={muted ? "Turn sound on" : "Turn sound off"} className={`grid h-8 w-8 place-items-center rounded-lg border ${muted ? "border-white/10 text-slate-500" : "border-neon-mint/40 text-neon-mint"}`}>{muted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}</button>
+              <button onClick={onAddDemo} aria-label="Add demo coins" title="Add demo coins" className="grid h-8 w-8 place-items-center rounded-lg border border-dashed border-amber-300/50 text-amber-200"><Plus className="h-4 w-4" /></button>
+            </div>
+          </div>
+          {factor < 1 && (
+        <div role="status" className="flex items-start gap-3 rounded-2xl border border-amber-300/30 bg-amber-300/[.07] px-4 py-3 text-sm text-amber-100">
+          <Info className="mt-0.5 h-4 w-4 shrink-0 text-amber-300" />
+          <span>Hot streak cooldown: you are {fmt(sessionNetProfit)} coins up this session, so jackpot chances (top corners, crossbar) are {Math.round((1 - factor) * 1000) / 10}% lower. It resets when your session result drops under {short(ARCADE_ECONOMY_CONFIG.antiDrain.from)}.</span>
+        </div>
+      )}
+
+          <motion.div key={game} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .3 }}>
       {game === "evolution" ? <EvolutionRush {...panel} players={players} protectedIds={protectedIds} onTakeCard={onTakeCard} onGiveCard={onGiveCard} /> : game === "penalty" ? <PenaltyPanel {...panel} /> : game === "crossbar" ? <CrossbarGame {...panel} /> : game === "plinko" ? <PlinkoGame {...panel} /> : G.ready ? null : (
         <section className="grid place-items-center rounded-2xl border border-dashed border-white/15 bg-[#0d1119]/70 px-6 py-16 text-center">
           <div className="w-28 opacity-80">{G.art}</div>
@@ -222,6 +270,13 @@ export default function ArcadeHub({ coins, history = [], players = [], protected
           <p className="mt-1 text-sm text-slate-400">{G.desc}. Coming in the next update.</p>
         </section>
       )}
+
+          </motion.div>
+        </div>
+      </div>
+        </>
+      )}
+      </LayoutGroup>
 
       {/* the weekly race moved to its own screen */}
       {onRace && (

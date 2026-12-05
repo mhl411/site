@@ -125,7 +125,7 @@ export default function PlinkoGame({ stake, coins, onSpend, onWin, onRecord, onA
           <div className="rounded-lg border border-white/10 bg-black/40 px-3 py-1 text-xs text-slate-300">On the board: <b className="text-white">{inFlight}</b>/{MAX_BALLS}</div>
         </div>
 
-        <div className="mx-auto max-w-[620px]">
+        <div className="fit-plinko mx-auto max-w-[620px]">
           <div ref={box} className="relative w-full overflow-hidden rounded-2xl border border-emerald-300/15 shadow-[inset_0_0_60px_rgba(0,0,0,.6)]" style={{ aspectRatio: `${W} / ${H}` }}>
             <Board />
             {/* pegs: glowing chips */}
@@ -163,7 +163,7 @@ export default function PlinkoGame({ stake, coins, onSpend, onWin, onRecord, onA
         <div ref={proto} aria-hidden="true" className="pointer-events-none absolute h-0 w-0 overflow-hidden"><Ball className="h-full w-full drop-shadow-[0_3px_3px_rgba(0,0,0,.6)]" /></div>
 
         <motion.button onClick={drop} whileTap={{ scale: .97 }} disabled={inFlight >= MAX_BALLS}
-          className={`mx-auto mt-4 flex h-16 w-full max-w-[620px] items-center justify-center gap-2 rounded-xl font-display text-2xl font-bold uppercase tracking-[.14em] disabled:opacity-50 ${stake > coins ? "border border-dashed border-amber-300/50 text-amber-200" : "bg-gradient-to-b from-cyan-200 to-cyan-500 text-black shadow-[0_12px_36px_-12px_#22d3ee]"}`}>
+          className={`fit-plinko mx-auto mt-4 flex h-16 w-full max-w-[620px] items-center justify-center gap-2 rounded-xl font-display text-2xl font-bold uppercase tracking-[.14em] disabled:opacity-50 ${stake > coins ? "border border-dashed border-amber-300/50 text-amber-200" : "bg-gradient-to-b from-cyan-200 to-cyan-500 text-black shadow-[0_12px_36px_-12px_#22d3ee]"}`}>
           {stake > coins ? "Not enough coins · Add demo coins" : <><CircleDot className="h-5 w-5" />Drop ball · {short(stake)}</>}
         </motion.button>
         <div className="mt-2 text-center text-[11px] text-slate-500">Tap again while balls are falling to drop more. Each ball costs one stake.</div>

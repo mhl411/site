@@ -137,7 +137,7 @@ export default function PenaltyGame({ onReward, arcade }) {
   const label = { goal: "GOAL!", saved: "SAVED!", post: "OFF THE POST!", miss: "OVER THE BAR!", wide: "WIDE!" }[result];
   const mult = streak >= 5 ? 3 : streak >= 3 ? 2 : 1;
   return (
-    <div className="relative mx-auto w-full max-w-[560px]">
+    <div className="fit-penalty relative mx-auto w-full max-w-[560px]">
       {!arcade && <div className="mb-3 flex items-end justify-between gap-3 px-1 text-left">
         <div>
           <div className="font-display text-2xl font-black uppercase italic leading-none text-white">Penalty <span className="text-neon-mint">Shoot-out</span></div>

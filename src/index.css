@@ -438,3 +438,10 @@ html[data-perf="low"] .btn-ring::before, html[data-perf="low"] .btn-halo { anima
 .evo-cta { animation: evo-cta .9s ease-in-out infinite; }
 html[data-perf="low"] .evo-spark, html[data-perf="low"] .evo-pulse, html[data-perf="low"] .evo-cta { animation: none; }
 @media (prefers-reduced-motion: reduce) { .evo-spark, .evo-pulse, .evo-cta { animation: none; } }
+
+/* Arcade play mode: on desktop the boards shrink with the window height so the whole game fits one screen */
+@media (min-width: 1024px) {
+  .fit-penalty { max-width: min(560px, calc((100svh - 350px) * 1.302)); }
+  .fit-cross { max-width: min(720px, calc((100svh - 400px) * 1.302 + 64px)); }
+  .fit-plinko { max-width: min(620px, calc((100svh - 420px) * 1.1)); }
+}
