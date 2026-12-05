@@ -524,3 +524,24 @@ html[data-perf="low"] .evo-spark, html[data-perf="low"] .evo-pulse, html[data-pe
 @keyframes led-flicker { 0%, 100% { opacity: 1; } 47% { opacity: 1; } 50% { opacity: .45; } 53% { opacity: .95; } 70% { opacity: .7; } 73% { opacity: 1; } }
 .led-flicker { animation: led-flicker 2.4s 1.2s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .led-flicker { animation: none; } }
+
+/* Pack opening backdrop (PackOpening.jsx Backdrop): transform/opacity loops only */
+@keyframes obs-breathe { 0%, 100% { transform: translate(-50%, -50%) scale(1); } 50% { transform: translate(-50%, -50%) scale(1.12); } }
+.obs-breathe { animation: obs-breathe 6s ease-in-out infinite; }
+@keyframes obs-spin { to { transform: rotate(360deg); } }
+.obs-rays { animation: obs-spin 60s linear infinite; }
+@keyframes obs-orb-a { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(18vmin, 10vmin); } }
+@keyframes obs-orb-b { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(-16vmin, -12vmin); } }
+.obs-orb-a { animation: obs-orb-a 14s ease-in-out infinite; }
+.obs-orb-b { animation: obs-orb-b 17s ease-in-out infinite; }
+@keyframes obs-beam-a { 0%, 100% { transform: rotate(-14deg); opacity: .55; } 50% { transform: rotate(10deg); opacity: 1; } }
+@keyframes obs-beam-b { 0%, 100% { transform: rotate(12deg); opacity: .8; } 50% { transform: rotate(-12deg); opacity: .4; } }
+.obs-beam-a { animation: obs-beam-a 9s ease-in-out infinite; }
+.obs-beam-b { animation: obs-beam-b 11s ease-in-out infinite; }
+@keyframes obs-floor { from { transform: rotateX(68deg) translateY(0); } to { transform: rotateX(68deg) translateY(64px); } }
+.obs-floor { animation: obs-floor 2.6s linear infinite; }
+@keyframes obs-dust { from { transform: translateY(0); } to { transform: translateY(-60vh); } }
+.obs-dust { animation: obs-dust linear infinite; }
+html[data-perf="low"] .obs-breathe, html[data-perf="low"] .obs-rays, html[data-perf="low"] .obs-orb-a, html[data-perf="low"] .obs-orb-b,
+html[data-perf="low"] .obs-beam-a, html[data-perf="low"] .obs-beam-b, html[data-perf="low"] .obs-floor, html[data-perf="low"] .obs-dust { animation: none; }
+@media (prefers-reduced-motion: reduce) { .obs-breathe, .obs-rays, .obs-orb-a, .obs-orb-b, .obs-beam-a, .obs-beam-b, .obs-floor, .obs-dust { animation: none; } }

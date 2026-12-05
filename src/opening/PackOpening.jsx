@@ -173,6 +173,40 @@ function ObsidianCard({ p, glow, w, start }) {
   );
 }
 
+// Background: still black, but alive. Everything moves by transform/opacity (CSS loops in
+// index.css, .obs-*), so the compositor runs it without repaints.
+function Backdrop({ glow, lit }) {
+  return (
+    <motion.div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden"
+      initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 1.2, ease: EASE }}>
+      {/* main glow, brighter once the card is out */}
+      <motion.div className="obs-breathe absolute left-1/2 top-1/2 h-[120vmin] w-[120vmin] -translate-x-1/2 -translate-y-1/2 rounded-full"
+        animate={{ opacity: lit ? 1 : 0.7 }} transition={{ duration: 1.2, ease: EASE }}
+        style={{ background: `radial-gradient(closest-side, ${glow}55, ${glow}1c 45%, transparent 72%)` }} />
+      {/* slow light rays turning behind the centre */}
+      <div className="absolute left-1/2 top-1/2 h-[170vmax] w-[170vmax] -translate-x-1/2 -translate-y-1/2 opacity-60"
+        style={{ maskImage: "radial-gradient(closest-side, #000 10%, transparent 62%)", WebkitMaskImage: "radial-gradient(closest-side, #000 10%, transparent 62%)" }}>
+        <div className="obs-rays h-full w-full" style={{ background: `repeating-conic-gradient(from 0deg, ${glow}24 0deg 5deg, transparent 5deg 22deg)` }} />
+      </div>
+      {/* two coloured orbs drifting */}
+      <div className="obs-orb-a absolute left-[8%] top-[12%] h-[55vmin] w-[55vmin] rounded-full" style={{ background: `radial-gradient(closest-side, ${glow}33, transparent 70%)` }} />
+      <div className="obs-orb-b absolute bottom-[4%] right-[6%] h-[60vmin] w-[60vmin] rounded-full" style={{ background: "radial-gradient(closest-side, rgba(99,102,241,.22), transparent 70%)" }} />
+      {/* studio beams sweeping from the top */}
+      <div className="obs-beam-a absolute -top-[10%] left-[18%] h-[130%] w-[34vmin] origin-top" style={{ background: `linear-gradient(90deg, transparent, ${glow}30 50%, transparent)`, clipPath: "polygon(44% 0, 56% 0, 100% 100%, 0 100%)", maskImage: "linear-gradient(180deg,#000,transparent 78%)", WebkitMaskImage: "linear-gradient(180deg,#000,transparent 78%)" }} />
+      <div className="obs-beam-b absolute -top-[10%] right-[18%] h-[130%] w-[28vmin] origin-top" style={{ background: "linear-gradient(90deg, transparent, rgba(248,250,252,.14) 50%, transparent)", clipPath: "polygon(44% 0, 56% 0, 100% 100%, 0 100%)", maskImage: "linear-gradient(180deg,#000,transparent 72%)", WebkitMaskImage: "linear-gradient(180deg,#000,transparent 72%)" }} />
+      {/* reflective floor grid in perspective, slowly flowing toward the viewer */}
+      <div className="absolute inset-x-0 bottom-0 h-[42%] [perspective:500px]" style={{ maskImage: "linear-gradient(0deg, #000 10%, transparent 95%)", WebkitMaskImage: "linear-gradient(0deg, #000 10%, transparent 95%)" }}>
+        <div className="obs-floor absolute -inset-x-[50%] bottom-0 h-[200%] origin-bottom [transform:rotateX(68deg)]"
+          style={{ backgroundImage: `linear-gradient(${glow}40 1px, transparent 1px), linear-gradient(90deg, ${glow}40 1px, transparent 1px)`, backgroundSize: "64px 64px" }} />
+      </div>
+      {/* dust in the light */}
+      {DUST.map((d, i) => <span key={i} className="obs-dust absolute rounded-full bg-white" style={{ left: `${d.x}%`, top: `${d.y}%`, width: d.s, height: d.s, opacity: d.o, animationDuration: `${d.t}s`, animationDelay: `${-d.t * d.p}s` }} />)}
+      <div className="absolute inset-0" style={{ background: "radial-gradient(120% 90% at 50% 50%, transparent 55%, rgba(0,0,0,.65))" }} />
+    </motion.div>
+  );
+}
+const DUST = Array.from({ length: 26 }, () => ({ x: Math.random() * 100, y: 30 + Math.random() * 70, s: 1 + Math.random() * 2.2, o: 0.15 + Math.random() * 0.45, t: 9 + Math.random() * 10, p: Math.random() }));
+
 export default function PackOpening({ pack, players, clubKeys, onFinish, preview = null }) {
   // Cards that get their own walkout: up to two big pulls, else the best card.
   const walkouts = useMemo(() => { const w = players.filter(isWalkout).slice(0, 2); return w.length ? w : [players[0]]; }, [players]);
@@ -239,12 +273,8 @@ export default function PackOpening({ pack, players, clubKeys, onFinish, preview
       initial={{ opacity: 0 }} animate={{ opacity: 1, transition: { duration: 0.5, ease: EASE } }} exit={{ opacity: 0, transition: { duration: 0.4 } }}>
       <p className="sr-only" aria-live="polite">{phase === "card" && canGo ? `Best pull: ${bestLabel}.` : `Opening ${pack.name}.`}</p>
 
-      {/* the only colour in the room: a faint glow in the rarity colour */}
-      {phase !== "items" && (
-        <motion.div aria-hidden="true" className="pointer-events-none absolute inset-0"
-          initial={{ opacity: 0 }} animate={{ opacity: phase === "card" ? 1 : 0.6 }} transition={{ duration: 1.2, ease: EASE }}
-          style={{ background: `radial-gradient(42% 46% at 50% 50%, ${glow}1f, transparent 72%)` }} />
-      )}
+      {/* the room: rarity-coloured light that breathes, slow rays, drifting orbs, a lit floor */}
+      {phase !== "items" && <Backdrop glow={glow} lit={phase === "card"} />}
 
       <AnimatePresence mode="wait">
         {/* 0.0–2.2 s: LED flag, then the projected crest and position */}
