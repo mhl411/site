@@ -11,6 +11,7 @@ import { fmt } from "../data.js";
 import { sfx } from "../sfx.js";
 import { ARCADE_ECONOMY_CONFIG, jackpotFactor, penaltyChance, rtpOf } from "../arcadeEconomy.js";
 import { useMuted } from "../sfx.js";
+import { PlayButton, TopUpButton, GlassButton, StakeChip } from "./ArcadeButton.jsx";
 import { useBank, maxStake, evoCap, logLimit } from "../bank.js";
 import { useAuth } from "../auth.js";
 import { isAdminView } from "../live.js";
@@ -98,8 +99,8 @@ function PenaltyPanel({ stake, coins, onSpend, onWin, onRecord, onAddDemo, onBus
                     <div className={`font-display text-5xl font-black italic leading-none sm:text-6xl ${round.goal ? "text-neon-mint" : "text-white"}`}>{round.goal ? "GOAL" : round.zone ? "SAVED" : "MISS"}</div>
                     <div className={`mt-1 font-display text-xl font-bold sm:mt-2 sm:text-3xl ${round.payout ? "text-amber-300" : "text-slate-400"}`}>{round.payout ? `+${fmt(round.payout)} coins · x${round.mult}` : "No win this time"}</div>
                     <div className="mt-3 flex justify-center gap-2 sm:mt-5">
-                      <button onClick={() => { setRound(null); }} className="flex items-center gap-1.5 rounded-xl border border-white/15 px-4 py-2.5 text-sm font-semibold text-slate-200 hover:bg-white/10"><RotateCcw className="h-4 w-4" />Close</button>
-                      <button onClick={() => { setRound(null); setTimeout(start, 0); }} disabled={stake > coins} className="flex items-center gap-1.5 rounded-xl bg-neon-mint px-5 py-2.5 font-display text-lg font-bold uppercase tracking-wider text-black disabled:opacity-40"><Play className="h-4 w-4" />Again · {short(stake)}</button>
+                      <GlassButton icon={RotateCcw} onClick={() => { setRound(null); }}>Close</GlassButton>
+                      <PlayButton size="sm" tone="mint" icon={Play} onClick={() => { setRound(null); setTimeout(start, 0); }} disabled={stake > coins} label="Again" amount={short(stake)} />
                     </div>
                   </motion.div>
                 </motion.div>
@@ -107,10 +108,7 @@ function PenaltyPanel({ stake, coins, onSpend, onWin, onRecord, onAddDemo, onBus
             </AnimatePresence>
           </div>
           {!active && !round?.done && (
-            <button onClick={stake > coins ? onAddDemo : start}
-              className={`mt-4 flex h-14 w-full items-center justify-center gap-2 rounded-xl font-display text-xl font-bold uppercase tracking-[.14em] ${stake > coins ? "border border-dashed border-amber-300/50 text-amber-200" : "bg-neon-mint text-black shadow-[0_12px_36px_-12px_#19f5a6] hover:brightness-110"}`}>
-              {stake > coins ? "Not enough coins · Add demo coins" : <><Play className="h-5 w-5" />Start round · {fmt(stake)} coins</>}
-            </button>
+            stake > coins ? <TopUpButton onClick={onAddDemo} className="mt-4" /> : <PlayButton tone="mint" icon={Play} onClick={start} className="mt-4" label="Start round" hint="One shot · pick your corner" amount={fmt(stake)} />
           )}
           {active && <div className="mt-4 text-center text-sm text-slate-400">Drag a shot line into a zone and release · stake {fmt(round.stake)} coins</div>}
         </div>
@@ -196,16 +194,7 @@ export default function ArcadeHub({ coins, history = [], players = [], protected
         <div className="relative mt-6">
           <div className="mb-2 text-xs font-semibold uppercase tracking-[.2em] text-slate-400">Stake per round</div>
           <div className="flex flex-wrap gap-2">
-            {STAKES.map(v => {
-              const on = stake === v, poor = v > coins;
-              return (
-                <button key={v} disabled={active} onClick={() => setStake(v)}
-                  className={`relative min-w-[76px] rounded-xl border px-4 py-2.5 font-display text-xl font-bold transition disabled:cursor-not-allowed ${on ? "border-neon-mint bg-neon-mint/15 text-white shadow-[0_0_20px_-6px_#19f5a6]" : "border-white/10 bg-white/[.03] text-slate-300 hover:border-white/25"} ${poor ? "opacity-45" : ""}`}>
-                  {short(v)}
-                  {on && <motion.span layoutId="stakeDot" className="absolute -top-1 right-2 h-2 w-2 rounded-full bg-neon-mint" />}
-                </button>
-              );
-            })}
+            {STAKES.map(v => <StakeChip key={v} label={short(v)} on={stake === v} poor={v > coins} disabled={active} onClick={() => setStake(v)} />)}
           </div>
         </div>
       </section>
@@ -264,10 +253,7 @@ export default function ArcadeHub({ coins, history = [], players = [], protected
           {/* compact stake + balance bar */}
           <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-white/[.08] bg-[#11151f]/90 px-3 py-2">
             <span className="text-[10px] font-semibold uppercase tracking-[.2em] text-slate-400">Stake</span>
-            {STAKES.map(v => (
-              <button key={v} disabled={active || !allowed(v)} onClick={() => setStake(v)} title={allowed(v) ? undefined : "Over the prize pool limit right now"}
-                className={`rounded-lg border px-2.5 py-1 font-display text-base font-bold transition disabled:cursor-not-allowed disabled:opacity-50 ${!allowed(v) ? "border-white/5 text-slate-600 line-through" : stake === v ? "border-neon-mint bg-neon-mint/15 text-white" : "border-white/10 text-slate-300 hover:border-white/25"}`}>{short(v)}</button>
-            ))}
+            {STAKES.map(v => <StakeChip key={v} size="sm" label={short(v)} on={stake === v} poor={v > coins} disabled={active || !allowed(v)} onClick={() => setStake(v)} />)}
             <div className="ml-auto flex items-center gap-2">
               <span className="flex items-center gap-1.5 rounded-lg border border-amber-300/25 bg-black/40 px-2.5 py-1 font-display text-base font-bold text-amber-200"><CoinIcon className="h-4 w-4" />{fmt(coins)}</span>
               <button onClick={() => setMuted(!muted)} aria-pressed={!muted} aria-label={muted ? "Turn sound on" : "Turn sound off"} className={`grid h-8 w-8 place-items-center rounded-lg border ${muted ? "border-white/10 text-slate-500" : "border-neon-mint/40 text-neon-mint"}`}>{muted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}</button>

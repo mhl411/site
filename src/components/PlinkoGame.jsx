@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Trophy as TrophyIcon, Info, CircleDot } from "lucide-react";
+import { PlayButton, TopUpButton } from "./ArcadeButton.jsx";
 import { Ball } from "./FootballArt.jsx";
 import { fmt } from "../data.js";
 import { sfx } from "../sfx.js";
@@ -162,10 +163,11 @@ export default function PlinkoGame({ stake, coins, onSpend, onWin, onRecord, onA
         {/* hidden prototype of the ball SVG */}
         <div ref={proto} aria-hidden="true" className="pointer-events-none absolute h-0 w-0 overflow-hidden"><Ball className="h-full w-full drop-shadow-[0_3px_3px_rgba(0,0,0,.6)]" /></div>
 
-        <motion.button onClick={drop} whileTap={{ scale: .97 }} disabled={inFlight >= MAX_BALLS}
-          className={`fit-plinko mx-auto mt-4 flex h-16 w-full max-w-[620px] items-center justify-center gap-2 rounded-xl font-display text-2xl font-bold uppercase tracking-[.14em] disabled:opacity-50 ${stake > coins ? "border border-dashed border-amber-300/50 text-amber-200" : "bg-gradient-to-b from-cyan-200 to-cyan-500 text-black shadow-[0_12px_36px_-12px_#22d3ee]"}`}>
-          {stake > coins ? "Not enough coins · Add demo coins" : <><CircleDot className="h-5 w-5" />Drop ball · {short(stake)}</>}
-        </motion.button>
+        <div className="fit-plinko mx-auto mt-4 w-full max-w-[620px]">
+          {stake > coins ? <TopUpButton onClick={drop} /> : (
+            <PlayButton tone="cyan" icon={CircleDot} onClick={drop} disabled={inFlight >= MAX_BALLS} label="Drop ball" hint={inFlight ? `${inFlight} of ${MAX_BALLS} on the board` : "Tap again to drop more"} amount={short(stake)} />
+          )}
+        </div>
         <div className="mt-2 text-center text-[11px] text-slate-500">Tap again while balls are falling to drop more. Each ball costs one stake.</div>
       </div>
 

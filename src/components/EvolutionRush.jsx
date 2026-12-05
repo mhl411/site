@@ -1,6 +1,7 @@
 import { memo, useEffect, useMemo, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Zap, Coins, Shirt, Info, RotateCcw, Flag, Lock, TrendingUp } from "lucide-react";
+import { PlayButton, TopUpButton } from "./ArcadeButton.jsx";
 import PlayerCard from "./PlayerCard.jsx";
 import { CoinIcon } from "./Icons.jsx";
 import { fmt } from "../data.js";
@@ -175,20 +176,13 @@ export default function EvolutionRush({ stake, coins, players = [], protectedIds
   const rate = running && !counting ? (() => { const a = pts.current; if (a.length < 3) return 0; const [t1, m1] = a[Math.max(0, a.length - 6)], [t2, m2] = a[a.length - 1]; return t2 > t1 ? (m2 - m1) / (t2 - t1) : 0; })() : 0;
 
   const cta = running ? (
-    <button onClick={() => lockIn()} disabled={counting}
-      className="evo-cta flex min-h-[92px] w-full flex-col items-center justify-center gap-0.5 rounded-2xl bg-neon-mint px-3 py-3 text-black shadow-[0_14px_40px_-12px_#19f5a6] disabled:opacity-60">
-      <span className="flex items-center gap-2 font-display text-2xl font-black uppercase leading-none tracking-[.1em]"><Lock className="h-5 w-5" />Lock in upgrade</span>
-      <span className="text-[13px] font-bold">{fmt(prize)} coins</span>
-      <span className="max-w-full truncate text-[11px] font-semibold opacity-75">{card ? `${RARITY[card.tier].label} ${card.rating} · ${card.name}` : ""}{round.auto ? ` · auto x${round.auto.toFixed(2)}` : ""}</span>
-    </button>
+    <PlayButton size="xl" tone="mint" icon={Lock} onClick={() => lockIn()} disabled={counting} className="evo-cta"
+      label="Lock in" hint={`${card ? `${RARITY[card.tier].label} ${card.rating} · ${card.name}` : ""}${round.auto ? ` · auto x${round.auto.toFixed(2)}` : ""}`} amount={fmt(prize)} />
   ) : !round ? (
-    <button onClick={mode === "coins" && stake > coins ? onAddDemo : start} disabled={mode === "cards" && !picked}
-      className={`flex min-h-[92px] w-full flex-col items-center justify-center gap-1 rounded-2xl px-3 py-3 font-display uppercase disabled:opacity-40 ${mode === "coins" && stake > coins ? "border border-dashed border-amber-300/50 text-amber-200" : "bg-neon-mint text-black shadow-[0_12px_36px_-12px_#19f5a6] hover:brightness-110"}`}>
-      {mode === "coins" && stake > coins ? <span className="text-lg font-bold">Not enough coins · Add demo coins</span> : <>
-        <span className="flex items-center gap-2 text-2xl font-black leading-none tracking-[.1em]"><Zap className="h-5 w-5" />Kick off</span>
-        <span className="font-sans text-[12px] font-bold normal-case">{mode === "coins" ? `Stake ${fmt(stake)} coins` : picked ? `Enter ${picked.name} (${short(cardStake)})` : "Pick a card above"}</span>
-      </>}
-    </button>
+    mode === "coins" && stake > coins ? <TopUpButton size="xl" onClick={onAddDemo} /> : (
+      <PlayButton size="xl" tone="mint" icon={Zap} onClick={start} disabled={mode === "cards" && !picked}
+        label="Kick off" hint={mode === "coins" ? "Stake coins" : picked ? `Enter ${picked.name}` : "Pick a card above"} amount={mode === "coins" ? fmt(stake) : picked ? short(cardStake) : null} />
+    )
   ) : null;
 
   return (
@@ -299,14 +293,8 @@ export default function EvolutionRush({ stake, coins, players = [], protectedIds
                     <>
                       <div className="mt-1 font-display text-2xl font-black uppercase italic text-white sm:text-4xl">Take your reward</div>
                       <div className="mt-2 grid grid-cols-2 gap-2 sm:mt-4">
-                        <button onClick={() => take("coins")} className="pressable flex flex-col items-center gap-0.5 rounded-xl bg-gold px-2 py-2 text-[#3b2300] sm:gap-1 sm:px-3 sm:py-3 shadow-[0_10px_30px_-10px_rgba(252,211,77,.8)]">
-                          <span className="flex items-center gap-1.5 font-display text-lg font-black sm:text-2xl"><CoinIcon className="h-5 w-5" />{fmt(Math.floor(round.stake * round.m))}</span>
-                          <span className="text-[10px] font-bold uppercase tracking-wider sm:text-[11px]">Coins to balance</span>
-                        </button>
-                        <button onClick={() => take("card")} className="pressable flex min-w-0 flex-col items-center gap-0.5 rounded-xl border border-neon-mint/50 bg-neon-mint/10 px-2 py-2 text-white sm:gap-1 sm:px-3 sm:py-3">
-                          <span className="flex max-w-full items-center gap-1.5 truncate font-display text-lg font-black sm:text-2xl"><Shirt className="h-5 w-5 shrink-0 text-neon-mint" />{c.rating} {c.name}</span>
-                          <span className="text-[10px] font-bold uppercase tracking-wider text-neon-mint sm:text-[11px]">{RARITY[c.tier].label} to your club</span>
-                        </button>
+                        <PlayButton size="md" tone="gold" icon={Coins} onClick={() => take("coins")} label={fmt(Math.floor(round.stake * round.m))} hint="Coins to balance" />
+                        <PlayButton size="md" tone="mint" icon={Shirt} onClick={() => take("card")} label={`${c.rating} ${c.name}`} hint={`${RARITY[c.tier].label} to your club`} />
                       </div>
                     </>
                   ); })() : (
@@ -354,7 +342,7 @@ export default function EvolutionRush({ stake, coins, players = [], protectedIds
           </div>); })()}
         {cta}
         {(round?.phase === "lost" || round?.phase === "done") && (
-          <button onClick={() => setRound(null)} className="flex min-h-[92px] w-full items-center justify-center gap-2 rounded-2xl bg-neon-mint px-3 font-display text-2xl font-black uppercase tracking-[.1em] text-black shadow-[0_12px_36px_-12px_#19f5a6]"><RotateCcw className="h-5 w-5" />New round</button>
+          <PlayButton size="xl" tone="mint" icon={RotateCcw} onClick={() => setRound(null)} label="New round" hint="Same stake, fresh whistle" />
         )}
         {round?.phase === "won" && <div className="rounded-2xl border border-neon-mint/30 bg-neon-mint/10 px-3 py-4 text-center text-sm font-semibold text-neon-mint">Choose coins or the card on the pitch</div>}
 

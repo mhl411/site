@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence, useAnimationControls } from "framer-motion";
-import { Play, Trophy as TrophyIcon, Info, Keyboard } from "lucide-react";
+import { Play, Trophy as TrophyIcon, Info, Keyboard, Crosshair } from "lucide-react";
+import { PlayButton, TopUpButton } from "./ArcadeButton.jsx";
 import { Goal, Ball, CornerFlag } from "./FootballArt.jsx";
 import { fmt } from "../data.js";
 import { sfx } from "../sfx.js";
@@ -179,14 +180,11 @@ export default function CrossbarGame({ stake, coins, onSpend, onWin, onRecord, o
         </div>
 
         {phase === "aiming" ? (
-          <motion.button onClick={kick} whileTap={{ scale: .97 }} className="mt-4 flex h-16 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-b from-amber-200 to-amber-500 font-display text-3xl font-black uppercase italic tracking-[.14em] text-black shadow-[0_12px_36px_-12px_#fcd34d]">
-            Shoot!
-          </motion.button>
+          <PlayButton tone="gold" icon={Crosshair} onClick={kick} className="mt-4" label="Shoot!" hint="Release when the runner hits your zone" />
         ) : (
-          <button onClick={start} disabled={phase === "flying"}
-            className={`mt-4 flex h-16 w-full items-center justify-center gap-2 rounded-xl font-display text-xl font-bold uppercase tracking-[.14em] disabled:opacity-50 ${stake > coins ? "border border-dashed border-amber-300/50 text-amber-200" : "bg-neon-mint text-black shadow-[0_12px_36px_-12px_#19f5a6] hover:brightness-110"}`}>
-            {stake > coins ? "Not enough coins · Add demo coins" : <><Play className="h-5 w-5" />{phase === "done" ? "Shoot again" : "Start shot"} · {fmt(stake)} coins</>}
-          </button>
+          stake > coins ? <TopUpButton onClick={start} className="mt-4" /> : (
+            <PlayButton tone="mint" icon={Play} onClick={start} disabled={phase === "flying"} className="mt-4" label={phase === "done" ? "Shoot again" : "Start shot"} hint="Stake is taken at kick-off" amount={fmt(stake)} />
+          )
         )}
         <div className="mt-2 flex items-center justify-center gap-1.5 text-[11px] text-slate-500"><Keyboard className="h-3.5 w-3.5" />Space bar starts and shoots</div>
       </div>
