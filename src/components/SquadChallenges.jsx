@@ -43,16 +43,16 @@ export default function SquadChallenges({ players, storage = [], protectedIds = 
   }
   const status = c => ({ left: leftFor(c, done, now), rep: repeatOf(c), started: Object.values(drafts[c.id] || {}).some(Boolean) });
   return (
-    <div className="space-y-section-sm">
+    <div className="space-y-3">
       <Card as="section" tone={1} pad="none" radius="panel" className="overflow-hidden" aria-labelledby="sbc-title">
         <div aria-hidden="true" className="absolute inset-0 bg-[radial-gradient(60%_100%_at_100%_0%,rgb(var(--brand)/.14),transparent_60%),radial-gradient(50%_80%_at_0%_100%,rgb(244_114_182/.1),transparent_60%)]" />
-        <div className="relative flex flex-wrap items-end justify-between gap-5 p-5 sm:p-8">
-          <div className="min-w-0 max-w-2xl">
-            <Badge tone="brand" icon={<Puzzle />}>Squad Challenges</Badge>
-            <h1 id="sbc-title" className="mt-3 font-display text-[clamp(2.5rem,6vw,4rem)] font-black uppercase italic leading-[.9] text-fg-1">
+        <div className="relative flex flex-wrap items-center justify-between gap-4 p-4 sm:px-6 sm:py-3">
+          <div className="min-w-0 max-w-4xl">
+            <span className="xl:hidden"><Badge tone="brand" icon={<Puzzle />}>Squad Challenges</Badge></span>
+            <h1 id="sbc-title" className="mt-2 font-display xl:mt-0 text-[clamp(1.9rem,3.2vw,2.6rem)] font-black uppercase italic leading-[.9] text-fg-1">
               Build. Submit. <span className="text-brand-grad pr-1">Upgrade.</span>
             </h1>
-            <p className="mt-2 text-small text-fg-2">Hand in cards from your club or SBC storage that meet the requirements and get a reward. Missing a player? Buy one on the demo market for coins.</p>
+            <p className="mt-1 text-[13px] leading-snug text-fg-2">Hand in cards from your club or SBC storage that meet the requirements and get a reward. Missing a player? Buy one for demo coins.</p>
           </div>
           <div className="flex flex-wrap gap-2">
             <Badge tone="neutral" size="md" icon={<Archive />}>SBC storage {storage.length}/{STORAGE_MAX}</Badge>
@@ -63,14 +63,16 @@ export default function SquadChallenges({ players, storage = [], protectedIds = 
 
       {GROUPS.map(g => <GroupCard key={g.id} g={g} status={status} onOpen={setOpenId} />)}
 
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-[2fr_3fr]">
       {[["upgrades", "Upgrades", "Turn spare cards into better ones."], ["challenges", "Challenges", "One squad, one big reward."]].map(([sec, title, desc]) => (
-        <section key={sec} aria-labelledby={`sec-${sec}`}>
-          <div className="mb-4 flex items-baseline gap-3"><h2 id={`sec-${sec}`} className="font-display text-display-m uppercase text-fg-1">{title}</h2><span className="text-small text-fg-3">{desc}</span></div>
-          <ul className={`grid gap-4 ${sec === "upgrades" ? "md:grid-cols-2" : "md:grid-cols-3"}`}>
+        <section key={sec} aria-labelledby={`sec-${sec}`} className="min-w-0">
+          <div className="mb-1.5 flex items-baseline gap-3"><h2 id={`sec-${sec}`} className="font-display text-[1.35rem] font-bold uppercase leading-none text-fg-1">{title}</h2><span className="truncate text-[12px] text-fg-3">{desc}</span></div>
+          <ul className={`grid gap-3 ${sec === "upgrades" ? "sm:grid-cols-2" : "sm:grid-cols-2 md:grid-cols-3"}`}>
             {CHALLENGES.filter(c => c.section === sec).map((c, i) => <ChallengeCard key={c.id} c={c} i={i} st={status(c)} now={now} onOpen={() => setOpenId(c.id)} />)}
           </ul>
         </section>
       ))}
+      </div>
     </div>
   );
 }
@@ -91,8 +93,8 @@ function Stamp({ small }) {
 }
 
 function RewardArt({ c, small }) {
-  if (c.reward.kind === "card") return <PlayerCard p={rewardPreview(c.reward.card)} w={small ? 104 : 128} glow />;
-  return <PackVisual pack={packById[c.reward.pack]} w={small ? 84 : 104} particles={false} />;
+  if (c.reward.kind === "card") return <PlayerCard p={rewardPreview(c.reward.card)} w={small ? 50 : 128} glow />;
+  return <PackVisual pack={packById[c.reward.pack]} w={small ? 48 : 104} particles={false} />;
 }
 
 function ChallengeCard({ c, i, st, now, onOpen }) {
@@ -100,30 +102,31 @@ function ChallengeCard({ c, i, st, now, onOpen }) {
   return (
     <motion.li initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, delay: i * 0.08, ease: ease.out }}>
       <Card tone={1} pad="none" interactive spot={c.accent} className="flex h-full flex-col overflow-hidden">
-        <div className="relative grid h-52 place-items-center overflow-hidden border-b border-line" style={{ background: `radial-gradient(70% 80% at 50% 40%, ${c.accent}33, transparent 70%)` }}>
-          <div className="race-float decor-loop"><RewardArt c={c} /></div>
-          {used && once && <Stamp />}
+        <div className="relative grid h-[88px] place-items-center overflow-hidden border-b border-line" style={{ background: `radial-gradient(70% 80% at 50% 40%, ${c.accent}33, transparent 70%)` }}>
+          <div className="race-float decor-loop"><RewardArt c={c} small /></div>
+          {c.level && <div className="absolute left-2 top-2"><Badge tone={LEVEL_TONE[c.level]} variant="solid" size="sm">{c.level}</Badge></div>}
+          {used && once && <Stamp small />}
         </div>
-        <div className="flex flex-1 flex-col p-5">
-          <div className="mb-3 flex flex-wrap gap-1.5">{c.level && <Badge tone={LEVEL_TONE[c.level]} variant="solid" size="sm">{c.level}</Badge>}<RepeatBadge c={c} st={st} /></div>
-          <div className="flex items-baseline justify-between gap-2"><h3 className="font-display text-[1.6rem] font-bold uppercase leading-none text-fg-1">{c.name}</h3>
-            <span className="shrink-0 text-[12px] text-fg-3">{FORMATIONS[c.formation].label}</span></div>
-          <p className="mt-1.5 text-small text-fg-2">{c.blurb}</p>
-          <div className="mt-3 flex items-start gap-2 rounded-field border border-gold/25 bg-gold/[.06] px-3 py-2 text-small font-semibold text-gold"><Gift className="mt-0.5 h-4 w-4 shrink-0" />{c.reward.label}</div>
-          <ul className="mt-3 space-y-1.5 text-[13px] text-fg-2">
-            {c.req.map(r => <li key={r.id} className="flex items-start gap-2"><span className="mt-1.5 h-1.5 w-1.5 shrink-0 rotate-45 bg-fg-3" />{r.label}</li>)}
-            {c.bricks && <li className="flex items-start gap-2 text-fg-3"><Lock className="mt-0.5 h-3.5 w-3.5 shrink-0" />{Object.keys(c.bricks).length} locked slot{Object.keys(c.bricks).length > 1 ? "s" : ""}</li>}
+        <div className="flex flex-1 flex-col p-3.5">
+          <div className="mb-1.5 flex flex-wrap gap-1"><RepeatBadge c={c} st={st} /></div>
+          <div className="flex items-baseline justify-between gap-2"><h3 className="font-display text-[1.2rem] font-bold uppercase leading-none text-fg-1">{c.name}</h3>
+            <span className="shrink-0 text-[11px] text-fg-3">{FORMATIONS[c.formation].label}</span></div>
+          <p className="mt-1 line-clamp-1 text-[12px] leading-snug text-fg-2" title={c.blurb}>{c.blurb}</p>
+          <div className="mt-2 flex items-center gap-1.5 rounded-field border border-gold/25 bg-gold/[.06] px-2.5 py-1.5 text-[12px] font-semibold leading-snug text-gold" title={c.reward.label}><Gift className="h-3.5 w-3.5 shrink-0" /><span className="truncate">{c.reward.label}</span></div>
+          <ul className="mt-2 space-y-0.5 text-[11.5px] leading-snug text-fg-2">
+            {c.req.filter(r => r.id !== "n").map(r => <li key={r.id} className="flex items-start gap-2"><span className="mt-[5px] h-1 w-1 shrink-0 rotate-45 bg-fg-3" />{r.label}</li>)}
+            {c.bricks && <li className="flex items-start gap-2 text-fg-3"><Lock className="mt-px h-3 w-3 shrink-0" />{Object.keys(c.bricks).length} locked slot{Object.keys(c.bricks).length > 1 ? "s" : ""}</li>}
           </ul>
-          <div className="mt-auto pt-5">
+          <div className="mt-auto pt-3">
             {!used ? (
               <>
-                <Button variant="primary" size="md" block sheen onClick={onOpen} className="uppercase tracking-[.08em]">{st.started ? "Continue squad" : "Start"}</Button>
-                {st.rep.kind === "cooldown" && c.perAccount > 1 && <div className="mt-2 text-center text-[12px] text-fg-3">{st.left} of {c.perAccount} left · resets in <Timer to={refreshAt(c, now)} className="font-semibold text-fg-2" /></div>}
+                <Button variant="primary" size="sm" block sheen onClick={onOpen} className="uppercase tracking-[.08em]">{st.started ? "Continue squad" : "Start"}</Button>
+                {st.rep.kind === "cooldown" && c.perAccount > 1 && <div className="mt-1 text-center text-[11px] text-fg-3">{st.left} of {c.perAccount} left · resets in <Timer to={refreshAt(c, now)} className="font-semibold text-fg-2" /></div>}
               </>
             ) : once ? (
-              <div className="flex h-11 items-center justify-center gap-2 rounded-field border border-brand/40 bg-brand/[.07] text-small font-semibold text-brand"><BadgeCheck className="h-4 w-4" />Completed</div>
+              <div className="flex h-9 items-center justify-center gap-2 rounded-field text-[12px] border border-brand/40 bg-brand/[.07] text-small font-semibold text-brand"><BadgeCheck className="h-4 w-4" />Completed</div>
             ) : (
-              <div className="flex h-11 items-center justify-center gap-2 rounded-field border border-[#f97316]/40 bg-[#f97316]/[.07] text-small text-fg-2">
+              <div className="flex h-9 items-center justify-center gap-2 rounded-field text-[12px] border border-[#f97316]/40 bg-[#f97316]/[.07] text-small text-fg-2">
                 <Clock className="h-4 w-4 text-[#f97316]" />Limit reached · back in <Timer to={refreshAt(c, now)} className="font-semibold text-fg-1" />
               </div>
             )}
@@ -141,32 +144,36 @@ function GroupCard({ g, status, onOpen }) {
   return (
     <Card as="section" tone={1} pad="none" radius="panel" spot={g.accent} className="overflow-hidden" aria-labelledby={`grp-${g.id}`}>
       <div aria-hidden="true" className="absolute inset-0 bg-[radial-gradient(50%_90%_at_10%_50%,rgb(253_230_138/.16),transparent_70%)]" />
-      <div className="relative grid gap-6 p-5 sm:p-7 lg:grid-cols-[260px_minmax(0,1fr)]">
+      <div className="relative grid gap-4 p-4 sm:px-6 sm:py-3 lg:grid-cols-[120px_minmax(0,1fr)]">
         <div className="relative flex flex-col items-center text-center">
-          <div className="race-float decor-loop relative"><PlayerCard p={rewardPreview(g.final)} w={150} glow />{complete && <Stamp small />}</div>
-          <Badge tone="gold" variant="solid" size="sm" className="mt-3" icon={<Layers />}>Group · {stages.length} stages</Badge>
+          <div className="race-float decor-loop relative"><PlayerCard p={rewardPreview(g.final)} w={88} glow />{complete && <Stamp small />}</div>
+          <Badge tone="gold" variant="solid" size="sm" className="mt-2" icon={<Layers />}>Group · {stages.length} stages</Badge>
         </div>
         <div className="min-w-0">
-          <h2 id={`grp-${g.id}`} className="font-display text-[clamp(1.8rem,4vw,2.6rem)] font-black uppercase italic leading-none text-fg-1">{g.name}</h2>
-          <p className="mt-1.5 text-small text-fg-2">{g.blurb}</p>
-          <div className="mt-4">
-            <div className="flex items-baseline justify-between text-small"><span className="text-fg-2">Stages completed</span><span className="num font-display text-[1.4rem] font-bold text-gold">{doneN} / {stages.length}</span></div>
-            <div className="mt-2 grid gap-1" style={{ gridTemplateColumns: `repeat(${stages.length}, minmax(0,1fr))` }}>
-              {stages.map(c => <div key={c.id} className={`h-2 rounded-full ${status(c).left <= 0 ? "bg-[linear-gradient(90deg,rgb(var(--gold)),#fde68a)]" : "bg-white/[.08]"}`} />)}
+          <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-1">
+            <div className="min-w-0">
+              <h2 id={`grp-${g.id}`} className="font-display text-[clamp(1.5rem,2.6vw,2rem)] font-black uppercase italic leading-none text-fg-1">{g.name}</h2>
+              <p className="mt-1 text-[13px] text-fg-2">{g.blurb}</p>
+            </div>
+            <div className="flex items-baseline gap-2 text-[12px]"><span className="text-fg-2">Stages completed</span><span className="num font-display text-[1.15rem] font-bold leading-none text-gold">{doneN} / {stages.length}</span></div>
+          </div>
+          <div className="mt-2">
+            <div className="mt-1.5 grid gap-1" style={{ gridTemplateColumns: `repeat(${stages.length}, minmax(0,1fr))` }}>
+              {stages.map(c => <div key={c.id} className={`h-1.5 rounded-full ${status(c).left <= 0 ? "bg-[linear-gradient(90deg,rgb(var(--gold)),#fde68a)]" : "bg-white/[.08]"}`} />)}
             </div>
           </div>
-          <ol className="mt-5 grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
+          <ol className="mt-3 grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
             {stages.map(c => {
               const st = status(c), ok = st.left <= 0;
               return (
                 <li key={c.id}>
                   <button type="button" disabled={ok} onClick={() => onOpen(c.id)}
-                    className={`pressable group relative flex h-full w-full flex-col rounded-card border p-3 text-left transition-colors duration-hover ${ok ? "border-brand/40 bg-brand/[.06]" : "border-line bg-bg-2/40 hover:border-line-strong hover:bg-bg-2/70"}`}>
+                    className={`pressable group relative flex h-full w-full flex-col rounded-card border px-3 py-2 text-left transition-colors duration-hover ${ok ? "border-brand/40 bg-brand/[.06]" : "border-line bg-bg-2/40 hover:border-line-strong hover:bg-bg-2/70"}`}>
                     <span className="flex items-center justify-between gap-2"><span className="text-[11px] font-semibold uppercase tracking-label text-fg-3">Stage {c.stage}</span>
                       {ok ? <BadgeCheck className="h-4 w-4 text-brand" /> : <ChevronRight className="h-4 w-4 text-fg-3 transition-transform group-hover:translate-x-0.5" />}</span>
-                    <span className="mt-1 font-display text-[1.25rem] font-bold uppercase leading-none text-fg-1">{c.name}</span>
-                    <span className="mt-1 text-[12px] text-fg-2">{c.req.filter(r => r.id !== "n").map(r => r.label).join(" · ") || "—"}</span>
-                    <span className="mt-auto flex items-center gap-1.5 pt-2 text-[12px] font-semibold text-gold"><Gift className="h-3.5 w-3.5" />{c.reward.label}</span>
+                    <span className="mt-0.5 font-display text-[1.1rem] font-bold uppercase leading-none text-fg-1">{c.name}</span>
+                    <span className="mt-1 line-clamp-1 text-[11px] text-fg-2">{c.req.filter(r => r.id !== "n").map(r => r.label).join(" · ") || "—"}</span>
+                    <span className="mt-auto flex items-center gap-1.5 pt-1.5 text-[11px] font-semibold text-gold"><Gift className="h-3 w-3 shrink-0" /><span className="truncate">{c.reward.label}</span></span>
                   </button>
                 </li>
               );

@@ -19,7 +19,7 @@ export const ARCADE_ECONOMY_CONFIG = {
   // Shares of the meter, bottom to top. They add up to 100.
   crossbar: {
     zones: {
-      goal: { label: "Into the net", share: 45, mult: 1.15 },
+      goal: { label: "Into the net", share: 45, mult: 1 },          // green zone returns the stake
       bar: { label: "Crossbar", share: 8.5, mult: 4.5, jackpot: true },
       over: { label: "Over the bar", share: 46.5, mult: 0 },
     },

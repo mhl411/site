@@ -72,12 +72,12 @@ export default function TrophyShuffle({ stake, coins, onSpend, onWin, onRecord, 
     if (phase !== "idle" && phase !== "result") return;
     if (stake > coins) return onAddDemo();
     onSpend(stake);
-    const st = stake, p = Math.floor(Math.random() * n), ids = [...Array(n).keys()];
+    const st = stake, ids = [...Array(n).keys()];
     round.current = { stake: st, n, mult };
-    setPick(null); setRes(null); setOrder(ids); setPrize(p);
-    setPhase("reveal"); setLift(all(true)); sfx.swish();
-    await wait(1000);
-    setLift({}); await wait(450);
+    // the ball is not placed yet: it goes under a random cup when the player picks (1 in n)
+    setPick(null); setRes(null); setOrder(ids); setPrize(null);
+    setPhase("reveal"); sfx.swish();
+    await wait(1100);
     setPhase("shuffle");
     // 6-8 swaps in about two seconds; each swap is a real exchange of two cups
     const swaps = 6 + Math.floor(Math.random() * 3), step = SHUFFLE_MS / swaps;
@@ -94,8 +94,10 @@ export default function TrophyShuffle({ stake, coins, onSpend, onWin, onRecord, 
 
   const choose = async id => {
     if (phase !== "pick") return;
-    const { stake: st, mult: m, n: cups } = round.current, win = id === prize, payout = win ? Math.round(st * m) : 0;
-    setPick(id); setLift({ [id]: true }); setPhase("result");
+    const { stake: st, mult: m, n: cups } = round.current;
+    const win = Math.random() < 1 / cups, others = order.filter(x => x !== id);
+    const p = win ? id : others[Math.floor(Math.random() * others.length)], payout = win ? Math.round(st * m) : 0;
+    setPrize(p); setPick(id); setLift({ [id]: true }); setPhase("result");
     await wait(650);
     setLift(all(true));
     if (payout) { onWin(payout); sfx.whistle(); } else sfx.lose();
@@ -110,7 +112,7 @@ export default function TrophyShuffle({ stake, coins, onSpend, onWin, onRecord, 
         <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
           <div>
             <div className="font-display text-3xl font-black uppercase italic leading-none">Trophy <span className="text-amber-300">Shuffle</span></div>
-            <div className="mt-1 text-xs text-slate-400">Watch where the golden ball goes, then pick the cup.</div>
+            <div className="mt-1 text-xs text-slate-400">The golden ball hides under a random cup. Pick one.</div>
           </div>
           <div className="flex rounded-xl border border-white/10 bg-black/40 p-1" role="radiogroup" aria-label="Difficulty">
             {[3, 5].map(c => (
@@ -165,6 +167,9 @@ export default function TrophyShuffle({ stake, coins, onSpend, onWin, onRecord, 
                 <span className="rounded-xl border border-white/15 bg-black/60 px-4 py-2 font-display text-base font-bold uppercase tracking-[.18em] text-white">{stake > coins ? "Not enough coins" : `Start a round · ${short(stake)}`}</span>
               </motion.div>
             )}
+            {phase === "reveal" && (
+              <motion.div key="drop" className="pointer-events-none absolute left-1/2 top-[6%] z-0 w-[9%] -translate-x-1/2" initial={{ y: "-60%", opacity: 0 }} animate={{ y: ["-60%", "0%", "160%"], opacity: [0, 1, 0] }} transition={{ duration: 1.05, times: [0, .4, 1], ease: "easeIn" }}><GoldenBall /></motion.div>
+            )}
             {phase === "pick" && (
               <motion.div initial={{ opacity: 0, y: -6 }} animate={{ opacity: [1, .5, 1], y: 0 }} transition={{ opacity: { repeat: Infinity, duration: 1.4 } }} exit={{ opacity: 0 }} className="pointer-events-none absolute inset-x-0 top-[8%] text-center font-display text-xl font-bold uppercase tracking-[.2em] text-amber-200">Pick a cup</motion.div>
             )}
@@ -179,7 +184,7 @@ export default function TrophyShuffle({ stake, coins, onSpend, onWin, onRecord, 
 
         <button onClick={start} disabled={phase !== "idle" && phase !== "result"}
           className={`mx-auto mt-4 flex h-16 w-full max-w-[720px] items-center justify-center gap-2 rounded-xl font-display text-xl font-bold uppercase tracking-[.14em] disabled:opacity-50 ${stake > coins ? "border border-dashed border-amber-300/50 text-amber-200" : "bg-gradient-to-b from-amber-200 to-amber-500 text-black shadow-[0_12px_36px_-12px_#fcd34d]"}`}>
-          {stake > coins ? "Not enough coins · Add demo coins" : phase === "reveal" ? "Remember the ball…" : phase === "shuffle" ? "Shuffling…" : phase === "pick" ? "Pick a cup" : <><Play className="h-5 w-5" />{phase === "result" ? "Play again" : "Start round"} · {fmt(stake)} coins</>}
+          {stake > coins ? "Not enough coins · Add demo coins" : phase === "reveal" ? "Hiding the ball…" : phase === "shuffle" ? "Shuffling…" : phase === "pick" ? "Pick a cup" : <><Play className="h-5 w-5" />{phase === "result" ? "Play again" : "Start round"} · {fmt(stake)} coins</>}
         </button>
       </div>
 
@@ -194,7 +199,7 @@ export default function TrophyShuffle({ stake, coins, onSpend, onWin, onRecord, 
             ))}
             <li className="flex items-center justify-between rounded-lg bg-white/[.03] px-3 py-1.5"><span>Red card</span><span className="text-slate-500">—</span></li>
           </ul>
-          <p className="mt-3 flex gap-1.5 text-[11px] leading-relaxed text-slate-500"><Info className="mt-px h-3.5 w-3.5 shrink-0" />No tricks: the ball stays under the cup you saw it in, and every swap is shown. A pure guess wins 1 in {n} ({Math.round(100 / n)}%); keep your eye on the ball to do better.</p>
+          <p className="mt-3 flex gap-1.5 text-[11px] leading-relaxed text-slate-500"><Info className="mt-px h-3.5 w-3.5 shrink-0" />The golden ball goes under a random cup each round, so every pick wins 1 in {n} ({Math.round(1000 / n) / 10}%). The shuffle is just for show: following the cups doesn't change the odds.</p>
         </div>
         <div className="rounded-2xl border border-white/[.08] bg-[#11151f]/90 p-5 text-[12px] leading-relaxed text-slate-400">
           Arcade coins are the same free demo currency as the rest of Z1-FUT. They have no real value, can't be bought with money and can't be cashed out.

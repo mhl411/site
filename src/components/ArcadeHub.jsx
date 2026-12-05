@@ -40,7 +40,7 @@ const GAMES = [
   { id: "penalty", name: "Penalty Shootout", ru: "Серия пенальти", desc: "One shot, pick your corner", art: <div className="relative w-full"><Goal className="w-full" /><Ball className="absolute bottom-[-6%] left-1/2 w-[22%] -translate-x-1/2" /></div>, accent: "#19f5a6", ready: true },
   { id: "crossbar", name: "Crossbar Challenge", ru: "Удар в перекладину", desc: "Hit the bar, not the net", art: <CrossbarArt className="w-full" />, accent: "#fcd34d", ready: true },
   { id: "plinko", name: "Pitch Plinko", ru: "Футбольный Плинко", desc: "Drop the ball through the pegs", art: <PlinkoArt className="w-full" />, accent: "#22d3ee", ready: true },
-  { id: "shuffle", name: "Trophy Shuffle", ru: "Кубки и Золотой мяч", desc: "Track the golden ball", art: <Trophy className="w-full" />, accent: "#f59e0b", ready: true },
+  { id: "shuffle", name: "Trophy Shuffle", ru: "Кубки и Золотой мяч", desc: "Find the golden ball", art: <Trophy className="w-full" />, accent: "#f59e0b", ready: true },
   { id: "power", name: "Power Shot 99", ru: "Удар на силу", desc: "Stop the meter at 99", art: <Boot className="w-full" />, accent: "#a855f7", ready: true },
 ];
 
