@@ -227,6 +227,7 @@ export default function App() {
 
       <footer className="relative mt-section-sm border-t border-line pb-safe pt-8 text-center sm:mt-section">
         <p className="mx-auto max-w-prose px-4 text-small text-fg-3">Z1-FUT is an independent fan-made simulator. Not an official EA store and not affiliated with Electronic Arts or any game publisher. No real money is accepted or paid out.</p>
+        <a href="#ui" className="link-underline mt-3 inline-block text-small text-fg-3 hover:text-fg-2">Design system (UI kit)</a>
       </footer>
     </div>
   );
