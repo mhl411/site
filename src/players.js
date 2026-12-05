@@ -43,6 +43,7 @@ export const RARITY = {
   bronze: { label: "Bronze", light: "#f0874a", glow: "#ff9b5c", metal: ["#f6c39b", "#b4622f", "#4a220b", "#e99a62"], ink: "#2a1206" },
   silver: { label: "Silver", light: "#dbe4ee", glow: "#e8f1ff", metal: ["#ffffff", "#aeb8c6", "#3c4452", "#e3e9f1"], ink: "#151a22" },
   gold:   { label: "Gold", light: "#fcd34d", glow: "#ffd95e", metal: ["#fff5c4", "#e2b22a", "#5a3f06", "#ffe27a"], ink: "#2b1e00" },
+  weekly: { label: "Star of the Week", light: "#facc15", glow: "#facc15", metal: ["#4a4a4a", "#161616", "#050505", "#c9a227"], ink: "#fde68a", neon: true, dark: true, bolts: true, topGlow: "rgba(250,204,21,.22)" },
   star:   { label: "Season Star", light: "#22d3ee", glow: "#8b5cf6", metal: ["#bff6ff", "#2b7bff", "#1b0f55", "#a855f7"], ink: "#eef9ff", neon: true },
   legend: { label: "Legend", light: "#fde68a", glow: "#f472b6", metal: ["#fffdf2", "#f1dca0", "#8a6a2e", "#ffffff"], ink: "#2a1d05", neon: true },
 };
@@ -64,7 +65,7 @@ let n = 0;
 export function makePlayer(tier, min, max, extra = {}) {
   const rating = ri(min, max), pos = pick(POSITIONS);
   return { uid: `${Date.now().toString(36)}${(n++).toString(36)}${ri(0, 1e6).toString(36)}`, name: pick(LAST), first: pick(FIRST),
-    rating, pos, nation: pick(NATIONS).id, club: pick(CLUBS).id, tier, rare: !!extra.rare || tier === "star" || tier === "legend", stats: stats(pos, rating), ...extra };
+    rating, pos, nation: pick(NATIONS).id, club: pick(CLUBS).id, tier, rare: !!extra.rare || tier === "star" || tier === "legend" || tier === "weekly", stats: stats(pos, rating), ...extra };
 }
 
 export const nationOf = id => NATIONS.find(x => x.id === id);

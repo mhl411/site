@@ -1,3 +1,4 @@
+import { RARITY } from "./players.js";
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import RouteLoader from "./components/RouteLoader.jsx";
 import { sfx } from "./sfx.js";
@@ -47,7 +48,7 @@ import { seasonOf, seasonById, standings, CUP_PRIZES, addTurnover } from "./cup.
 
 const load = () => { try { return JSON.parse(localStorage.getItem("pp_store_v3")) || null; } catch { return null; } };
 
-const ARCADE_NAMES = { penalty: "Penalty Shootout", crossbar: "Crossbar Challenge", plinko: "Pitch Plinko", power: "Power Shot 99" };
+const ARCADE_NAMES = { penalty: "Penalty Shootout", crossbar: "Crossbar Challenge", plinko: "Pitch Plinko", evolution: "Evolution Rush" };
 
 export default function App() {
   const [s, setS] = useState(() => load() || { coins: START.coins, points: START.points, owned: [], players: [] });
@@ -334,7 +335,9 @@ export default function App() {
             </motion.div>
           ) : view === "arcade" ? (
             <motion.div key="arcade" variants={page} initial="hidden" animate="show" exit="exit">
-              <ArcadeHub coins={s.coins} history={s.arcade || []}
+              <ArcadeHub coins={s.coins} history={s.arcade || []} players={s.players} protectedIds={s.protected || []}
+                onTakeCard={uid => setS(v => ({ ...v, players: v.players.filter(p => p.uid !== uid) }))}
+                onGiveCard={c => { setS(v => ({ ...v, players: [c, ...v.players] })); emitActivity({ kind: "pack", text: `Evolution Rush: ${c.first} ${c.name} evolved to ${RARITY[c.tier].label} ${c.rating} and joined your club.` }); }}
                 onSpend={n => setS(v => ({ ...v, coins: v.coins - n }))}
                 onWin={n => setS(v => ({ ...v, coins: v.coins + n }))}
                 onAddDemo={() => doTopUp("coins", 500000)}

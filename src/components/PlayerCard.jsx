@@ -16,7 +16,7 @@ export default function PlayerCard({ p, w = 300, interactive = false, glow = tru
   const gx = interactive ? tilt.gx : fx, gy = interactive ? tilt.gy : fy;
   const glare = useMotionTemplate`radial-gradient(circle at ${gx}% ${gy}%, rgba(255,255,255,.55), rgba(255,255,255,.08) 30%, transparent 55%)`;
   const holo = useMotionTemplate`linear-gradient(${gx}deg, transparent 20%, rgba(255,0,170,.35) 35%, rgba(0,255,230,.35) 48%, rgba(255,240,0,.3) 60%, transparent 75%)`;
-  const [m0, m1, m2, m3] = t.metal, dark = t.neon && p.tier === "star";
+  const [m0, m1, m2, m3] = t.metal, dark = t.dark || (t.neon && p.tier === "star");
   const ink = t.ink, sub = dark ? "rgba(238,249,255,.75)" : "rgba(0,0,0,.6)";
   const z = d => ({ transform: `translateZ(${d}px)` });
   return (
@@ -28,9 +28,18 @@ export default function PlayerCard({ p, w = 300, interactive = false, glow = tru
         <div className="absolute inset-[5px] overflow-hidden" style={{ clipPath: SHAPE, background: `linear-gradient(155deg, ${m0} 0%, ${m1} 34%, ${m2} 72%, ${m3} 100%)` }}>
           <div className="brushed absolute inset-0 opacity-50" />
           <div className="absolute inset-0" style={{ background: "repeating-linear-gradient(115deg, rgba(255,255,255,.08) 0 2px, transparent 2px 14px)" }} />
-          {t.neon && <div className="decor-loop absolute inset-[-50%] animate-spin-slower" style={{ background: "repeating-conic-gradient(from 0deg at 62% 38%, rgba(255,255,255,.2) 0 5deg, transparent 5deg 15deg)" }} />}
-          <div className="absolute inset-x-0 top-0 h-[64%]" style={{ background: `radial-gradient(70% 70% at 64% 40%, ${dark ? t.light + "88" : "rgba(255,255,255,.55)"}, transparent 70%)` }} />
-          {t.neon && <motion.div className="absolute inset-0 mix-blend-color-dodge" style={{ backgroundImage: holo }} />}
+          {t.neon && !t.bolts && <div className="decor-loop absolute inset-[-50%] animate-spin-slower" style={{ background: "repeating-conic-gradient(from 0deg at 62% 38%, rgba(255,255,255,.2) 0 5deg, transparent 5deg 15deg)" }} />}
+          <div className="absolute inset-x-0 top-0 h-[64%]" style={{ background: `radial-gradient(70% 70% at 64% 40%, ${dark ? (t.topGlow || t.light + "88") : "rgba(255,255,255,.55)"}, transparent 70%)` }} />
+          {t.neon && !t.bolts && <motion.div className="absolute inset-0 mix-blend-color-dodge" style={{ backgroundImage: holo }} />}
+          {t.bolts && (
+            <svg viewBox="0 0 290 430" className="absolute inset-0 h-full w-full" aria-hidden="true">
+              <g fill="none" stroke={t.light} strokeLinejoin="round" strokeLinecap="round">
+                <path d="M222 -4 L182 92 L214 98 L160 214" strokeWidth="5" opacity=".75" />
+                <path d="M66 40 L40 118 L62 122 L28 206" strokeWidth="3" opacity=".45" />
+                <path d="M270 150 L246 214 L262 218 L238 280" strokeWidth="2.5" opacity=".4" />
+              </g>
+            </svg>
+          )}
           <div className="absolute inset-x-0 bottom-0 h-[42%]" style={{ background: dark ? "linear-gradient(to top, rgba(5,8,30,.85), rgba(5,8,30,.35) 70%, transparent)" : "linear-gradient(to top, rgba(255,255,255,.35), transparent)" }} />
           <motion.div className="absolute inset-0" style={{ backgroundImage: glare, mixBlendMode: "overlay" }} />
         </div>

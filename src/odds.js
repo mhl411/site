@@ -100,6 +100,7 @@ export function sellValue(p) {
   const r = p.rating;
   if (p.tier === "legend") return 20000 + (r - 88) * 4000;
   if (p.tier === "star") return 3000 + (r - 84) * 800;
+  if (p.tier === "weekly") return 1500 + (r - 84) * 400;
   if (p.tier === "gold") return p.rare ? 400 + (r - 75) * 60 : 150 + (r - 75) * 25;
   if (p.tier === "silver") return p.rare ? 120 : 80;
   return p.rare ? 60 : 25;

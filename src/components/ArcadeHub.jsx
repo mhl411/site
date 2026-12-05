@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import CrossbarGame from "./CrossbarGame.jsx";
 import PlinkoGame from "./PlinkoGame.jsx";
+import EvolutionRush from "./EvolutionRush.jsx";
 import { motion, AnimatePresence } from "framer-motion";
 import { Plus, Lock, Volume2, VolumeX, Trophy as TrophyIcon, History, Info, Play, RotateCcw, ChevronRight } from "lucide-react";
 import { Ball, Goal, Trophy } from "./FootballArt.jsx";
@@ -34,7 +35,19 @@ function CrossbarArt({ className = "" }) {
   );
 }
 
+function EvoArt({ className = "" }) {
+  return (
+    <svg viewBox="0 0 80 80" className={className} aria-hidden="true">
+      <defs><linearGradient id="evoArtG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#fde68a" /><stop offset=".5" stopColor="#22d3ee" /><stop offset="1" stopColor="#a855f7" /></linearGradient></defs>
+      <path d="M24 10h32l6 6v44l-6 6H24l-6-6V16z" fill="#0b1220" stroke="url(#evoArtG)" strokeWidth="3" />
+      <path d="M44 18L32 42h9l-5 18 14-26h-9z" fill="url(#evoArtG)" />
+      <path d="M8 70 L22 58 L32 64 L46 48 L58 54 L72 36" fill="none" stroke="#19f5a6" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
 const GAMES = [
+  { id: "evolution", name: "Evolution Rush", ru: "Эволюция на поле", desc: "Lock in the upgrade before offside", art: <EvoArt className="w-full" />, accent: "#22d3ee", ready: true, isNew: true },
   { id: "penalty", name: "Penalty Shootout", ru: "Серия пенальти", desc: "One shot, pick your corner", art: <div className="relative w-full"><Goal className="w-full" /><Ball className="absolute bottom-[-6%] left-1/2 w-[22%] -translate-x-1/2" /></div>, accent: "#19f5a6", ready: true },
   { id: "crossbar", name: "Crossbar Challenge", ru: "Удар в перекладину", desc: "Hit the bar, not the net", art: <CrossbarArt className="w-full" />, accent: "#fcd34d", ready: true },
   { id: "plinko", name: "Pitch Plinko", ru: "Футбольный Плинко", desc: "Drop the ball through the pegs", art: <PlinkoArt className="w-full" />, accent: "#22d3ee", ready: true },
@@ -120,8 +133,8 @@ function PenaltyPanel({ stake, coins, onSpend, onWin, onRecord, onAddDemo, onBus
   );
 }
 
-export default function ArcadeHub({ coins, history = [], onSpend, onWin, onAddDemo, onRecord, onRace }) {
-  const [stake, setStake] = useState(25000), [game, setGame] = useState("penalty");
+export default function ArcadeHub({ coins, history = [], players = [], protectedIds = [], onTakeCard, onGiveCard, onSpend, onWin, onAddDemo, onRecord, onRace }) {
+  const [stake, setStake] = useState(25000), [game, setGame] = useState("evolution");
   const G = GAMES.find(g => g.id === game);
   const [active, setActive] = useState(false), [muted, setMuted] = useMuted();
   // net result of this browser session (stakes out, wins in); drives the jackpot cooldown
@@ -174,7 +187,7 @@ export default function ArcadeHub({ coins, history = [], onSpend, onWin, onAddDe
       </section>
 
       {/* game menu */}
-      <section className="grid grid-cols-3 gap-3">
+      <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {GAMES.map(g => {
           const on = game === g.id;
           return (
@@ -187,6 +200,7 @@ export default function ArcadeHub({ coins, history = [], onSpend, onWin, onAddDe
               </div>
               <div className="mt-2 font-display text-lg font-bold uppercase leading-tight">{g.name}</div>
               <div className="text-[11px] text-slate-400">{g.desc}</div>
+              {g.isNew && <span className="absolute right-2 top-2 rounded-md bg-neon-mint px-1.5 py-0.5 text-[10px] font-black uppercase tracking-wider text-black">New</span>}
               {!g.ready && <span className="absolute right-2 top-2 flex items-center gap-1 rounded-md bg-black/60 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-slate-300"><Lock className="h-3 w-3" />Soon</span>}
             </motion.button>
           );
@@ -201,7 +215,7 @@ export default function ArcadeHub({ coins, history = [], onSpend, onWin, onAddDe
       )}
 
       {/* game area */}
-      {game === "penalty" ? <PenaltyPanel {...panel} /> : game === "crossbar" ? <CrossbarGame {...panel} /> : game === "plinko" ? <PlinkoGame {...panel} /> : G.ready ? null : (
+      {game === "evolution" ? <EvolutionRush {...panel} players={players} protectedIds={protectedIds} onTakeCard={onTakeCard} onGiveCard={onGiveCard} /> : game === "penalty" ? <PenaltyPanel {...panel} /> : game === "crossbar" ? <CrossbarGame {...panel} /> : game === "plinko" ? <PlinkoGame {...panel} /> : G.ready ? null : (
         <section className="grid place-items-center rounded-2xl border border-dashed border-white/15 bg-[#0d1119]/70 px-6 py-16 text-center">
           <div className="w-28 opacity-80">{G.art}</div>
           <div className="mt-4 font-display text-3xl font-black uppercase italic">{G.name}</div>

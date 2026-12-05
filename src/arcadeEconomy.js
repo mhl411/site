@@ -30,6 +30,13 @@ export const ARCADE_ECONOMY_CONFIG = {
   // so the two pockets next to the centre are 0.7 instead of 0.5, which gives 90.1%.
   plinko: { rows: 8, mult: [7.5, 2.8, 1.4, 0.7, 0.2, 0.7, 1.4, 2.8, 7.5] },
 
+  // Evolution Rush: the multiplier climbs until the referee's whistle (offside).
+  // 10% of rounds are whistled at once (x1.00-x1.05). The rest draw the whistle point from
+  // 1 / (1 - r): the chance to still be running at xM is then 0.90 / M, so locking in at any
+  // target returns 90% of stakes over many rounds. (0.90 / (1 - r) on top of the 10% instant
+  // whistle would return only 81%, so the numerator is 1.)
+  evolution: { instant: 0.10, instantMax: 1.05, cap: 50, doubleEveryS: 4, minAuto: 1.1 },
+
   // Session cooldown: once a session is well ahead, jackpot chances ease down by up to 5% (relative),
   // ramping in between `from` and `full` net profit. It is shown to the player while active.
   antiDrain: { from: 500_000, full: 1_000_000, cut: 0.05 },
@@ -68,3 +75,15 @@ const binom = (n, k) => { let c = 1; for (let i = 0; i < k; i++) c = (c * (n - i
 export const plinkoChance = k => binom(C.plinko.rows, k);
 export const PLINKO_RTP = C.plinko.mult.reduce((a, m, k) => a + m * plinkoChance(k), 0);
 
+
+// ---- Evolution Rush ----
+// The whistle point for one round, rounded down to 0.01.
+export function drawWhistle() {
+  const E = C.evolution;
+  const m = Math.random() < E.instant ? 1 + Math.random() * (E.instantMax - 1) : Math.min(E.cap, Math.max(1.01, 1 / (1 - Math.random())));
+  return Math.floor(m * 100) / 100;
+}
+// Chance that a round is still running at multiplier m (what a lock-in target at m wins).
+export const evoReach = m => (m <= 1 ? 1 : m > C.evolution.cap ? 0 : (1 - C.evolution.instant) / Math.max(1, m) + (m < C.evolution.instantMax ? C.evolution.instant * (C.evolution.instantMax - m) / (C.evolution.instantMax - 1) : 0));
+// Multiplier after t seconds of a round.
+export const evoAt = t => Math.exp((Math.LN2 / C.evolution.doubleEveryS) * t);

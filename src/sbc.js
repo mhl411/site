@@ -121,7 +121,7 @@ export const linkStrength = (a, b) => (!a || !b ? -1 : (a.club === b.club) + (a.
 
 // ---- market (demo coins) --------------------------------------------------------------
 export function marketPrice(p) {
-  const mult = p.tier === "legend" ? 20 : p.tier === "star" ? 5 : p.tier === "gold" ? (p.rare ? 1.6 : 1) : p.tier === "silver" ? (p.rare ? 0.5 : 0.35) : (p.rare ? 0.3 : 0.2);
+  const mult = p.tier === "legend" ? 20 : p.tier === "star" ? 5 : p.tier === "weekly" ? 3 : p.tier === "gold" ? (p.rare ? 1.6 : 1) : p.tier === "silver" ? (p.rare ? 0.5 : 0.35) : (p.rare ? 0.3 : 0.2);
   const v = 600 * Math.pow(1.32, Math.max(-8, p.rating - 75)) * mult;
   const step = v >= 1e6 ? 10000 : v >= 1e5 ? 1000 : 100;
   return Math.max(200, Math.round(v / step) * step);

@@ -428,3 +428,13 @@ html[data-perf="low"] .neon-border::before { animation: none; }
 @keyframes btn-breathe { 0%, 100% { opacity: .35; } 50% { opacity: 1; } }
 html[data-perf="low"] .btn-ring::before, html[data-perf="low"] .btn-halo { animation: none; }
 @media (prefers-reduced-motion: reduce) { .btn-ring::before, .btn-halo { animation: none; } }
+
+/* Evolution Rush: sparks rising, pitch glow breathing, pulsing lock-in button (transform/opacity only) */
+@keyframes evo-rise { from { transform: translateY(0) scale(1); } to { transform: translateY(-560px) scale(.4); } }
+.evo-spark { animation: evo-rise linear infinite; transform: translateY(0); }
+@keyframes evo-breathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.08); } }
+.evo-pulse { animation: evo-breathe 1.2s ease-in-out infinite; }
+@keyframes evo-cta { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.025); } }
+.evo-cta { animation: evo-cta .9s ease-in-out infinite; }
+html[data-perf="low"] .evo-spark, html[data-perf="low"] .evo-pulse, html[data-perf="low"] .evo-cta { animation: none; }
+@media (prefers-reduced-motion: reduce) { .evo-spark, .evo-pulse, .evo-cta { animation: none; } }
