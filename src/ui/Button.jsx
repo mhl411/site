@@ -28,6 +28,14 @@ const SIZES = {
   lg: "h-13 rounded-[12px] px-6 font-display text-[1.375rem] font-bold tracking-[.02em] gap-2.5",
   xl: "h-[60px] rounded-[14px] px-8 font-display text-[1.625rem] font-bold tracking-[.02em] gap-3",
 };
+// Filled buttons use the display face: condensed, bold, upper case, a little italic.
+const FILLED_TYPE = {
+  sm: "font-display text-[0.95rem] font-bold uppercase tracking-[.08em]",
+  md: "font-display text-[1.06rem] font-bold uppercase tracking-[.08em]",
+  lg: "font-display text-[1.375rem] font-extrabold uppercase italic tracking-[.06em]",
+  xl: "font-display text-[1.625rem] font-black uppercase italic tracking-[.06em]",
+};
+const HALO = { primary: "var(--brand)", gold: "var(--gold)", emerald: "var(--emerald)" };
 const ICON_ONLY = { sm: "w-9 px-0", md: "w-11 px-0", lg: "w-13 px-0", xl: "w-[60px] px-0" };
 
 function Spinner() {
@@ -74,7 +82,7 @@ const Button = forwardRef(function Button(
         if (tick ?? filled) haptic();
         onClick?.(e);
       }}
-      style={magnetic ? { x, y } : undefined}
+      style={{ ...(magnetic ? { x, y } : null), ...(filled ? { "--halo": HALO[variant] } : null) }}
       // The magnetic version already moves with the cursor, so it skips the 1 px hover lift.
       whileHover={off || magnetic ? undefined : { y: -1 }}
       whileTap={off ? undefined : magnetic ? { scale: 0.97 } : { scale: 0.97, y: 0 }}
@@ -84,18 +92,21 @@ const Button = forwardRef(function Button(
         "relative inline-flex select-none items-center justify-center whitespace-nowrap",
         "transition-[background-color,border-color,color,box-shadow,filter] duration-hover ease-out",
         SIZES[size], VARIANTS[variant],
+        filled && !iconOnly ? FILLED_TYPE[size] : "",
+        filled && !off ? "btn-glow" : "",
         iconOnly ? ICON_ONLY[size] : "",
         block ? "w-full" : "",
-        sheen && !off ? "sheen-on-hover" : "",
+        sheen && !off && !filled ? "sheen-on-hover" : "",
         off ? "cursor-not-allowed opacity-50 saturate-50 shadow-none" : "cursor-pointer",
         className,
       ].join(" ")}
       {...rest}
     >
+      {filled && !off && <><span aria-hidden="true" className="btn-halo decor-loop" /><span aria-hidden="true" className="btn-ring decor-loop" /><span aria-hidden="true" className="btn-sheen" /></>}
       {/* label stays in the layout while loading, so the width never jumps */}
       <span className={`relative z-[2] inline-flex items-center justify-center gap-[inherit] ${loading ? "opacity-0" : ""}`}>
         {icon && <span className="inline-flex shrink-0 [&>svg]:h-[1.15em] [&>svg]:w-[1.15em]">{icon}</span>}
-        {children != null && children !== false && <span className="num">{children}</span>}
+        {children != null && children !== false && <span className={`num ${filled ? "btn-label" : ""}`}>{children}</span>}
         {iconRight && <span className="inline-flex shrink-0 [&>svg]:h-[1.1em] [&>svg]:w-[1.1em]">{iconRight}</span>}
       </span>
       {loading && <span className="absolute inset-0 z-[2] grid place-items-center"><Spinner /></span>}
