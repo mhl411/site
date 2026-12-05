@@ -519,3 +519,8 @@ html[data-perf="low"] .evo-spark, html[data-perf="low"] .evo-pulse, html[data-pe
 .schip.is-on .schip-coin { opacity: 1; filter: none; }
 .schip.is-poor { opacity: .45; }
 .schip:disabled { cursor: not-allowed; opacity: .45; }
+
+/* Pack opening: a few LEDs of the flag matrix flicker softly (opacity only) */
+@keyframes led-flicker { 0%, 100% { opacity: 1; } 47% { opacity: 1; } 50% { opacity: .45; } 53% { opacity: .95; } 70% { opacity: .7; } 73% { opacity: 1; } }
+.led-flicker { animation: led-flicker 2.4s 1.2s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .led-flicker { animation: none; } }
