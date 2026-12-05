@@ -30,9 +30,6 @@ export const ARCADE_ECONOMY_CONFIG = {
   // so the two pockets next to the centre are 0.7 instead of 0.5, which gives 90.1%.
   plinko: { rows: 8, mult: [7.5, 2.8, 1.4, 0.7, 0.2, 0.7, 1.4, 2.8, 7.5] },
 
-  // Ball under one of n cups; a pure guess wins 1/n.
-  shuffle: { modes: { 3: 2.7, 5: 4.5 } },
-
   // The meter overheats (ball into the stands) at a point drawn before each round.
   // Bands give the overheat power B: the ball still counts while power < B.
   power: {

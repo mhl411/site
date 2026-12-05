@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import CrossbarGame from "./CrossbarGame.jsx";
 import PlinkoGame from "./PlinkoGame.jsx";
-import TrophyShuffle from "./TrophyShuffle.jsx";
 import PowerShot from "./PowerShot.jsx";
 import { motion, AnimatePresence } from "framer-motion";
 import { Plus, Lock, Volume2, VolumeX, Trophy as TrophyIcon, History, Info, Play, RotateCcw, ChevronRight } from "lucide-react";
@@ -40,7 +39,6 @@ const GAMES = [
   { id: "penalty", name: "Penalty Shootout", ru: "Серия пенальти", desc: "One shot, pick your corner", art: <div className="relative w-full"><Goal className="w-full" /><Ball className="absolute bottom-[-6%] left-1/2 w-[22%] -translate-x-1/2" /></div>, accent: "#19f5a6", ready: true },
   { id: "crossbar", name: "Crossbar Challenge", ru: "Удар в перекладину", desc: "Hit the bar, not the net", art: <CrossbarArt className="w-full" />, accent: "#fcd34d", ready: true },
   { id: "plinko", name: "Pitch Plinko", ru: "Футбольный Плинко", desc: "Drop the ball through the pegs", art: <PlinkoArt className="w-full" />, accent: "#22d3ee", ready: true },
-  { id: "shuffle", name: "Trophy Shuffle", ru: "Кубки и Золотой мяч", desc: "Find the golden ball", art: <Trophy className="w-full" />, accent: "#f59e0b", ready: true },
   { id: "power", name: "Power Shot 99", ru: "Удар на силу", desc: "Stop the meter at 99", art: <Boot className="w-full" />, accent: "#a855f7", ready: true },
 ];
 
@@ -178,7 +176,7 @@ export default function ArcadeHub({ coins, history = [], onSpend, onWin, onAddDe
       </section>
 
       {/* game menu */}
-      <section className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+      <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {GAMES.map(g => {
           const on = game === g.id;
           return (
@@ -205,7 +203,7 @@ export default function ArcadeHub({ coins, history = [], onSpend, onWin, onAddDe
       )}
 
       {/* game area */}
-      {game === "penalty" ? <PenaltyPanel {...panel} /> : game === "crossbar" ? <CrossbarGame {...panel} /> : game === "plinko" ? <PlinkoGame {...panel} /> : game === "shuffle" ? <TrophyShuffle {...panel} /> : game === "power" ? <PowerShot {...panel} /> : G.ready ? null : (
+      {game === "penalty" ? <PenaltyPanel {...panel} /> : game === "crossbar" ? <CrossbarGame {...panel} /> : game === "plinko" ? <PlinkoGame {...panel} /> : game === "power" ? <PowerShot {...panel} /> : G.ready ? null : (
         <section className="grid place-items-center rounded-2xl border border-dashed border-white/15 bg-[#0d1119]/70 px-6 py-16 text-center">
           <div className="w-28 opacity-80">{G.art}</div>
           <div className="mt-4 font-display text-3xl font-black uppercase italic">{G.name}</div>
@@ -231,7 +229,7 @@ export default function ArcadeHub({ coins, history = [], onSpend, onWin, onAddDe
         <div className="mb-3 flex items-center gap-2 font-display text-xl font-bold uppercase"><History className="h-5 w-5 text-cyan-300" />Last rounds</div>
         {history.length ? (
           <ul className="grid gap-2 sm:grid-cols-5">
-            {history.slice(0, 5).map(h => {
+            {history.filter(h => GAMES.some(g => g.id === h.game)).slice(0, 5).map(h => {
               const g = GAMES.find(x => x.id === h.game), net = h.payout - h.stake;
               return (
                 <motion.li key={h.at} layout initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} className="rounded-xl border border-white/[.07] bg-black/30 px-3 py-2.5">

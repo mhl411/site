@@ -11,7 +11,13 @@ import { ARCADE_ECONOMY_CONFIG, psMult, powerSurvive, drawOverheat } from "../ar
 // Reaching the overheat point sends the ball into the stands. Multipliers grow to x4.80.
 const PS_MIN = ARCADE_ECONOMY_CONFIG.power.min, RIP = 97;
 const FILL_MS = 1700;                                   // 0 -> 100, accelerating
-const powerAt = ms => Math.min(100, Math.floor(100 * Math.pow(Math.min(1, ms / FILL_MS), 1.6)));
+// Past FAST_AT (the yellow net-breaker zone) the needle suddenly speeds up FAST_X times.
+const FAST_AT = 96, FAST_X = 2.6;
+const T_FAST = FILL_MS * Math.pow(FAST_AT / 100, 1 / 1.6);                       // ms to reach FAST_AT
+const RATE_FAST = (100 * 1.6 * Math.pow(T_FAST / FILL_MS, 0.6)) / FILL_MS;        // points per ms there
+const powerAt = ms => Math.min(100, Math.floor(ms <= T_FAST
+  ? 100 * Math.pow(Math.min(1, ms / FILL_MS), 1.6)
+  : FAST_AT + (ms - T_FAST) * RATE_FAST * FAST_X));
 const short = n => (n >= 1e6 ? `${n / 1e6}M` : `${n / 1000}K`);
 
 const A0 = 180, A1 = 360;                              // gauge sweep, degrees (left to right over the top)
@@ -27,8 +33,8 @@ function Gauge({ needle }) {
       </defs>
       <path d={arcPath(0, 100, 86)} fill="none" stroke="#0b0e14" strokeWidth="22" strokeLinecap="round" />
       <path d={arcPath(0, 49.5, 86)} fill="none" stroke="#334155" strokeWidth="14" />
-      <path d={arcPath(50, 94.5, 86)} fill="none" stroke="url(#psArc)" strokeWidth="14" />
-      <path d={arcPath(95, 99.3, 86)} fill="none" stroke="#fde047" strokeWidth="18" style={{ filter: "drop-shadow(0 0 4px #fde047)" }} />
+      <path d={arcPath(50, 96.5, 86)} fill="none" stroke="url(#psArc)" strokeWidth="14" />
+      <path d={arcPath(97, 99.3, 86)} fill="none" stroke="#fde047" strokeWidth="18" style={{ filter: "drop-shadow(0 0 4px #fde047)" }} />
       <path d={arcPath(99.4, 100, 86)} fill="none" stroke="#ef4444" strokeWidth="18" />
       {Array.from({ length: 21 }, (_, i) => { const v = i * 5, a = A0 + (A1 - A0) * v / 100, [x0, y0] = pol(a, 70), [x1, y1] = pol(a, i % 2 ? 66 : 61), [tx, ty] = pol(a, 52);
         return <g key={i}><line x1={x0} y1={y0} x2={x1} y2={y1} stroke="#cbd5e1" strokeWidth={i % 2 ? 1 : 2} opacity=".7" />{i % 4 === 0 && <text x={tx} y={ty + 3} textAnchor="middle" fontSize="8" fill="#94a3b8" fontWeight="700">{v}</text>}</g>; })}
@@ -205,7 +211,7 @@ export default function PowerShot({ stake, coins, onSpend, onWin, onRecord, onAd
               );
             })}
           </ul>
-          <p className="mt-3 flex gap-1.5 text-[11px] leading-relaxed text-slate-500"><Info className="mt-px h-3.5 w-3.5 shrink-0" />"Holds" is the chance the meter has not overheated yet at that power. Higher power pays more but holds less often; aiming anywhere from 65 to 97 returns about 90% over many rounds. Power is read at the exact moment you let go.</p>
+          <p className="mt-3 flex gap-1.5 text-[11px] leading-relaxed text-slate-500"><Info className="mt-px h-3.5 w-3.5 shrink-0" />"Holds" is the chance the meter has not overheated yet at that power. Higher power pays more but holds less often; aiming anywhere from 65 to 97 returns about 90% over many rounds. From 96 the needle jumps to a much higher speed, so the yellow 97–99 zone is hard to catch. Power is read at the exact moment you let go.</p>
         </div>
         <div className="rounded-2xl border border-white/[.08] bg-[#11151f]/90 p-5 text-[12px] leading-relaxed text-slate-400">
           Arcade coins are the same free demo currency as the rest of Z1-FUT. They have no real value, can't be bought with money and can't be cashed out.
