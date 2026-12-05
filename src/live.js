@@ -23,7 +23,7 @@ export const DEFAULTS = {
   autoOrders: true,          // orders move through the stages on their own; off = admin moves them
   rates: DEFAULT_RATES,      // points per 100K coins, by platform
   wheelMin: 1000,            // order size in K that unlocks a wheel spin
-  rtp: { penalty: 90, crossbar: 83.3, plinko: 90.2, evolution: 90 },
+  rtp: { penalty: 90, crossbar: 61.2, plinko: 90.2, evolution: 90 },
   antiDrain: { from: 500000, cut: 5 },
   wheel: null,               // [{ label, sub, coins, pct, weight }] x8, null = built-in sectors
   packs: {},                 // { [packId]: { coins, points, blurb, perAccount, odds: { gold, weekly, star, legend } | null } }

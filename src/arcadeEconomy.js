@@ -19,9 +19,13 @@ export const ARCADE_ECONOMY_CONFIG = {
   // Shares of the meter, bottom to top. They add up to 100.
   crossbar: {
     zones: {
-      goal: { label: "Into the net", share: 45, mult: 1 },          // green zone returns the stake
-      bar: { label: "Crossbar", share: 8.5, mult: 4.5, jackpot: true },
-      over: { label: "Over the bar", share: 46.5, mult: 0 },
+      // share = % of each sweep's TIME the runner spends in the zone (= chance to stop there).
+      // On screen the zones keep fixed heights (net 45%, crossbar 8.5%, over 46.5%); the runner's
+      // speed in each zone makes up the difference. Default: the runner crosses the gold bar 3x
+      // faster than elsewhere, which gives these time shares (return 61.2%).
+      goal: { label: "Into the net", share: 47.703, mult: 1 },      // green zone returns the stake
+      bar: { label: "Crossbar", share: 3.004, mult: 4.5, jackpot: true },
+      over: { label: "Over the bar", share: 49.293, mult: 0 },
     },
   },
 
@@ -124,7 +128,7 @@ export function applyArcade(rtp = {}, anti = {}) {
   const k = (rtp.penalty ?? 90) / 100 / PEN_BASE;
   for (const [id, z] of Object.entries(C.penalty.zones)) { z.mult = BASE.penalty[id].mult; z.chance = Math.min(0.98, BASE.penalty[id].chance * k); }
   const cb = C.crossbar.zones, cbBase = BASE.crossbar.goal.share * BASE.crossbar.goal.mult + BASE.crossbar.bar.share * BASE.crossbar.bar.mult;
-  const sc = (rtp.crossbar ?? 83.3) / cbBase;
+  const sc = (rtp.crossbar ?? 61.2) / cbBase;
   cb.goal.mult = BASE.crossbar.goal.mult; cb.bar.mult = BASE.crossbar.bar.mult;
   cb.goal.share = BASE.crossbar.goal.share * sc; cb.bar.share = BASE.crossbar.bar.share * sc; cb.over.share = Math.max(0, 100 - cb.goal.share - cb.bar.share);
   BASE.plinko.forEach((m, i) => { C.plinko.mult[i] = m; });

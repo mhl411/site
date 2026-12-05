@@ -383,7 +383,7 @@ export default function App() {
             </motion.div>
           ) : view === "arcade" ? (
             <motion.div key="arcade" variants={page} initial="hidden" animate="show" exit="exit">
-              {isAdmin(user) && (L.rtp.penalty !== 90 || L.rtp.crossbar !== 83.3 || Math.abs(L.rtp.plinko - 90.2) > 0.05 || L.rtp.evolution !== 90) && (
+              {isAdmin(user) && (L.rtp.penalty !== 90 || Math.abs(L.rtp.crossbar - 61.2) > 0.05 || Math.abs(L.rtp.plinko - 90.2) > 0.05 || L.rtp.evolution !== 90) && (
                 <div className="mb-4 rounded-card border border-gold/30 bg-gold/[.07] px-4 py-2.5 text-small text-gold">
                   RTP test mode: you are signed in as admin, so these games use your test RTP (Penalty {L.rtp.penalty}%, Crossbar {L.rtp.crossbar}%, Plinko {L.rtp.plinko}%, Evolution {L.rtp.evolution}%). Visitors play with the standard RTP.
                 </div>

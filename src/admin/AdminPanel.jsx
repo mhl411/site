@@ -298,7 +298,7 @@ function EconomySection({ L, save }) {
   const setW = (i, k, v) => setWheel(w => w.map((p, j) => (j === i ? { ...p, [k]: v } : p)));
   return (
     <div className="space-y-5">
-      <Panel title="RTP engine" icon={SlidersHorizontal} desc="Test mode: these values apply only while you are signed in as admin. Visitors always play the standard RTP (Penalty 90%, Crossbar 83.3%, Plinko 90.2%, Evolution 90%), with the zones and chances they know. The x's never change; RTP moves the win chances, and the Payouts panel shows them."
+      <Panel title="RTP engine" icon={SlidersHorizontal} desc="Test mode: these values apply only while you are signed in as admin. Visitors always play the standard RTP (Penalty 90%, Crossbar 61.2%, Plinko 90.2%, Evolution 90%), with the zones and chances they know. The x's never change; RTP moves the win chances, and the Payouts panel shows them."
         right={<Btn size="sm" icon={RotateCcw} onClick={() => save({ rtp: DEFAULTS.rtp })}>Defaults</Btn>}>
         <div className="grid gap-x-8 gap-y-6 md:grid-cols-2">
           {GAMES.map(g => (
@@ -313,7 +313,7 @@ function EconomySection({ L, save }) {
             </div>
           ))}
         </div>
-        <p className="mt-3 text-[11.5px] text-fg-3">Penalty: scoring chance per zone. Crossbar: the green and crossbar zones of the meter grow or shrink. Plinko: pocket chances (its lowest pocket pays x0.2, so it starts at 20%; now {(PLINKO_RTP * 100).toFixed(1)}%). Evolution Rush: how long rounds run.</p>
+        <p className="mt-3 text-[11.5px] text-fg-3">Penalty: scoring chance per zone. Crossbar: the zones keep their size on screen; the runner's speed in each zone changes how much of every sweep it spends there. Plinko: pocket chances (its lowest pocket pays x0.2, so it starts at 20%; now {(PLINKO_RTP * 100).toFixed(1)}%). Evolution Rush: how long rounds run.</p>
       </Panel>
 
       <Panel title="Anti-drain (hot streak cooldown)" icon={ShieldAlert} desc="Once a session is this far ahead, jackpot chances ease down. It is shown to the player while active, so the odds they see stay true.">

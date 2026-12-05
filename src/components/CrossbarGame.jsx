@@ -6,22 +6,23 @@ import { fmt } from "../data.js";
 import { sfx } from "../sfx.js";
 import { crossbarZones, crossbarMult } from "../arcadeEconomy.js";
 
-// Meter zones, bottom = 0, top = 100.
-// Zone shares and multipliers live in arcadeEconomy.js.
-const PERIOD = 1050;                       // ms for a full bottom-top-bottom sweep at normal speed
-const BAR_X = 3;                           // the runner moves this many times faster across the gold bar zone
-// Meter value for a time fraction u (0..1) of one bottom-to-top pass, with the bar zone crossed BAR_X times faster.
-const sweepTime = Z => Z.goal[1] + (Z.bar[1] - Z.bar[0]) / BAR_X + (100 - Z.over[0]); // in "units of distance at normal speed"
+// Meter: zones are drawn at fixed heights (VIS, % of the meter). The chance to stop in a zone is
+// the share of each sweep's time the runner spends there (crossbarZones in arcadeEconomy.js, set
+// by RTP), so the runner moves faster or slower per zone; a zone with 0% time is jumped over.
+const PERIOD = 990;                        // ms for a full bottom-top-bottom sweep
+const VIS = { goal: [0, 45], bar: [45, 53.5], over: [53.5, 100] };
+// Meter position for a time fraction u (0..1) of one bottom-to-top pass.
 const warp = (u, Z) => {
-  const g = Z.goal[1], b = Z.bar[1] - Z.bar[0], tt = u * sweepTime(Z);
-  if (tt < g) return tt;
-  if (tt < g + b / BAR_X) return g + (tt - g) * BAR_X;
-  return Math.min(100, g + b + (tt - g - b / BAR_X));
+  const t = u * 100, g = Z.goal[1], b = Z.bar[1] - Z.bar[0], lerp = (x, a, w, [v0, v1]) => v0 + (w > 0 ? (x - a) / w : 0) * (v1 - v0);
+  if (t < g) return lerp(t, 0, g, VIS.goal);
+  if (t < g + b) return lerp(t, g, b, VIS.bar);
+  return Math.min(100, lerp(t, g + b, 100 - g - b, VIS.over));
 };
+const sweepTime = () => 100;
 const BALL = { x: 50, y: 88, w: 8.5 };     // ball on the spot, % of the scene
 const BAR = { l: 4.5, r: 95.5, t: 5.6, h: 3.9 }; // crossbar in % of the scene (matches the Goal art)
 const short = n => (n >= 1e6 ? `${n / 1e6}M` : `${n / 1000}K`);
-const zoneOf = (v, Z) => (v < Z.goal[1] ? "goal" : v < Z.bar[1] ? "bar" : "over");
+const zoneOf = v => (v < VIS.goal[1] ? "goal" : v < VIS.bar[1] ? "bar" : "over");
 const LABEL = { goal: "GOAL!", bar: "CROSSBAR!", over: "OVER THE BAR!" };
 
 export default function CrossbarGame({ stake, coins, onSpend, onWin, onRecord, onAddDemo, onBusy, factor = 1 }) {
@@ -62,13 +63,13 @@ export default function CrossbarGame({ stake, coins, onSpend, onWin, onRecord, o
   const kick = async () => {
     if (phase !== "aiming") return;
     const v = valueAt(performance.now()); stop.current = v; place(v);
-    const CZ = clock.current.Z, zone = zoneOf(v, CZ), mult = crossbarMult(zone), st = clock.current.stake, payout = Math.round(st * mult);
+    const CZ = clock.current.Z, zone = zoneOf(v), mult = crossbarMult(zone), st = clock.current.stake, payout = Math.round(st * mult);
     setPhase("flying"); sfx.kick(.7);
     const r = scene.current.getBoundingClientRect(), W = r.width, H = r.height;
     const px = x => ((x - BALL.x) / 100) * W, py = y => ((y - BALL.y) / 100) * H;
     const tx = 30 + Math.random() * 40;
     if (zone === "goal") {
-      const ty = 62 - (v / CZ.goal[1]) * 46;            // higher on the meter = higher in the net
+      const ty = 62 - (v / VIS.goal[1]) * 46;            // higher on the meter = higher in the net
       await ball.start({ x: px(tx), y: py(ty), scale: .48, rotate: 600 }, { duration: .55, ease: [.25, .6, .4, 1] });
       sfx.net(); ball.start({ y: py(ty + 4), scale: .45, transition: { duration: .3 } });
     } else if (zone === "bar") {
@@ -78,7 +79,7 @@ export default function CrossbarGame({ stake, coins, onSpend, onWin, onRecord, o
       barFx.start({ opacity: [0, 1, 0], scaleY: [1, 1.6, 1], transition: { duration: .6 } });
       ball.start({ x: [px(tx), px(tx + (tx < 50 ? -18 : 18))], y: [py(ty), py(-40)], scale: [.5, .62], rotate: 1400, transition: { duration: .9, ease: [.2, .8, .3, 1] } });
     } else {
-      const ty = 2 - ((v - CZ.over[0]) / (100 - CZ.over[0])) * 30;
+      const ty = 2 - ((v - VIS.over[0]) / (100 - VIS.over[0])) * 30;
       await ball.start({ x: px(tx), y: py(ty - 25), scale: .4, rotate: 600, opacity: [1, 1, 0] }, { duration: .7, ease: [.25, .6, .4, 1] });
     }
     if (payout) { onWin(payout); setTimeout(() => sfx.whistle(), zone === "bar" ? 500 : 200); } else sfx.crowd();
@@ -163,9 +164,9 @@ export default function CrossbarGame({ stake, coins, onSpend, onWin, onRecord, o
             <div className="mb-1 text-[9px] font-bold uppercase tracking-wider text-rose-300">Over</div>
             <div ref={track} className="relative w-7 flex-1 overflow-visible rounded-full border border-white/15 bg-black/50 sm:w-9" style={{ minHeight: 180 }}>
               <div className="absolute inset-0 overflow-hidden rounded-full">
-                {zoneBox(CB_ZONES.goal, "bg-gradient-to-t from-emerald-700 to-emerald-400/80")}
-                {zoneBox(CB_ZONES.over, "bg-gradient-to-t from-rose-500/80 to-rose-700")}
-                {zoneBox(CB_ZONES.bar, "bg-gradient-to-r from-amber-200 via-yellow-300 to-amber-400", { boxShadow: "0 0 14px #fcd34d, inset 0 0 6px #fff" })}
+                {zoneBox(VIS.goal, "bg-gradient-to-t from-emerald-700 to-emerald-400/80")}
+                {zoneBox(VIS.over, "bg-gradient-to-t from-rose-500/80 to-rose-700")}
+                {zoneBox(VIS.bar, "bg-gradient-to-r from-amber-200 via-yellow-300 to-amber-400", { boxShadow: "0 0 14px #fcd34d, inset 0 0 6px #fff" })}
                 {[...Array(9)].map((_, i) => <div key={i} className="absolute inset-x-0 h-px bg-black/30" style={{ bottom: `${(i + 1) * 10}%` }} />)}
               </div>
               <div ref={runner} className="absolute inset-x-[-9px] bottom-0 h-3" style={{ willChange: "transform" }}>
@@ -201,7 +202,7 @@ export default function CrossbarGame({ stake, coins, onSpend, onWin, onRecord, o
               </li>
             ))}
           </ul>
-          <p className="mt-3 flex gap-1.5 text-[11px] leading-relaxed text-slate-500"><Info className="mt-px h-3.5 w-3.5 shrink-0" />The meter is {+CB_ZONES.goal[1].toFixed(2)}% net, {+(CB_ZONES.bar[1] - CB_ZONES.bar[0]).toFixed(2)}% crossbar and {+(100 - CB_ZONES.over[0]).toFixed(2)}% over. The runner speeds up {BAR_X}× across the gold bar, so it's hard to catch; elsewhere it moves at a steady speed.</p>
+          <p className="mt-3 flex gap-1.5 text-[11px] leading-relaxed text-slate-500"><Info className="mt-px h-3.5 w-3.5 shrink-0" />Of every sweep the runner spends {+CB_ZONES.goal[1].toFixed(1)}% of the time in the net zone, {+(CB_ZONES.bar[1] - CB_ZONES.bar[0]).toFixed(1)}% on the gold bar and {+(100 - CB_ZONES.over[0]).toFixed(1)}% over it: that is the chance of each result. It rushes across the gold bar, so it's hard to catch.</p>
         </div>
         <div className="rounded-2xl border border-white/[.08] bg-[#11151f]/90 p-5 text-[12px] leading-relaxed text-slate-400">
           Arcade coins are the same free demo currency as the rest of Z1-FUT. They have no real value, can't be bought with money and can't be cashed out.
