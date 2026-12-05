@@ -364,4 +364,16 @@ html[data-perf="low"] .neon-border::before { animation: none; }
 @keyframes route-sweep { from { transform: translateX(0); } to { transform: translateX(400%); } }
 .route-word { animation: route-word .5s ease-out .2s both; }
 @keyframes route-word { from { opacity: 0; transform: translate(-50%, 6px); } to { opacity: 1; transform: translate(-50%, 0); } }
+/* one-shot flash on every section switch: in 80ms, monogram draws, out by 560ms */
+.route-flash { animation: route-flash .56s cubic-bezier(.4, 0, .2, 1) forwards; }
+@keyframes route-flash { 0% { opacity: 0; } 14% { opacity: 1; } 72% { opacity: 1; } 100% { opacity: 0; } }
+.route-flash .route-draw { animation: route-draw-once .34s cubic-bezier(.6, 0, .2, 1) forwards; }
+.route-flash .route-draw-2 { animation-delay: .1s; }
+@keyframes route-draw-once { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }
+.route-flash .route-ring { animation: route-spin .56s cubic-bezier(.3, 0, .2, 1) forwards; }
+.route-flash .route-ring-rev { animation: route-spin .56s cubic-bezier(.3, 0, .2, 1) forwards reverse; }
+.route-flash .route-tile { animation: route-pop .56s cubic-bezier(.2, .9, .3, 1.2) forwards; }
+@keyframes route-pop { 0% { transform: scale(.82); } 45% { transform: scale(1.03); } 100% { transform: scale(1); } }
+.route-flash .route-sweep { animation: route-sweep .45s ease-in-out .12s both; }
+.route-flash .route-word { animation: route-word .3s ease-out .08s both; }
 @media (prefers-reduced-motion: reduce) { .route-ring, .route-ring-rev, .route-tile, .route-draw, .route-sweep { animation: none; stroke-dashoffset: 0; } }

@@ -44,7 +44,13 @@ export default function App() {
   // a moment to render, the Z1-FUT loader shows (see RouteLoader)
   const [switching, startSwitch] = useTransition();
   const [view, setViewNow] = useState("store"), [tab, setTabNow] = useState("promo");
-  const setView = useCallback(v => startSwitch(() => setViewNow(v)), []);
+  const [flash, setFlash] = useState(0);
+  const viewRef = useRef("store");
+  const setView = useCallback(v => {
+    if (v !== viewRef.current) setFlash(f => f + 1);       // brand flash on every section switch
+    viewRef.current = v;
+    startSwitch(() => setViewNow(v));
+  }, []);
   const setTab = useCallback(v => startSwitch(() => setTabNow(v)), []);
   const [toast, setToast] = useState(null), [opening, setOpening] = useState(null);
   const [oddsPack, setOddsPack] = useState(null), [topUp, setTopUp] = useState(false);
@@ -326,7 +332,7 @@ export default function App() {
         preview={opening.preview ? { coins: s.coins, points: s.points, onBuy: previewBuy, onClose: () => setOpening(null), onTopUp: () => { setOpening(null); setTopUp(true); } } : null} />}</AnimatePresence>
 
       <HelpChat raised={view === "coins"} />
-      <RouteLoader show={switching} />
+      <RouteLoader show={switching} flash={flash} />
       <MobileNav view={view} setView={setView} badge={s.players.length + s.owned.length} />
       <OrderModal draft={orderDraft} order={viewOrder ? orders.find(o => o.id === viewOrder) : null} points={s.points} onConfirm={confirmOrder}
         onClose={() => { setOrderDraft(null); setViewOrder(null); }} />

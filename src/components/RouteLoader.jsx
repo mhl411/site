@@ -2,10 +2,25 @@
 // pending), and it fades in after a short delay, so a fast switch never flashes it.
 // Everything moves with CSS transform/opacity/stroke-dashoffset, so it keeps animating even
 // while the main thread is busy rendering the next screen.
-export default function RouteLoader({ show }) {
-  if (!show) return null;
+//
+// flash: a key that changes on every section switch. It plays a short (~0.55 s) one-shot
+// version of the same screen, then removes itself. If the switch is still rendering when the
+// flash ends, the looping version (show) takes over.
+import { useEffect, useState } from "react";
+
+export default function RouteLoader({ show, flash }) {
+  const [live, setLive] = useState(null);
+  useEffect(() => {
+    if (!flash || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    setLive(flash);
+    const t = setTimeout(() => setLive(null), 600);
+    return () => clearTimeout(t);
+  }, [flash]);
+  if (!show && !live) return null;
+  const quick = !!live && !show;
   return (
-    <div role="status" aria-live="polite" aria-label="Loading" className="route-loader fixed inset-0 z-[80] grid place-items-center bg-bg-0/88">
+    <div key={quick ? `f${live}` : "loop"} role="status" aria-live="polite" aria-label="Loading"
+      className={`${quick ? "route-flash" : "route-loader"} pointer-events-none fixed inset-0 z-[80] grid place-items-center bg-bg-0/95`}>
       <div className="relative grid place-items-center">
         {/* orbit rings */}
         <svg viewBox="0 0 200 200" className="route-ring absolute h-[180px] w-[180px]" aria-hidden="true">
