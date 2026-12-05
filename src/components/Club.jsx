@@ -1,3 +1,4 @@
+import { TrophyRoomScene } from "./Scenes.jsx";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { motion, AnimatePresence, LayoutGroup } from "framer-motion";
 import { Shield } from "lucide-react";
@@ -69,12 +70,12 @@ export default function Club({ owned, players, storage = [], protectedIds = [], 
     <div className="space-y-section-sm">
       {/* header */}
       <Card as="section" tone={1} pad="none" radius="panel" className="overflow-hidden" aria-labelledby="club-title">
-        <div aria-hidden="true" className="absolute inset-0 bg-[radial-gradient(70%_120%_at_0%_0%,rgb(var(--brand)/.12),transparent_60%)]" />
-        <div className="relative grid gap-6 p-5 sm:p-8 lg:grid-cols-[1fr_auto] lg:items-center">
+        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[230px] opacity-45 [mask-image:linear-gradient(90deg,transparent,#000_45%)] sm:h-[300px] md:left-auto md:w-[72%] md:opacity-100 md:[mask-image:linear-gradient(90deg,transparent,#000_30%)]">
+          <TrophyRoomScene className="h-full w-full" />
+        </div>
+        <div className="relative grid min-h-[230px] gap-6 p-5 sm:min-h-[300px] sm:p-8 lg:grid-cols-[1fr_auto] lg:items-center">
           <div className="flex min-w-0 items-center gap-4 sm:gap-6">
-            <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ ...spring.pop, delay: 0.1 }} className="shrink-0">
-              <Trophy className="w-16 drop-shadow-[0_10px_20px_rgba(0,0,0,.6)] sm:w-24" />
-            </motion.div>
+
             <div className="min-w-0">
               <div className="text-label uppercase text-fg-3">Your trophy room</div>
               <h1 id="club-title" className="mt-1 font-display text-[clamp(2.5rem,6vw,3.5rem)] font-black uppercase italic leading-none text-fg-1">
@@ -83,10 +84,7 @@ export default function Club({ owned, players, storage = [], protectedIds = [], 
               <p className="mt-2 text-small text-fg-2">{players.length} cards · {owned.length} unopened {owned.length === 1 ? "pack" : "packs"}</p>
             </div>
           </div>
-          <motion.div aria-hidden="true" className="hidden w-[340px] origin-left sm:block" initial={{ rotate: -4, scaleX: 0.9, opacity: 0 }} animate={{ rotate: -3, scaleX: 1, opacity: 1 }}
-            transition={{ type: "spring", stiffness: 120, damping: 14, delay: 0.2 }}>
-            <Scarf className="w-full drop-shadow-[0_8px_14px_rgba(0,0,0,.5)]" />
-          </motion.div>
+
         </div>
         <div className="relative grid grid-cols-2 gap-2 border-t border-line p-3 sm:grid-cols-4 sm:gap-3 sm:p-4">
           <Stat label="Cards" value={players.length} />

@@ -9,7 +9,7 @@ const P = (cx, cy, r, rot, sx = 1, sy = 1, n = 5) => Array.from({ length: n }, (
 const pts = a => a.map(p => p.map(v => v.toFixed(2)).join(",")).join(" ");
 
 // Classic panelled ball, front view with foreshortened outer pentagons.
-export function Ball({ className = "", style, panel = "#111827", glow = false }) {
+export function Ball({ className = "", style, panel = "#111827", glow = false, ...rest }) {
   const id = uid();
   const center = P(50, 50, 12.5, -90);
   const outer = Array.from({ length: 5 }, (_, k) => {
@@ -23,7 +23,7 @@ export function Ball({ className = "", style, panel = "#111827", glow = false })
   center.forEach((v, k) => seams.push([v, outer[k][0]]));
   outer.forEach((o, k) => { const n = outer[(k + 1) % 5]; seams.push([o[1], n[4]]); seams.push([o[2], [50 + (o[2][0] - 50) * 1.6, 50 + (o[2][1] - 50) * 1.6]]); seams.push([o[3], [50 + (o[3][0] - 50) * 1.6, 50 + (o[3][1] - 50) * 1.6]]); });
   return (
-    <svg viewBox="0 0 100 100" className={className} style={style} aria-hidden="true">
+    <svg viewBox="0 0 100 100" className={className} style={style} aria-hidden="true" {...rest}>
       <defs>
         <radialGradient id={`${id}s`} cx="36%" cy="30%" r="75%"><stop offset="0" stopColor="#ffffff" /><stop offset=".55" stopColor="#e7ebf1" /><stop offset=".85" stopColor="#b8c0cc" /><stop offset="1" stopColor="#7d8796" /></radialGradient>
         <radialGradient id={`${id}d`} cx="36%" cy="30%" r="80%"><stop offset=".45" stopColor="#000" stopOpacity="0" /><stop offset="1" stopColor="#000" stopOpacity=".55" /></radialGradient>
@@ -48,10 +48,10 @@ export function Ball({ className = "", style, panel = "#111827", glow = false })
 }
 
 // Gold trophy with handles, engraved band and plinth.
-export function Trophy({ className = "", style }) {
+export function Trophy({ className = "", style, ...rest }) {
   const id = uid();
   return (
-    <svg viewBox="0 0 100 130" className={className} style={style} aria-hidden="true">
+    <svg viewBox="0 0 100 130" className={className} style={style} aria-hidden="true" {...rest}>
       <defs>
         <linearGradient id={`${id}g`} x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#7a4a06" /><stop offset=".18" stopColor="#e9b531" /><stop offset=".38" stopColor="#fff3c4" /><stop offset=".55" stopColor="#f5c542" /><stop offset=".8" stopColor="#a66d0a" /><stop offset="1" stopColor="#5a3504" /></linearGradient>
         <linearGradient id={`${id}b`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#2b2f38" /><stop offset="1" stopColor="#0d0f14" /></linearGradient>
@@ -83,10 +83,10 @@ export function Trophy({ className = "", style }) {
 }
 
 // Football boot, side view, with studs, laces and stripes.
-export function Boot({ className = "", style, upper = "#0f172a", accent = "#19f5a6", sole = "#e5e7eb" }) {
+export function Boot({ className = "", style, upper = "#0f172a", accent = "#19f5a6", sole = "#e5e7eb", ...rest }) {
   const id = uid();
   return (
-    <svg viewBox="0 0 170 84" className={className} style={style} aria-hidden="true">
+    <svg viewBox="0 0 170 84" className={className} style={style} aria-hidden="true" {...rest}>
       <defs>
         <linearGradient id={`${id}u`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#fff" stopOpacity=".22" /><stop offset=".45" stopColor="#fff" stopOpacity="0" /><stop offset="1" stopColor="#000" stopOpacity=".45" /></linearGradient>
         <linearGradient id={`${id}s`} x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor={sole} /><stop offset="1" stopColor="#9ca3af" /></linearGradient>
@@ -179,10 +179,10 @@ export function CornerFlag({ className = "", style, color = "#19f5a6" }) {
 }
 
 // Knitted supporter scarf with fringe.
-export function Scarf({ className = "", style, c1 = "#0e3a8a", c2 = "#f5c518", text = "Z1-FUT" }) {
+export function Scarf({ className = "", style, c1 = "#0e3a8a", c2 = "#f5c518", text = "Z1-FUT", ...rest }) {
   const id = uid();
   return (
-    <svg viewBox="0 0 360 60" className={className} style={style} aria-hidden="true">
+    <svg viewBox="0 0 360 60" className={className} style={style} aria-hidden="true" {...rest}>
       <defs>
         <pattern id={`${id}k`} width="5" height="5" patternUnits="userSpaceOnUse"><path d="M0 0 L2.5 3 L5 0" stroke="#000" strokeOpacity=".22" strokeWidth=".8" fill="none" /></pattern>
         <linearGradient id={`${id}s`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#fff" stopOpacity=".15" /><stop offset=".5" stopColor="#fff" stopOpacity="0" /><stop offset="1" stopColor="#000" stopOpacity=".35" /></linearGradient>

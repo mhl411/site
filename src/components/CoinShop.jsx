@@ -1,3 +1,4 @@
+import { CoinShopScene } from "./Scenes.jsx";
 import { useEffect, useId, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Disc3, Lock, Gamepad2, Gamepad, Monitor, Zap, Sparkles, TicketPercent, Clock, Check, ShieldCheck, Info, Gift } from "lucide-react";
@@ -176,8 +177,10 @@ export default function CoinShop({ points, onCreateOrder, onTopUp, orderCount = 
       {/* hero */}
       <Card as="section" tone={1} pad="none" radius="panel" className="overflow-hidden" aria-labelledby="coinshop-title"
         initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, ease: ease.out }}>
-        <div aria-hidden="true" className="absolute inset-0 bg-[radial-gradient(60%_90%_at_100%_0%,rgb(var(--gold)/.18),transparent_60%),radial-gradient(50%_70%_at_30%_120%,rgb(var(--emerald)/.1),transparent_60%)]" />
-        <div className="relative flex flex-col gap-6 p-5 sm:p-10 md:flex-row md:items-center md:justify-between">
+        <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-0 w-full opacity-45 [mask-image:linear-gradient(90deg,transparent,#000_45%)] md:w-[72%] md:opacity-100 md:[mask-image:linear-gradient(90deg,transparent,#000_30%)]">
+          <CoinShopScene className="h-full w-full" />
+        </div>
+        <div className="relative flex min-h-[230px] flex-col gap-6 p-5 sm:min-h-[300px] sm:p-10 md:flex-row md:items-center md:justify-between">
           <div className="min-w-0 max-w-xl">
             <div className="mb-3 flex flex-wrap gap-2">
               <Badge tone="emerald" dot pulse>Online</Badge>
@@ -188,12 +191,7 @@ export default function CoinShop({ points, onCreateOrder, onTopUp, orderCount = 
             </h1>
             <p className="mt-3 max-w-prose text-body text-fg-2">Swap your demo points for coins to open more packs. Pick a platform, choose how much you want and watch the bonus grow with bigger orders.</p>
           </div>
-          <div aria-hidden="true" className="relative flex shrink-0 items-end justify-center gap-2 self-center md:self-auto">
-            <Boot className="absolute -left-40 bottom-0 hidden w-44 -rotate-6 drop-shadow-[0_10px_16px_rgba(0,0,0,.6)] lg:block" upper="#151A23" accent="#F59E0B" />
-            <CoinBundleVisual level={3} className="h-24 sm:h-28" />
-            <CoinBundleVisual level={5} className="h-24 sm:h-28" />
-            <div className="decor-loop absolute -right-1 -top-9 w-12 animate-float sm:w-14"><Ball className="w-full" /></div>
-          </div>
+
         </div>
       </Card>
 

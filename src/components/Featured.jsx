@@ -5,7 +5,7 @@ import useTilt from "./useTilt.js";
 import PackActions, { PackTimer } from "./PackActions.jsx";
 import { ShieldCheck } from "lucide-react";
 import { Badge } from "../ui/index.js";
-import { Trophy, Ball } from "./FootballArt.jsx";
+import { PackStageScene, Plinth } from "./Scenes.jsx";
 import { OddsButton, PackFact } from "./PackCard.jsx";
 import { useMedia } from "../ui/index.js";
 import { ease, spring, usePauseOffscreen } from "../motion.js";
@@ -14,7 +14,7 @@ import { ease, spring, usePauseOffscreen } from "../motion.js";
 //
 // Motion budget, in order of appearance:
 // 1. the section fades up (0.6 s), the title words rise one after another (80 ms apart);
-// 2. the trophy springs in and the ball rolls in once;
+// 2. the stage behind the pack is a static picture (Scenes.jsx: floodlit pitch, trophy, ball);
 // 3. after that only CSS loops run: the pack floats, the ball bobs (both .decor-loop,
 //    off in low-performance mode, paused while the hero is off screen).
 // The pack tilts toward the mouse; on touch it stays in its resting pose.
@@ -87,20 +87,15 @@ export default function Featured({ pack, coins, points, buys, previews, now, onB
 
       {/* stage */}
       <div className="relative z-10 order-1 flex min-h-[280px] min-w-0 items-center justify-center pt-4 [perspective:1200px] sm:min-h-[320px] sm:pt-0 md:order-2" {...handlers}>
-        <motion.div aria-hidden="true" className="pointer-events-none absolute bottom-6 left-[4%] w-14 sm:w-20"
-          initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ ...spring.pop, delay: 0.5 }}>
-          <Trophy className="w-full drop-shadow-[0_10px_20px_rgba(0,0,0,.6)]" />
-        </motion.div>
-        <motion.div aria-hidden="true" className="pointer-events-none absolute bottom-8 right-[6%] w-10 sm:w-14"
-          initial={{ x: 120, rotate: 0, opacity: 0 }} animate={{ x: 0, rotate: -360, opacity: 1 }} transition={{ delay: 0.6, duration: 1.4, ease: [0.2, 0.8, 0.3, 1] }}>
-          <div className="decor-loop animate-float [animation-delay:2s]"><Ball className="w-full" /></div>
-        </motion.div>
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 [mask-image:linear-gradient(180deg,#000_70%,transparent)] md:[mask-image:linear-gradient(90deg,transparent,#000_22%)]">
+          <PackStageScene className="h-full w-full" tint={t.a} />
+        </div>
 
-        <span aria-hidden="true" className="absolute bottom-8 h-6 w-40 rounded-[50%] bg-black/70 blur-lg sm:w-48" />
-        <span aria-hidden="true" className="absolute bottom-6 h-3 w-48 rounded-[50%] opacity-60 blur-lg sm:w-56" style={{ background: t.a }} />
-
+        <div className="relative flex flex-col items-center">
         <div className="decor-loop animate-float">
           <PackVisual pack={pack} w={sm ? 180 : 150} rx={rx} ry={ry} gx={gx} gy={gy} hovered />
+        </div>
+        <Plinth tint={t.a} className="-mt-3 w-[230px] sm:w-[260px]" />
         </div>
       </div>
     </motion.section>
