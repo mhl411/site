@@ -5,6 +5,8 @@ import PlayerCard from "../components/PlayerCard.jsx";
 import { Flag, Crest } from "../components/Emblems.jsx";
 import Tunnel from "./Tunnel.jsx";
 import Sparks from "./Sparks.jsx";
+import Arch from "./Arch.jsx";
+import Fireworks from "./Fireworks.jsx";
 import { Button, Badge, useFocusTrap, useScrollLock, useMedia } from "../ui/index.js";
 import { ease, usePrefersReducedMotion } from "../motion.js";
 import { RARITY, nationOf, clubOf } from "../players.js";
@@ -25,7 +27,8 @@ const shakeR = Array.from({ length: 30 }, (_, i) => (i % 2 ? -1 : 1) * (0.3 + i 
 // 1. charge:  the pack rises, shakes harder and harder, light cracks through the seams
 // 2. tunnel:  a white burst, then the walkout tunnel
 // 3. teaser:  nation flag, rating + position, club crest land one by one (0.8 s apart)
-// 4. reveal:  the best card spins out of the light with a spark burst
+// 4. reveal:  the pack's own arch rises, the best card spins out of the light with a spark
+//             burst; a big pull also gets fireworks (more of them the better the card)
 // 5. items:   every card of the pack, then "Send all to club"
 //
 // Accessibility: a modal dialog with a focus trap and scroll lock. Escape skips the
@@ -88,6 +91,9 @@ export default function PackOpening({ pack, players, clubKeys, onFinish }) {
   useEffect(() => { if (canGo && step === "reveal") contRef.current?.focus({ preventScroll: true }); }, [canGo, step]);
 
   const sparkColors = useMemo(() => [c1, c2, "#ffffff", c1, "#fff6c8"], [c1, c2]);
+  // Fireworks level: legend 3, Season Star or 90+ 2, 86+ 1, otherwise none.
+  const fw = best.tier === "legend" ? 3 : best.tier === "star" || best.rating >= 90 ? 2 : best.rating >= 86 ? 1 : 0;
+  const fwColors = useMemo(() => [c1, c2, "#ffffff", "#fde68a", c1], [c1, c2]);
   const bigFlash = beat === 1 || step === "reveal";
   const bestLabel = `${best.rating} ${best.pos} ${best.first ? best.first + " " : ""}${best.name}, ${rt.label}${best.rare && !rt.neon ? ", rare" : ""}`;
 
@@ -196,16 +202,20 @@ export default function PackOpening({ pack, players, clubKeys, onFinish }) {
           <motion.div aria-hidden="true" className="absolute h-[60vmin] w-[60vmin]" initial={{ scale: 3, opacity: 1 }} animate={{ scale: 1, opacity: 1 }} transition={{ duration: 0.9, ease: ease.out }}>
             <div className="reveal-glow decor-loop h-full w-full rounded-full" style={{ background: `radial-gradient(closest-side, ${c1}cc, ${c2}44 50%, transparent)` }} />
           </motion.div>
+          {fw > 0 && <Fireworks colors={fwColors} level={fw} delay={reduced ? 0 : 700} />}
           <Sparks colors={sparkColors} />
 
-          <motion.div style={{ perspective: 1400 }}
-            initial={{ scale: 0.1, rotateY: -540, y: 80, opacity: 0 }}
-            animate={{ scale: 1, rotateY: 0, y: 0, opacity: 1 }}
-            transition={{ type: "spring", stiffness: 55, damping: 12, mass: 1.1, opacity: { duration: 0.25 } }}>
-            <div className="decor-loop animate-float [animation-delay:1.4s]">
-              <PlayerCard p={best} w={cardW} interactive />
-            </div>
-          </motion.div>
+          <div className="relative">
+            <Arch packId={pack.id} width={cardW * (sm ? 1.85 : 1.6)} offsetY={-cardW * 1.2} />
+            <motion.div className="relative" style={{ perspective: 1400 }}
+              initial={{ scale: 0.1, rotateY: -540, y: 80, opacity: 0 }}
+              animate={{ scale: 1, rotateY: 0, y: 0, opacity: 1 }}
+              transition={{ type: "spring", stiffness: 55, damping: 12, mass: 1.1, opacity: { duration: 0.25 } }}>
+              <div className="decor-loop animate-float [animation-delay:1.4s]">
+                <PlayerCard p={best} w={cardW} interactive />
+              </div>
+            </motion.div>
+          </div>
 
           <motion.div className="relative mt-6 flex flex-col items-center gap-4 sm:mt-8" initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: canGo ? 1 : 0, y: canGo ? 0 : 20 }} transition={SPRING}>

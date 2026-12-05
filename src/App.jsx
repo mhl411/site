@@ -60,12 +60,15 @@ export default function App() {
   // New screen starts at the top (instant, the crossfade hides the jump).
   useEffect(() => { if (window.scrollY > 0) window.scrollTo({ top: 0, behavior: "instant" }); }, [view]);
 
+  // Buying opens the pack straight away. It is also stored as owned until the opening
+  // finishes, so a reload in the middle of the walkout keeps the pack in the club.
   const buy = (pack, currency) => {
     const price = currency === "coins" ? pack.coins : pack.points;
-    if (s[currency] < price) return;
+    if (s[currency] < price || opening) return;
     const uid = Date.now() + Math.random();
     setS(v => ({ ...v, [currency]: v[currency] - price, owned: [{ uid, id: pack.id, currency }, ...v.owned] }));
-    setToast({ kind: "buy", pack, currency, price, uid });
+    setToast(null);
+    setOpening({ uid, pack, players: openPack(pack.id) });
   };
   const byId = Object.fromEntries(PACKS.map(p => [p.id, p]));
   const open = uid => { const o = s.owned.find(x => x.uid === uid); if (o) setOpening({ uid, pack: byId[o.id], players: openPack(o.id) }); };
@@ -191,14 +194,7 @@ export default function App() {
       </main>
 
       <Toast toast={toast} onClose={closeToast}>
-        {t => t.kind === "buy" ? (
-          <ToastBody icon={t.currency === "coins" ? <CoinIcon /> : <PointsIcon />} title="Added to your club"
-            detail={`${t.pack.name} · −${fmt(t.price)}`} detailClass="text-fg-3"
-            actions={<>
-              <Button size="sm" onClick={() => { open(t.uid); closeToast(); }}>Open now</Button>
-              <Button size="sm" variant="ghost" className="hidden sm:inline-flex" onClick={() => { setView("club"); closeToast(); }}>Club</Button>
-            </>} />
-        ) : t.kind === "cup" ? (
+        {t => t.kind === "cup" ? (
           <ToastBody icon={<Trophy />} title={`Weekly Arcade Cup finished · #${t.rank}`}
             detail={t.prize ? `+${fmt(t.prize.coins)} coins${t.prize.vip ? " + VIP 15% off" : t.prize.code ? ` + code ${t.prize.code}` : t.prize.spins ? ` + ${t.prize.spins} free spins` : ""}` : "Outside the top 10, no prize this time"}
             detailClass={t.prize ? "text-gold" : "text-fg-3"} />

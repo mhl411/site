@@ -337,3 +337,7 @@ html[data-perf="low"] .neon-border::before { animation: none; }
 /* Active step in the order tracker: a soft breathing scale. */
 .step-pulse { animation: step-pulse 1.2s cubic-bezier(.65, 0, .35, 1) infinite; }
 @keyframes step-pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.12); } }
+
+/* Walkout arch: a slow shimmer on the light strip (opacity only). */
+.arch-shimmer { animation: arch-shimmer 2.4s cubic-bezier(.65, 0, .35, 1) infinite alternate; }
+@keyframes arch-shimmer { from { opacity: .45; } to { opacity: 1; } }

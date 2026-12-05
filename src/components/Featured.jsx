@@ -77,7 +77,7 @@ export default function Featured({ pack, coins, points, onBuy, onOdds, onTopUp }
           <PackFact label="Guaranteed" value={pack.guarantee} accent={t.a} className="col-span-2 sm:col-span-1" />
         </div>
 
-        <div className="max-w-md space-y-3">
+        <div className="max-w-sm space-y-2.5">
           <BuyButtons pack={pack} coins={coins} points={points} onBuy={onBuy} onTopUp={onTopUp} big />
           <OddsButton onClick={() => onOdds(pack)} color={t.a} />
         </div>

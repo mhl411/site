@@ -7,15 +7,17 @@ import { fmt } from "../data.js";
 //   <BuyButtons pack={pack} coins={s.coins} points={s.points} onBuy={buy} onTopUp={openTopUp} big />
 //
 // - The coins button is the one glowing action of the card (gold, magnetic on desktop).
+// - Buying opens the pack right away (see App.buy).
 // - Not enough coins: it turns into a quiet outline "Top up" button that opens the free top-up.
 // - Not enough points: the points button is disabled and says how many are missing.
-// - big: larger buttons for the featured hero (from 640 px; phones get the regular size).
-// On narrow phones the side padding shrinks so both prices always fit on one row at 360 px.
+// - big: a slightly larger pair for the featured hero (from 640 px; phones get the compact size).
+// Compact side padding keeps both prices on one row at 360 px.
 export default function BuyButtons({ pack, coins, points, onBuy, onTopUp, big = false }) {
   const canC = coins >= pack.coins, canP = points >= pack.points;
   const wide = useMedia("(min-width: 640px)");
-  const size = big && wide ? "xl" : "lg";
-  const pad = size === "lg" ? "!px-4 sm:!px-6" : "";
+  // Compact by default (44 px); the hero gets 52 px from 640 px up.
+  const size = big && wide ? "lg" : "md";
+  const pad = size === "md" ? "!px-3 font-display !text-[1.125rem] !font-bold tracking-[.02em]" : "!px-5";
   const missingP = Math.max(0, pack.points - points);
 
   return (
@@ -31,7 +33,7 @@ export default function BuyButtons({ pack, coins, points, onBuy, onTopUp, big = 
           aria-label={`Not enough coins for ${pack.name}. Top up your demo balance`}>
           <span className="flex flex-col items-start leading-none">
             <span className="font-sans text-[10px] font-semibold uppercase tracking-label text-gold/60">{fmt(pack.coins)}</span>
-            <span className={big ? "text-[1.125rem] uppercase" : "text-[1rem] uppercase"}>Top up</span>
+            <span className="text-[1rem] uppercase">Top up</span>
           </span>
         </Button>
       )}
