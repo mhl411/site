@@ -2,14 +2,230 @@
 @tailwind components;
 @tailwind utilities;
 
+/* =========================================================================
+   Z1-FUT design system: tokens, base styles and shared utilities.
+   Colours are RGB channels so Tailwind opacity modifiers work (bg-bg-1/80).
+   ========================================================================= */
+
+/* ------------------------------------------------------------------ fonts */
+/* Self-hosted, Latin subset only, woff2 only. "swap" keeps text visible while
+   a font loads, and the fallback faces below are size-matched so the swap
+   does not shift the layout. */
+@font-face {
+  font-family: "Inter Variable";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("../node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2") format("woff2-variations");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face { font-family: "Barlow Condensed"; font-style: normal; font-display: swap; font-weight: 500; src: url("../node_modules/@fontsource/barlow-condensed/files/barlow-condensed-latin-500-normal.woff2") format("woff2"); }
+@font-face { font-family: "Barlow Condensed"; font-style: normal; font-display: swap; font-weight: 600; src: url("../node_modules/@fontsource/barlow-condensed/files/barlow-condensed-latin-600-normal.woff2") format("woff2"); }
+@font-face { font-family: "Barlow Condensed"; font-style: normal; font-display: swap; font-weight: 700; src: url("../node_modules/@fontsource/barlow-condensed/files/barlow-condensed-latin-700-normal.woff2") format("woff2"); }
+@font-face { font-family: "Barlow Condensed"; font-style: normal; font-display: swap; font-weight: 800; src: url("../node_modules/@fontsource/barlow-condensed/files/barlow-condensed-latin-800-normal.woff2") format("woff2"); }
+@font-face { font-family: "Barlow Condensed"; font-style: normal; font-display: swap; font-weight: 900; src: url("../node_modules/@fontsource/barlow-condensed/files/barlow-condensed-latin-900-normal.woff2") format("woff2"); }
+@font-face { font-family: "Barlow Condensed"; font-style: italic; font-display: swap; font-weight: 700; src: url("../node_modules/@fontsource/barlow-condensed/files/barlow-condensed-latin-700-italic.woff2") format("woff2"); }
+@font-face { font-family: "Barlow Condensed"; font-style: italic; font-display: swap; font-weight: 800; src: url("../node_modules/@fontsource/barlow-condensed/files/barlow-condensed-latin-800-italic.woff2") format("woff2"); }
+@font-face { font-family: "Barlow Condensed"; font-style: italic; font-display: swap; font-weight: 900; src: url("../node_modules/@fontsource/barlow-condensed/files/barlow-condensed-latin-900-italic.woff2") format("woff2"); }
+
+/* Metric-matched local fallbacks, used only until the real fonts arrive. */
+@font-face { font-family: "Inter Fallback"; src: local("Arial"), local("Helvetica Neue"), local("Roboto"); size-adjust: 107%; ascent-override: 90%; descent-override: 22.5%; line-gap-override: 0%; }
+@font-face { font-family: "Barlow Condensed Fallback"; src: local("Arial Narrow"), local("Roboto Condensed"), local("Arial"); size-adjust: 82%; ascent-override: 116%; descent-override: 28%; line-gap-override: 0%; }
+
+/* ----------------------------------------------------------------- tokens */
+@layer base {
+  :root {
+    /* Surfaces */
+    --bg-0: 5 7 15;        /* #05070F page */
+    --bg-1: 11 15 26;      /* #0B0F1A cards, header */
+    --bg-2: 18 24 41;      /* #121829 fields, nested tiles */
+    --bg-3: 26 34 54;      /* #1A2236 hover, active tabs */
+
+    /* Text. Contrast on bg-1: fg-1 17.5:1, fg-2 8.6:1, fg-3 6.0:1 (AA on every surface). */
+    --fg-1: 241 245 249;   /* #F1F5F9 */
+    --fg-2: 163 174 194;   /* #A3AEC2 */
+    --fg-3: 133 144 165;   /* #8590A5 */
+
+    /* Hairlines */
+    --line-rgb: 255 255 255;
+    --line-a: .08;
+    --line-strong-a: .16;
+
+    /* Roles */
+    --brand: 25 245 166;       /* #19F5A6 brand and the main action */
+    --brand-soft: 134 255 211; /* #86FFD3 top of brand gradients */
+    --brand-deep: 8 178 118;   /* #08B276 bottom of brand gradients */
+    --gold: 251 191 36;        /* #FBBF24 coins */
+    --gold-light: 254 240 138; /* #FEF08A */
+    --gold-deep: 245 158 11;   /* #F59E0B */
+    --emerald: 52 211 153;     /* #34D399 points */
+    --emerald-light: 167 243 208; /* #A7F3D0 */
+    --emerald-deep: 6 95 70;   /* #065F46 */
+    --danger: 251 113 133;     /* #FB7185 errors, tax, timers */
+    --danger-deep: 190 18 60;  /* #BE123C */
+    --info: 56 189 248;        /* #38BDF8 */
+
+    /* Motion: the same values as src/motion.js */
+    --ease-out: cubic-bezier(.16, 1, .3, 1);
+    --ease-in-out: cubic-bezier(.65, 0, .35, 1);
+    --ease-in: cubic-bezier(.7, 0, .84, 0);
+    --dur-press: 120ms;
+    --dur-hover: 200ms;
+    --dur-enter: 320ms;
+    --dur-page: 600ms;
+
+    /* Layout */
+    --header-h: 72px;
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+
+    color-scheme: dark;
+  }
+
+  html {
+    background: rgb(var(--bg-0));
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+    scroll-padding-top: calc(var(--header-h) + 16px);
+  }
+  body {
+    @apply bg-bg-0 font-sans text-body text-fg-1 antialiased;
+    font-feature-settings: "cv11", "ss01", "ss03"; /* Inter: single-storey a, open digits */
+    overflow-x: clip;
+    min-height: 100dvh;
+  }
+  h1, h2, h3, h4 { text-wrap: balance; }
+  p { text-wrap: pretty; }
+  ::selection { background: rgb(var(--brand) / .28); color: rgb(var(--fg-1)); }
+
+  /* One focus ring for everything that can be reached by keyboard. Mouse clicks show none. */
+  :where(a, button, input, select, textarea, summary, [tabindex]:not([tabindex="-1"]), [role="button"]) {
+    -webkit-tap-highlight-color: transparent;
+  }
+  :where(a, button, input, select, textarea, summary, [tabindex], [role="button"]):focus { outline: none; }
+  :where(a, button, input, select, textarea, summary, [tabindex], [role="button"]):focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 2px rgb(var(--bg-0)), 0 0 0 4px rgb(var(--brand));
+    transition: box-shadow var(--dur-hover) var(--ease-out);
+  }
+  /* Range inputs draw their own thumb, so the ring goes on the thumb's track instead. */
+  input[type="range"]:focus-visible { box-shadow: 0 0 0 2px rgb(var(--bg-0)), 0 0 0 4px rgb(var(--brand) / .7); border-radius: 999px; }
+
+  /* Numbers line up in columns and do not jitter while they count. */
+  input, .num, [data-num] { font-variant-numeric: tabular-nums; }
+
+  /* Thin, quiet scrollbars. */
+  * { scrollbar-width: thin; scrollbar-color: rgb(var(--fg-3) / .35) transparent; }
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-thumb { background: rgb(var(--fg-3) / .3); border-radius: 999px; border: 3px solid transparent; background-clip: padding-box; }
+  ::-webkit-scrollbar-thumb:hover { background-color: rgb(var(--fg-3) / .5); }
+}
+
+/* ------------------------------------------------------- shared utilities */
+@layer utilities {
+  /* Tabular figures with Barlow's lining numerals, for balances and prices. */
+  .num { font-variant-numeric: tabular-nums lining-nums; font-feature-settings: "tnum", "lnum"; }
+
+  /* Surfaces: background, 1px hairline and elevation in one class. */
+  .surface-1 {
+    background-image: linear-gradient(180deg, rgb(var(--bg-2) / .55), rgb(var(--bg-1) / .92));
+    border: 1px solid rgb(var(--line-rgb) / var(--line-a));
+    box-shadow: inset 0 1px 0 0 rgb(255 255 255 / .06), 0 1px 2px 0 rgb(0 0 0 / .35), 0 8px 24px -12px rgb(0 0 0 / .5);
+  }
+  .surface-2 {
+    background-image: linear-gradient(180deg, rgb(var(--bg-3) / .6), rgb(var(--bg-2) / .92));
+    border: 1px solid rgb(var(--line-rgb) / var(--line-a));
+    box-shadow: inset 0 1px 0 0 rgb(255 255 255 / .07), 0 2px 4px 0 rgb(0 0 0 / .3), 0 24px 48px -24px rgb(0 0 0 / .65);
+  }
+  /* Glass: only where something visible sits underneath (header, sheets, toasts). */
+  .glass {
+    background-color: rgb(var(--bg-1) / .72);
+    -webkit-backdrop-filter: blur(16px) saturate(140%);
+    backdrop-filter: blur(16px) saturate(140%);
+    border: 1px solid rgb(var(--line-rgb) / var(--line-a));
+  }
+  html[data-perf="low"] .glass { -webkit-backdrop-filter: none; backdrop-filter: none; background-color: rgb(var(--bg-1) / .96); }
+
+  /* A 1px light edge on top of any element (pairs with a coloured or dark fill). */
+  .edge-light { box-shadow: inset 0 1px 0 0 rgb(255 255 255 / .08); }
+
+  /* Gradient text for numbers and accents. */
+  .text-gold { background: linear-gradient(180deg, rgb(var(--gold-light)), rgb(var(--gold)) 55%, rgb(var(--gold-deep))); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .text-brand-grad { background: linear-gradient(90deg, rgb(var(--brand)), #22d3ee); -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+  /* One-shot light sweep on hover: the stripe is a pseudo-element moved by transform only. */
+  .sheen-on-hover { position: relative; overflow: hidden; isolation: isolate; }
+  .sheen-on-hover::after {
+    content: ""; position: absolute; inset: -20% auto -20% 0; width: 40%; z-index: 1; pointer-events: none;
+    background: linear-gradient(90deg, transparent, rgb(255 255 255 / .35), transparent);
+    transform: translateX(-160%) skewX(-20deg);
+  }
+  @media (hover: hover) {
+    .sheen-on-hover:hover::after { transform: translateX(360%) skewX(-20deg); transition: transform 700ms var(--ease-out); }
+  }
+
+  /* Pointer spotlight for cards: set --x/--y (px) from JS, the layer only fades in on hover. */
+  .spotlight { position: relative; isolation: isolate; }
+  .spotlight::before {
+    content: ""; position: absolute; inset: 0; border-radius: inherit; z-index: 0; pointer-events: none; opacity: 0;
+    background: radial-gradient(320px circle at var(--x, 50%) var(--y, 0%), rgb(var(--spot, var(--brand)) / .12), transparent 60%);
+    transition: opacity var(--dur-hover) var(--ease-out);
+  }
+  @media (hover: hover) { .spotlight:hover::before { opacity: 1; } }
+
+  /* Underline that grows from the left, for text links. */
+  .link-underline { background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat; transition: background-size var(--dur-hover) var(--ease-out); }
+  .link-underline:hover, .link-underline:focus-visible { background-size: 100% 1px; }
+
+  /* Pressable: the shared tap feedback for any clickable element. */
+  .pressable { transition: transform var(--dur-press) var(--ease-out); }
+  .pressable:active { transform: scale(.97); }
+
+  /* Hide scrollbars on horizontal chip rows while keeping them scrollable. */
+  .no-scrollbar { scrollbar-width: none; }
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+
+  /* Bottom padding that clears the phone's home indicator. */
+  .pb-safe { padding-bottom: max(1rem, var(--safe-bottom)); }
+
+  /* Pause decorative loops when they are off screen or in low-performance mode. */
+  .loop-paused, .loop-paused * { animation-play-state: paused !important; }
+  html[data-perf="low"] .decor-loop { animation: none !important; }
+}
+
+/* ------------------------------------------------------------- background */
+/* Background.jsx: two light blobs and a pitch grid. Everything moves by transform only. */
+@keyframes bg-drift-a { 0%, 100% { transform: translate3d(0, 0, 0) } 50% { transform: translate3d(8vw, 6vh, 0) } }
+@keyframes bg-drift-b { 0%, 100% { transform: translate3d(0, 0, 0) } 50% { transform: translate3d(-7vw, -5vh, 0) } }
+.bg-blob { position: absolute; border-radius: 9999px; will-change: transform; transition: opacity var(--dur-page) var(--ease-in-out); }
+.bg-blob-a { animation: bg-drift-a 48s var(--ease-in-out) infinite; }
+.bg-blob-b { animation: bg-drift-b 60s var(--ease-in-out) infinite; }
+
+/* Parallax for the grid layer, driven by page scroll on the compositor.
+   Browsers without scroll-driven animations keep the grid still. */
+@keyframes bg-parallax { from { transform: translate3d(0, 0, 0) } to { transform: translate3d(0, -14vh, 0) } }
+@supports (animation-timeline: scroll()) {
+  .bg-parallax { animation: bg-parallax linear both; animation-timeline: scroll(root block); }
+}
+
+/* --------------------------------------------------------- reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    scroll-behavior: auto !important;
+  }
+  .bg-parallax { animation: none !important; }
+}
+
+/* =========================================================================
+   Legacy utilities. Still used by screens that are redesigned in later
+   iterations; each block is removed once nothing references it.
+   ========================================================================= */
 @property --ang { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
 @keyframes ang { to { --ang: 360deg; } }
 
-html { color-scheme: dark; }
-body { @apply font-sans text-slate-100 antialiased; overflow-x: clip; }
-button:focus-visible { outline: 2px solid #19f5a6; outline-offset: 3px; }
-
-/* Neon border that travels around an element. Set --n1 / --n2 on the element. */
+/* Neon border that travels around an element (Featured hero). Set --n1 / --n2. */
 .neon-border { isolation: isolate; }
 .neon-border::before {
   content: ""; position: absolute; inset: 0; padding: 1.5px; border-radius: inherit; z-index: 2; pointer-events: none;
@@ -17,6 +233,8 @@ button:focus-visible { outline: 2px solid #19f5a6; outline-offset: 3px; }
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
   animation: ang 4s linear infinite;
 }
+html[data-perf="low"] .neon-border::before { animation: none; }
+
 .brushed {
   background-image:
     repeating-linear-gradient(90deg, rgba(255,255,255,.035) 0 1px, transparent 1px 3px),
@@ -25,13 +243,11 @@ button:focus-visible { outline: 2px solid #19f5a6; outline-offset: 3px; }
 .hex-bg {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='97' viewBox='0 0 56 97'%3E%3Cpath d='M28 0l28 16v32L28 64 0 48V16zM28 64l28 16v32M28 64L0 80v32' fill='none' stroke='%23ffffff' stroke-opacity='.06'/%3E%3C/svg%3E");
 }
-.noise {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
-}
+/* Static film grain: a small PNG tile, no SVG filter to recompute on repaint. */
+.noise { background-image: url("./assets/noise.png"); background-size: 160px 160px; }
 .text-stroke { -webkit-text-stroke: 1px rgba(255,255,255,.25); color: transparent; }
-@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 
-/* moving grid for the opening tunnel */
+/* Moving grid for the pack-opening tunnel. */
 .tunnel-floor {
   background-image: linear-gradient(var(--c) 1px, transparent 1px), linear-gradient(90deg, var(--c) 1px, transparent 1px);
   background-size: 80px 80px; opacity: .35;
@@ -41,15 +257,8 @@ button:focus-visible { outline: 2px solid #19f5a6; outline-offset: 3px; }
 .origin-top.tunnel-floor { mask-image: linear-gradient(to bottom, #000 10%, transparent 90%); animation-direction: reverse; }
 @keyframes floor { to { background-position: 0 80px; } }
 
-/* Coin Shop slider */
-.gold-range { -webkit-appearance: none; appearance: none; height: 8px; border-radius: 999px; outline: none; cursor: pointer; }
+/* Coin Shop slider. */
+.gold-range { -webkit-appearance: none; appearance: none; height: 8px; border-radius: 999px; cursor: pointer; }
 .gold-range::-webkit-slider-thumb { -webkit-appearance: none; width: 26px; height: 26px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff7d6, #F59E0B 55%, #b45309); border: 3px solid #0B0E14; box-shadow: 0 0 0 2px #F59E0B, 0 0 18px rgba(245,158,11,.7); transition: transform .15s; }
 .gold-range::-webkit-slider-thumb:hover { transform: scale(1.12); }
 .gold-range::-moz-range-thumb { width: 22px; height: 22px; border-radius: 50%; background: #F59E0B; border: 3px solid #0B0E14; box-shadow: 0 0 0 2px #F59E0B, 0 0 18px rgba(245,158,11,.7); }
-
-/* Background drift: pure transform keyframes, run on the compositor. */
-@keyframes pp-drift1 { 0%,100% { transform: translate(0,0) } 33% { transform: translate(120px,60px) } 66% { transform: translate(40px,140px) } }
-@keyframes pp-drift2 { 0%,100% { transform: translate(0,0) } 33% { transform: translate(-140px,90px) } 66% { transform: translate(-40px,-40px) } }
-@keyframes pp-drift3 { 0%,100% { transform: translateX(0) } 33% { transform: translateX(80px) } 66% { transform: translateX(-60px) } }
-@keyframes pp-sweep { 0% { transform: translateX(-40vw) rotate(20deg) } 78%,100% { transform: translateX(140vw) rotate(20deg) } }
-@media (prefers-reduced-motion: reduce) { [style*="pp-drift"], [style*="pp-sweep"] { animation: none !important } }
