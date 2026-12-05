@@ -57,20 +57,22 @@ function toCard(entry, pl, team) {
   };
 }
 
-async function fromTheSportsDB() {
+async function fromTheSportsDB(onProgress) {
   const out = [], teams = new Map();
   for (const entry of REAL_ROSTER) {
     const data = await getJson(`${BASE}/searchplayers.php?p=${encodeURIComponent(entry.q)}`);
-    await sleep(GAP_MS);
     const pl = (data?.player || []).find(x => /soccer/i.test(x.strSport || "")) || data?.player?.[0];
-    if (!pl) continue;
-    let team = null;
-    if (pl.idTeam && !teams.has(pl.idTeam)) {
+    let calls = 1;
+    if (pl?.idTeam && !teams.has(pl.idTeam)) {
+      await sleep(GAP_MS / 2);
       try { const t = await getJson(`${BASE}/lookupteam.php?id=${pl.idTeam}`); teams.set(pl.idTeam, t?.teams?.[0] || null); } catch { teams.set(pl.idTeam, null); }
-      await sleep(GAP_MS);
+      calls = 2;
     }
-    team = teams.get(pl.idTeam) || null;
-    out.push(toCard(entry, pl, team));
+    if (pl) {
+      out.push(toCard(entry, pl, teams.get(pl.idTeam) || null));
+      onProgress?.([...out]);              // packs can use the first real players right away
+    }
+    await sleep(GAP_MS * calls - (calls === 2 ? GAP_MS / 2 : 0));
   }
   return out;
 }
@@ -80,13 +82,14 @@ export function cachedPlayers() {
   return c ? { source: c.source, players: c.players } : null;
 }
 
-export async function loadPlayers() {
+// onProgress(players) is called after every player fetched, so the first cards show within seconds.
+export async function loadPlayers(onProgress) {
   if (PLAYER_SOURCE === "local") return local();
   const c = cachedPlayers();
   if (c) return c;
   try {
     if (PLAYER_SOURCE === "thesportsdb") {
-      const players = await fromTheSportsDB();
+      const players = await fromTheSportsDB(onProgress);
       if (!players.length) return local();
       writeCache(players);
       return { source: "thesportsdb", players };

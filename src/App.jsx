@@ -45,7 +45,7 @@ export default function App() {
   // a moment to render, the Z1-FUT loader shows (see RouteLoader)
   // player data: cached real players right away, then a background fetch; local DB on any failure
   const [playerSource, setPlayerSource] = useState(() => { const c = cachedPlayers(); if (c) setPool(c.players); return c?.source || "local"; });
-  useEffect(() => { let on = true; loadPlayers().then(r => { if (!on) return; setPool(r.players); setPlayerSource(r.source); }); return () => { on = false; }; }, []);
+  useEffect(() => { let on = true; loadPlayers(part => { if (on && part.length) { setPool(part); setPlayerSource("thesportsdb"); } }).then(r => { if (!on) return; setPool(r.players); setPlayerSource(r.source); }); return () => { on = false; }; }, []);
   const [switching, startSwitch] = useTransition();
   const [view, setViewNow] = useState("store"), [tab, setTabNow] = useState("promo");
   const [flash, setFlash] = useState(0);
