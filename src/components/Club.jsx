@@ -33,7 +33,7 @@ const matches = (filter, p, dup) =>
 //   and a card grid. Filtering animates with shared layout (transform only); cards that
 //   are sold shrink away. The per-card "Sell" button shows on hover with a mouse and is
 //   always visible on touch screens, where there is no hover.
-export default function Club({ owned, players, storage = [], protectedIds = [], onProtect, onOpen, onSell, onStorageToClub, onSellStorage }) {
+export default function Club({ owned, players, storage = [], protectedIds = [], onProtect, onOpen, onSell, onStorageToClub, onSellStorage, onInspect }) {
   const prot = new Set(protectedIds);
   const byId = Object.fromEntries(PACKS.map(p => [p.id, p]));
   const [filter, setFilter] = useState("all");
@@ -174,7 +174,7 @@ export default function Club({ owned, players, storage = [], protectedIds = [], 
               style={{ gridTemplateColumns: `repeat(auto-fill, ${cardW}px)` }}>
               <AnimatePresence mode="popLayout" initial={false}>
                 {shown.map(({ p, dup }, i) => (
-                  <SquadCard key={p.uid} p={p} dup={dup} count={counts[cardKey(p)]} w={cardW} index={i} onSell={() => onSell([p.uid])} prot={prot.has(p.uid)} onProtect={onProtect && (() => onProtect(p.uid))} />
+                  <SquadCard key={p.uid} p={p} dup={dup} count={counts[cardKey(p)]} w={cardW} index={i} onSell={() => onSell([p.uid])} prot={prot.has(p.uid)} onProtect={onProtect && (() => onProtect(p.uid))} onInspect={onInspect && (() => onInspect(p))} />
                 ))}
               </AnimatePresence>
             </motion.ul>
@@ -207,14 +207,16 @@ function OwnedPack({ pack, index, w, onOpen }) {
 }
 
 // One card in the squad grid, with its duplicate / count badge and a sell button.
-function SquadCard({ p, dup, count, w, index, onSell, prot, onProtect }) {
+function SquadCard({ p, dup, count, w, index, onSell, prot, onProtect, onInspect }) {
   return (
     <motion.li layout className="group relative"
       initial={{ opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0, transition: { duration: 0.4, delay: Math.min(index, 16) * 0.02, ease: ease.out } }}
       exit={{ opacity: 0, scale: 0.6, y: -24, transition: { duration: 0.25, ease: ease.in } }}
       transition={spring.soft}>
-      <PlayerCard p={p} w={w} glow={RARITY[p.tier].neon} interactive />
+      <button type="button" onClick={onInspect} aria-label={`Details: ${p.first} ${p.name}, ${p.rating}`} className="block rounded-[12px] outline-none focus-visible:ring-2 focus-visible:ring-brand">
+        <PlayerCard p={p} w={w} glow={RARITY[p.tier].neon} interactive />
+      </button>
       {/* protect: Squad Challenges auto-fill and templates never use protected cards */}
       {onProtect && (
         <button type="button" onClick={onProtect} aria-pressed={prot} aria-label={prot ? `Unprotect ${p.name}` : `Protect ${p.name} from Squad Challenges`} title={prot ? "Protected from Squad Challenges" : "Protect from Squad Challenges"}

@@ -6,6 +6,22 @@ import DB from "./db/players.json";
 // playerApiService when they load. A slot with no match in the pool uses the local database.
 let POOL = DB;
 export const setPool = players => { POOL = players?.length ? players : DB; };
+
+// Stars of the Week: 4 Season Star cards from the local database, chosen by the week
+// number (weeks start Monday 00:00 UTC). The Matchday Stars pack's guaranteed slot draws
+// from exactly these four, so the store banner shows what really drops.
+const WEEK = 7 * 864e5, MONDAY0 = Date.UTC(2024, 0, 1);
+export const weekIndex = (t = Date.now()) => Math.floor((t - MONDAY0) / WEEK);
+export const weekEndsAt = (t = Date.now()) => MONDAY0 + (weekIndex(t) + 1) * WEEK;
+export function weeklyFeatured(t = Date.now()) {
+  const stars = DB.filter(p => p.tier === "star"), w = weekIndex(t), out = [];
+  // stable per-week shuffle: order by a hash of (pid, week)
+  const h = str => { let x = 2166136261 ^ w; for (let i = 0; i < str.length; i++) x = Math.imul(x ^ str.charCodeAt(i), 16777619); return x >>> 0; };
+  out.push(...[...stars].sort((a, b) => h(a.pid) - h(b.pid)).slice(0, 4));
+  return out.sort((a, b) => b.rating - a.rating);
+}
+let featWeek = -1, featIds = new Set();
+const featuredIds = () => { const w = weekIndex(); if (w !== featWeek) { featWeek = w; featIds = new Set(weeklyFeatured().map(p => p.pid)); } return featIds; };
 export const poolSource = () => (POOL === DB ? "local" : "api");
 import { makePlayer } from "./players.js";
 
@@ -14,6 +30,8 @@ export const CATEGORIES = {
   star:       { label: "Season Star (promo)", note: "Rated 86–93", color: "#22d3ee", pool: p => p.tier === "star" },
   gold84:     { label: "Rare Gold 84+", color: "#fcd34d", pool: p => p.tier === "gold" && p.rare && p.rating >= 84 },
   gold81:     { label: "Rare Gold 81+", color: "#fcd34d", pool: p => p.tier === "gold" && p.rare && p.rating >= 81 },
+  gold86:     { label: "Rare Gold 86+", color: "#fde047", pool: p => p.tier === "gold" && p.rare && p.rating >= 86 },
+  featured:   { label: "Star of the Week", note: "This week's 4 featured cards", color: "#19f5a6", pool: p => featuredIds().has(p.pid) },
   gold85:     { label: "Rare Gold 85+", color: "#fde047", pool: p => p.tier === "gold" && p.rare && p.rating >= 85 },
   goldRare:   { label: "Rare Gold 79–83", color: "#fbbf24", pool: p => p.tier === "gold" && p.rare && p.rating < 84 },
   gold:       { label: "Gold 75–80", color: "#e5b62c", pool: p => p.tier === "gold" && !p.rare },
@@ -27,9 +45,10 @@ const rep = (n, slot) => Array.from({ length: n }, () => slot);
 export const SLOTS = {
   "season-stars":     [{ star: 98.2, legend: 1.8 }, ...rep(2, { gold84: 100 }), ...rep(9, { gold: 70, goldRare: 28, star: 1.6, legend: .4 })],
   "legend-guarantee": [{ legend: 100 }, ...rep(2, { gold84: 88, star: 12 })],
-  "matchday":         [{ star: 100 }, { gold84: 60, goldRare: 40 }, ...rep(5, { gold: 80, goldRare: 19, star: 1 })],
+  "matchday":         [{ featured: 100 }, { gold84: 60, goldRare: 40 }, ...rep(5, { gold: 80, goldRare: 19, star: 1 })],
   "bronze":           rep(12, { bronze: 92, bronzeRare: 8 }),
   "gold-rare":        rep(12, { goldRare: 75, gold84: 23.5, star: 1.5 }),
+  "pick-86":          rep(4, { gold86: 88, star: 10, legend: 2 }),
   "premium-gold":     [{ goldRare: 90, gold84: 9, star: 1 }, ...rep(11, { gold: 97, goldRare: 3 })],
   "silver":           [{ silverRare: 100 }, ...rep(11, { silver: 90, silverRare: 10 })],
   "daily-free":       rep(3, { bronze: 45, silver: 35, gold: 17, goldRare: 3 }),

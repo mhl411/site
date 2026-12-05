@@ -94,6 +94,13 @@ export const PACKS = [
     coins: 7500, points: 100,
     theme: { a: "#e2e8f0", b: "#fcd34d" },
   },
+  {
+    id: "pick-86", tab: "classic", name: "86+ Player Pick", short: "Pick", tier: "Classic", pick: 1,
+    items: 4, rare: 4, guarantee: "You keep 1 of 4", min: "86+",
+    blurb: "Four face-down cards rated 86+. Flip them and keep the one you want.",
+    coins: 90000, points: 1100,
+    theme: { a: "#fde68a", b: "#19f5a6" },
+  },
   // ---------------------------------------------------------------- reward
   {
     id: "milestone", tab: "reward", hidden: true, name: "Milestone 84+ Pack", short: "Milestone", tier: "Reward",

@@ -32,6 +32,9 @@ import ArcadeHub from "./components/ArcadeHub.jsx";
 import TurnoverRace from "./components/TurnoverRace.jsx";
 import SquadChallenges from "./components/SquadChallenges.jsx";
 import DraftMode from "./components/DraftMode.jsx";
+import PlayerPick from "./components/PlayerPick.jsx";
+import CardDetails from "./components/CardDetails.jsx";
+import WeeklyStars from "./components/WeeklyStars.jsx";
 import { DRAFT_COST, REWARDS as DRAFT_REWARDS } from "./draft.js";
 import { challengeById, rewardCard } from "./sbc.js";
 import AuthModal from "./components/AuthModal.jsx";
@@ -64,6 +67,7 @@ export default function App() {
   }, []);
   const setTab = useCallback(v => startSwitch(() => setTabNow(v)), []);
   const [toast, setToast] = useState(null), [opening, setOpening] = useState(null);
+  const [pick, setPick] = useState(null), [inspect, setInspect] = useState(null);
   const [oddsPack, setOddsPack] = useState(null), [topUp, setTopUp] = useState(false);
   const [perf, setPerf] = useState(getPerfSetting);
   const [orderDraft, setOrderDraft] = useState(null), [viewOrder, setViewOrder] = useState(null);
@@ -127,7 +131,17 @@ export default function App() {
       owned: [{ uid, id: pack.id, currency: currency === "free" ? "free" : currency }, ...v.owned],
     }));
     setToast(null);
+    if (pack.pick) { sfx.packOpen(); setPick({ uid, pack, cards: openPack(pack.id) }); return; }
     setOpening({ uid, pack, players: fromPreview ? pv.players : openPack(pack.id), replay: fromPreview });
+  };
+  // Player Pick: the kept card joins the club, the pack leaves the owned list.
+  const keepPick = c => {
+    const { uid, pack } = pick;
+    setS(v => ({ ...v, owned: v.owned.filter(o => o.uid !== uid), players: [c, ...v.players], opened: (v.opened || 0) + 1,
+      history: [{ id: Date.now() + Math.random(), t: Date.now(), type: "pack", pack: pack.name, best: `${c.rating} ${c.pos} ${c.name}` }, ...(v.history || [])].slice(0, 50) }));
+    setPick(null);
+    emitActivity({ kind: "pack", text: `You picked ${c.rating} ${c.pos} ${c.name} from ${pack.name}.` });
+    setView("club");
   };
   // Free preview: the full opening, then the choice to buy exactly these players.
   const previewPack = pack => {
@@ -137,7 +151,11 @@ export default function App() {
     setOpening({ uid: `pv-${Date.now()}`, pack, players, preview: true });
   };
   const byId = Object.fromEntries(PACKS.map(p => [p.id, p]));
-  const open = uid => { const o = s.owned.find(x => x.uid === uid); if (o) setOpening({ uid, pack: byId[o.id], players: openPack(o.id) }); };
+  const open = uid => {
+    const o = s.owned.find(x => x.uid === uid); if (!o) return;
+    if (byId[o.id].pick) setPick({ uid, pack: byId[o.id], cards: openPack(o.id) });
+    else setOpening({ uid, pack: byId[o.id], players: openPack(o.id) });
+  };
   // Summary decisions: keep in club, move to duplicate storage, quick sell. Every opened
   // pack except the milestone reward moves the milestone counter.
   const finish = ({ keep, storage, sell: sold }) => {
@@ -278,6 +296,7 @@ export default function App() {
                   <span className="hidden [@media(hover:hover)_and_(pointer:fine)]:inline">Hover a pack to inspect it. </span>Prices in demo coins or points.
                 </p>
               </div>
+              <WeeklyStars onInspect={setInspect} onShowPack={() => { setTab("promo"); setTimeout(() => document.querySelector('[data-pack="matchday"]')?.scrollIntoView({ behavior: "smooth", block: "center" }), 350); }} />
               <MilestoneBar opened={s.opened || 0} rewards={rewards} onOpenReward={openReward} />
               <AnimatePresence mode="wait" initial={false}>
                 <motion.div key={tab} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0, transition: tr.enter }} exit={{ opacity: 0, transition: tr.exit }} className="space-y-8 sm:space-y-10">
@@ -350,13 +369,15 @@ export default function App() {
             </motion.div>
           ) : (
             <motion.div key="club" variants={page} initial="hidden" animate="show" exit="exit">
-              <Club owned={s.owned} players={s.players} storage={s.storage || []} protectedIds={s.protected || []} onProtect={toggleProtect} onOpen={open} onSell={sell} onStorageToClub={storageToClub} onSellStorage={sellStorage} />
+              <Club owned={s.owned} players={s.players} storage={s.storage || []} protectedIds={s.protected || []} onProtect={toggleProtect} onOpen={open} onSell={sell} onStorageToClub={storageToClub} onSellStorage={sellStorage} onInspect={setInspect} />
             </motion.div>
           )}
         </AnimatePresence>
       </main>
 
       <ActivityFeed />
+      <PlayerPick key={pick?.uid} pick={pick} onKeep={keepPick} />
+      <CardDetails p={inspect} onClose={() => setInspect(null)} />
       <Toast toast={toast} onClose={closeToast}>
         {t => t.kind === "milestone" ? (
           <ToastBody icon={<Trophy />} title="Milestone reward unlocked" detail="A Milestone 84+ Pack is waiting in your club." detailClass="text-fg-3"

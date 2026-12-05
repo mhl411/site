@@ -37,7 +37,7 @@ export default function PackCard({ pack, coins, points, buys, previews, now, onB
   const fine = e => e.pointerType !== "touch";
 
   return (
-    <motion.article
+    <motion.article data-pack={pack.id}
       ref={ref}
       initial={{ opacity: 0, y: 24 }}
       whileInView={{ opacity: 1, y: 0 }}

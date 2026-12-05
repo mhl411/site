@@ -10,6 +10,12 @@ export const LOOKS = {
     lower: "carbon", lowerTint: "rgba(255,170,40,.10)", crimp: "#7a5208",
     neon: "#ffb020", ray: "#ffd56a", text: GOLD_TEXT, metal: ["#fff6cf", "#e9b531", "#7a4d05", "#ffe38c"], holo: .15, glow: "#ffae1a",
   },
+  "pick-86": {
+    kicker: "Player", title: ["Pick", "86+"], badge: "1 of 4", emblem: "star", shape: "shield",
+    main: "radial-gradient(120% 70% at 30% 20%, #fffbe0 0%, #f6d36b 22%, #0f8f6a 55%, #0b3d30 100%)",
+    lower: "carbon", lowerTint: "rgba(25,245,166,.10)", crimp: "#0c5a45",
+    neon: "#19f5a6", ray: "#fde68a", text: GOLD_TEXT, metal: ["#fff6cf", "#e9b531", "#065f46", "#b5ffe6"], holo: .3, glow: "#19f5a6",
+  },
   "premium-gold": {
     kicker: "Squad", title: ["Premium", "Gold"], badge: "1 Rare", emblem: "star", shape: "shield",
     main: "radial-gradient(120% 70% at 30% 20%, #fffbe8 0%, #f1d78a 25%, #a7822e 50%, #e8cd7d 70%, #5f4a1a 100%)",
