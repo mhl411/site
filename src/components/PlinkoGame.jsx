@@ -4,7 +4,7 @@ import { Trophy as TrophyIcon, Info, CircleDot } from "lucide-react";
 import { Ball } from "./FootballArt.jsx";
 import { fmt } from "../data.js";
 import { sfx } from "../sfx.js";
-import { ARCADE_ECONOMY_CONFIG, PLINKO_RTP, plinkoChance as binom } from "../arcadeEconomy.js";
+import { ARCADE_ECONOMY_CONFIG, PLINKO_RTP, plinkoChance as binom, plinkoPath } from "../arcadeEconomy.js";
 
 // 8 bounce rows -> 9 pockets. Each bounce is a fair left/right, so pocket k has probability C(8,k)/256.
 // Multipliers and the return figure come from arcadeEconomy.js.
@@ -54,8 +54,8 @@ export default function PlinkoGame({ stake, coins, onSpend, onWin, onRecord, onA
     if (stake > coins) return onAddDemo();
     onSpend(stake);
     const st = stake;
-    // pre-computed random path: one fair left/right choice per row
-    const path = Array.from({ length: ROWS }, () => (Math.random() < .5 ? 0 : 1));
+    // pre-computed path to a pocket drawn from the shown pocket chances (arcadeEconomy.plinkoPath)
+    const path = plinkoPath();
     const k = path.reduce((a, b) => a + b, 0), mult = PLINKO_MULT[k], payout = Math.round(st * mult);
 
     const rect = box.current.getBoundingClientRect(), ux = rect.width / W, uy = rect.height / H;
@@ -180,7 +180,7 @@ export default function PlinkoGame({ stake, coins, onSpend, onWin, onRecord, onA
               </li>
             ))}
           </ul>
-          <p className="mt-3 flex gap-1.5 text-[11px] leading-relaxed text-slate-500"><Info className="mt-px h-3.5 w-3.5 shrink-0" />Every bounce is a fair 50/50, so most balls end near the middle. On average a ball returns {Math.round(PLINKO_RTP * 100)}% of its stake.</p>
+          <p className="mt-3 flex gap-1.5 text-[11px] leading-relaxed text-slate-500"><Info className="mt-px h-3.5 w-3.5 shrink-0" />Each pocket's chance is listed above, and the ball's path is drawn to land in the pocket picked with those chances. On average a ball returns {Math.round(PLINKO_RTP * 100)}% of its stake.</p>
         </div>
         {last && (
           <div className="rounded-2xl border border-white/[.08] bg-[#11151f]/90 p-5 text-sm">

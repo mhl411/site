@@ -71,9 +71,19 @@ export const crossbarMult = zone => C.crossbar.zones[zone].mult;
 
 // ---- Plinko ----
 const binom = (n, k) => { let c = 1; for (let i = 0; i < k; i++) c = (c * (n - i)) / (i + 1); return c / 2 ** n; };
-export const plinkoChance = k => binom(C.plinko.rows, k);
+// Pocket chances. Fair 50/50 bounces by default; the Admin RTP setting reshapes them (shown in Payouts).
+const FAIR = Array.from({ length: C.plinko.rows + 1 }, (_, k) => binom(C.plinko.rows, k));
+let DIST = FAIR.slice();
+export const plinkoChance = k => DIST[k];
 const plinkoRtpOf = mult => mult.reduce((a, m, k) => a + m * plinkoChance(k), 0);
 export let PLINKO_RTP = plinkoRtpOf(C.plinko.mult);
+// One drop: draw the pocket from the chances above, then a random left/right path that ends there.
+export function plinkoPath() {
+  let x = Math.random(), k = 0; for (; k < DIST.length - 1; k++) { if ((x -= DIST[k]) < 0) break; }
+  const path = Array.from({ length: C.plinko.rows }, (_, i) => (i < k ? 1 : 0));
+  for (let i = path.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [path[i], path[j]] = [path[j], path[i]]; }
+  return path;
+}
 
 
 // ---- Evolution Rush ----
@@ -95,24 +105,34 @@ export const evoAt = t => { const { c, T } = C.evolution.curve; return Math.exp(
 // stays true: penalty and plinko multipliers scale by target / base; the crossbar keeps x1 for the
 // green zone and moves the crossbar multiplier; Evolution Rush scales the whistle numerator.
 const BASE = JSON.parse(JSON.stringify({ penalty: C.penalty.zones, crossbar: C.crossbar.zones, plinko: C.plinko.mult, antiDrain: C.antiDrain }));
-const r2 = v => Math.max(0, Math.round(v * 1000) / 1000);
-const PEN_BASE = 0.9, PLINKO_BASE = plinkoRtpOf(BASE.plinko);
+const PEN_BASE = 0.9;
 export function rtpOf(game) {
-  if (game === "penalty") { const z = C.penalty.zones.center; return z.mult * z.chance; }
+  if (game === "penalty") { const zs = Object.values(C.penalty.zones); return zs.reduce((a, z) => a + z.mult * z.chance, 0) / zs.length; }
   if (game === "crossbar") { const z = C.crossbar.zones; return (z.goal.share * z.goal.mult + z.bar.share * z.bar.mult) / 100; }
   if (game === "plinko") return PLINKO_RTP;
   if (game === "evolution") return C.evolution.rtp ?? 0.9;
   return C.targetRtp;
 }
+// The multipliers (x) never change. RTP moves the chances, and every Payouts panel shows them:
+//   penalty   scoring chance of each zone × target / 90%
+//   crossbar  green and crossbar zones of the meter grow or shrink together, the rest is "over"
+//   plinko    pocket chances: fair bounces mixed with the centre pocket (lower) or the edge
+//             pockets (higher). The lowest pocket pays x0.2, so Plinko can't go under 20%.
+//   evolution whistle point R / (1 − r)
+export const PLINKO_MIN_RTP = Math.min(...C.plinko.mult) * 100;
 export function applyArcade(rtp = {}, anti = {}) {
   const k = (rtp.penalty ?? 90) / 100 / PEN_BASE;
-  for (const [id, z] of Object.entries(C.penalty.zones)) z.mult = r2(BASE.penalty[id].mult * k);
-  // Crossbar: green zone stays x1 down to 45% (its share); below that the green zone pays less too.
-  const cb = C.crossbar.zones, target = (rtp.crossbar ?? 83.3), g = cb.goal.share;
-  if (target < g) { cb.goal.mult = Math.round((target / g) * 1000) / 1000; cb.bar.mult = 0; }
-  else { cb.goal.mult = 1; cb.bar.mult = Math.abs(target - 83.3) < 0.05 ? BASE.crossbar.bar.mult : Math.round(((target - g) / cb.bar.share) * 1000) / 1000; }
-  const kp = (rtp.plinko ?? 90.2) / 100 / PLINKO_BASE;
-  BASE.plinko.forEach((m, i) => { C.plinko.mult[i] = Math.abs(kp - 1) < 0.002 ? m : r2(m * kp); });
+  for (const [id, z] of Object.entries(C.penalty.zones)) { z.mult = BASE.penalty[id].mult; z.chance = Math.min(0.98, BASE.penalty[id].chance * k); }
+  const cb = C.crossbar.zones, cbBase = BASE.crossbar.goal.share * BASE.crossbar.goal.mult + BASE.crossbar.bar.share * BASE.crossbar.bar.mult;
+  const sc = (rtp.crossbar ?? 83.3) / cbBase;
+  cb.goal.mult = BASE.crossbar.goal.mult; cb.bar.mult = BASE.crossbar.bar.mult;
+  cb.goal.share = BASE.crossbar.goal.share * sc; cb.bar.share = BASE.crossbar.bar.share * sc; cb.over.share = Math.max(0, 100 - cb.goal.share - cb.bar.share);
+  BASE.plinko.forEach((m, i) => { C.plinko.mult[i] = m; });
+  const R = Math.max(PLINKO_MIN_RTP, rtp.plinko ?? 90.2) / 100, fairR = FAIR.reduce((a, q, i) => a + q * BASE.plinko[i], 0);
+  const lo = BASE.plinko.indexOf(Math.min(...BASE.plinko)), hiM = Math.max(...BASE.plinko);
+  if (Math.abs(R - fairR) < 0.002) DIST = FAIR.slice();
+  else if (R < fairR) { const a = (R - BASE.plinko[lo]) / (fairR - BASE.plinko[lo]); DIST = FAIR.map((q, i) => a * q + (i === lo ? 1 - a : 0)); }
+  else { const a = (hiM - R) / (hiM - fairR), edges = BASE.plinko.map(m => (m === hiM ? 1 : 0)), ne = edges.reduce((x, y) => x + y, 0); DIST = FAIR.map((q, i) => a * q + (1 - a) * edges[i] / ne); }
   PLINKO_RTP = plinkoRtpOf(C.plinko.mult);
   C.evolution.rtp = (rtp.evolution ?? 90) / 100;
   C.targetRtp = (rtp.evolution ?? 90) / 100;
@@ -132,7 +152,7 @@ export function simulateRtp(game, n = 200000) {
     const Z = crossbarZones(1);
     for (let i = 0; i < n; i++) { const v = Math.random() * 100, zone = v < Z.goal[1] ? "goal" : v < Z.bar[1] ? "bar" : "over"; paid += crossbarMult(zone); }
   } else if (game === "plinko") {
-    for (let i = 0; i < n; i++) { let k = 0; for (let r = 0; r < C.plinko.rows; r++) k += Math.random() < 0.5; paid += C.plinko.mult[k]; }
+    for (let i = 0; i < n; i++) { const k = plinkoPath().reduce((a, b) => a + b, 0); paid += C.plinko.mult[k]; }
   } else if (game === "evolution") {
     const targets = [1.2, 1.5, 2, 3, 5, 10];
     for (let i = 0; i < n; i++) { const t = targets[i % targets.length]; if (drawWhistle() >= t) paid += t; }
