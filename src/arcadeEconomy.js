@@ -30,18 +30,6 @@ export const ARCADE_ECONOMY_CONFIG = {
   // so the two pockets next to the centre are 0.7 instead of 0.5, which gives 90.1%.
   plinko: { rows: 8, mult: [7.5, 2.8, 1.4, 0.7, 0.2, 0.7, 1.4, 2.8, 7.5] },
 
-  // The meter overheats (ball into the stands) at a point drawn before each round.
-  // Bands give the overheat power B: the ball still counts while power < B.
-  power: {
-    min: 50,                // under this the keeper holds the shot
-    maxMult: 4.8,
-    overheat: [
-      { chance: 0.25, from: 65, to: 85 },
-      { chance: 0.5, from: 86, to: 96 },
-      { chance: 0.25, from: 98, to: 100, jackpot: true }, // meter reaches 97-99
-    ],
-  },
-
   // Session cooldown: once a session is well ahead, jackpot chances ease down by up to 5% (relative),
   // ramping in between `from` and `full` net profit. It is shown to the player while active.
   antiDrain: { from: 500_000, full: 1_000_000, cut: 0.05 },
@@ -80,30 +68,3 @@ const binom = (n, k) => { let c = 1; for (let i = 0; i < k; i++) c = (c * (n - i
 export const plinkoChance = k => binom(C.plinko.rows, k);
 export const PLINKO_RTP = C.plinko.mult.reduce((a, m, k) => a + m * plinkoChance(k), 0);
 
-// ---- Power Shot ----
-const bands = (f = 1) => {
-  const [lo, mid, top] = C.power.overheat, lost = top.chance * (1 - f);
-  return [lo, { ...mid, chance: mid.chance + lost }, { ...top, chance: top.chance - lost }];
-};
-// Draws the overheat point for a round.
-export const drawOverheat = (f = 1) => {
-  let r = Math.random();
-  for (const b of bands(f)) {
-    if (r < b.chance) return b.from + Math.floor(Math.random() * (b.to - b.from + 1));
-    r -= b.chance;
-  }
-  return 100;
-};
-// Chance that the meter is still alive when the needle shows power p (i.e. overheat point > p).
-export const powerSurvive = (p, f = 1) => bands(f).reduce((a, b) => {
-  const n = b.to - b.from + 1, above = Math.max(0, Math.min(n, b.to - p));
-  return a + b.chance * (above / n);
-}, 0);
-// Multiplier for a shot released at power p. From 65 it pays 90% / survival chance (capped at x4.80),
-// so no target beats the 90% return; 50-64 ramps up from x0.5.
-export const psMult = p => {
-  const { min, maxMult } = C.power;
-  if (p < min || p >= 100) return 0;
-  if (p < 65) return +(0.5 + (0.4 * (p - min)) / 15).toFixed(2);
-  return +Math.min(maxMult, C.targetRtp / powerSurvive(p)).toFixed(2);
-};

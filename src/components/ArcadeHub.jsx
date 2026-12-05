@@ -1,10 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import CrossbarGame from "./CrossbarGame.jsx";
 import PlinkoGame from "./PlinkoGame.jsx";
-import PowerShot from "./PowerShot.jsx";
 import { motion, AnimatePresence } from "framer-motion";
 import { Plus, Lock, Volume2, VolumeX, Trophy as TrophyIcon, History, Info, Play, RotateCcw, ChevronRight } from "lucide-react";
-import { Ball, Goal, Trophy, Boot } from "./FootballArt.jsx";
+import { Ball, Goal, Trophy } from "./FootballArt.jsx";
 import { CoinIcon } from "./Icons.jsx";
 import PenaltyGame from "./PenaltyGame.jsx";
 import { fmt } from "../data.js";
@@ -39,7 +38,6 @@ const GAMES = [
   { id: "penalty", name: "Penalty Shootout", ru: "Серия пенальти", desc: "One shot, pick your corner", art: <div className="relative w-full"><Goal className="w-full" /><Ball className="absolute bottom-[-6%] left-1/2 w-[22%] -translate-x-1/2" /></div>, accent: "#19f5a6", ready: true },
   { id: "crossbar", name: "Crossbar Challenge", ru: "Удар в перекладину", desc: "Hit the bar, not the net", art: <CrossbarArt className="w-full" />, accent: "#fcd34d", ready: true },
   { id: "plinko", name: "Pitch Plinko", ru: "Футбольный Плинко", desc: "Drop the ball through the pegs", art: <PlinkoArt className="w-full" />, accent: "#22d3ee", ready: true },
-  { id: "power", name: "Power Shot 99", ru: "Удар на силу", desc: "Stop the meter at 99", art: <Boot className="w-full" />, accent: "#a855f7", ready: true },
 ];
 
 const PZ = ARCADE_ECONOMY_CONFIG.penalty.zones;
@@ -176,7 +174,7 @@ export default function ArcadeHub({ coins, history = [], onSpend, onWin, onAddDe
       </section>
 
       {/* game menu */}
-      <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <section className="grid grid-cols-3 gap-3">
         {GAMES.map(g => {
           const on = game === g.id;
           return (
@@ -198,12 +196,12 @@ export default function ArcadeHub({ coins, history = [], onSpend, onWin, onAddDe
       {factor < 1 && (
         <div role="status" className="flex items-start gap-3 rounded-2xl border border-amber-300/30 bg-amber-300/[.07] px-4 py-3 text-sm text-amber-100">
           <Info className="mt-0.5 h-4 w-4 shrink-0 text-amber-300" />
-          <span>Hot streak cooldown: you are {fmt(sessionNetProfit)} coins up this session, so jackpot chances (top corners, crossbar, 97–99 power) are {Math.round((1 - factor) * 1000) / 10}% lower. It resets when your session result drops under {short(ARCADE_ECONOMY_CONFIG.antiDrain.from)}.</span>
+          <span>Hot streak cooldown: you are {fmt(sessionNetProfit)} coins up this session, so jackpot chances (top corners, crossbar) are {Math.round((1 - factor) * 1000) / 10}% lower. It resets when your session result drops under {short(ARCADE_ECONOMY_CONFIG.antiDrain.from)}.</span>
         </div>
       )}
 
       {/* game area */}
-      {game === "penalty" ? <PenaltyPanel {...panel} /> : game === "crossbar" ? <CrossbarGame {...panel} /> : game === "plinko" ? <PlinkoGame {...panel} /> : game === "power" ? <PowerShot {...panel} /> : G.ready ? null : (
+      {game === "penalty" ? <PenaltyPanel {...panel} /> : game === "crossbar" ? <CrossbarGame {...panel} /> : game === "plinko" ? <PlinkoGame {...panel} /> : G.ready ? null : (
         <section className="grid place-items-center rounded-2xl border border-dashed border-white/15 bg-[#0d1119]/70 px-6 py-16 text-center">
           <div className="w-28 opacity-80">{G.art}</div>
           <div className="mt-4 font-display text-3xl font-black uppercase italic">{G.name}</div>
