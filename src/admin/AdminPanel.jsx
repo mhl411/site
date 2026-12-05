@@ -6,8 +6,10 @@ import { useEffect, useMemo, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   LayoutDashboard, ClipboardList, SlidersHorizontal, Package, UserPlus, TicketPercent, Users, ArrowLeft, Sparkles, Wrench, BellRing,
-  Coins, TrendingUp, MonitorSmartphone, Receipt, RotateCcw, Gamepad2, Monitor, Gamepad, Disc3, ShieldAlert, Zap, Radio, Menu, X, PiggyBank, AlertTriangle, Plus,
+  Coins, TrendingUp, MonitorSmartphone, Receipt, RotateCcw, Gamepad2, Monitor, Gamepad, Disc3, ShieldAlert, Zap, Radio, Menu, X, PiggyBank, AlertTriangle, Plus, Headset,
 } from "lucide-react";
+import SupportDesk, { waitingCount } from "./SupportDesk.jsx";
+import { useTickets, useOperatorHeartbeat } from "../support.js";
 import { useLive, setLive, DEFAULTS, DEFAULT_RATES } from "../live.js";
 import { lastDays, openTabs, resetMetrics, readLedger, resetLedger } from "../metrics.js";
 import { ADMIN_STATUS, statusOf } from "../orders.js";
@@ -28,11 +30,14 @@ const NAV = [
   { id: "content", label: "Cards & SBC Creator", short: "Content", icon: UserPlus },
   { id: "promos", label: "Promo Codes", short: "Promos", icon: TicketPercent },
   { id: "users", label: "Users & Balances", short: "Users", icon: Users },
+  { id: "support", label: "Support (Live Chat)", short: "Support", icon: Headset },
 ];
 
 export default function AdminPanel({ s, setS, user, onExit, onToast, escToExit = false }) {
   const L = useLive();
   const bank = useBank(), low = lowReserve(bank);
+  const { list: tickets } = useTickets(), waiting = waitingCount(tickets);
+  useOperatorHeartbeat(); // visitors see "Operator online" while this panel is open
   const [sec, setSec] = useState(() => sessionStorage.getItem("z1_admin_tab") || "overview");
   const [nav, setNav] = useState(false);
   const [saved, setSaved] = useState(0);
@@ -67,6 +72,7 @@ export default function AdminPanel({ s, setS, user, onExit, onToast, escToExit =
                 <span className="relative font-mono text-[10px] text-fg-3">{i + 1}</span>
                 <n.icon className={`relative h-[18px] w-[18px] ${on ? "text-brand" : ""}`} />
                 <span className="relative truncate">{n.label}</span>
+                {n.id === "support" && waiting > 0 && <span className="relative ml-auto grid h-5 min-w-5 place-items-center rounded-full bg-danger px-1.5 text-[11px] font-bold text-white">{waiting}</span>}
                 {n.id === "economy" && low && <span className="relative ml-auto h-2.5 w-2.5 shrink-0 animate-pulse rounded-full bg-gold" title="Low payout reserve" />}
               </button>
             );
@@ -93,7 +99,7 @@ export default function AdminPanel({ s, setS, user, onExit, onToast, escToExit =
         <header className="flex items-center gap-3 border-b border-line bg-bg-1/70 px-4 py-3 backdrop-blur sm:px-6">
           <button type="button" className="grid h-9 w-9 place-items-center rounded-lg border border-line lg:hidden" onClick={() => setNav(true)} aria-label="Open menu"><Menu className="h-4 w-4" /></button>
           <div className="min-w-0 flex-1">
-            <div className="text-[10.5px] font-bold uppercase tracking-[.2em] text-fg-3">Admin panel · section {NAV.indexOf(cur) + 1} of 7</div>
+            <div className="text-[10.5px] font-bold uppercase tracking-[.2em] text-fg-3">Admin panel · section {NAV.indexOf(cur) + 1} of {NAV.length}</div>
             <h2 className="truncate font-display text-[1.6rem] font-bold uppercase leading-none tracking-wide">{cur.label}</h2>
           </div>
           <AnimatePresence mode="popLayout">
@@ -113,6 +119,7 @@ export default function AdminPanel({ s, setS, user, onExit, onToast, escToExit =
                 : sec === "packs" ? <PacksSection {...props} />
                 : sec === "content" ? <ContentSection {...props} />
                 : sec === "promos" ? <PromosSection {...props} />
+                : sec === "support" ? <SupportDesk {...props} />
                 : <UsersSection {...props} />}
             </motion.div>
           </AnimatePresence>

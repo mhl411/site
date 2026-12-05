@@ -23,7 +23,8 @@ import CoinShop from "./components/CoinShop.jsx";
 import CoinInfo from "./components/CoinInfo.jsx";
 import { OrderModal, OrdersPanel, useNow } from "./components/Orders.jsx";
 import { newOrderId, isDone } from "./orders.js";
-import { Faq, HelpChat } from "./components/Extras.jsx";
+import { Faq } from "./components/Extras.jsx";
+import SupportChat from "./components/SupportChat.jsx";
 import PackOpening from "./opening/PackOpening.jsx";
 import { openPack, sellValue, cardKey, setPool } from "./odds.js";
 import OddsModal from "./components/OddsModal.jsx";
@@ -449,7 +450,7 @@ export default function App() {
       <AnimatePresence>{opening && <PackOpening key={opening.uid} pack={opening.pack} players={opening.players} clubKeys={clubKeys} onFinish={finish}
         preview={opening.preview ? { coins: s.coins, points: s.points, onBuy: previewBuy, onClose: () => setOpening(null), onTopUp: () => { setOpening(null); setTopUp(true); } } : null} />}</AnimatePresence>
 
-      <HelpChat raised={view === "coins"} />
+      <SupportChat raised={view === "coins"} user={user} vip={user ? tier.name : null} lastOrder={orders[0]?.id || null} />
       <RouteLoader show={switching} flash={flash} />
       <MobileNav view={view} setView={setView} badges={badges} />
       <OrderModal draft={orderDraft} order={viewOrder ? orders.find(o => o.id === viewOrder) : null} points={s.points} onConfirm={confirmOrder}
