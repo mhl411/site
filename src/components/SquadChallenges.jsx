@@ -92,9 +92,12 @@ function Stamp({ small }) {
   );
 }
 
-function RewardArt({ c, small }) {
-  if (c.reward.kind === "card") return <PlayerCard p={rewardPreview(c.reward.card)} w={small ? 50 : 128} glow />;
-  return <PackVisual pack={packById[c.reward.pack]} w={small ? 48 : 104} particles={false} />;
+// Every reward picture is sized by height, so packs and player cards line up at one scale.
+const REWARD_H = 78;
+const cardW = h => Math.round((h * 300) / 440), packW = h => Math.round((h * 240) / 348);
+function RewardArt({ c, h = REWARD_H }) {
+  if (c.reward.kind === "card") return <PlayerCard p={rewardPreview(c.reward.card)} w={cardW(h)} glow />;
+  return <PackVisual pack={packById[c.reward.pack]} w={packW(h)} particles={false} />;
 }
 
 function ChallengeCard({ c, i, st, now, onOpen }) {
@@ -102,12 +105,12 @@ function ChallengeCard({ c, i, st, now, onOpen }) {
   return (
     <motion.li initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, delay: i * 0.08, ease: ease.out }}>
       <Card tone={1} pad="none" interactive spot={c.accent} className="flex h-full flex-col overflow-hidden">
-        <div className="relative grid h-[88px] place-items-center overflow-hidden border-b border-line" style={{ background: `radial-gradient(70% 80% at 50% 40%, ${c.accent}33, transparent 70%)` }}>
-          <div className="race-float decor-loop"><RewardArt c={c} small /></div>
+        <div className="relative grid h-24 place-items-center overflow-hidden border-b border-line" style={{ background: `radial-gradient(70% 80% at 50% 40%, ${c.accent}33, transparent 70%)` }}>
+          <div className="race-float decor-loop"><RewardArt c={c} /></div>
           {c.level && <div className="absolute left-2 top-2"><Badge tone={LEVEL_TONE[c.level]} variant="solid" size="sm">{c.level}</Badge></div>}
           {used && once && <Stamp small />}
         </div>
-        <div className="flex flex-1 flex-col p-3.5">
+        <div className="flex flex-1 flex-col p-3">
           <div className="mb-1.5 flex flex-wrap gap-1"><RepeatBadge c={c} st={st} /></div>
           <div className="flex items-baseline justify-between gap-2"><h3 className="font-display text-[1.2rem] font-bold uppercase leading-none text-fg-1">{c.name}</h3>
             <span className="shrink-0 text-[11px] text-fg-3">{FORMATIONS[c.formation].label}</span></div>
@@ -146,7 +149,7 @@ function GroupCard({ g, status, onOpen }) {
       <div aria-hidden="true" className="absolute inset-0 bg-[radial-gradient(50%_90%_at_10%_50%,rgb(253_230_138/.16),transparent_70%)]" />
       <div className="relative grid gap-4 p-4 sm:px-6 sm:py-3 lg:grid-cols-[120px_minmax(0,1fr)]">
         <div className="relative flex flex-col items-center text-center">
-          <div className="race-float decor-loop relative"><PlayerCard p={rewardPreview(g.final)} w={88} glow />{complete && <Stamp small />}</div>
+          <div className="race-float decor-loop relative"><PlayerCard p={rewardPreview(g.final)} w={cardW(REWARD_H)} glow />{complete && <Stamp small />}</div>
           <Badge tone="gold" variant="solid" size="sm" className="mt-2" icon={<Layers />}>Group · {stages.length} stages</Badge>
         </div>
         <div className="min-w-0">
@@ -258,7 +261,7 @@ function Workspace({ ch, pool, storageCount, coins, draft, available, onBack, on
                 ))}
               </ul>
               <div className="mt-4 flex items-center gap-3 rounded-field border border-gold/25 bg-gold/[.06] p-3">
-                <div className="-m-8 shrink-0 scale-[.5]"><RewardArt c={ch} small /></div>
+                <div className="shrink-0"><RewardArt c={ch} h={64} /></div>
                 <div className="min-w-0 text-small"><div className="text-[11px] uppercase tracking-label text-fg-3">Reward</div><div className="font-semibold text-gold">{ch.reward.label}</div></div>
               </div>
               <Button variant={ev.ok && available ? "gold" : "outline"} size="lg" block sheen={ev.ok} magnetic={ev.ok} className="mt-4 uppercase tracking-[.08em]"

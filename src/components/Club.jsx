@@ -38,7 +38,8 @@ export default function Club({ owned, players, storage = [], protectedIds = [], 
   const byId = Object.fromEntries(PACKS.map(p => [p.id, p]));
   const [filter, setFilter] = useState("all");
   const sm = useMedia("(min-width: 640px)");
-  const cardW = sm ? 116 : 100, packW = sm ? 72 : 60;
+  // packs and cards share one height so both rows read at the same scale (pack 240x348, card 300x440)
+  const cardW = sm ? 116 : 100, packW = Math.round((cardW * 440 / 300) * 240 / 348);
   // "Quick sell all" asks once: the first press arms it for 4 s, the second sells.
   const [armAll, setArmAll] = useState(false);
   useEffect(() => { if (!armAll) return undefined; const t = setTimeout(() => setArmAll(false), 4000); return () => clearTimeout(t); }, [armAll]);
@@ -100,7 +101,7 @@ export default function Club({ owned, players, storage = [], protectedIds = [], 
         <SectionHeader title={<span id="packs-title">Unopened packs</span>} description="Packs you bought wait here. Open one to start the walkout."
           action={<Badge tone={owned.length ? "brand" : "neutral"} size="md">{owned.length} {owned.length === 1 ? "pack" : "packs"}</Badge>} />
         {owned.length ? (
-          <ul className="grid grid-cols-4 gap-2 sm:grid-cols-6 sm:gap-3 lg:grid-cols-8 xl:grid-cols-10">
+          <ul className="grid justify-center gap-x-2 gap-y-3 sm:justify-start sm:gap-x-3" style={{ gridTemplateColumns: `repeat(auto-fill, ${packW + (sm ? 16 : 12)}px)` }}>
             <AnimatePresence initial={false}>
               {owned.map((o, i) => <OwnedPack key={o.uid} index={i} w={packW} pack={byId[o.id]} currency={o.currency} onOpen={() => onOpen(o.uid)} />)}
             </AnimatePresence>
