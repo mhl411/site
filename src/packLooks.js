@@ -75,4 +75,16 @@ export const LOOKS = {
     lower: "carbon", lowerTint: "rgba(251,191,36,.08)", crimp: "#065f46",
     neon: "#fbbf24", ray: "#fef3c7", text: GOLD_TEXT, metal: ["#fef3c7", "#fbbf24", "#78350f", "#a7f3d0"], holo: .25, glow: "#10b981",
   },
+  "sbc-rare": {
+    kicker: "Challenge", title: ["Rare", "84+"], badge: "84+", emblem: "crown", shape: "shield",
+    main: "radial-gradient(110% 70% at 50% 28%, #d1fae5 0%, #34d399 24%, #047857 52%, #021a12 100%)",
+    lower: "carbon", lowerTint: "rgba(251,191,36,.08)", crimp: "#065f46",
+    neon: "#fbbf24", ray: "#fef3c7", text: GOLD_TEXT, metal: ["#fef3c7", "#fbbf24", "#78350f", "#a7f3d0"], holo: .25, glow: "#10b981",
+  },
+  "sbc-reward": {
+    kicker: "Challenge", title: ["Squad", "Reward"], badge: "90+", emblem: "crown", shape: "shield",
+    main: "radial-gradient(110% 70% at 50% 28%, #fce7f3 0%, #f472b6 24%, #7e22ce 52%, #12031f 100%)",
+    lower: "carbon", lowerTint: "rgba(251,191,36,.08)", crimp: "#065f46",
+    neon: "#fbbf24", ray: "#fef3c7", text: GOLD_TEXT, metal: ["#fef3c7", "#fbbf24", "#78350f", "#a7f3d0"], holo: .25, glow: "#10b981",
+  },
 };

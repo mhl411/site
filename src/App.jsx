@@ -20,11 +20,13 @@ import PackOpening from "./opening/PackOpening.jsx";
 import { openPack, sellValue, cardKey } from "./odds.js";
 import OddsModal from "./components/OddsModal.jsx";
 import TopUpModal from "./components/TopUpModal.jsx";
-import { PACKS, START, fmt, MILESTONE_GOAL } from "./data.js";
+import { PACKS, START, fmt, MILESTONE_GOAL, packById } from "./data.js";
 import { CoinIcon, PointsIcon } from "./components/Icons.jsx";
 import { Trophy } from "./components/FootballArt.jsx";
 import ArcadeHub from "./components/ArcadeHub.jsx";
 import TurnoverRace from "./components/TurnoverRace.jsx";
+import SquadChallenges from "./components/SquadChallenges.jsx";
+import { challengeById, rewardCard } from "./sbc.js";
 import AuthModal from "./components/AuthModal.jsx";
 import ProfileWidget from "./components/ProfileWidget.jsx";
 import Dashboard from "./components/Dashboard.jsx";
@@ -104,7 +106,7 @@ export default function App() {
     const pack = opening.pack, all = [...keep, ...storage, ...sold], top = all.sort((a, b) => b.rating - a.rating)[0];
     const tag = p => (pack.clubOnly ? { ...p, clubOnly: true } : p);
     const gain = sold.reduce((a, p) => a + sellValue(p), 0);
-    const counts = pack.id !== "milestone";
+    const counts = !pack.hidden;
     const before = s.opened || 0, after = before + (counts ? 1 : 0);
     const earned = Math.floor(after / MILESTONE_GOAL) - Math.floor(before / MILESTONE_GOAL);
     setS(v => ({
@@ -139,6 +141,27 @@ export default function App() {
     if (sold.length) setToast({ kind: "sell", n: sold.length, gain });
   };
   const openReward = () => { const o = s.owned.find(x => x.id === "milestone"); if (o) open(o.uid); };
+  // Squad Challenges: drafts per challenge, demo market buys, submit → reward walkout.
+  const sbcDraft = (id, d) => setS(v => ({ ...v, sbcDraft: { ...(v.sbcDraft || {}), [id]: d } }));
+  const sbcBuy = card => {
+    if (s.coins < card.price) { setTopUp(true); return false; }
+    const { price, ...p } = card;
+    setS(v => ({ ...v, coins: v.coins - price, cup: addTurnover(v.cup, price), players: [p, ...v.players] }));
+    return true;
+  };
+  const sbcSubmit = (id, uids) => {
+    const ch = challengeById[id], t = Date.now(), gone = new Set(uids);
+    setS(v => ({
+      ...v,
+      coins: v.coins + (ch.reward.coins || 0),
+      players: v.players.filter(p => !gone.has(p.uid)),
+      sbcDone: recordBuy(ch, v.sbcDone || {}, t),
+      sbcDraft: { ...(v.sbcDraft || {}), [id]: {} },
+      badges: ch.reward.vipBadge ? [...new Set([...(v.badges || []), id])] : v.badges,
+    }));
+    const pack = packById[ch.reward.kind === "pack" ? ch.reward.pack : "sbc-reward"];
+    setOpening({ uid: `sbc-${t}`, pack, players: ch.reward.kind === "pack" ? openPack(pack.id) : [rewardCard(ch.reward.card)] });
+  };
   // Weekly Turnover Race: demo coin turnover, prizes when a season ends (or on the demo "end now" button)
   const cup = s.cup && s.cup.season === seasonOf().id ? s.cup : { season: seasonOf().id, turnover: 0, rounds: 0 };
   const finishSeason = (c, t) => {
@@ -249,6 +272,11 @@ export default function App() {
                   return { ...v, arcade: [e, ...(v.arcade || [])].slice(0, 20), cup: addTurnover(v.cup, e.stake), arcadeStats: { rounds: st.rounds + 1, wins: st.wins + (e.payout > e.stake ? 1 : 0) } };
                 })}
                 onRace={() => setView("race")} />
+            </motion.div>
+          ) : view === "sbc" ? (
+            <motion.div key="sbc" variants={page} initial="hidden" animate="show" exit="exit">
+              <SquadChallenges players={s.players} coins={s.coins} done={s.sbcDone || {}} drafts={s.sbcDraft || {}} badges={s.badges || []}
+                onDraft={sbcDraft} onBuyCard={sbcBuy} onSubmit={sbcSubmit} onTopUp={() => setTopUp(true)} />
             </motion.div>
           ) : view === "race" ? (
             <motion.div key="race" variants={page} initial="hidden" animate="show" exit="exit">

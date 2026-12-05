@@ -197,7 +197,7 @@ export default function TurnoverRace({ turnover = 0, actions = 0, onEndSeason, o
         </div>
       </Card>
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
         {/* places 4-10 + pinned own row */}
         <section aria-labelledby="race-table" className="min-w-0">
           <div className="mb-3 flex items-baseline justify-between gap-3">

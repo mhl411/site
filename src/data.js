@@ -102,6 +102,20 @@ export const PACKS = [
     coins: 0, points: 0, clubOnly: true,
     theme: { a: "#34d399", b: "#fbbf24" },
   },
+  {
+    id: "sbc-rare", tab: "reward", hidden: true, name: "Rare 84+ Player Pack", short: "Rare 84+", tier: "Reward",
+    items: 1, rare: 1, guarantee: "1 rare player 84+", min: "84+",
+    blurb: "Reward from the Gold Start squad challenge. One rare player rated 84 or higher.",
+    coins: 0, points: 0, clubOnly: true,
+    theme: { a: "#fbbf24", b: "#f59e0b" },
+  },
+  {
+    id: "sbc-reward", tab: "reward", hidden: true, name: "Squad Challenge Reward", short: "Challenge", tier: "Reward",
+    items: 1, rare: 1, guarantee: "The challenge reward", min: "90+",
+    blurb: "The card you earned by completing a squad challenge.",
+    coins: 0, points: 0, clubOnly: true,
+    theme: { a: "#f472b6", b: "#22d3ee" },
+  },
 ];
 export const packById = Object.fromEntries(PACKS.map(p => [p.id, p]));
 // Open this many packs to earn a Milestone 84+ Pack.

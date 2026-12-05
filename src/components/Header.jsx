@@ -1,17 +1,18 @@
 import { memo, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
-import { Gamepad2, ShieldCheck, Plus, Trophy } from "lucide-react";
+import { Gamepad2, ShieldCheck, Plus, Trophy, Puzzle } from "lucide-react";
 import { CoinIcon, PointsIcon, ClubIcon, StoreIcon } from "./Icons.jsx";
 import { CountUp } from "../ui/Stat.jsx";
 import { useScrollState } from "../ui/hooks.js";
 import { spring } from "../motion.js";
 import { fmt, fmtShort } from "../data.js";
 
-// The five screens, shared by the header navigation and the phone bottom bar.
+// The six screens, shared by the header navigation and the phone bottom bar.
 export const NAV = [
   { id: "store", label: "Store", Icon: StoreIcon },
   { id: "coins", label: "Coin Shop", short: "Coins", Icon: p => <CoinIcon {...p} /> },
   { id: "arcade", label: "Arcade", Icon: Gamepad2 },
+  { id: "sbc", label: "Challenges", short: "SBC", Icon: Puzzle },
   { id: "race", label: "Race", Icon: Trophy },
   { id: "club", label: "Club", Icon: ClubIcon },
 ];

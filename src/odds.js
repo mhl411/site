@@ -29,6 +29,8 @@ export const SLOTS = {
   "lightning-gold":   [{ gold84: 100 }, ...rep(3, { goldRare: 100 }), ...rep(4, { gold: 75, goldRare: 22, star: 3 })],
   "lightning-stars":  [{ star: 97, legend: 3 }, ...rep(2, { gold84: 100 }), ...rep(2, { gold: 80, goldRare: 20 })],
   "milestone":        [{ gold84: 92, star: 8 }, ...rep(2, { goldRare: 100 })],
+  "sbc-rare":         [{ gold84: 90, star: 10 }],
+  "sbc-reward":       [{ star: 100 }],
 };
 
 // Chance that one opened pack holds at least one item of each category.
