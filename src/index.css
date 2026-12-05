@@ -348,3 +348,20 @@ html[data-perf="low"] .neon-border::before { animation: none; }
 @keyframes race-twinkle { 0%, 100% { transform: scale(.4) rotate(0deg); opacity: 0; } 50% { transform: scale(1) rotate(45deg); opacity: 1; } }
 .race-beam { transform-origin: 50% 0; animation: race-beam 9s cubic-bezier(.45, 0, .55, 1) infinite alternate; }
 @keyframes race-beam { from { transform: rotate(var(--from)); } to { transform: rotate(var(--to)); } }
+
+/* Z1-FUT route loader (compositor-friendly: opacity, transform, stroke-dashoffset) */
+.route-loader { opacity: 0; animation: route-in .22s ease-out .12s forwards; }
+@keyframes route-in { to { opacity: 1; } }
+.route-ring { animation: route-spin 1.1s linear infinite; }
+.route-ring-rev { animation: route-spin 1.6s linear infinite reverse; }
+@keyframes route-spin { to { transform: rotate(360deg); } }
+.route-tile { animation: route-pulse 1.2s cubic-bezier(.45, 0, .55, 1) infinite alternate; }
+@keyframes route-pulse { from { transform: scale(.96); } to { transform: scale(1.04); } }
+.route-draw { stroke-dasharray: 100; stroke-dashoffset: 100; animation: route-draw 1.4s cubic-bezier(.6, 0, .2, 1) infinite; }
+.route-draw-2 { animation-delay: .25s; }
+@keyframes route-draw { 0% { stroke-dashoffset: 100; } 45%, 75% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: -100; } }
+.route-sweep { animation: route-sweep 1.4s ease-in-out infinite; }
+@keyframes route-sweep { from { transform: translateX(0); } to { transform: translateX(400%); } }
+.route-word { animation: route-word .5s ease-out .2s both; }
+@keyframes route-word { from { opacity: 0; transform: translate(-50%, 6px); } to { opacity: 1; transform: translate(-50%, 0); } }
+@media (prefers-reduced-motion: reduce) { .route-ring, .route-ring-rev, .route-tile, .route-draw, .route-sweep { animation: none; stroke-dashoffset: 0; } }

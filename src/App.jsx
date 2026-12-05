@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, useTransition } from "react";
+import RouteLoader from "./components/RouteLoader.jsx";
 import { motion, AnimatePresence } from "framer-motion";
 import Background from "./components/Background.jsx";
 import Header, { Disclaimer } from "./components/Header.jsx";
@@ -39,7 +40,13 @@ const load = () => { try { return JSON.parse(localStorage.getItem("pp_store_v3")
 
 export default function App() {
   const [s, setS] = useState(() => load() || { coins: START.coins, points: START.points, owned: [], players: [] });
-  const [view, setView] = useState("store"), [tab, setTab] = useState("promo"), [toast, setToast] = useState(null), [opening, setOpening] = useState(null);
+  // tab switches run as transitions: the old screen stays interactive and, if the new one takes
+  // a moment to render, the Z1-FUT loader shows (see RouteLoader)
+  const [switching, startSwitch] = useTransition();
+  const [view, setViewNow] = useState("store"), [tab, setTabNow] = useState("promo");
+  const setView = useCallback(v => startSwitch(() => setViewNow(v)), []);
+  const setTab = useCallback(v => startSwitch(() => setTabNow(v)), []);
+  const [toast, setToast] = useState(null), [opening, setOpening] = useState(null);
   const [oddsPack, setOddsPack] = useState(null), [topUp, setTopUp] = useState(false);
   const [perf, setPerf] = useState(getPerfSetting);
   const [orderDraft, setOrderDraft] = useState(null), [viewOrder, setViewOrder] = useState(null);
@@ -319,6 +326,7 @@ export default function App() {
         preview={opening.preview ? { coins: s.coins, points: s.points, onBuy: previewBuy, onClose: () => setOpening(null), onTopUp: () => { setOpening(null); setTopUp(true); } } : null} />}</AnimatePresence>
 
       <HelpChat raised={view === "coins"} />
+      <RouteLoader show={switching} />
       <MobileNav view={view} setView={setView} badge={s.players.length + s.owned.length} />
       <OrderModal draft={orderDraft} order={viewOrder ? orders.find(o => o.id === viewOrder) : null} points={s.points} onConfirm={confirmOrder}
         onClose={() => { setOrderDraft(null); setViewOrder(null); }} />
