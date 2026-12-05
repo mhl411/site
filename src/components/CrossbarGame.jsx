@@ -6,6 +6,7 @@ import { Goal, Ball, CornerFlag } from "./FootballArt.jsx";
 import { fmt } from "../data.js";
 import { sfx } from "../sfx.js";
 import { crossbarZones, crossbarMult } from "../arcadeEconomy.js";
+import { t as tx } from "../i18n.js";
 
 // Meter: zones are drawn at fixed heights (VIS, % of the meter). The chance to stop in a zone is
 // the share of each sweep's time the runner spends there (crossbarZones in arcadeEconomy.js, set
@@ -184,17 +185,17 @@ export default function CrossbarGame({ stake, coins, onSpend, onWin, onRecord, o
       <aside className="space-y-4">
         <div className="space-y-2">
         {phase === "aiming" ? (
-          <PlayButton tone="gold" icon={Crosshair} onClick={kick} label="Shoot!" hint="Release when the runner hits your zone" />
+          <PlayButton tone="gold" icon={Crosshair} onClick={kick} label={tx("ar.shoot")} hint={tx("ar.shootHint")} />
         ) : (
           stake > coins ? <TopUpButton onClick={start} /> : (
-            <PlayButton tone="mint" icon={Play} onClick={start} disabled={phase === "flying"} label={phase === "done" ? "Shoot again" : "Start shot"} hint="Stake is taken at kick-off" amount={fmt(stake)} />
+            <PlayButton tone="mint" icon={Play} onClick={start} disabled={phase === "flying"} label={phase === "done" ? tx("ar.shootAgain") : tx("ar.startShot")} hint={tx("ar.stakeAtKick")} amount={fmt(stake)} />
           )
         )}
         <div className="flex items-center justify-center gap-1.5 text-[11px] text-slate-500"><Keyboard className="h-3.5 w-3.5" />Space bar starts and shoots</div>
 
         </div>
         <div className="rounded-2xl border border-white/[.08] bg-[#11151f]/90 p-5">
-          <div className="mb-3 flex items-center gap-2 font-display text-xl font-bold uppercase"><TrophyIcon className="h-5 w-5 text-amber-300" />Payouts</div>
+          <div className="mb-3 flex items-center gap-2 font-display text-xl font-bold uppercase"><TrophyIcon className="h-5 w-5 text-amber-300" />{tx("ar.payouts")}</div>
           <ul className="space-y-1.5 text-sm">
             {[["bar", "Crossbar (gold line)", "bg-amber-300"], ["goal", "Into the net", "bg-emerald-400"], ["over", "Over the bar", "bg-rose-500"]].map(([z, label, dot]) => (
               <li key={z} className={`flex items-center justify-between rounded-lg px-3 py-1.5 ${res?.zone === z && phase === "done" ? "bg-neon-mint/15 ring-1 ring-neon-mint/50" : "bg-white/[.03]"}`}>

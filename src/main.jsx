@@ -4,6 +4,7 @@ import { MotionConfig } from "framer-motion";
 import App from "./App.jsx";
 import { initPerfMode } from "./motion.js";
 import { initLive } from "./live.js";
+import { initLang } from "./i18n.js";
 import { ensureAdmin } from "./auth.js";
 import { startPresence } from "./metrics.js";
 import "./index.css";
@@ -15,6 +16,7 @@ const UiKit = lazy(() => import("./ui/UiKit.jsx"));
 initPerfMode();
 // Admin panel settings are applied to packs, odds, cards and games before the first render.
 initLive();
+initLang();
 ensureAdmin();
 startPresence();
 

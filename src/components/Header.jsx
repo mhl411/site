@@ -8,27 +8,30 @@ import { CountUp } from "../ui/Stat.jsx";
 import { useScrollState } from "../ui/hooks.js";
 import { spring } from "../motion.js";
 import { fmt, fmtShort } from "../data.js";
+import { t, useLang } from "../i18n.js";
+import LangSwitcher from "./LangSwitcher.jsx";
 
 // The seven screens, shared by the header navigation and the phone bottom bar.
 // `main` ones sit in the phone tab bar; the rest live behind its "More" tab.
 export const NAV = [
-  { id: "store", label: "Store", Icon: StoreIcon, main: true },
-  { id: "coins", label: "Coin Shop", short: "Coins", Icon: p => <CoinIcon {...p} />, main: true },
-  { id: "arcade", label: "Arcade", Icon: Gamepad2 },
-  { id: "sbc", label: "Challenges", short: "SBC", Icon: Puzzle },
-  { id: "draft", label: "Draft", Icon: Swords, main: true },
-  { id: "race", label: "Race", Icon: Trophy },
-  { id: "club", label: "Club", Icon: ClubIcon, main: true },
+  { id: "store", get label() { return t("nav.store"); }, Icon: StoreIcon, main: true },
+  { id: "coins", get label() { return t("nav.coins"); }, get short() { return t("nav.coinsShort"); }, Icon: p => <CoinIcon {...p} />, main: true },
+  { id: "arcade", get label() { return t("nav.arcade"); }, Icon: Gamepad2 },
+  { id: "sbc", get label() { return t("nav.sbc"); }, get short() { return t("nav.sbcShort"); }, Icon: Puzzle },
+  { id: "draft", get label() { return t("nav.draft"); }, Icon: Swords, main: true },
+  { id: "race", get label() { return t("nav.race"); }, Icon: Trophy },
+  { id: "club", get label() { return t("nav.club"); }, Icon: ClubIcon, main: true },
 ];
 
 // Slim disclaimer line above the header. Same message as before, quieter styling.
 export function Disclaimer() {
+  useLang();
   return (
     <div className="border-b border-line bg-bg-1/80">
       <p className="mx-auto flex max-w-content items-center justify-center gap-2 px-4 py-1.5 text-center text-[12px] leading-snug text-fg-3 sm:px-8">
         <ShieldCheck className="hidden h-3.5 w-3.5 shrink-0 text-fg-3 sm:block" aria-hidden="true" />
-        <span className="lg:hidden">Fan-made simulator · not affiliated with EA · demo currency only</span>
-        <span className="hidden lg:inline">Independent fan-made interface, not affiliated with EA or any game publisher. Ratings are Z1-FUT's own. Coins and points are free demo currency with no real value.</span>
+        <span className="lg:hidden">{t("disc.short")}</span>
+        <span className="hidden lg:inline">{t("disc.long")}</span>
       </p>
     </div>
   );
@@ -138,6 +141,7 @@ function SoundToggle() {
 // - Phones: logo, sound, balance, account; navigation moves to the bottom bar (MobileNav).
 function Header({ view, setView, coins, points, badges, onTopUp, account, top = null }) {
   const { scrolled } = useScrollState(24);
+  useLang(); // nav labels follow the interface language
   return (
     <header className="sticky top-0 z-40">
       {top}
@@ -147,6 +151,7 @@ function Header({ view, setView, coins, points, badges, onTopUp, account, top = 
         <Logo onHome={() => setView("store")} />
         <div className="flex justify-center"><DesktopNav view={view} setView={setView} badges={badges} /></div>
         <div className="flex items-center gap-2 sm:gap-3">
+          <LangSwitcher />
           <SoundToggle />
           <Balance coins={coins} points={points} onTopUp={onTopUp} />
           {account}

@@ -7,6 +7,7 @@ import { GoldCoinIcon } from "./CurrencyIcons.jsx";
 import { Button, Card, Badge, IconButton } from "../ui/index.js";
 import { ease, spring } from "../motion.js";
 import { fmt } from "../data.js";
+import { t } from "../i18n.js";
 import { STAGES, stageIndex, stageTime, progress, isCancelled } from "../orders.js";
 
 // Re-renders every `ms` while `active`, for live order status.
@@ -74,17 +75,17 @@ export function OrderModal({ draft, order, onConfirm, onClose, points }) {
   const copy = () => { navigator.clipboard?.writeText(o.id); setCopied(true); setTimeout(() => setCopied(false), 1200); };
 
   return (
-    <Modal open={open} onClose={onClose} accent={finished ? "#34D399" : "#FBBF24"} width={520} label={order ? "Order tracking" : "Review your order"}>
+    <Modal open={open} onClose={onClose} accent={finished ? "#34D399" : "#FBBF24"} width={520} label={order ? t("om.tracking") : t("om.review")}>
       {o && (
         <div className="p-6 sm:p-7">
-          <div className="flex items-center gap-2 text-label uppercase text-fg-3"><ClipboardList className="h-4 w-4" />{order ? "Order tracking" : "Review your order"}</div>
+          <div className="flex items-center gap-2 text-label uppercase text-fg-3"><ClipboardList className="h-4 w-4" />{order ? t("om.tracking") : t("om.review")}</div>
           <div className="mt-1.5 flex flex-wrap items-center gap-2 pr-8">
             <h2 className="num font-display text-[2.25rem] font-black leading-none tracking-wide text-fg-1">{o.id}</h2>
             <IconButton label={copied ? "Copied" : "Copy order ID"} size="sm" onClick={copy}>
               {copied ? <Check className="text-emerald" /> : <Copy />}
             </IconButton>
             {order && (isCancelled(order)
-              ? <Badge tone="danger" variant="soft" className="ml-auto">Cancelled · points refunded</Badge>
+              ? <Badge tone="danger" variant="soft" className="ml-auto">{t("om.cancelled")}</Badge>
               : <Badge tone={finished ? "emerald" : "gold"} variant={finished ? "solid" : "soft"} className="ml-auto" dot={!finished} pulse={!finished}>{STAGES[cur].label}</Badge>)}
           </div>
 
@@ -93,7 +94,7 @@ export function OrderModal({ draft, order, onConfirm, onClose, points }) {
             <span className="grid h-10 w-10 place-items-center rounded-field bg-bg-0/70 ring-1 ring-inset ring-line"><PlatIcon className="h-5 w-5 text-fg-1" /></span>
             <div className="min-w-0">
               <div className="truncate text-[12px] text-fg-3">{o.platform} · {o.modeLabel}</div>
-              <div className="num flex items-center gap-1.5 font-display text-[1.4rem] font-black leading-none text-gold"><GoldCoinIcon className="h-5 w-5" />{fmt(o.total)}<span className="font-sans text-[11px] font-semibold text-fg-3">incl. bonuses</span></div>
+              <div className="num flex items-center gap-1.5 font-display text-[1.4rem] font-black leading-none text-gold"><GoldCoinIcon className="h-5 w-5" />{fmt(o.total)}<span className="font-sans text-[11px] font-semibold text-fg-3">{t("om.inclBonus")}</span></div>
             </div>
           </div>
 
@@ -109,21 +110,21 @@ export function OrderModal({ draft, order, onConfirm, onClose, points }) {
                   ))}
                   <div className="!my-3 h-px bg-line" />
                   <div className="flex items-center justify-between gap-3"><dt className="text-fg-3">You get</dt><dd className="num flex items-center gap-1.5 font-display text-[1.5rem] font-black text-gold"><GoldCoinIcon className="h-6 w-6" />{fmt(o.total)}</dd></div>
-                  <div className="flex items-center justify-between gap-3"><dt className="text-fg-3">You pay</dt><dd className="num flex items-center gap-1.5 font-display text-[1.5rem] font-black text-fg-1"><PointsIcon className="h-5 w-5" />{fmt(o.price)}</dd></div>
+                  <div className="flex items-center justify-between gap-3"><dt className="text-fg-3">{t("cs.youPay")}</dt><dd className="num flex items-center gap-1.5 font-display text-[1.5rem] font-black text-fg-1"><PointsIcon className="h-5 w-5" />{fmt(o.price)}</dd></div>
                   <div className="flex flex-wrap justify-between gap-x-3 text-[12px] text-fg-3"><span>Estimated delivery {o.eta}</span><span className="num">Balance after {fmt(points - o.price)} pts</span></div>
                 </dl>
                 <label className="mt-4 block">
-                  <span className="mb-1.5 flex items-center justify-between text-[12px] font-semibold text-fg-2"><span className="flex items-center gap-1.5"><NotebookPen className="h-4 w-4 text-gold" />Order note <span className="font-normal text-fg-3">(optional)</span></span><span className="num font-normal text-fg-3">{note.length}/200</span></span>
-                  <textarea value={note} onChange={e => setNote(e.target.value.slice(0, 200))} rows={3} placeholder="Any wish for this order, e.g. “split the coins for two pack openings”"
+                  <span className="mb-1.5 flex items-center justify-between text-[12px] font-semibold text-fg-2"><span className="flex items-center gap-1.5"><NotebookPen className="h-4 w-4 text-gold" />{t("om.note")} <span className="font-normal text-fg-3">(optional)</span></span><span className="num font-normal text-fg-3">{note.length}/200</span></span>
+                  <textarea value={note} onChange={e => setNote(e.target.value.slice(0, 200))} rows={3} placeholder={t("om.notePh")}
                     className="w-full resize-none rounded-field border border-line bg-bg-0/60 px-3 py-2 text-small text-fg-1 placeholder:text-fg-3 focus:border-gold/50 focus:outline-none focus:ring-2 focus:ring-gold/30" />
-                  <span className="mt-1 block text-[11px] text-fg-3">Saved with the order on this device. Please don't add passwords, card numbers or contact details.</span>
+                  <span className="mt-1 block text-[11px] text-fg-3">{t("om.noteHint")}</span>
                 </label>
                 <div className="mt-4 flex items-start gap-2 rounded-card bg-emerald/[.07] p-3 text-[12px] leading-relaxed text-fg-2 ring-1 ring-inset ring-emerald/20">
                   <BellRing className="mt-px h-4 w-4 shrink-0 text-emerald" />Status updates appear right here and as notifications on the page. No contact details needed.
                 </div>
                 <div className="mt-5 flex gap-3">
-                  <Button variant="outline" size="lg" onClick={onClose} className="flex-1 !font-sans !text-[0.9375rem] !font-semibold !tracking-normal">Cancel</Button>
-                  <Button variant="emerald" size="lg" magnetic sheen data-autofocus onClick={() => onConfirm(note.trim())} className="flex-[2] uppercase tracking-[.12em]">Confirm order</Button>
+                  <Button variant="outline" size="lg" onClick={onClose} className="flex-1 !font-sans !text-[0.9375rem] !font-semibold !tracking-normal">{t("om.cancel")}</Button>
+                  <Button variant="emerald" size="lg" magnetic sheen data-autofocus onClick={() => onConfirm(note.trim())} className="flex-[2] uppercase tracking-[.12em]">{t("om.confirm")}</Button>
                 </div>
               </motion.div>
             ) : (
@@ -151,7 +152,7 @@ export function OrderModal({ draft, order, onConfirm, onClose, points }) {
                   )}
                 </AnimatePresence>
                 <Button variant="outline" size="lg" block onClick={onClose} className="mt-5 !font-sans !text-[0.9375rem] !font-semibold !tracking-normal">
-                  {finished ? "Close" : "Hide · keeps running in My orders"}
+                  {finished ? t("om.close") : t("om.hide")}
                 </Button>
               </motion.div>
             )}
@@ -170,7 +171,7 @@ export function OrdersPanel({ orders, onOpen, onClear }) {
     <Card as="section" tone={1} pad="md" aria-labelledby="orders-title">
       <div className="flex items-center gap-2">
         <ClipboardList className="h-5 w-5 text-gold" />
-        <h2 id="orders-title" className="font-display text-display-m uppercase text-fg-1">My orders</h2>
+        <h2 id="orders-title" className="font-display text-display-m uppercase text-fg-1">{t("om.myOrders")}</h2>
         {orders.length > 0 && (
           <Button variant="ghost" size="sm" className="ml-auto" icon={<X />} onClick={onClear}>Clear finished</Button>
         )}

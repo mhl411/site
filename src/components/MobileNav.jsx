@@ -4,6 +4,7 @@ import { LayoutGrid } from "lucide-react";
 import { NAV } from "./Header.jsx";
 import { spring } from "../motion.js";
 import { haptic } from "../ui/hooks.js";
+import { t, useLang } from "../i18n.js";
 
 // Phone tab bar (below 768 px): five one-thumb targets. Four main screens plus "More",
 // which slides up a small sheet with the other screens. The active tab gets a sliding
@@ -30,6 +31,7 @@ function Tab({ on, label, Icon, badge, onClick, expanded }) {
 
 function MobileNav({ view, setView, badges = {} }) {
   const [more, setMore] = useState(false);
+  useLang();
   const inRest = REST.some(n => n.id === view), restBadge = REST.reduce((a, n) => a + (badges[n.id] || 0), 0);
   useEffect(() => { if (!more) return undefined; const k = e => e.key === "Escape" && setMore(false); window.addEventListener("keydown", k); return () => window.removeEventListener("keydown", k); }, [more]);
   const go = id => { setMore(false); if (id !== view) { haptic(6); setView(id); } };
@@ -57,7 +59,7 @@ function MobileNav({ view, setView, badges = {} }) {
       <nav aria-label="Main" className="glass fixed inset-x-0 bottom-0 z-[60] border-x-0 border-b-0 pb-[var(--safe-bottom)] md:hidden">
         <div className="mx-auto grid h-16 max-w-md grid-cols-5">
           {MAIN.map(({ id, label, short, Icon }) => <Tab key={id} on={view === id && !more} label={short || label} Icon={Icon} badge={badges[id]} onClick={() => go(id)} />)}
-          <Tab on={inRest || more} label="More" Icon={LayoutGrid} badge={restBadge} expanded={more} onClick={() => setMore(m => !m)} />
+          <Tab on={inRest || more} label={t("nav.more")} Icon={LayoutGrid} badge={restBadge} expanded={more} onClick={() => setMore(m => !m)} />
         </div>
       </nav>
     </>

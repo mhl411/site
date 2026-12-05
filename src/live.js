@@ -2,6 +2,7 @@
 // applied in place to the site's data modules (packs, odds, players, challenges, wheel, arcade),
 // and broadcast to every open tab, so a change shows on the site at once without a reload.
 // Demo only: the role check runs in the browser. A real deployment must check roles on a server.
+import { localizePacks } from "./i18n.js";
 import { useEffect, useState } from "react";
 import { PACKS, packById } from "./data.js";
 import { SLOTS, refreshPool } from "./odds.js";
@@ -134,6 +135,7 @@ function applyLive(c) {
   // RTP from the panel is a test mode for admins only: visitors always play the default RTP,
   // so what they see in each game is what they get.
   applyArcade(adminView ? c.rtp : DEFAULTS.rtp, c.antiDrain);
+  localizePacks();
 }
 
 let adminView = false;

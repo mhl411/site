@@ -13,6 +13,7 @@ import { ease, spring, usePrefersReducedMotion } from "../motion.js";
 import { fmt, fmtShort, packById } from "../data.js";
 import { CHALLENGES, GROUPS, challengeById, FORMATIONS, BANDS, evaluate, fits, marketOffers, rewardPreview, repeatOf, openSlots, autoFill, solutions, planSolution } from "../sbc.js";
 import { leftFor, refreshAt } from "../store.js";
+import { t as tx } from "../i18n.js";
 
 // Squad Challenges.
 //
@@ -49,14 +50,14 @@ export default function SquadChallenges({ players, storage = [], protectedIds = 
         <div aria-hidden="true" className="absolute inset-0 bg-[radial-gradient(60%_100%_at_100%_0%,rgb(var(--brand)/.14),transparent_60%),radial-gradient(50%_80%_at_0%_100%,rgb(244_114_182/.1),transparent_60%)]" />
         <div className="relative flex flex-wrap items-center justify-between gap-4 p-4 sm:px-6 sm:py-3">
           <div className="min-w-0 max-w-4xl">
-            <span className="xl:hidden"><Badge tone="brand" icon={<Puzzle />}>Squad Challenges</Badge></span>
+            <span className="xl:hidden"><Badge tone="brand" icon={<Puzzle />}>{tx("sbc.badge")}</Badge></span>
             <h1 id="sbc-title" className="mt-2 font-display xl:mt-0 text-[clamp(1.9rem,3.2vw,2.6rem)] font-black uppercase italic leading-[.9] text-fg-1">
-              Build. Submit. <span className="text-brand-grad pr-1">Upgrade.</span>
+              {tx("sbc.t1")} <span className="text-brand-grad pr-1">{tx("sbc.t2")}</span>
             </h1>
-            <p className="mt-1 text-[13px] leading-snug text-fg-2">Hand in cards from your club or SBC storage that meet the requirements and get a reward. Missing a player? Buy one for demo coins.</p>
+            <p className="mt-1 text-[13px] leading-snug text-fg-2">{tx("sbc.intro")}</p>
           </div>
           <div className="flex flex-wrap gap-2">
-            <Badge tone="neutral" size="md" icon={<Archive />}>SBC storage {storage.length}/{STORAGE_MAX}</Badge>
+            <Badge tone="neutral" size="md" icon={<Archive />}>{tx("sbc.storage")} {storage.length}/{STORAGE_MAX}</Badge>
             {badges.includes("nation-idol") && <Badge tone="danger" size="md" icon={<Crown />}>Pride of the Nation</Badge>}
           </div>
         </div>

@@ -5,6 +5,7 @@
 import { forwardRef } from "react";
 import { CoinIcon } from "./Icons.jsx";
 import { Plus } from "lucide-react";
+import { t } from "../i18n.js";
 
 const HALO = { mint: "25 245 166", gold: "252 211 77", cyan: "34 211 238" };
 
@@ -28,12 +29,12 @@ export const PlayButton = forwardRef(function PlayButton({ tone = "mint", icon: 
 });
 
 // "Not enough coins" state: dark glass with a gold edge, opens the demo top-up.
-export function TopUpButton({ onClick, size = "lg", className = "", text = "Not enough coins" }) {
+export function TopUpButton({ onClick, size = "lg", className = "", text }) {
   return (
     <button type="button" onClick={onClick} className={`pbtn pbtn-topup pbtn-${size} ${className}`}>
       <span className="pbtn-body">
         <span className="pbtn-medal"><Plus /></span>
-        <span className="pbtn-text"><span className="pbtn-label">{text}</span><span className="pbtn-hint">Add free demo coins</span></span>
+        <span className="pbtn-text"><span className="pbtn-label">{text || t("ar.notEnough")}</span><span className="pbtn-hint">{t("ar.addFree")}</span></span>
       </span>
     </button>
   );

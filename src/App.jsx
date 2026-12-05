@@ -8,6 +8,7 @@ import { loadEvent, saveEvent, eventLive } from "./engage.js";
 import { loadPlayers, cachedPlayers } from "./playerApiService.js";
 import { motion, AnimatePresence } from "framer-motion";
 import Background from "./components/Background.jsx";
+import { useLang } from "./i18n.js";
 import Header, { Disclaimer } from "./components/Header.jsx";
 import MobileNav from "./components/MobileNav.jsx";
 import Toast, { ToastBody } from "./components/Toast.jsx";
@@ -56,7 +57,8 @@ const load = () => { try { return JSON.parse(localStorage.getItem("pp_store_v3")
 const ARCADE_NAMES = { penalty: "Penalty Shootout", crossbar: "Crossbar Challenge", plinko: "Pitch Plinko", evolution: "Evolution Rush" };
 
 export default function App() {
-  const L = useLive();   // LiveOps config from the Admin panel; re-renders the site on every change
+  const L = useLive();
+  const { t } = useLang(); // interface language; the whole site re-renders on change   // LiveOps config from the Admin panel; re-renders the site on every change
   const [s, setS] = useState(() => load() || { coins: START.coins, points: START.points, owned: [], players: [] });
   // tab switches run as transitions: the old screen stays interactive and, if the new one takes
   // a moment to render, the Z1-FUT loader shows (see RouteLoader)
@@ -296,10 +298,10 @@ export default function App() {
   const clubKeys = new Set(s.players.map(cardKey));
   // Short labels on phones; the row scrolls sideways if it still does not fit.
   const tabs = [
-    { id: "promo", label: <><span className="sm:hidden">Promo</span><span className="hidden sm:inline">Promo Packs</span></> },
-    { id: "classic", label: <><span className="sm:hidden">Classic</span><span className="hidden sm:inline">Classic Packs</span></> },
-    { id: "foryou", label: "For you" },
-    { id: "lightning", label: <><span className="sm:hidden">Lightning</span><span className="hidden sm:inline">Lightning Rounds</span></> },
+    { id: "promo", label: <><span className="sm:hidden">{t("tab.promoShort")}</span><span className="hidden sm:inline">{t("tab.promo")}</span></> },
+    { id: "classic", label: <><span className="sm:hidden">{t("tab.classicShort")}</span><span className="hidden sm:inline">{t("tab.classic")}</span></> },
+    { id: "foryou", label: t("tab.foryou") },
+    { id: "lightning", label: <><span className="sm:hidden">{t("tab.lightningShort")}</span><span className="hidden sm:inline">{t("tab.lightning")}</span></> },
   ];
   const list = PACKS.filter(p => p.tab === tab && !p.hidden);
   const dailyReady = leftFor(byId["daily-free"], buys, storeNow) > 0;
@@ -352,9 +354,9 @@ export default function App() {
                   {tab === "promo" && <StoreCarousel packs={list} {...packProps} />}
                   {tab === "promo" && <WeeklyStars onInspect={setInspect} onShowPack={() => { setTab("promo"); setTimeout(() => document.querySelector('[data-pack="matchday"]')?.scrollIntoView({ behavior: "smooth", block: "center" }), 350); }}  />}
 
-                  {tab === "foryou" && <TabIntro title="Picked for you" text="Your daily free pack and one-time offers. They refresh on their own timers." />}
-                  {tab === "lightning" && <TabIntro title="Lightning rounds" text="Short rounds with a stock counter. The stock is a demo simulation: there are no other real players buying." />}
-                  {tab === "classic" && <TabIntro title="Classic packs" text="Always available, no timers and no limits." />}
+                  {tab === "foryou" && <TabIntro title={t("tab.foryouTitle")} text={t("tab.foryouText")} />}
+                  {tab === "lightning" && <TabIntro title={t("tab.lightningTitle")} text={t("tab.lightningText")} />}
+                  {tab === "classic" && <TabIntro title={t("tab.classicTitle")} text={t("tab.classicText")} />}
                   <div className={`grid gap-4 sm:grid-cols-2 lg:grid-cols-3 ${list.length > 3 ? "xl:grid-cols-4" : ""}`}>
                     {list.map((p, i) => <PackCard key={p.id} pack={p} index={i} {...packProps} />)}
                   </div>

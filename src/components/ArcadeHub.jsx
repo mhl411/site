@@ -15,6 +15,7 @@ import { PlayButton, TopUpButton, GlassButton, StakeChip } from "./ArcadeButton.
 import { useBank, maxStake, evoCap, logLimit } from "../bank.js";
 import { useAuth } from "../auth.js";
 import { isAdminView } from "../live.js";
+import { t } from "../i18n.js";
 
 export const STAKES = [10000, 25000, 50000, 100000, 250000];
 const short = n => (n >= 1e6 ? `${n / 1e6}M` : `${n / 1000}K`);
@@ -51,10 +52,10 @@ function EvoArt({ className = "" }) {
 }
 
 const GAMES = [
-  { id: "evolution", name: "Evolution Rush", ru: "Эволюция на поле", desc: "Lock in the upgrade before offside", art: <EvoArt className="w-full" />, accent: "#22d3ee", ready: true, isNew: true },
-  { id: "penalty", name: "Penalty Shootout", ru: "Серия пенальти", desc: "One shot, pick your corner", art: <div className="relative w-full"><Goal className="w-full" /><Ball className="absolute bottom-[-6%] left-1/2 w-[22%] -translate-x-1/2" /></div>, accent: "#19f5a6", ready: true },
-  { id: "crossbar", name: "Crossbar Challenge", ru: "Удар в перекладину", desc: "Hit the bar, not the net", art: <CrossbarArt className="w-full" />, accent: "#fcd34d", ready: true },
-  { id: "plinko", name: "Pitch Plinko", ru: "Футбольный Плинко", desc: "Drop the ball through the pegs", art: <PlinkoArt className="w-full" />, accent: "#22d3ee", ready: true },
+  { id: "evolution", get name() { return t("ar.g.evolution"); }, get desc() { return t("ar.d.evolution"); }, art: <EvoArt className="w-full" />, accent: "#22d3ee", ready: true, isNew: true },
+  { id: "penalty", get name() { return t("ar.g.penalty"); }, get desc() { return t("ar.d.penalty"); }, art: <div className="relative w-full"><Goal className="w-full" /><Ball className="absolute bottom-[-6%] left-1/2 w-[22%] -translate-x-1/2" /></div>, accent: "#19f5a6", ready: true },
+  { id: "crossbar", get name() { return t("ar.g.crossbar"); }, get desc() { return t("ar.d.crossbar"); }, art: <CrossbarArt className="w-full" />, accent: "#fcd34d", ready: true },
+  { id: "plinko", get name() { return t("ar.g.plinko"); }, get desc() { return t("ar.d.plinko"); }, art: <PlinkoArt className="w-full" />, accent: "#22d3ee", ready: true },
 ];
 
 const PZ = ARCADE_ECONOMY_CONFIG.penalty.zones;
@@ -90,7 +91,7 @@ function PenaltyPanel({ stake, coins, onSpend, onWin, onRecord, onAddDemo, onBus
             <div className="mt-1 text-xs text-slate-400">One shot per round. Pick a zone: the harder the corner, the bigger the multiplier and the better the keeper's chance.</div>
           </div>
           <div className="relative">
-            <PenaltyGame arcade={{ active, onShot, chance: z => penaltyChance(z, round?.f ?? factor), idleText: round?.done ? null : stake > coins ? "Not enough coins" : `Start a round · ${short(stake)}` }} />
+            <PenaltyGame arcade={{ active, onShot, chance: z => penaltyChance(z, round?.f ?? factor), idleText: round?.done ? null : stake > coins ? t("ar.notEnough") : `Start a round · ${short(stake)}` }} />
             <AnimatePresence>
               {round?.done && (
                 <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="absolute inset-0 z-10 grid place-items-center rounded-2xl bg-black/60">
@@ -100,7 +101,7 @@ function PenaltyPanel({ stake, coins, onSpend, onWin, onRecord, onAddDemo, onBus
                     <div className={`mt-1 font-display text-xl font-bold sm:mt-2 sm:text-3xl ${round.payout ? "text-amber-300" : "text-slate-400"}`}>{round.payout ? `+${fmt(round.payout)} coins · x${round.mult}` : "No win this time"}</div>
                     <div className="mt-3 flex justify-center gap-2 sm:mt-5">
                       <GlassButton icon={RotateCcw} onClick={() => { setRound(null); }}>Close</GlassButton>
-                      <PlayButton size="sm" tone="mint" icon={Play} onClick={() => { setRound(null); setTimeout(start, 0); }} disabled={stake > coins} label="Again" amount={short(stake)} />
+                      <PlayButton size="sm" tone="mint" icon={Play} onClick={() => { setRound(null); setTimeout(start, 0); }} disabled={stake > coins} label={t("ar.again")} amount={short(stake)} />
                     </div>
                   </motion.div>
                 </motion.div>
@@ -112,13 +113,13 @@ function PenaltyPanel({ stake, coins, onSpend, onWin, onRecord, onAddDemo, onBus
         <aside className="space-y-4">
         <div className="space-y-2">
           {!active && !round?.done && (
-            stake > coins ? <TopUpButton onClick={onAddDemo} /> : <PlayButton tone="mint" icon={Play} onClick={start} label="Start round" hint="One shot · pick your corner" amount={fmt(stake)} />
+            stake > coins ? <TopUpButton onClick={onAddDemo} /> : <PlayButton tone="mint" icon={Play} onClick={start} label={t("ar.startRound")} hint={t("ar.startRoundHint")} amount={fmt(stake)} />
           )}
           {active && <div className="rounded-xl border border-white/[.08] bg-black/30 px-3 py-3 text-center text-[12px] text-slate-400">Drag a shot line into a zone and release · stake {fmt(round.stake)} coins</div>}
 
         </div>
           <div className="rounded-2xl border border-white/[.08] bg-[#11151f]/90 p-5">
-            <div className="mb-3 flex items-center gap-2 font-display text-xl font-bold uppercase"><TrophyIcon className="h-5 w-5 text-amber-300" />Payouts</div>
+            <div className="mb-3 flex items-center gap-2 font-display text-xl font-bold uppercase"><TrophyIcon className="h-5 w-5 text-amber-300" />{t("ar.payouts")}</div>
             <ul className="space-y-1.5 text-sm">
               {["top", "low", "center"].map(z => (
                 <li key={z} className={`flex items-center justify-between gap-2 rounded-lg px-3 py-1.5 ${round?.done && round.zone === z ? "bg-neon-mint/15 ring-1 ring-neon-mint/50" : "bg-white/[.03]"}`}>
@@ -176,14 +177,14 @@ export default function ArcadeHub({ coins, history = [], players = [], protected
         <div className="pointer-events-none absolute -right-20 -top-24 h-72 w-72 rounded-full bg-[radial-gradient(circle,rgba(25,245,166,.18),transparent_65%)]" />
         <div className="relative flex flex-wrap items-end justify-between gap-6">
           <div>
-            <div className="text-[11px] font-semibold uppercase tracking-[.3em] text-neon-mint">Arcade Hub</div>
-            <h1 className="font-display text-5xl font-black uppercase italic leading-none sm:text-6xl">Football <span className="bg-gradient-to-r from-neon-mint to-cyan-300 bg-clip-text text-transparent">Arcade</span></h1>
-            <p className="mt-2 max-w-xl text-sm text-slate-400">Quick skill games for demo coins. Pick a stake, it's taken from your balance when a round starts, and win bonus coins back.</p>
+            <div className="text-[11px] font-semibold uppercase tracking-[.3em] text-neon-mint">{t("ar.hub")}</div>
+            <h1 className="font-display text-5xl font-black uppercase italic leading-none sm:text-6xl">{t("ar.title1")} <span className="bg-gradient-to-r from-neon-mint to-cyan-300 bg-clip-text text-transparent">{t("ar.title2")}</span></h1>
+            <p className="mt-2 max-w-xl text-sm text-slate-400">{t("ar.intro")}</p>
           </div>
           <div className="flex flex-wrap items-center gap-3">
             <div className="flex items-center gap-3 rounded-xl border border-amber-300/25 bg-black/40 px-4 py-2.5">
               <CoinIcon className="h-8 w-8" />
-              <div className="leading-none"><div className="text-[10px] font-semibold uppercase tracking-[.2em] text-slate-400">Balance</div>
+              <div className="leading-none"><div className="text-[10px] font-semibold uppercase tracking-[.2em] text-slate-400">{t("ar.balance")}</div>
                 <AnimatePresence mode="popLayout" initial={false}><motion.div key={coins} initial={{ y: -8, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 8, opacity: 0 }} className="font-display text-2xl font-bold tabular-nums text-amber-200">{fmt(coins)}</motion.div></AnimatePresence>
               </div>
             </div>
@@ -191,11 +192,11 @@ export default function ArcadeHub({ coins, history = [], players = [], protected
               className={`grid h-[52px] w-[52px] place-items-center rounded-xl border transition ${muted ? "border-white/10 text-slate-500 hover:text-slate-300" : "border-neon-mint/40 bg-neon-mint/10 text-neon-mint"}`}>
               {muted ? <VolumeX className="h-5 w-5" /> : <Volume2 className="h-5 w-5" />}
             </button>
-            <button onClick={onAddDemo} className="flex h-[52px] items-center gap-1.5 rounded-xl border border-dashed border-amber-300/50 px-4 text-sm font-semibold text-amber-200 hover:bg-amber-300/10"><Plus className="h-4 w-4" />Add demo coins</button>
+            <button onClick={onAddDemo} className="flex h-[52px] items-center gap-1.5 rounded-xl border border-dashed border-amber-300/50 px-4 text-sm font-semibold text-amber-200 hover:bg-amber-300/10"><Plus className="h-4 w-4" />{t("ar.addDemo")}</button>
           </div>
         </div>
         <div className="relative mt-6">
-          <div className="mb-2 text-xs font-semibold uppercase tracking-[.2em] text-slate-400">Stake per round</div>
+          <div className="mb-2 text-xs font-semibold uppercase tracking-[.2em] text-slate-400">{t("ar.stakePerRound")}</div>
           <div className="flex flex-wrap gap-2">
             {STAKES.map(v => <StakeChip key={v} label={short(v)} on={stake === v} poor={v > coins} disabled={active} onClick={() => setStake(v)} />)}
           </div>
@@ -216,7 +217,7 @@ export default function ArcadeHub({ coins, history = [], players = [], protected
               </div>
               <div className="mt-2 font-display text-lg font-bold uppercase leading-tight">{g.name}</div>
               <div className="text-[11px] text-slate-400">{g.desc}</div>
-              {g.isNew && <span className="absolute right-2 top-2 rounded-md bg-neon-mint px-1.5 py-0.5 text-[10px] font-black uppercase tracking-wider text-black">New</span>}
+              {g.isNew && <span className="absolute right-2 top-2 rounded-md bg-neon-mint px-1.5 py-0.5 text-[10px] font-black uppercase tracking-wider text-black">{t("ar.new")}</span>}
               {!g.ready && <span className="absolute right-2 top-2 flex items-center gap-1 rounded-md bg-black/60 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-slate-300"><Lock className="h-3 w-3" />Soon</span>}
             </motion.button>
           );
@@ -236,9 +237,9 @@ export default function ArcadeHub({ coins, history = [], players = [], protected
       {/* play mode: the chosen game in the middle, the other games on a slim rail */}
       <div className="grid gap-4 lg:grid-cols-[96px_minmax(0,1fr)]">
         <nav aria-label="Games" className="flex gap-2 overflow-x-auto pb-1 lg:sticky lg:top-24 lg:flex-col lg:self-start lg:overflow-visible lg:pb-0">
-          <button onClick={() => !active && setGame(null)} disabled={active} title="All games"
+          <button onClick={() => !active && setGame(null)} disabled={active} title={t("ar.allGames")}
             className="pressable flex shrink-0 items-center justify-center gap-1.5 rounded-xl border border-white/10 bg-black/30 px-3 py-2 text-[11px] font-semibold text-slate-300 hover:text-white disabled:opacity-40 lg:flex-col lg:px-1 lg:py-2.5">
-            <LayoutGrid className="h-4 w-4" />All games
+            <LayoutGrid className="h-4 w-4" />{t("ar.allGames")}
           </button>
           {GAMES.map(g => {
             const on = game === g.id;
@@ -255,12 +256,12 @@ export default function ArcadeHub({ coins, history = [], players = [], protected
         <div className="min-w-0 space-y-3">
           {/* compact stake + balance bar */}
           <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-white/[.08] bg-[#11151f]/90 px-3 py-2">
-            <span className="text-[10px] font-semibold uppercase tracking-[.2em] text-slate-400">Stake</span>
+            <span className="text-[10px] font-semibold uppercase tracking-[.2em] text-slate-400">{t("ar.stake")}</span>
             {STAKES.map(v => <StakeChip key={v} size="sm" label={short(v)} on={stake === v} poor={v > coins} disabled={active || !allowed(v)} onClick={() => setStake(v)} />)}
             <div className="ml-auto flex items-center gap-2">
               <span className="flex items-center gap-1.5 rounded-lg border border-amber-300/25 bg-black/40 px-2.5 py-1 font-display text-base font-bold text-amber-200"><CoinIcon className="h-4 w-4" />{fmt(coins)}</span>
               <button onClick={() => setMuted(!muted)} aria-pressed={!muted} aria-label={muted ? "Turn sound on" : "Turn sound off"} className={`grid h-8 w-8 place-items-center rounded-lg border ${muted ? "border-white/10 text-slate-500" : "border-neon-mint/40 text-neon-mint"}`}>{muted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}</button>
-              <button onClick={onAddDemo} aria-label="Add demo coins" title="Add demo coins" className="grid h-8 w-8 place-items-center rounded-lg border border-dashed border-amber-300/50 text-amber-200"><Plus className="h-4 w-4" /></button>
+              <button onClick={onAddDemo} aria-label={t("ar.addDemo")} title={t("ar.addDemo")} className="grid h-8 w-8 place-items-center rounded-lg border border-dashed border-amber-300/50 text-amber-200"><Plus className="h-4 w-4" /></button>
             </div>
           </div>
           {factor < 1 && (
@@ -313,7 +314,7 @@ export default function ArcadeHub({ coins, history = [], players = [], protected
 
       {/* recent rounds */}
       <section className="rounded-2xl border border-white/[.08] bg-[#11151f]/90 p-5">
-        <div className="mb-3 flex items-center gap-2 font-display text-xl font-bold uppercase"><History className="h-5 w-5 text-cyan-300" />Last rounds</div>
+        <div className="mb-3 flex items-center gap-2 font-display text-xl font-bold uppercase"><History className="h-5 w-5 text-cyan-300" />{t("ar.lastRounds")}</div>
         {history.length ? (
           <ul className="grid gap-2 sm:grid-cols-5">
             {history.filter(h => GAMES.some(g => g.id === h.game)).slice(0, 5).map(h => {

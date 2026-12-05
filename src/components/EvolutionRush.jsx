@@ -11,6 +11,7 @@ import { RARITY } from "../players.js";
 import { marketPrice } from "../sbc.js";
 import DB from "../db/players.json";
 import { ARCADE_ECONOMY_CONFIG, drawWhistle, evoReach, evoAt, rtpOf } from "../arcadeEconomy.js";
+import { t as tx } from "../i18n.js";
 
 // Evolution Rush: a round on the training pitch.
 //
@@ -177,11 +178,11 @@ export default function EvolutionRush({ stake, coins, players = [], protectedIds
 
   const cta = running ? (
     <PlayButton size="xl" tone="mint" icon={Lock} onClick={() => lockIn()} disabled={counting} className="evo-cta"
-      label="Lock in" hint={`${card ? `${RARITY[card.tier].label} ${card.rating} · ${card.name}` : ""}${round.auto ? ` · auto x${round.auto.toFixed(2)}` : ""}`} amount={fmt(prize)} />
+      label={tx("ar.lockIn")} hint={`${card ? `${RARITY[card.tier].label} ${card.rating} · ${card.name}` : ""}${round.auto ? ` · auto x${round.auto.toFixed(2)}` : ""}`} amount={fmt(prize)} />
   ) : !round ? (
     mode === "coins" && stake > coins ? <TopUpButton size="xl" onClick={onAddDemo} /> : (
       <PlayButton size="xl" tone="mint" icon={Zap} onClick={start} disabled={mode === "cards" && !picked}
-        label="Kick off" hint={mode === "coins" ? "Stake coins" : picked ? `Enter ${picked.name}` : "Pick a card above"} amount={mode === "coins" ? fmt(stake) : picked ? short(cardStake) : null} />
+        label={tx("ar.kickOff")} hint={mode === "coins" ? tx("ar.stakeCoins") : picked ? `Enter ${picked.name}` : "Pick a card above"} amount={mode === "coins" ? fmt(stake) : picked ? short(cardStake) : null} />
     )
   ) : null;
 
@@ -191,7 +192,7 @@ export default function EvolutionRush({ stake, coins, players = [], protectedIds
       <div className="min-w-0">
         <div className="mb-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
           <div className="font-display text-3xl font-black uppercase italic leading-none">Evolution <span className="text-neon-mint">Rush</span></div>
-          <div className="flex min-w-0 items-center gap-1.5 overflow-x-auto" aria-label="Last rounds">
+          <div className="flex min-w-0 items-center gap-1.5 overflow-x-auto" aria-label={tx("ar.lastRounds")}>
             <span className="shrink-0 text-[10px] font-semibold uppercase tracking-[.18em] text-slate-500">Last 8</span>
             {hist.length === 0 && <span className="text-[11px] text-slate-500">No rounds yet</span>}
             {hist.slice(0, 8).map((x, i) => { const b = badgeOf(x); return (
@@ -342,7 +343,7 @@ export default function EvolutionRush({ stake, coins, players = [], protectedIds
           </div>); })()}
         {cta}
         {(round?.phase === "lost" || round?.phase === "done") && (
-          <PlayButton size="xl" tone="mint" icon={RotateCcw} onClick={() => setRound(null)} label="New round" hint="Same stake, fresh whistle" />
+          <PlayButton size="xl" tone="mint" icon={RotateCcw} onClick={() => setRound(null)} label={tx("ar.newRound")} hint={tx("ar.newRoundHint")} />
         )}
         {round?.phase === "won" && <div className="rounded-2xl border border-neon-mint/30 bg-neon-mint/10 px-3 py-4 text-center text-sm font-semibold text-neon-mint">Choose coins or the card on the pitch</div>}
 

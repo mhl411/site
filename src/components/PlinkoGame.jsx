@@ -6,6 +6,7 @@ import { Ball } from "./FootballArt.jsx";
 import { fmt } from "../data.js";
 import { sfx } from "../sfx.js";
 import { ARCADE_ECONOMY_CONFIG, PLINKO_RTP, plinkoChance as binom, plinkoPath } from "../arcadeEconomy.js";
+import { t as tx } from "../i18n.js";
 
 // 8 bounce rows -> 9 pockets. Each bounce is a fair left/right, so pocket k has probability C(8,k)/256.
 // Multipliers and the return figure come from arcadeEconomy.js.
@@ -169,14 +170,14 @@ export default function PlinkoGame({ stake, coins, onSpend, onWin, onRecord, onA
         <div className="space-y-2">
         <div className="w-full">
           {stake > coins ? <TopUpButton onClick={drop} /> : (
-            <PlayButton tone="cyan" icon={CircleDot} onClick={drop} disabled={inFlight >= MAX_BALLS} label="Drop ball" hint={inFlight ? `${inFlight} of ${MAX_BALLS} on the board` : "Tap again to drop more"} amount={short(stake)} />
+            <PlayButton tone="cyan" icon={CircleDot} onClick={drop} disabled={inFlight >= MAX_BALLS} label={tx("ar.drop")} hint={inFlight ? `${inFlight} of ${MAX_BALLS} on the board` : tx("ar.dropHint")} amount={short(stake)} />
           )}
         </div>
         <div className="text-center text-[11px] text-slate-500">Tap again while balls are falling to drop more. Each ball costs one stake.</div>
 
         </div>
         <div className="rounded-2xl border border-white/[.08] bg-[#11151f]/90 p-5">
-          <div className="mb-3 flex items-center gap-2 font-display text-xl font-bold uppercase"><TrophyIcon className="h-5 w-5 text-amber-300" />Pockets</div>
+          <div className="mb-3 flex items-center gap-2 font-display text-xl font-bold uppercase"><TrophyIcon className="h-5 w-5 text-amber-300" />{tx("ar.pockets")}</div>
           <ul className="space-y-1 text-sm">
             {[0, 1, 2, 3, 4].map(k => (
               <li key={k} className={`flex items-center justify-between rounded-lg px-3 py-1.5 ${last && (last.k === k || last.k === 8 - k) ? "bg-cyan-400/10 ring-1 ring-cyan-300/40" : "bg-white/[.03]"}`}>
