@@ -1,28 +1,48 @@
-// Account layer. Everything lives in localStorage under one key with a clean, backend-shaped
-// structure: { version, session, users: { [id]: Profile } }. To move to Supabase / Firebase /
-// NextAuth, replace the functions in `backend` below; the UI only talks to this module.
+// Account layer for Z1-FUT's own portal accounts (not linked to any game publisher's accounts).
+// Everything lives in localStorage under "portal_users_db" with a backend-shaped structure:
+//   { version: 2, session: { userId, at, remember } | null, users: { [id]: Profile }, challenges: { [id]: Challenge } }
+// To move to Supabase / Firebase / Node.js, replace the functions in `backend` below; the UI only
+// talks to this module. Codes are "sent" by a visual simulation (see onCodeSent), a real build
+// would email them or send them through the Telegram bot.
 //
 // Profile = {
-//   id, nickname, email, provider: "telegram" | "discord" | "google" | "email",
-//   passwordHash?  (SHA-256 of the site password, never the password itself),
-//   avatar: 0..7, createdAt,
-//   gaming: { primary: "ps" | "xbox" | "pc" | null, psn, xbox, ea },   // public IDs only, never passwords
+//   id, nickname, email, telegram, contact: "email" | "telegram", provider: "email" | "telegram" | "discord" | "google",
+//   passwordHash, salt   (SHA-256 of salt + site password, never the password itself),
+//   verified, verifiedAt, avatar: 0..7, createdAt, referredBy,
+//   gaming: { primary, psn, xbox, ea },   // public IDs only, never passwords
 //   telegramBot: { linked, at }, twoFA, referral: { code, invited, earned }, dailyAt, onboarded
 // }
+// Challenge = { id, purpose: "verify" | "login" | "reset", userId, codeHash, expires, sentAt, tries, to }
 import { useEffect, useState } from "react";
 
-const KEY = "pp_auth_v1";
-const read = () => { try { return JSON.parse(localStorage.getItem(KEY)) || { version: 1, session: null, users: {} }; } catch { return { version: 1, session: null, users: {} }; } };
+const KEY = "portal_users_db", OLD_KEY = "pp_auth_v1", ALIVE = "portal_session_alive";
+const empty = () => ({ version: 2, session: null, users: {}, challenges: {} });
+function read() {
+  try {
+    let db = JSON.parse(localStorage.getItem(KEY));
+    if (!db) { // one-time move from the old key
+      const old = JSON.parse(localStorage.getItem(OLD_KEY) || "null");
+      db = old ? { ...empty(), ...old, version: 2, challenges: {}, users: Object.fromEntries(Object.entries(old.users || {}).map(([k, u]) => [k, { verified: true, ...u }])) } : empty();
+    }
+    db.challenges = db.challenges || {};
+    // "Remember me" off: the session lasts only while this browser session is alive
+    if (db.session && db.session.remember === false && !sessionStorage.getItem(ALIVE)) db.session = null;
+    return db;
+  } catch { return empty(); }
+}
 const write = db => { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch {} subs.forEach(f => f()); };
 const subs = new Set();
 const uid = () => "u_" + Math.random().toString(36).slice(2, 10);
 const refCode = nick => (nick.replace(/[^a-z0-9]/gi, "").slice(0, 6) || "PP").toUpperCase() + Math.random().toString(36).slice(2, 5).toUpperCase();
 const wait = ms => new Promise(r => setTimeout(r, ms));
+const lc = s => (s || "").trim().toLowerCase();
 
 export async function sha256(text) {
   const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
   return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("");
 }
+const hashPw = (pw, salt) => sha256(salt ? `${salt}:${pw}` : pw);
+const newSalt = () => [...crypto.getRandomValues(new Uint8Array(12))].map(b => b.toString(16).padStart(2, "0")).join("");
 
 export function passwordStrength(pw = "") {
   let s = 0;
@@ -30,18 +50,57 @@ export function passwordStrength(pw = "") {
   if (/[A-Z]/.test(pw) && /[a-z]/.test(pw)) s++; if (/\d/.test(pw)) s++; if (/[^A-Za-z0-9]/.test(pw)) s++;
   return Math.min(4, s); // 0..4
 }
+// Weak / Medium / Strong for the meter
+export const strengthLevel = pw => { const s = passwordStrength(pw); return !pw ? null : s <= 1 ? "weak" : s <= 2 ? "medium" : "strong"; };
+
+export const NICK_RE = /^[A-Za-z0-9_.-]{3,16}$/;
+export const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+export const TG_RE = /^@[A-Za-z0-9_]{5,32}$/;
+export const contactKind = v => (EMAIL_RE.test((v || "").trim()) ? "email" : TG_RE.test((v || "").trim()) ? "telegram" : null);
+export const maskContact = u => {
+  if (!u) return "";
+  if (u.contact === "telegram" && u.telegram) return u.telegram;
+  const e = u.email || ""; const [n, d] = e.split("@"); return d ? `${n.slice(0, 2)}${"•".repeat(Math.max(1, n.length - 2))}@${d}` : e;
+};
+// live check for the sign-up form
+export function nicknameTaken(nick) { const db = read(); return Object.values(db.users).some(u => lc(u.nickname) === lc(nick) && (u.verified || Date.now() - u.createdAt < 15 * 6e4)); }
 
 const NICK_A = ["Volley", "Rabona", "Panenka", "Nutmeg", "TopBins", "Chip", "Curler", "Target", "Libero", "Trequartista"];
 const NICK_B = ["King", "Wizard", "Hunter", "Maestro", "Rocket", "Fox", "Engine", "Ghost"];
 const randomNick = () => NICK_A[Math.floor(Math.random() * NICK_A.length)] + NICK_B[Math.floor(Math.random() * NICK_B.length)] + Math.floor(10 + Math.random() * 89);
 
-function newProfile({ nickname, email = "", provider, passwordHash }) {
+function newProfile({ nickname, email = "", telegram = "", contact = "email", provider, passwordHash, salt, verified = false }) {
   return {
-    id: uid(), nickname, email, provider, passwordHash, avatar: Math.floor(Math.random() * 8), createdAt: Date.now(),
+    id: uid(), nickname, email, telegram, contact, provider, passwordHash, salt, verified, verifiedAt: verified ? Date.now() : null,
+    avatar: Math.floor(Math.random() * 8), createdAt: Date.now(), referredBy: null,
     gaming: { primary: null, psn: "", xbox: "", ea: "" }, telegramBot: { linked: false, at: null }, twoFA: false,
     referral: { code: refCode(nickname), invited: 0, earned: 0 }, dailyAt: 0, onboarded: false,
   };
 }
+
+// ---- verification codes (simulated delivery) ----
+export const CODE_TTL = 10 * 6e4, RESEND_S = 59, MAX_TRIES = 5;
+const listeners = new Set();
+// The UI subscribes here to show the simulated incoming message. A real backend sends the code instead.
+export const onCodeSent = f => { listeners.add(f); return () => listeners.delete(f); };
+async function sendCode(db, purpose, user) {
+  const code = String(crypto.getRandomValues(new Uint32Array(1))[0] % 1e6).padStart(6, "0");
+  const id = "c_" + Math.random().toString(36).slice(2, 10);
+  Object.keys(db.challenges).forEach(k => { const c = db.challenges[k]; if (c.userId === user.id || c.expires < Date.now()) delete db.challenges[k]; });
+  const to = user.contact === "telegram" ? user.telegram : user.email;
+  db.challenges[id] = { id, purpose, userId: user.id, codeHash: await sha256(`${id}:${code}`), expires: Date.now() + CODE_TTL, sentAt: Date.now(), tries: 0, to };
+  write(db);
+  listeners.forEach(f => f({ code, to, channel: user.contact || "email", purpose }));
+  return { challengeId: id, to, channel: user.contact || "email", purpose };
+}
+function findUser(db, ident) {
+  const v = lc(ident).replace(/^@/, "");
+  return Object.values(db.users).find(u => lc(u.nickname) === v || lc(u.email) === v || lc(u.telegram).replace(/^@/, "") === v) || null;
+}
+const startSession = (db, user, remember = true) => {
+  db.session = { userId: user.id, provider: user.provider, at: Date.now(), remember };
+  try { if (!remember) sessionStorage.setItem(ALIVE, "1"); } catch {}
+};
 
 // ---- backend adapter (swap these for real API calls) ----
 export const backend = {
@@ -49,24 +108,88 @@ export const backend = {
   async signInWithProvider(provider) {
     await wait(1000);
     const db = read(), existing = Object.values(db.users).find(u => u.provider === provider);
-    const user = existing || newProfile({ nickname: randomNick(), provider });
-    db.users[user.id] = user; db.session = { userId: user.id, provider, at: Date.now() }; write(db);
+    const user = existing || newProfile({ nickname: randomNick(), provider, verified: true });
+    db.users[user.id] = user; startSession(db, user); write(db);
     return { user, isNew: !existing };
   },
-  async signUpEmail({ nickname, email, password }) {
-    await wait(700);
-    const db = read();
-    if (Object.values(db.users).some(u => u.email && u.email.toLowerCase() === email.toLowerCase())) throw new Error("An account with this email already exists. Sign in instead.");
-    const user = newProfile({ nickname, email, provider: "email", passwordHash: await sha256(password) });
-    db.users[user.id] = user; db.session = { userId: user.id, provider: "email", at: Date.now() }; write(db);
-    return { user, isNew: true };
-  },
-  async signInEmail({ email, password }) {
+  // Step 1 of sign-up: create the account (unverified) and send a code.
+  async startSignUp({ nickname, contact, password, referral }) {
     await wait(600);
-    const db = read(), user = Object.values(db.users).find(u => u.email && u.email.toLowerCase() === email.toLowerCase());
-    if (!user || user.passwordHash !== await sha256(password)) throw new Error("Wrong email or password.");
-    db.session = { userId: user.id, provider: "email", at: Date.now() }; write(db);
+    const db = read(), kind = contactKind(contact), c = contact.trim();
+    if (!NICK_RE.test(nickname)) throw new Error("Nickname: 3–16 letters, digits, _ . -");
+    if (!kind) throw new Error("Enter an email or a Telegram @username.");
+    // drop stale unverified sign-ups with the same nickname or contact
+    Object.values(db.users).forEach(u => { if (!u.verified && (lc(u.nickname) === lc(nickname) || lc(u.email) === lc(c) || lc(u.telegram) === lc(c))) delete db.users[u.id]; });
+    if (Object.values(db.users).some(u => lc(u.nickname) === lc(nickname))) throw new Error("This nickname is already taken.");
+    if (Object.values(db.users).some(u => (kind === "email" ? lc(u.email) : lc(u.telegram)) === lc(c))) throw new Error(`An account with this ${kind === "email" ? "email" : "Telegram"} already exists. Sign in instead.`);
+    const salt = newSalt();
+    const user = newProfile({ nickname, email: kind === "email" ? c : "", telegram: kind === "telegram" ? c : "", contact: kind, provider: "email", passwordHash: await hashPw(password, salt), salt });
+    const ref = (referral || "").trim().toUpperCase();
+    if (ref) { const inviter = Object.values(db.users).find(u => u.verified && u.referral?.code === ref); if (!inviter) throw new Error("This friend code doesn't exist."); user.referredBy = inviter.id; }
+    db.users[user.id] = user;
+    return { userId: user.id, ...(await sendCode(db, "verify", user)) };
+  },
+  // Change the email / Telegram of an unverified sign-up and send a new code.
+  async changeContact(userId, contact) {
+    const db = read(), u = db.users[userId], kind = contactKind(contact), c = contact.trim();
+    if (!u || u.verified) throw new Error("Start the sign-up again.");
+    if (!kind) throw new Error("Enter an email or a Telegram @username.");
+    if (Object.values(db.users).some(x => x.id !== userId && (kind === "email" ? lc(x.email) : lc(x.telegram)) === lc(c))) throw new Error("This contact is already used by another account.");
+    db.users[userId] = { ...u, email: kind === "email" ? c : "", telegram: kind === "telegram" ? c : "", contact: kind };
+    return sendCode(db, "verify", db.users[userId]);
+  },
+  async resendCode(challengeId) {
+    const db = read(), ch = db.challenges[challengeId]; if (!ch) throw new Error("The code expired. Start again.");
+    if (Date.now() - ch.sentAt < RESEND_S * 1000) throw new Error("Please wait before asking for a new code.");
+    return sendCode(db, ch.purpose, db.users[ch.userId]);
+  },
+  // Check a code. verify -> account verified + signed in (isNew); login -> signed in; reset -> returns a reset token.
+  async verifyCode(challengeId, code, { remember = true } = {}) {
+    await wait(450);
+    const db = read(), ch = db.challenges[challengeId];
+    if (!ch || ch.expires < Date.now()) throw new Error("The code expired. Ask for a new one.");
+    if (ch.tries >= MAX_TRIES) throw new Error("Too many attempts. Ask for a new code.");
+    if (ch.codeHash !== await sha256(`${challengeId}:${code}`)) { ch.tries++; write(db); throw new Error(`Wrong code. ${MAX_TRIES - ch.tries} attempts left.`); }
+    const user = db.users[ch.userId]; delete db.challenges[challengeId];
+    if (ch.purpose === "reset") { const token = "r_" + Math.random().toString(36).slice(2, 12); db.challenges[token] = { id: token, purpose: "reset-ok", userId: user.id, expires: Date.now() + CODE_TTL }; write(db); return { resetToken: token }; }
+    let isNew = false;
+    if (ch.purpose === "verify" && !user.verified) {
+      user.verified = true; user.verifiedAt = Date.now(); isNew = true;
+      const inviter = user.referredBy && db.users[user.referredBy];
+      if (inviter) inviter.referral = { ...inviter.referral, invited: (inviter.referral?.invited || 0) + 1 };
+    }
+    startSession(db, user, remember); write(db);
+    return { user, isNew };
+  },
+  // Sign in with nickname / email / @telegram + password. Unverified accounts and 2FA get a code first.
+  async signIn({ ident, password, remember = true }) {
+    await wait(550);
+    const db = read(), user = findUser(db, ident);
+    if (!user || !user.passwordHash || user.passwordHash !== await hashPw(password, user.salt)) throw new Error("Wrong nickname/email or password.");
+    if (!user.verified) return { needCode: true, ...(await sendCode(db, "verify", user)) };
+    if (user.twoFA) return { needCode: true, ...(await sendCode(db, "login", user)) };
+    startSession(db, user, remember); write(db);
     return { user, isNew: false };
+  },
+  async startReset(ident) {
+    await wait(500);
+    const db = read(), user = findUser(db, ident);
+    if (!user || !user.passwordHash) throw new Error("No account with this nickname, email or Telegram.");
+    return sendCode(db, "reset", user);
+  },
+  async finishReset(token, password) {
+    const db = read(), t = db.challenges[token];
+    if (!t || t.purpose !== "reset-ok" || t.expires < Date.now()) throw new Error("The reset link expired. Start again.");
+    const u = db.users[t.userId], salt = newSalt();
+    db.users[u.id] = { ...u, salt, passwordHash: await hashPw(password, salt), verified: true, verifiedAt: u.verifiedAt || Date.now() };
+    delete db.challenges[token]; startSession(db, db.users[u.id]); write(db);
+    return { user: db.users[u.id], isNew: false };
+  },
+  async changePassword(current, next) {
+    await wait(400);
+    const db = read(), u = db.session && db.users[db.session.userId]; if (!u) throw new Error("Sign in first.");
+    if (u.passwordHash && u.passwordHash !== await hashPw(current, u.salt)) throw new Error("The current password is wrong.");
+    const salt = newSalt(); db.users[u.id] = { ...u, salt, passwordHash: await hashPw(next, salt) }; write(db);
   },
   signOut() { const db = read(); db.session = null; write(db); },
   update(patch) {

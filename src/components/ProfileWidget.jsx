@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { LogIn, ChevronDown, LayoutDashboard, Gift, Link2, LogOut } from "lucide-react";
+import { LogIn, ChevronDown, UserRound, Gift, ListOrdered, ShieldCheck, LogOut, BadgeCheck } from "lucide-react";
 import { GoldCoinIcon } from "./CurrencyIcons.jsx";
 import Avatar from "./Avatars.jsx";
 import { tierOf, canClaimDaily, DAILY_BONUS } from "../auth.js";
@@ -68,8 +68,8 @@ export default function ProfileWidget({ user, volume, coins, onSignIn, onOpen, o
           <Avatar i={user.avatar} className="h-8 w-8" />
           {daily && <span className="absolute -right-0.5 -top-0.5 h-3 w-3 rounded-full border-2 border-bg-1 bg-gold" aria-label="Daily bonus available" />}
         </span>
-        <span className="hidden min-w-[92px] text-left leading-tight xl:block">
-          <span className="block max-w-[120px] truncate text-[13px] font-semibold text-fg-1">{user.nickname}</span>
+        <span className="hidden min-w-[92px] text-left leading-tight 2xl:block">
+          <span className="flex max-w-[140px] items-center gap-1 text-[13px] font-semibold text-fg-1"><span className="truncate">{user.nickname}</span>{user.verified !== false && <BadgeCheck className="h-3.5 w-3.5 shrink-0 text-emerald" aria-label="Verified" />}</span>
           <span className="block text-[9px] font-bold uppercase tracking-[.14em]" style={{ color: t.color }}>{t.name}</span>
           <span className="mt-0.5 block h-0.5 w-full overflow-hidden rounded-full bg-white/10">
             <span className="block h-full origin-left rounded-full" style={{ transform: `scaleX(${Math.max(0.04, t.progress)})`, background: t.color }} />
@@ -86,8 +86,8 @@ export default function ProfileWidget({ user, volume, coins, onSignIn, onOpen, o
             <div className="flex items-center gap-3 border-b border-line p-4">
               <Avatar i={user.avatar} className="h-12 w-12" />
               <div className="min-w-0">
-                <div className="truncate font-semibold text-fg-1">{user.nickname}</div>
-                <div className="truncate text-small text-fg-3">{user.email || `via ${user.provider}`}</div>
+                <div className="flex items-center gap-1.5"><span className="truncate font-semibold text-fg-1">{user.nickname}</span>{user.verified !== false && <span className="flex shrink-0 items-center gap-0.5 rounded-full bg-emerald/15 px-1.5 py-0.5 text-[10px] font-bold text-emerald"><BadgeCheck className="h-3 w-3" />Verified</span>}</div>
+                <div className="truncate text-small text-fg-3">{user.telegram && user.contact === "telegram" ? user.telegram : user.email || `via ${user.provider}`}</div>
               </div>
             </div>
             <div className="space-y-2.5 border-b border-line p-4 text-[14px]">
@@ -105,9 +105,10 @@ export default function ProfileWidget({ user, volume, coins, onSignIn, onOpen, o
               <div className="text-[12px] text-fg-3">{t.next ? `${fmt(t.toNext)} more coins in orders to ${t.next.name}` : "Top tier reached"}</div>
             </div>
             <div className="p-2">
-              <Item icon={<LayoutDashboard />} onClick={go(() => onOpen("overview"))}>My dashboard</Item>
+              <Item icon={<UserRound />} onClick={go(() => onOpen("overview"))}>My profile</Item>
+              <Item icon={<ListOrdered />} onClick={go(() => onOpen("orders"))}>My orders</Item>
+              <Item icon={<ShieldCheck />} onClick={go(() => onOpen("settings"))}>Security</Item>
               <Item icon={<Gift />} onClick={go(onDaily)} disabled={!daily} hint={daily ? `+${fmt(DAILY_BONUS)}` : null}>{daily ? "Daily bonus" : "Daily bonus claimed"}</Item>
-              <Item icon={<Link2 />} onClick={go(() => onOpen("settings"))}>Linked platforms</Item>
               <div className="my-1 h-px bg-line" />
               <Item icon={<LogOut />} onClick={go(onSignOut)} danger>Sign out</Item>
             </div>
