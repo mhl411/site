@@ -3,9 +3,9 @@ import { motion, AnimatePresence } from "framer-motion";
 import PackVisual from "../components/PackVisual.jsx";
 import PlayerCard from "../components/PlayerCard.jsx";
 import { Flag, Crest } from "../components/Emblems.jsx";
-import Tunnel from "./Tunnel.jsx";
+import Stadium from "./Stadium.jsx";
+import PlayerAvatar, { looksFor } from "../components/PlayerAvatar.jsx";
 import Sparks from "./Sparks.jsx";
-import Fireworks from "./Fireworks.jsx";
 import { Button, Badge, useFocusTrap, useScrollLock, useMedia } from "../ui/index.js";
 import { ease, usePrefersReducedMotion } from "../motion.js";
 import { RARITY, nationOf, clubOf } from "../players.js";
@@ -21,13 +21,13 @@ const SPRING = { type: "spring", stiffness: 260, damping: 20 };
 const SLAM = { type: "spring", stiffness: 420, damping: 22, mass: 0.9 };
 
 // Shake keyframes that grow stronger (transform only).
-const shakeX = Array.from({ length: 30 }, (_, i) => (i % 2 ? 1 : -1) * (1 + i * 0.45));
-const shakeR = Array.from({ length: 30 }, (_, i) => (i % 2 ? -1 : 1) * (0.3 + i * 0.09));
+const shakeX = Array.from({ length: 30 }, (_, i) => (i % 2 ? 1 : -1) * (0.4 + i * 0.16));
+const shakeR = Array.from({ length: 30 }, (_, i) => (i % 2 ? -1 : 1) * (0.1 + i * 0.03));
 
 // Full-screen pack opening.
 //
 // 1. charge:  the pack rises, shakes harder and harder, light cracks through the seams
-// 2. tunnel:  a white burst, then the walkout tunnel
+// 2. tunnel:  a white burst, then the night stadium; the player walks out as a back-lit silhouette
 // 3. teaser:  nation flag, rating + position, club crest land one by one (0.8 s apart)
 // 4. reveal:  the pack's own arch rises, the best card spins out of the light with a spark
 //             burst; a big pull also gets fireworks (more of them the better the card)
@@ -109,7 +109,6 @@ export default function PackOpening({ pack, players, clubKeys, onFinish, preview
   const sparkColors = useMemo(() => [c1, c2, "#ffffff", c1, "#fff6c8"], [c1, c2]);
   // Fireworks level: legend 3, Season Star or 90+ 2, 86+ 1, otherwise none.
   const fw = best.tier === "legend" ? 3 : best.tier === "star" || best.rating >= 90 ? 2 : best.rating >= 86 ? 1 : 0;
-  const fwColors = useMemo(() => [c1, c2, "#ffffff", "#fde68a", c1], [c1, c2]);
   const bigFlash = beat === 1 || step === "reveal";
   const bestLabel = `${best.rating} ${best.pos} ${best.first ? best.first + " " : ""}${best.name}, ${rt.label}${best.rare && !rt.neon ? ", rare" : ""}`;
 
@@ -122,11 +121,8 @@ export default function PackOpening({ pack, players, clubKeys, onFinish, preview
         {charging ? `Opening ${pack.name}.` : teaser ? "Revealing your best pull." : `Best pull: ${bestLabel}.`}
       </p>
 
-      {/* darken the page */}
-      <motion.div aria-hidden="true" className="absolute inset-0 bg-bg-0" initial={{ opacity: 0 }} animate={{ opacity: 0.96 }} transition={{ duration: 0.5 }} />
-
-      {/* tunnel behind everything after the burst */}
-      {!charging && <Tunnel c1={c1} c2={c2} dim={step === "items"} />}
+      {/* night stadium behind everything: floodlights, crowd with camera flashes, haze, grain */}
+      <Stadium accent={c1} dim={step === "items"} letterbox={step !== "items"} />
 
       {/* stage 1: the pack grows, shakes, light breaks through the seams */}
       <AnimatePresence>
@@ -134,23 +130,20 @@ export default function PackOpening({ pack, players, clubKeys, onFinish, preview
           <motion.div key="pack" aria-hidden="true" className="absolute inset-0 flex items-center justify-center"
             exit={{ scale: 1.9, opacity: 0, transition: { duration: 0.32, ease: ease.in } }}>
             <div className="absolute h-[70vmin] w-[70vmin] rounded-full"
-              style={{ background: `radial-gradient(closest-side, ${c1}, ${c2}55 45%, transparent 70%)`, animation: `charge-glow ${T.burst}ms cubic-bezier(.7,0,.84,0) both` }} />
-            <motion.div className="absolute h-[120vmin] w-[120vmin]"
-              style={{ background: `repeating-conic-gradient(from 0deg, ${c1}66 0 4deg, transparent 4deg 14deg)`, maskImage: "radial-gradient(closest-side, #000 20%, transparent)", WebkitMaskImage: "radial-gradient(closest-side, #000 20%, transparent)" }}
-              initial={{ opacity: 0, rotate: 0, scale: 0.5 }} animate={{ opacity: [0, 0, 0.9], rotate: 60, scale: 1.1 }} transition={{ duration: T.burst / 1000, ease: ease.in }} />
+              style={{ background: `radial-gradient(closest-side, rgba(255,255,255,.35), ${c1}33 45%, transparent 70%)`, animation: `charge-glow ${T.burst}ms cubic-bezier(.7,0,.84,0) both` }} />
             <motion.div style={{ perspective: 1000 }}
-              initial={{ scale: 0.45, y: 160, opacity: 0, rotateY: -30 }} animate={{ scale: sm ? 1.25 : 1.05, y: 0, opacity: 1, rotateY: 0 }}
-              transition={{ type: "spring", stiffness: 90, damping: 14 }}>
+              initial={{ scale: 0.8, y: 60, opacity: 0, rotateY: -14 }} animate={{ scale: sm ? 1.2 : 1.02, y: 0, opacity: 1, rotateY: 0 }}
+              transition={{ duration: 1.6, ease: [0.16, 1, 0.3, 1] }}>
               <motion.div className="relative" animate={{ x: [0, ...shakeX, 0], rotate: [0, ...shakeR, 0] }}
                 transition={{ delay: T.shake / 1000, duration: (T.burst - T.shake) / 1000, ease: "linear" }}>
                 {/* light behind the pack, swells with the shake */}
                 <div className="absolute -inset-[30%] rounded-full"
-                  style={{ background: `radial-gradient(closest-side, ${c1}, transparent)`, animation: `charge-glow ${T.burst}ms cubic-bezier(.7,0,.84,0) both` }} />
+                  style={{ background: `radial-gradient(closest-side, rgba(255,255,255,.55), ${c1}44 50%, transparent)`, animation: `charge-glow ${T.burst}ms cubic-bezier(.7,0,.84,0) both` }} />
                 <PackVisual pack={pack} w={180} rx={4} ry={-12} hovered />
                 <Seams color={c1} />
               </motion.div>
             </motion.div>
-            <motion.p className="absolute bottom-[12vh] font-display text-small font-bold uppercase tracking-[.5em] text-fg-2"
+            <motion.p className="absolute bottom-[12vh] text-[12px] font-medium uppercase tracking-[.6em] text-white/70"
               initial={{ opacity: 0 }} animate={{ opacity: [0, 1, 0.4, 1] }} transition={{ delay: 0.6, duration: 1.6 }}>{pack.name}</motion.p>
           </motion.div>
         )}
@@ -160,8 +153,8 @@ export default function PackOpening({ pack, players, clubKeys, onFinish, preview
       <AnimatePresence>
         {beat > 0 && (
           <motion.div key={beat} aria-hidden="true" className="pointer-events-none absolute inset-0 z-30"
-            style={{ background: bigFlash ? `radial-gradient(circle, #fff 0%, ${c1} 45%, ${c2} 100%)` : `radial-gradient(circle, ${c1}66, transparent 70%)` }}
-            initial={{ opacity: bigFlash ? 1 : 0.8 }} animate={{ opacity: 0 }} exit={{ opacity: 0 }}
+            style={{ background: bigFlash ? `radial-gradient(circle, #fff 0%, #f4f7ff 40%, ${c1}55 100%)` : "radial-gradient(circle, rgba(255,255,255,.35), transparent 70%)" }}
+            initial={{ opacity: bigFlash ? 1 : 0.5 }} animate={{ opacity: 0 }} exit={{ opacity: 0 }}
             transition={{ duration: beat === 1 ? 0.9 : step === "reveal" ? 1.1 : 0.5, ease: ease.out }} />
         )}
       </AnimatePresence>
@@ -170,35 +163,44 @@ export default function PackOpening({ pack, players, clubKeys, onFinish, preview
       <AnimatePresence>
         {teaser && (
           <motion.div key="teaser" aria-hidden="true" className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-6 px-4"
-            exit={{ scale: 1.5, opacity: 0, transition: { duration: 0.35, ease: ease.in } }}>
-            <div className="flex items-center gap-[4vmin]">
+            exit={{ opacity: 0, transition: { duration: 0.45, ease: ease.in } }}>
+            {/* the player walks out of the tunnel as a back-lit silhouette, slowly growing */}
+            <div className="pointer-events-none absolute inset-x-0 bottom-[7vh] flex justify-center">
+              <motion.div className="w-[min(70vmin,560px)] origin-bottom"
+                initial={{ scale: 0.5, opacity: 0 }} animate={{ scale: 1, opacity: 0.9 }}
+                transition={{ duration: (T.reveal - T.burst) / 1000, ease: [0.25, 0.1, 0.25, 1], opacity: { duration: 1.2 } }}
+                style={{ maskImage: "linear-gradient(180deg, #000 55%, transparent 92%)", WebkitMaskImage: "linear-gradient(180deg, #000 55%, transparent 92%)" }}>
+                <div className="walkout-step">
+                  <PlayerAvatar {...looksFor(best, clubOf(best.club))} pose="crossed" className="w-full"
+                    style={{ filter: `brightness(0) drop-shadow(0 0 1px rgba(255,255,255,.85)) drop-shadow(0 0 16px ${c1}88)` }} />
+                </div>
+              </motion.div>
+            </div>
+            <div className="relative flex -translate-y-[12vh] items-center gap-[4vmin]">
               {at("flag") && (
                 <motion.div layout transition={SPRING} className="relative">
-                  <Shock color={c1} />
-                  <motion.div initial={{ scale: 3, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={SLAM}>
-                    <Flag id={best.nation} className="w-[26vmin] max-w-[220px]" style={{ filter: `drop-shadow(0 0 24px ${c1})` }} />
+                  <motion.div initial={{ scale: 1.25, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}>
+                    <Flag id={best.nation} className="w-[22vmin] max-w-[180px]" style={{ filter: "drop-shadow(0 12px 30px rgba(0,0,0,.7))" }} />
                   </motion.div>
                 </motion.div>
               )}
               {at("rating") && (
                 <motion.div layout transition={SPRING} className="relative flex flex-col items-center">
-                  <Shock color={c2} />
-                  <motion.div className="num font-display font-black leading-[.8] text-fg-1" style={{ fontSize: "min(26vmin, 190px)", textShadow: `0 0 30px ${c1}, 0 0 80px ${c2}` }}
-                    initial={{ scale: 2.6, opacity: 0, y: -20 }} animate={{ scale: 1, opacity: 1, y: 0 }} transition={SLAM}>{best.rating}</motion.div>
-                  <motion.div className="mt-2 font-display font-bold uppercase tracking-[.2em]" style={{ fontSize: "min(8vmin, 56px)", color: c1 }}
+                  <motion.div className="num font-display font-black leading-[.8] text-white" style={{ fontSize: "min(24vmin, 170px)", textShadow: "0 10px 40px rgba(0,0,0,.8)" }}
+                    initial={{ scale: 1.3, opacity: 0, y: -10 }} animate={{ scale: 1, opacity: 1, y: 0 }} transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}>{best.rating}</motion.div>
+                  <motion.div className="mt-2 font-display font-semibold uppercase tracking-[.35em]" style={{ fontSize: "min(6vmin, 40px)", color: c1 }}
                     initial={{ x: -40, opacity: 0 }} animate={{ x: 0, opacity: 1 }} transition={{ ...SPRING, delay: 0.15 }}>{best.pos}</motion.div>
                 </motion.div>
               )}
               {at("crest") && (
                 <motion.div layout transition={SPRING} className="relative">
-                  <Shock color={c1} />
-                  <motion.div initial={{ scale: 0, rotate: -200, opacity: 0 }} animate={{ scale: 1, rotate: 0, opacity: 1 }} transition={{ type: "spring", stiffness: 200, damping: 15 }}>
-                    <Crest id={best.club} className="w-[22vmin] max-w-[170px]" style={{ filter: `drop-shadow(0 0 22px ${c1})` }} />
+                  <motion.div initial={{ scale: 1.25, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}>
+                    <Crest id={best.club} className="w-[18vmin] max-w-[150px]" style={{ filter: "drop-shadow(0 12px 30px rgba(0,0,0,.7))" }} />
                   </motion.div>
                 </motion.div>
               )}
             </div>
-            <div className="flex min-h-8 flex-wrap items-center justify-center gap-x-4 gap-y-1 text-center font-display text-[1rem] font-semibold uppercase tracking-[.3em] text-fg-1/80 sm:text-[1.125rem]">
+            <div className="relative flex min-h-8 -translate-y-[12vh] flex-wrap items-center justify-center gap-x-4 gap-y-1 text-center text-[12px] font-medium uppercase tracking-[.5em] text-white/75 sm:text-[13px]">
               {at("flag") && <motion.span layout initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>{nationOf(best.nation)?.name}</motion.span>}
               {at("crest") && <motion.span layout initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} style={{ color: c1 }}>·</motion.span>}
               {at("crest") && <motion.span layout initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>{clubOf(best.club)?.name}</motion.span>}
@@ -210,16 +212,15 @@ export default function PackOpening({ pack, players, clubKeys, onFinish, preview
       {/* stage 3: the card flies out of the light */}
       {step === "reveal" && (
         <div className="absolute inset-0 z-20 flex flex-col items-center justify-center px-4">
-          <motion.div aria-hidden="true" className="absolute h-[110vmin] w-[110vmin]" initial={{ scale: 0, opacity: 0 }} animate={{ scale: 1, opacity: 1 }}
-            transition={{ scale: { type: "spring", stiffness: 60, damping: 14 }, opacity: { duration: 0.4 } }}>
-            <div className="decor-loop h-full w-full animate-spin-slower"
-              style={{ background: `repeating-conic-gradient(from 0deg, ${c1}55 0 5deg, transparent 5deg 16deg)`, maskImage: "radial-gradient(closest-side, #000 15%, transparent 75%)", WebkitMaskImage: "radial-gradient(closest-side, #000 15%, transparent 75%)" }} />
+          {/* one hard spotlight from above onto the card */}
+          <motion.div aria-hidden="true" className="absolute left-1/2 top-0 h-full w-[70vmin] -translate-x-1/2" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.9 }}
+            style={{ background: "linear-gradient(180deg, rgba(240,245,255,.28), rgba(240,245,255,.08) 55%, transparent 85%)", clipPath: "polygon(44% 0, 56% 0, 88% 100%, 12% 100%)" }} />
+          <motion.div aria-hidden="true" className="absolute h-[60vmin] w-[60vmin]" initial={{ scale: 2, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ duration: 1.2, ease: ease.out }}>
+            <div className="reveal-glow decor-loop h-full w-full rounded-full" style={{ background: `radial-gradient(closest-side, rgba(255,255,255,.22), ${c1}2e 50%, transparent)` }} />
           </motion.div>
-          <motion.div aria-hidden="true" className="absolute h-[60vmin] w-[60vmin]" initial={{ scale: 3, opacity: 1 }} animate={{ scale: 1, opacity: 1 }} transition={{ duration: 0.9, ease: ease.out }}>
-            <div className="reveal-glow decor-loop h-full w-full rounded-full" style={{ background: `radial-gradient(closest-side, ${c1}cc, ${c2}44 50%, transparent)` }} />
-          </motion.div>
-          {fw > 0 && <Fireworks key={`fw${ri}`} colors={fwColors} level={fw} delay={reduced ? 0 : ri ? 300 : 700} />}
-          <Sparks key={`sp${ri}`} colors={sparkColors} />
+          {/* big pull: the crowd lights up with camera flashes */}
+          {fw > 0 && <CameraFlashes key={`cf${ri}`} n={fw * 14} />}
+          {fw > 1 && <Sparks key={`sp${ri}`} colors={sparkColors} />}
 
           {double && (
             <motion.div key={`dw${ri}`} className="relative z-10 mb-3" initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} transition={{ ...SPRING, delay: 0.4 }}>
@@ -230,11 +231,11 @@ export default function PackOpening({ pack, players, clubKeys, onFinish, preview
           <div className="relative">
             <AnimatePresence mode="popLayout" initial={true}>
               <motion.div key={`card${ri}`} className="relative" style={{ perspective: 1400 }}
-                initial={ri === 0 ? { scale: 0.1, rotateY: -540, y: 80, opacity: 0 } : { scale: 0.7, y: -50, opacity: 0 }}
+                initial={ri === 0 ? { scale: 0.75, rotateY: -180, y: 40, opacity: 0 } : { scale: 0.85, y: -30, opacity: 0 }}
                 animate={{ scale: 1, rotateY: 0, y: 0, opacity: 1 }}
                 exit={{ x: sm ? -cardW * 0.9 : -cardW * 0.55, scale: 0.8, opacity: 0, rotate: -8, transition: { duration: 0.45, ease: ease.in } }}
                 transition={ri === 0
-                  ? { type: "spring", stiffness: 55, damping: 12, mass: 1.1, opacity: { duration: 0.25 } }
+                  ? { duration: 1.4, ease: [0.16, 1, 0.3, 1], opacity: { duration: 0.4 } }
                   : { type: "spring", stiffness: 140, damping: 16, opacity: { duration: 0.25 } }}>
                 <div className="decor-loop animate-float [animation-delay:1.4s]">
                   <PlayerCard p={best} w={cardW} interactive />
@@ -245,7 +246,7 @@ export default function PackOpening({ pack, players, clubKeys, onFinish, preview
 
           <motion.div className="relative mt-6 flex flex-col items-center gap-4 sm:mt-8" initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: canGo ? 1 : 0, y: canGo ? 0 : 20 }} transition={SPRING}>
-            <div className="font-display text-small font-bold uppercase tracking-[.45em]" style={{ color: c1 }}>{rt.label}{best.rare && !rt.neon ? " · Rare" : ""}</div>
+            <div className="text-[12px] font-medium uppercase tracking-[.55em]" style={{ color: c1 }}>{rt.label}{best.rare && !rt.neon ? " · Rare" : ""}</div>
             <Button ref={contRef} size="lg" disabled={!canGo} sheen onClick={next}
               className="min-w-[200px] uppercase tracking-[.16em] !text-bg-0"
               style={{ background: `linear-gradient(135deg, #fff, ${c1})`, boxShadow: `inset 0 1px 0 rgb(255 255 255 / .6), 0 12px 40px -10px ${c1}` }}>
@@ -271,31 +272,33 @@ export default function PackOpening({ pack, players, clubKeys, onFinish, preview
   );
 }
 
+// A burst of camera flashes across the stand for a big pull (CSS opacity / transform only).
+function CameraFlashes({ n }) {
+  const dots = useMemo(() => Array.from({ length: n }, () => ({ x: Math.random() * 100, y: 22 + Math.random() * 30, s: 2 + Math.random() * 4, d: 0.7 + Math.random() * 1.2, delay: Math.random() * 1.5 })), [n]);
+  return (
+    <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+      {dots.map((f, i) => <span key={i} className="stadium-flash stadium-flash--hot absolute rounded-full bg-white" style={{ left: `${f.x}%`, top: `${f.y}%`, width: f.s, height: f.s, animationDuration: `${f.d}s`, animationDelay: `${f.delay}s`, boxShadow: "0 0 10px 4px rgba(255,255,255,.75)" }} />)}
+    </div>
+  );
+}
+
 // Glowing cracks drawn over the pack face (stroke drawing, one-shot).
 function Seams({ color }) {
   const paths = ["M110 8 L98 70 L122 120 L96 182 L118 250 L104 312", "M8 120 L60 132 L98 118", "M212 196 L160 184 L120 200 L118 250", "M30 300 L80 262 L98 238"];
   return (
     <svg viewBox="0 0 220 319" className="pointer-events-none absolute left-1/2 top-1/2 h-[319px] w-[220px]"
-      style={{ transform: "translate(-50%,-50%) translateZ(20px)", filter: `drop-shadow(0 0 6px ${color}) drop-shadow(0 0 16px ${color})` }}>
+      style={{ transform: "translate(-50%,-50%) translateZ(20px)", filter: `drop-shadow(0 0 4px rgba(255,255,255,.9)) drop-shadow(0 0 12px ${color}99)` }}>
       {paths.map((d, i) => (
         <g key={i}>
-          <motion.path d={d} fill="none" stroke={color} strokeWidth="5" strokeLinecap="round" strokeLinejoin="round"
+          <motion.path d={d} fill="none" stroke={color} strokeOpacity=".7" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"
             initial={{ pathLength: 0, opacity: 0 }} animate={{ pathLength: 1, opacity: 1 }} transition={{ delay: T.crack / 1000 + i * 0.28, duration: 0.9, ease: ease.out }} />
-          <motion.path d={d} fill="none" stroke="#fff" strokeWidth="1.6" strokeLinecap="round"
+          <motion.path d={d} fill="none" stroke="#fff" strokeWidth="1.1" strokeLinecap="round"
             initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ delay: T.crack / 1000 + i * 0.28 + 0.1, duration: 0.9, ease: ease.out }} />
         </g>
       ))}
     </svg>
   );
 }
-
-// Expanding ring behind a teaser element as it lands. The glow is drawn once; only scale
-// and opacity change.
-const Shock = ({ color }) => (
-  <motion.div aria-hidden="true" className="pointer-events-none absolute left-1/2 top-1/2 -ml-20 -mt-20 h-40 w-40 rounded-full border-2"
-    style={{ borderColor: color, boxShadow: `0 0 30px ${color}, inset 0 0 30px ${color}` }}
-    initial={{ scale: 0.3, opacity: 1 }} animate={{ scale: 3.2, opacity: 0 }} transition={{ duration: 0.8, ease: ease.out }} />
-);
 
 // Every card from the pack, best first.
 //
