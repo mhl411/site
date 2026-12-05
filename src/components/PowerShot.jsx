@@ -4,11 +4,12 @@ import { Trophy as TrophyIcon, Info, Zap } from "lucide-react";
 import { Ball, Goal } from "./FootballArt.jsx";
 import { sfx } from "../sfx.js";
 import { fmt } from "../data.js";
+import { ARCADE_ECONOMY_CONFIG, psMult, powerSurvive, drawOverheat } from "../arcadeEconomy.js";
 
-// Power 0-100. Under MIN the shot is too weak and the keeper holds it. From MIN to 99 the
-// multiplier grows from x1.1 to x6.0; 95-99 is the net-breaker zone; 100 overheats into the stands.
-export const PS_MIN = 50;
-export const psMult = p => (p < PS_MIN || p >= 100 ? 0 : +(1.1 * Math.pow(6 / 1.1, (p - PS_MIN) / (99 - PS_MIN))).toFixed(2));
+// Power 0-100. Under PS_MIN the keeper holds it. Before each round an overheat point is drawn
+// (arcadeEconomy.js): 25% of rounds overheat at 65-85, 50% at 86-96, 25% let the meter reach 97-99.
+// Reaching the overheat point sends the ball into the stands. Multipliers grow to x4.80.
+const PS_MIN = ARCADE_ECONOMY_CONFIG.power.min, RIP = 97;
 const FILL_MS = 1700;                                   // 0 -> 100, accelerating
 const powerAt = ms => Math.min(100, Math.floor(100 * Math.pow(Math.min(1, ms / FILL_MS), 1.6)));
 const short = n => (n >= 1e6 ? `${n / 1e6}M` : `${n / 1000}K`);
@@ -62,7 +63,8 @@ function Striker({ pose }) {
   );
 }
 
-export default function PowerShot({ stake, coins, onSpend, onWin, onRecord, onAddDemo, onBusy }) {
+export default function PowerShot({ stake, coins, onSpend, onWin, onRecord, onAddDemo, onBusy, factor = 1 }) {
+  const limit = useRef(100);
   const [phase, setPhase] = useState("idle"); // idle | charging | flying | done
   const [power, setPower] = useState(0), [res, setRes] = useState(null);
   const needle = useRef(null), t0 = useRef(0), raf = useRef(0), hum = useRef(null), st = useRef(0), pressAt = useRef(0), scene = useRef(null);
@@ -74,7 +76,7 @@ export default function PowerShot({ stake, coins, onSpend, onWin, onRecord, onAd
   const charge = () => {
     if (phase === "charging" || phase === "flying") return;
     if (stake > coins) return onAddDemo();
-    onSpend(stake); st.current = stake;
+    onSpend(stake); st.current = stake; limit.current = drawOverheat(factor);
     ball.set({ x: 0, y: 0, scale: 1, rotate: 0, opacity: 1 }); net.set({ opacity: 0 });
     setRes(null); setPhase("charging"); t0.current = performance.now(); pressAt.current = t0.current;
     hum.current = sfx.charge();
@@ -83,7 +85,7 @@ export default function PowerShot({ stake, coins, onSpend, onWin, onRecord, onAd
       const p = powerAt(performance.now() - t0.current);
       setNeedle(p); hum.current?.set(p);
       if (p !== last) { last = p; setPower(p); }
-      if (p >= 100) { release(100); return; }
+      if (p >= limit.current) { release(p); return; }
       raf.current = requestAnimationFrame(loop);
     };
     raf.current = requestAnimationFrame(loop);
@@ -93,8 +95,8 @@ export default function PowerShot({ stake, coins, onSpend, onWin, onRecord, onAd
     cancelAnimationFrame(raf.current); hum.current?.stop(); hum.current = null;
     const p = forced ?? powerAt(performance.now() - t0.current);
     setNeedle(p); setPower(p); setPhase("flying");
-    const mult = psMult(p), payout = Math.round(st.current * mult);
-    const kind = p >= 100 ? "stands" : p < PS_MIN ? "saved" : p >= 95 ? "rip" : "goal";
+    const over = p >= limit.current, mult = over ? 0 : psMult(p), payout = Math.round(st.current * mult);
+    const kind = over ? "stands" : p < PS_MIN ? "saved" : p >= RIP ? "rip" : "goal";
     const r = scene.current.getBoundingClientRect(), W = r.width, H = r.height;
     sfx.kick(p / 100);
     if (kind === "stands") {
@@ -127,14 +129,14 @@ export default function PowerShot({ stake, coins, onSpend, onWin, onRecord, onAd
     return () => { window.removeEventListener("keydown", kd); window.removeEventListener("keyup", ku); };
   });
 
-  const m = psMult(power), zone = power >= 100 ? "text-red-500" : power >= 95 ? "text-yellow-300" : power >= PS_MIN ? "text-neon-mint" : "text-slate-400";
-  const title = { stands: "INTO THE STANDS!", saved: "TOO WEAK · SAVED", rip: "NET BREAKER!", goal: "GOAL!" }[res?.kind];
+  const m = psMult(power), zone = phase === "done" && res?.kind === "stands" ? "text-red-500" : power >= RIP ? "text-yellow-300" : power >= PS_MIN ? "text-neon-mint" : "text-slate-400";
+  const title = { stands: "OVERHEAT · INTO THE STANDS!", saved: "TOO WEAK · SAVED", rip: "NET BREAKER!", goal: "GOAL!" }[res?.kind];
   return (
     <section className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
       <div className="min-w-0 rounded-2xl border border-white/[.08] bg-[#0d1119]/90 p-4 sm:p-6">
         <div className="mb-4">
           <div className="font-display text-3xl font-black uppercase italic leading-none">Power Shot <span className="text-violet-300">99</span></div>
-          <div className="mt-1 text-xs text-slate-400">Hold to charge, release before 100. Or tap once to start and tap again to shoot.</div>
+          <div className="mt-1 text-xs text-slate-400">Hold to charge and release before the meter overheats. The overheat point is drawn at random each round. Or tap once to start and tap again to shoot.</div>
         </div>
 
         <div className="mx-auto grid max-w-[760px] items-end gap-4 sm:grid-cols-[1fr_260px]">
@@ -192,14 +194,18 @@ export default function PowerShot({ stake, coins, onSpend, onWin, onRecord, onAd
         <div className="rounded-2xl border border-white/[.08] bg-[#11151f]/90 p-5">
           <div className="mb-3 flex items-center gap-2 font-display text-xl font-bold uppercase"><TrophyIcon className="h-5 w-5 text-amber-300" />Power table</div>
           <ul className="space-y-1.5 text-sm">
-            {[[`0–${PS_MIN - 1}`, "Too weak, keeper holds it", 0], [`${PS_MIN}`, "Goal", psMult(PS_MIN)], ["75", "Goal", psMult(75)], ["90", "Goal", psMult(90)], ["95–99", "Net breaker", `${psMult(95)}–${psMult(99)}`], ["100", "Overheat, into the stands", 0]].map(([p, l, mm]) => (
-              <li key={p} className={`flex items-center justify-between gap-2 rounded-lg px-3 py-1.5 ${p === "95–99" ? "bg-yellow-300/10 ring-1 ring-yellow-300/40" : p === "100" ? "bg-red-500/10" : "bg-white/[.03]"}`}>
-                <span><b className="tabular-nums">{p}</b> <span className="text-slate-400">· {l}</span></span>
-                <span className={mm ? "font-bold text-amber-200" : "text-slate-500"}>{mm ? `x${mm}` : "—"}</span>
-              </li>
-            ))}
+            <li className="flex items-center justify-between px-3 text-[10px] font-semibold uppercase tracking-[.14em] text-slate-500"><span>Power</span><span>Holds · Pays</span></li>
+            {[[`0–${PS_MIN - 1}`, PS_MIN - 1], [`${PS_MIN}`, PS_MIN], ["64", 64], ["75", 75], ["85", 85], ["90", 90], ["96", 96], ["97", 97], ["98–99", 98]].map(([label, p]) => {
+              const mm = p < PS_MIN ? 0 : psMult(p), hold = powerSurvive(p, factor), top = p >= RIP;
+              return (
+                <li key={label} className={`flex items-center justify-between gap-2 rounded-lg px-3 py-1.5 ${top ? "bg-yellow-300/10 ring-1 ring-yellow-300/40" : "bg-white/[.03]"}`}>
+                  <span><b className="tabular-nums">{label}</b> <span className="text-slate-400">· {p < PS_MIN ? "keeper holds it" : top ? "net breaker" : "goal"}</span></span>
+                  <span className="tabular-nums"><span className="text-slate-400">{Math.round(hold * 1000) / 10}%</span> · <b className={mm ? "text-amber-200" : "text-slate-500"}>{mm ? `x${mm.toFixed(2)}` : "—"}</b></span>
+                </li>
+              );
+            })}
           </ul>
-          <p className="mt-3 flex gap-1.5 text-[11px] leading-relaxed text-slate-500"><Info className="mt-px h-3.5 w-3.5 shrink-0" />The gauge speeds up as it fills, so the last few points pass in a blink. Power is read at the exact moment you let go.</p>
+          <p className="mt-3 flex gap-1.5 text-[11px] leading-relaxed text-slate-500"><Info className="mt-px h-3.5 w-3.5 shrink-0" />"Holds" is the chance the meter has not overheated yet at that power. Higher power pays more but holds less often; aiming anywhere from 65 to 97 returns about 90% over many rounds. Power is read at the exact moment you let go.</p>
         </div>
         <div className="rounded-2xl border border-white/[.08] bg-[#11151f]/90 p-5 text-[12px] leading-relaxed text-slate-400">
           Arcade coins are the same free demo currency as the rest of Z1-FUT. They have no real value, can't be bought with money and can't be cashed out.

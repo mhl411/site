@@ -10,15 +10,11 @@ import { CoinIcon } from "./Icons.jsx";
 import PenaltyGame from "./PenaltyGame.jsx";
 import { fmt } from "../data.js";
 import { sfx } from "../sfx.js";
+import { ARCADE_ECONOMY_CONFIG, jackpotFactor, penaltyChance } from "../arcadeEconomy.js";
 import { useMuted } from "../sfx.js";
 
 export const STAKES = [10000, 25000, 50000, 100000, 250000];
 const short = n => (n >= 1e6 ? `${n / 1e6}M` : `${n / 1000}K`);
-
-// Penalty Shootout payouts by goals out of 5 (multiplier of the stake).
-// With the arcade keeper a well-placed top-corner shot scores ~72%, which gives a return of ~96% of stakes.
-export const PENALTY_PAYOUT = { 5: 2.5, 4: 1, 3: .3, 2: 0, 1: 0, 0: 0 };
-const SHOTS = 5;
 
 function PlinkoArt({ className = "" }) {
   return (
@@ -41,91 +37,84 @@ function CrossbarArt({ className = "" }) {
 }
 
 const GAMES = [
-  { id: "penalty", name: "Penalty Shootout", ru: "Серия пенальти", desc: "5 shots, beat the keeper", art: <div className="relative w-full"><Goal className="w-full" /><Ball className="absolute bottom-[-6%] left-1/2 w-[22%] -translate-x-1/2" /></div>, accent: "#19f5a6", ready: true },
+  { id: "penalty", name: "Penalty Shootout", ru: "Серия пенальти", desc: "One shot, pick your corner", art: <div className="relative w-full"><Goal className="w-full" /><Ball className="absolute bottom-[-6%] left-1/2 w-[22%] -translate-x-1/2" /></div>, accent: "#19f5a6", ready: true },
   { id: "crossbar", name: "Crossbar Challenge", ru: "Удар в перекладину", desc: "Hit the bar, not the net", art: <CrossbarArt className="w-full" />, accent: "#fcd34d", ready: true },
   { id: "plinko", name: "Pitch Plinko", ru: "Футбольный Плинко", desc: "Drop the ball through the pegs", art: <PlinkoArt className="w-full" />, accent: "#22d3ee", ready: true },
   { id: "shuffle", name: "Trophy Shuffle", ru: "Кубки и Золотой мяч", desc: "Track the golden ball", art: <Trophy className="w-full" />, accent: "#f59e0b", ready: true },
   { id: "power", name: "Power Shot 99", ru: "Удар на силу", desc: "Stop the meter at 99", art: <Boot className="w-full" />, accent: "#a855f7", ready: true },
 ];
 
-function PenaltyPanel({ stake, coins, onSpend, onWin, onRecord, onAddDemo, onBusy }) {
-  const [series, setSeries] = useState(null); // { stake, shots: [bool], done }
-  const active = !!series && !series.done;
+const PZ = ARCADE_ECONOMY_CONFIG.penalty.zones;
+const pct = x => `${(Math.round(x * 1000) / 10).toString()}%`;
+
+// One shot per round: aim at a zone, the zone's chance decides goal or save, the zone's multiplier pays.
+function PenaltyPanel({ stake, coins, onSpend, onWin, onRecord, onAddDemo, onBusy, factor = 1 }) {
+  const [round, setRound] = useState(null); // { stake, f, done, zone, goal, mult, payout }
+  const active = !!round && !round.done;
   useEffect(() => { onBusy(active); }, [active]);
 
   const start = () => {
     if (active || stake > coins) return;
     onSpend(stake);
-    setSeries({ stake, shots: [], done: false });
+    setRound({ stake, f: factor, done: false });
   };
-  const ref = useRef(null); ref.current = series;
-  const onShot = goal => {
+  const ref = useRef(null); ref.current = round;
+  const onShot = (goal, zone) => {
     const s = ref.current;
     if (!s || s.done) return;
-    const shots = [...s.shots, goal];
-    if (shots.length < SHOTS) { setSeries({ ...s, shots }); return; }
-    const goals = shots.filter(Boolean).length, mult = PENALTY_PAYOUT[goals], payout = Math.round(s.stake * mult);
-    const next = { ...s, shots, done: true, goals, mult, payout };
-    ref.current = next; setSeries(next);
-    if (payout) { onWin(payout); setTimeout(() => sfx.whistle(), 400); } else sfx.lose();
-    onRecord({ game: "penalty", stake: s.stake, score: `${goals}/${SHOTS}`, mult, payout, at: Date.now() });
+    const mult = goal && zone ? PZ[zone].mult : 0, payout = Math.round(s.stake * mult);
+    const next = { ...s, done: true, zone, goal, mult, payout };
+    ref.current = next; setRound(next);
+    if (payout) { onWin(payout); setTimeout(() => sfx.whistle(), 200); } else sfx.lose();
+    onRecord({ game: "penalty", stake: s.stake, score: goal ? "Goal" : zone ? "Saved" : "Miss", mult, payout, at: Date.now() });
   };
 
   return (
       <section className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
         <div className="min-w-0 rounded-2xl border border-white/[.08] bg-[#0d1119]/90 p-4 sm:p-6">
-          <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <div className="font-display text-3xl font-black uppercase italic leading-none">Penalty <span className="text-neon-mint">Shootout</span></div>
-              <div className="mt-1 text-xs text-slate-400">Drag a shot line into the goal and release. The keeper reads about half of all shots.</div>
-            </div>
-            <div className="flex items-center gap-1.5" aria-label="Shots">
-              {Array.from({ length: SHOTS }, (_, i) => {
-                const r = series?.shots[i];
-                return <motion.span key={i} initial={false} animate={{ scale: r === undefined ? 1 : [1.4, 1] }}
-                  className={`grid h-8 w-8 place-items-center rounded-full border-2 text-sm font-black ${r === true ? "border-neon-mint bg-neon-mint text-black" : r === false ? "border-rose-500 bg-rose-500/20 text-rose-300" : active && i === series.shots.length ? "border-white text-white" : "border-white/20 text-slate-500"}`}>{r === true ? "✓" : r === false ? "✕" : i + 1}</motion.span>;
-              })}
-            </div>
+          <div className="mb-4">
+            <div className="font-display text-3xl font-black uppercase italic leading-none">Penalty <span className="text-neon-mint">Shootout</span></div>
+            <div className="mt-1 text-xs text-slate-400">One shot per round. Pick a zone: the harder the corner, the bigger the multiplier and the better the keeper's chance.</div>
           </div>
           <div className="relative">
-            <PenaltyGame arcade={{ active, onShot, idleText: series?.done ? null : stake > coins ? "Not enough coins" : `Start a round · ${short(stake)}` }} />
+            <PenaltyGame arcade={{ active, onShot, chance: z => penaltyChance(z, round?.f ?? factor), idleText: round?.done ? null : stake > coins ? "Not enough coins" : `Start a round · ${short(stake)}` }} />
             <AnimatePresence>
-              {series?.done && (
+              {round?.done && (
                 <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="absolute inset-0 z-10 grid place-items-center rounded-2xl bg-black/60">
-                  <motion.div initial={{ scale: .7, y: 20 }} animate={{ scale: 1, y: 0 }} transition={{ type: "spring", stiffness: 260, damping: 18 }} className="text-center">
-                    <div className="text-xs font-semibold uppercase tracking-[.3em] text-slate-300">You scored</div>
-                    <div className="font-display text-7xl font-black italic leading-none text-white">{series.goals}<span className="text-slate-500">/{SHOTS}</span></div>
-                    <div className={`mt-2 font-display text-3xl font-bold ${series.payout ? "text-amber-300" : "text-slate-400"}`}>{series.payout ? `+${fmt(series.payout)} coins · x${series.mult}` : "No win this time"}</div>
-                    <div className="mt-5 flex justify-center gap-2">
-                      <button onClick={() => { setSeries(null); }} className="flex items-center gap-1.5 rounded-xl border border-white/15 px-4 py-2.5 text-sm font-semibold text-slate-200 hover:bg-white/10"><RotateCcw className="h-4 w-4" />Close</button>
-                      <button onClick={() => { setSeries(null); setTimeout(start, 0); }} disabled={stake > coins} className="flex items-center gap-1.5 rounded-xl bg-neon-mint px-5 py-2.5 font-display text-lg font-bold uppercase tracking-wider text-black disabled:opacity-40"><Play className="h-4 w-4" />Again · {short(stake)}</button>
+                  <motion.div initial={{ scale: .7, y: 20 }} animate={{ scale: 1, y: 0 }} transition={{ type: "spring", stiffness: 260, damping: 18 }} className="px-4 text-center">
+                    <div className="text-xs font-semibold uppercase tracking-[.3em] text-slate-300">{round.zone ? PZ[round.zone].label : "Off target"}</div>
+                    <div className={`font-display text-5xl font-black italic leading-none sm:text-6xl ${round.goal ? "text-neon-mint" : "text-white"}`}>{round.goal ? "GOAL" : round.zone ? "SAVED" : "MISS"}</div>
+                    <div className={`mt-1 font-display text-xl font-bold sm:mt-2 sm:text-3xl ${round.payout ? "text-amber-300" : "text-slate-400"}`}>{round.payout ? `+${fmt(round.payout)} coins · x${round.mult}` : "No win this time"}</div>
+                    <div className="mt-3 flex justify-center gap-2 sm:mt-5">
+                      <button onClick={() => { setRound(null); }} className="flex items-center gap-1.5 rounded-xl border border-white/15 px-4 py-2.5 text-sm font-semibold text-slate-200 hover:bg-white/10"><RotateCcw className="h-4 w-4" />Close</button>
+                      <button onClick={() => { setRound(null); setTimeout(start, 0); }} disabled={stake > coins} className="flex items-center gap-1.5 rounded-xl bg-neon-mint px-5 py-2.5 font-display text-lg font-bold uppercase tracking-wider text-black disabled:opacity-40"><Play className="h-4 w-4" />Again · {short(stake)}</button>
                     </div>
                   </motion.div>
                 </motion.div>
               )}
             </AnimatePresence>
           </div>
-          {!active && !series?.done && (
+          {!active && !round?.done && (
             <button onClick={stake > coins ? onAddDemo : start}
               className={`mt-4 flex h-14 w-full items-center justify-center gap-2 rounded-xl font-display text-xl font-bold uppercase tracking-[.14em] ${stake > coins ? "border border-dashed border-amber-300/50 text-amber-200" : "bg-neon-mint text-black shadow-[0_12px_36px_-12px_#19f5a6] hover:brightness-110"}`}>
               {stake > coins ? "Not enough coins · Add demo coins" : <><Play className="h-5 w-5" />Start round · {fmt(stake)} coins</>}
             </button>
           )}
-          {active && <div className="mt-4 text-center text-sm text-slate-400">Shot {series.shots.length + 1} of {SHOTS} · stake {fmt(series.stake)} coins</div>}
+          {active && <div className="mt-4 text-center text-sm text-slate-400">Drag a shot line into a zone and release · stake {fmt(round.stake)} coins</div>}
         </div>
 
         <aside className="space-y-4">
           <div className="rounded-2xl border border-white/[.08] bg-[#11151f]/90 p-5">
             <div className="mb-3 flex items-center gap-2 font-display text-xl font-bold uppercase"><TrophyIcon className="h-5 w-5 text-amber-300" />Payouts</div>
             <ul className="space-y-1.5 text-sm">
-              {[5, 4, 3, 2].map(gl => (
-                <li key={gl} className={`flex items-center justify-between rounded-lg px-3 py-1.5 ${series?.done && (series.goals === gl || (gl === 2 && series.goals < 2)) ? "bg-neon-mint/15 ring-1 ring-neon-mint/50" : "bg-white/[.03]"}`}>
-                  <span>{gl === 2 ? "0–2 goals" : `${gl} goals`}</span>
-                  <span className={PENALTY_PAYOUT[gl] ? "font-bold text-amber-200" : "text-slate-500"}>{PENALTY_PAYOUT[gl] ? `x${PENALTY_PAYOUT[gl]} · ${fmt(Math.round(stake * PENALTY_PAYOUT[gl]))}` : "—"}</span>
+              {["top", "low", "center"].map(z => (
+                <li key={z} className={`flex items-center justify-between gap-2 rounded-lg px-3 py-1.5 ${round?.done && round.zone === z ? "bg-neon-mint/15 ring-1 ring-neon-mint/50" : "bg-white/[.03]"}`}>
+                  <span>{PZ[z].label} <span className="text-slate-500">· {pct(penaltyChance(z, factor))}</span></span>
+                  <span className="font-bold text-amber-200">x{PZ[z].mult.toFixed(2)} · {short(Math.round(stake * PZ[z].mult))}</span>
                 </li>
               ))}
             </ul>
-            <p className="mt-3 flex gap-1.5 text-[11px] leading-relaxed text-slate-500"><Info className="mt-px h-3.5 w-3.5 shrink-0" />Precise top-corner shots score most often, but hit the post if you aim too close. Over many rounds a good shooter gets back about 96% of stakes.</p>
+            <p className="mt-3 flex gap-1.5 text-[11px] leading-relaxed text-slate-500"><Info className="mt-px h-3.5 w-3.5 shrink-0" />The percentage is the chance to score from that zone. A shot outside the frame is a miss. Every zone returns about {Math.round(ARCADE_ECONOMY_CONFIG.targetRtp * 100)}% of stakes over many rounds.</p>
           </div>
           <div className="rounded-2xl border border-white/[.08] bg-[#11151f]/90 p-5 text-[12px] leading-relaxed text-slate-400">
             Arcade coins are the same free demo currency as the rest of Z1-FUT. They have no real value, can't be bought with money and can't be cashed out.
@@ -139,7 +128,12 @@ export default function ArcadeHub({ coins, history = [], onSpend, onWin, onAddDe
   const [stake, setStake] = useState(25000), [game, setGame] = useState("penalty");
   const G = GAMES.find(g => g.id === game);
   const [active, setActive] = useState(false), [muted, setMuted] = useMuted();
-  const panel = { stake, coins, onSpend, onWin, onRecord, onAddDemo, onBusy: setActive };
+  // net result of this browser session (stakes out, wins in); drives the jackpot cooldown
+  const [sessionNetProfit, setNet] = useState(() => { try { return +sessionStorage.getItem("pp_arcade_session_net") || 0; } catch { return 0; } });
+  const bump = d => setNet(n => { const v = n + d; try { sessionStorage.setItem("pp_arcade_session_net", String(v)); } catch {} return v; });
+  const factor = jackpotFactor(sessionNetProfit);
+  const spend = v => { onSpend(v); bump(-v); }, win = v => { onWin(v); bump(v); };
+  const panel = { stake, coins, onSpend: spend, onWin: win, onRecord, onAddDemo, onBusy: setActive, factor };
 
   return (
     <div className="space-y-6">
@@ -202,6 +196,13 @@ export default function ArcadeHub({ coins, history = [], onSpend, onWin, onAddDe
           );
         })}
       </section>
+
+      {factor < 1 && (
+        <div role="status" className="flex items-start gap-3 rounded-2xl border border-amber-300/30 bg-amber-300/[.07] px-4 py-3 text-sm text-amber-100">
+          <Info className="mt-0.5 h-4 w-4 shrink-0 text-amber-300" />
+          <span>Hot streak cooldown: you are {fmt(sessionNetProfit)} coins up this session, so jackpot chances (top corners, crossbar, 97–99 power) are {Math.round((1 - factor) * 1000) / 10}% lower. It resets when your session result drops under {short(ARCADE_ECONOMY_CONFIG.antiDrain.from)}.</span>
+        </div>
+      )}
 
       {/* game area */}
       {game === "penalty" ? <PenaltyPanel {...panel} /> : game === "crossbar" ? <CrossbarGame {...panel} /> : game === "plinko" ? <PlinkoGame {...panel} /> : game === "shuffle" ? <TrophyShuffle {...panel} /> : game === "power" ? <PowerShot {...panel} /> : G.ready ? null : (

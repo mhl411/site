@@ -3,8 +3,9 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Play, Trophy as TrophyIcon, Info } from "lucide-react";
 import { fmt } from "../data.js";
 import { sfx } from "../sfx.js";
+import { ARCADE_ECONOMY_CONFIG } from "../arcadeEconomy.js";
 
-export const SHUFFLE_MODES = { 3: 2.5, 5: 4.2 };
+const SHUFFLE_MODES = ARCADE_ECONOMY_CONFIG.shuffle.modes; // x2.70 / x4.50, see arcadeEconomy.js
 const SHUFFLE_MS = 2000;
 const short = n => (n >= 1e6 ? `${n / 1e6}M` : `${n / 1000}K`);
 const wait = ms => new Promise(r => setTimeout(r, ms));

@@ -4,18 +4,18 @@ import { Trophy as TrophyIcon, Info, CircleDot } from "lucide-react";
 import { Ball } from "./FootballArt.jsx";
 import { fmt } from "../data.js";
 import { sfx } from "../sfx.js";
+import { ARCADE_ECONOMY_CONFIG, PLINKO_RTP, plinkoChance as binom } from "../arcadeEconomy.js";
 
 // 8 bounce rows -> 9 pockets. Each bounce is a fair left/right, so pocket k has probability C(8,k)/256.
-export const PLINKO_MULT = [8, 3, 1.5, .5, .2, .5, 1.5, 3, 8];
-const ROWS = 8, MAX_BALLS = 6;
+// Multipliers and the return figure come from arcadeEconomy.js.
+const PLINKO_MULT = ARCADE_ECONOMY_CONFIG.plinko.mult;
+const ROWS = ARCADE_ECONOMY_CONFIG.plinko.rows, MAX_BALLS = 6;
 const W = 100, S = 10.4, TOP = 8, DY = 9.2;               // board units (width 100), peg spacing, first row y, row gap
 const pegX = (r, i) => 50 + (i - (r + 2) / 2) * S;
 const rowY = r => TOP + r * DY;
 const POCKET_Y = rowY(ROWS - 1) + 7.5, H = POCKET_Y + 11;  // board height in units
-const binom = k => { let c = 1; for (let i = 0; i < k; i++) c = (c * (ROWS - i)) / (i + 1); return c / 2 ** ROWS; };
-export const PLINKO_RTP = PLINKO_MULT.reduce((a, m, k) => a + m * binom(k), 0);
 const short = n => (n >= 1e6 ? `${n / 1e6}M` : `${n / 1000}K`);
-const pocketColor = m => (m >= 8 ? "#f43f5e" : m >= 3 ? "#f59e0b" : m >= 1.5 ? "#fcd34d" : m >= .5 ? "#22d3ee" : "#64748b");
+const pocketColor = m => (m >= 7 ? "#f43f5e" : m >= 2.5 ? "#f59e0b" : m >= 1.2 ? "#fcd34d" : m >= .5 ? "#22d3ee" : "#64748b");
 
 function Board() {
   // tactics board: pitch markings, a few X/O marks and run arrows in chalk

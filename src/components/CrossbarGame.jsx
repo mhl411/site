@@ -4,23 +4,26 @@ import { Play, Trophy as TrophyIcon, Info, Keyboard } from "lucide-react";
 import { Goal, Ball, CornerFlag } from "./FootballArt.jsx";
 import { fmt } from "../data.js";
 import { sfx } from "../sfx.js";
+import { crossbarZones, crossbarMult } from "../arcadeEconomy.js";
 
 // Meter zones, bottom = 0, top = 100.
-export const CB_ZONES = { goal: [0, 58], bar: [58, 64], over: [64, 100] };
-export const CB_PAYOUT = { goal: 1.2, bar: 5, over: 0 };
+// Zone shares and multipliers live in arcadeEconomy.js.
+const CB_PAYOUT = { goal: crossbarMult("goal"), bar: crossbarMult("bar"), over: crossbarMult("over") };
 const PERIOD = 1050;                       // ms for a full bottom-top-bottom sweep
 const BALL = { x: 50, y: 88, w: 8.5 };     // ball on the spot, % of the scene
 const BAR = { l: 4.5, r: 95.5, t: 5.6, h: 3.9 }; // crossbar in % of the scene (matches the Goal art)
 const short = n => (n >= 1e6 ? `${n / 1e6}M` : `${n / 1000}K`);
-const zoneOf = v => (v < CB_ZONES.goal[1] ? "goal" : v < CB_ZONES.bar[1] ? "bar" : "over");
+const zoneOf = (v, Z) => (v < Z.goal[1] ? "goal" : v < Z.bar[1] ? "bar" : "over");
 const LABEL = { goal: "GOAL!", bar: "CROSSBAR!", over: "OVER THE BAR!" };
 
-export default function CrossbarGame({ stake, coins, onSpend, onWin, onRecord, onAddDemo, onBusy }) {
+export default function CrossbarGame({ stake, coins, onSpend, onWin, onRecord, onAddDemo, onBusy, factor = 1 }) {
+  const [CB_ZONES, setZones] = useState(() => crossbarZones(factor));
   const [phase, setPhase] = useState("idle"); // idle | aiming | flying | done
   const [res, setRes] = useState(null);       // { zone, v, payout, mult, stake }
   const scene = useRef(null), track = useRef(null), runner = useRef(null), clock = useRef(null), stop = useRef(0);
   const ball = useAnimationControls(), shake = useAnimationControls(), barFx = useAnimationControls();
   useEffect(() => { onBusy(phase === "aiming" || phase === "flying"); }, [phase]);
+  useEffect(() => { if (phase === "idle" || phase === "done") setZones(crossbarZones(factor)); }, [factor, phase]);
 
   // runner position is a pure function of time, so the stop value is exact whatever the frame rate
   const valueAt = t => { const { t0, off } = clock.current; const ph = (((t - t0) / PERIOD + off) % 1 + 1) % 1; return (ph < .5 ? ph * 2 : 2 - ph * 2) * 100; };
@@ -38,20 +41,21 @@ export default function CrossbarGame({ stake, coins, onSpend, onWin, onRecord, o
     if (stake > coins) return onAddDemo();
     onSpend(stake);
     ball.set({ x: 0, y: 0, scale: 1, rotate: 0, opacity: 1 });
-    clock.current = { t0: performance.now(), off: Math.random() * .5, stake };
+    const Z = crossbarZones(factor); setZones(Z);
+    clock.current = { t0: performance.now(), off: Math.random() * .5, stake, Z };
     setRes(null); setPhase("aiming");
   };
 
   const kick = async () => {
     if (phase !== "aiming") return;
     const v = valueAt(performance.now()); stop.current = v; place(v);
-    const zone = zoneOf(v), mult = CB_PAYOUT[zone], st = clock.current.stake, payout = Math.round(st * mult);
+    const CZ = clock.current.Z, zone = zoneOf(v, CZ), mult = CB_PAYOUT[zone], st = clock.current.stake, payout = Math.round(st * mult);
     setPhase("flying"); sfx.kick(.7);
     const r = scene.current.getBoundingClientRect(), W = r.width, H = r.height;
     const px = x => ((x - BALL.x) / 100) * W, py = y => ((y - BALL.y) / 100) * H;
     const tx = 30 + Math.random() * 40;
     if (zone === "goal") {
-      const ty = 62 - (v / CB_ZONES.goal[1]) * 46;            // higher on the meter = higher in the net
+      const ty = 62 - (v / CZ.goal[1]) * 46;            // higher on the meter = higher in the net
       await ball.start({ x: px(tx), y: py(ty), scale: .48, rotate: 600 }, { duration: .55, ease: [.25, .6, .4, 1] });
       sfx.net(); ball.start({ y: py(ty + 4), scale: .45, transition: { duration: .3 } });
     } else if (zone === "bar") {
@@ -61,7 +65,7 @@ export default function CrossbarGame({ stake, coins, onSpend, onWin, onRecord, o
       barFx.start({ opacity: [0, 1, 0], scaleY: [1, 1.6, 1], transition: { duration: .6 } });
       ball.start({ x: [px(tx), px(tx + (tx < 50 ? -18 : 18))], y: [py(ty), py(-40)], scale: [.5, .62], rotate: 1400, transition: { duration: .9, ease: [.2, .8, .3, 1] } });
     } else {
-      const ty = 2 - ((v - CB_ZONES.over[0]) / (100 - CB_ZONES.over[0])) * 30;
+      const ty = 2 - ((v - CZ.over[0]) / (100 - CZ.over[0])) * 30;
       await ball.start({ x: px(tx), y: py(ty - 25), scale: .4, rotate: 600, opacity: [1, 1, 0] }, { duration: .7, ease: [.25, .6, .4, 1] });
     }
     if (payout) { onWin(payout); setTimeout(() => sfx.whistle(), zone === "bar" ? 500 : 200); } else sfx.crowd();
@@ -184,7 +188,7 @@ export default function CrossbarGame({ stake, coins, onSpend, onWin, onRecord, o
               </li>
             ))}
           </ul>
-          <p className="mt-3 flex gap-1.5 text-[11px] leading-relaxed text-slate-500"><Info className="mt-px h-3.5 w-3.5 shrink-0" />The meter is {CB_ZONES.goal[1]}% net, {CB_ZONES.bar[1] - CB_ZONES.bar[0]}% crossbar and {100 - CB_ZONES.over[0]}% over. The runner moves at a steady speed, so the result depends only on your timing.</p>
+          <p className="mt-3 flex gap-1.5 text-[11px] leading-relaxed text-slate-500"><Info className="mt-px h-3.5 w-3.5 shrink-0" />The meter is {+CB_ZONES.goal[1].toFixed(2)}% net, {+(CB_ZONES.bar[1] - CB_ZONES.bar[0]).toFixed(2)}% crossbar and {+(100 - CB_ZONES.over[0]).toFixed(2)}% over. The runner moves at a steady speed, so the result depends only on your timing.</p>
         </div>
         <div className="rounded-2xl border border-white/[.08] bg-[#11151f]/90 p-5 text-[12px] leading-relaxed text-slate-400">
           Arcade coins are the same free demo currency as the rest of Z1-FUT. They have no real value, can't be bought with money and can't be cashed out.

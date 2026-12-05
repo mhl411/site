@@ -3,6 +3,7 @@ import { motion, AnimatePresence, useAnimationControls } from "framer-motion";
 import { Goal, Ball, CornerFlag } from "./FootballArt.jsx";
 import { fmt } from "../data.js";
 import { sfx } from "../sfx.js";
+import { ARCADE_ECONOMY_CONFIG, penaltyZone } from "../arcadeEconomy.js";
 
 // Penalty shoot-out mini game. Aim inside the goal and click or tap to shoot.
 // Geometry in % of the play area (560 x 430 design).
@@ -67,16 +68,26 @@ export default function PenaltyGame({ onReward, arcade }) {
     else if (u < .015 || u > .985 || v < .025) outcome = "post";
     // keeper picks a side and height
     let r = Math.random(), col = r < .4 ? "L" : r < .6 ? "C" : "R", row = Math.random() < .5 ? "high" : "low";
+    let zone = null;
     if (arcade) {
-      const lane = u < .42 ? "L" : u > .58 ? "R" : "C", others = ["L", "C", "R"].filter(x => x !== lane);
-      col = Math.random() < .5 ? lane : others[Math.random() < .5 ? 0 : 1];
-      const h = v < .5 ? "high" : "low"; row = Math.random() < .65 ? h : (h === "high" ? "low" : "high");
+      // arcade round: the zone sets the scoring chance (see arcadeEconomy.js), the keeper acts it out
+      zone = penaltyZone(u, v);
+      const lane = zone === "center" ? "C" : u < .5 ? "L" : "R", h = v < .5 ? "high" : "low";
+      if (!outcome || outcome === "post") {
+        outcome = Math.random() < arcade.chance(zone) ? "goal" : "saved";
+        if (outcome === "saved") { col = lane; row = h; }                  // a save: he goes the right way
+        else {                                                             // a goal: wrong way, or full stretch and short
+          const others = ["L", "C", "R"].filter(x => x !== lane);
+          if (lane !== "C" && Math.random() < .35) { col = lane; row = h === "high" ? "low" : "high"; }
+          else { col = others[Math.random() < .5 ? 0 : 1]; row = Math.random() < .5 ? "high" : "low"; }
+        }
+      }
     }
     if (!outcome) {
       const inCol = col === "L" ? u < .42 : col === "R" ? u > .58 : u > .3 && u < .7;
       const inRow = col === "C" ? true : row === "high" ? v < .6 : v > .4;
       const corner = (u < .13 || u > .87) && v < .28;
-      outcome = inCol && inRow && !(corner && Math.random() < (arcade ? .15 : .55)) ? "saved" : "goal";
+      outcome = inCol && inRow && !(corner && Math.random() < .55) ? "saved" : "goal";
     }
     if (arcade) sfx.kick(.7);
     const W = p.w, H = p.h, px = x => ((x - BALL.x) / 100) * W, py = y => ((y - BALL.y) / 100) * H;
@@ -101,7 +112,7 @@ export default function PenaltyGame({ onReward, arcade }) {
       if (goal) onReward?.(REWARD * (ns >= 5 ? 3 : ns >= 3 ? 2 : 1));
     }
     setTimeout(() => {
-      if (arcade) arcade.onShot(goal);
+      if (arcade) arcade.onShot(goal, zone);
       ball.set({ x: 0, y: 0, scale: 1, rotate: 0 }); keeper.start({ x: 0, y: 0, rotate: 0, scale: 1, transition: { duration: .3 } });
       setBusy(false); setResult(null);
     }, 1700);
@@ -144,6 +155,25 @@ export default function PenaltyGame({ onReward, arcade }) {
         <div className="absolute left-1/2 top-[40.5%] w-[17%] -translate-x-1/2">
           <motion.div animate={keeper} style={{ originY: 1 }}><Keeper className="w-full drop-shadow-[0_8px_10px_rgba(0,0,0,.5)]" /></motion.div>
         </div>
+        {/* arcade: scoring zones */}
+        {arcade && !busy && (() => {
+          const { sideLane: sl, topBand: tb, zones } = ARCADE_ECONOMY_CONFIG.penalty, w = G.r - G.l, h = G.b - G.t;
+          const X = f => G.l + w * f, Y = f => G.t + h * f;
+          const tag = (x, y, z) => <div key={`${x}${y}`} className="pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 rounded-md bg-black/55 px-1.5 py-0.5 font-display text-[clamp(11px,2.4vw,15px)] font-bold leading-none text-amber-200" style={{ left: `${x}%`, top: `${y}%` }}>x{zones[z].mult.toFixed(2)}</div>;
+          return (
+            <>
+              <svg className="pointer-events-none absolute inset-0 h-full w-full" viewBox="0 0 100 100" preserveAspectRatio="none">
+                <g stroke="#fcd34d" strokeOpacity=".45" strokeWidth="1" strokeDasharray="3 4" vectorEffect="non-scaling-stroke" fill="none">
+                  <line x1={X(sl)} y1={G.t} x2={X(sl)} y2={G.b} vectorEffect="non-scaling-stroke" /><line x1={X(1 - sl)} y1={G.t} x2={X(1 - sl)} y2={G.b} vectorEffect="non-scaling-stroke" />
+                  <line x1={G.l} y1={Y(tb)} x2={X(sl)} y2={Y(tb)} vectorEffect="non-scaling-stroke" /><line x1={X(1 - sl)} y1={Y(tb)} x2={G.r} y2={Y(tb)} vectorEffect="non-scaling-stroke" />
+                </g>
+              </svg>
+              {tag(X(sl / 2), Y(tb / 2), "top")}{tag(X(1 - sl / 2), Y(tb / 2), "top")}
+              {tag(X(sl / 2), Y((1 + tb) / 2), "low")}{tag(X(1 - sl / 2), Y((1 + tb) / 2), "low")}
+              {tag(50, Y(.2), "center")}
+            </>
+          );
+        })()}
         {/* aim */}
         {(() => {
           const t = drag || aim; if (!t || busy) return null;
