@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Check, Loader2, Coins, ClipboardList, Copy, BellRing, X } from "lucide-react";
+import { Check, Loader2, ClipboardList, Copy, BellRing, X } from "lucide-react";
 import Modal from "./Modal.jsx";
 import { PointsIcon } from "./Icons.jsx";
+import { GoldCoinIcon } from "./CurrencyIcons.jsx";
 import { fmt } from "../data.js";
 import { STAGES, stageIndex, stageTime, progress } from "../orders.js";
 
@@ -74,7 +75,7 @@ export function OrderModal({ draft, order, onConfirm, onClose, points }) {
                 <dl className="mt-5 space-y-2 rounded-xl border border-white/[.06] bg-[#0B0E14]/70 p-4 text-sm">
                   {rows.map(([a, b]) => <div key={a} className="flex justify-between gap-3"><dt className="text-slate-400">{a}</dt><dd className={`text-right font-semibold ${a.startsWith("Promo") ? "text-[#10B981]" : ""}`}>{b}</dd></div>)}
                   <div className="my-2 h-px bg-white/[.07]" />
-                  <div className="flex items-center justify-between"><dt className="text-slate-400">You get</dt><dd className="flex items-center gap-1.5 font-display text-2xl font-black text-[#F59E0B]"><Coins className="h-5 w-5" />{fmt(o.total)}</dd></div>
+                  <div className="flex items-center justify-between"><dt className="text-slate-400">You get</dt><dd className="flex items-center gap-1.5 font-display text-2xl font-black text-[#F59E0B]"><GoldCoinIcon className="h-6 w-6" />{fmt(o.total)}</dd></div>
                   <div className="flex items-center justify-between"><dt className="text-slate-400">You pay</dt><dd className="flex items-center gap-1.5 font-display text-2xl font-black"><PointsIcon className="h-5 w-5" />{fmt(o.price)}</dd></div>
                   <div className="flex justify-between text-xs text-slate-500"><span>Estimated delivery {o.eta}</span><span>Balance after {fmt(points - o.price)} pts</span></div>
                 </dl>

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { LogIn, ChevronDown, LayoutDashboard, Gift, Link2, LogOut, Coins } from "lucide-react";
+import { LogIn, ChevronDown, LayoutDashboard, Gift, Link2, LogOut } from "lucide-react";
+import { GoldCoinIcon } from "./CurrencyIcons.jsx";
 import Avatar from "./Avatars.jsx";
 import { tierOf, canClaimDaily, DAILY_BONUS } from "../auth.js";
 import { fmt } from "../data.js";
@@ -35,7 +36,7 @@ export default function ProfileWidget({ user, volume, coins, onSignIn, onOpen, o
               <div className="min-w-0"><div className="truncate font-semibold">{user.nickname}</div><div className="truncate text-xs text-slate-400">{user.email || `via ${user.provider}`}</div></div>
             </div>
             <div className="space-y-2 border-b border-white/[.07] p-4 text-sm">
-              <div className="flex items-center justify-between"><span className="flex items-center gap-1.5 text-slate-400"><Coins className="h-4 w-4 text-amber-300" />Balance</span><b className="text-amber-200">{fmt(coins)}</b></div>
+              <div className="flex items-center justify-between"><span className="flex items-center gap-1.5 text-slate-400"><GoldCoinIcon className="h-4 w-4" glow={false} />Balance</span><b className="text-amber-200">{fmt(coins)}</b></div>
               <div className="flex items-center justify-between"><span className="text-slate-400">{t.name}</span><span className="text-xs" style={{ color: t.color }}>{t.discount}% off orders</span></div>
               <div className="h-1.5 overflow-hidden rounded-full bg-white/10"><div className="h-full rounded-full" style={{ width: `${Math.max(3, t.progress * 100)}%`, background: t.color }} /></div>
               <div className="text-[11px] text-slate-500">{t.next ? `${fmt(t.toNext)} more coins in orders to ${t.next.name}` : "Top tier reached"}</div>

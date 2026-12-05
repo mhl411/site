@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Disc3, Lock, Gamepad2, Gamepad, Monitor, Zap, Sparkles, TicketPercent, Clock, Check, Coins, ShieldCheck, Info } from "lucide-react";
-import { CoinStack, CoinPouch, CoinChest } from "./CoinArt.jsx";
+import { Disc3, Lock, Gamepad2, Gamepad, Monitor, Zap, Sparkles, TicketPercent, Clock, Check, ShieldCheck, Info } from "lucide-react";
+import { GoldCoinIcon, CoinBundleVisual, bundleLevel } from "./CurrencyIcons.jsx";
 import { Boot, Ball } from "./FootballArt.jsx";
 import { PointsIcon } from "./Icons.jsx";
 import { fmt } from "../data.js";
@@ -18,11 +18,11 @@ const MODES = [
   { id: "boost", label: "Boosted delivery", badge: "+3% coins", desc: "Longer tracked delivery, 3% extra coins.", icon: Sparkles, eta: "~5 sec", extra: 3 },
 ];
 const PRESETS = [
-  { k: 300, art: <CoinStack stacks={[3]} className="h-20" /> },
-  { k: 500, art: <CoinStack stacks={[3, 5]} className="h-20" />, badge: "+2% BONUS" },
-  { k: 1000, art: <CoinPouch className="h-20" />, badge: "POPULAR", hot: true },
-  { k: 2000, art: <CoinPouch big className="h-20" />, badge: "+7% BONUS" },
-  { k: 5000, art: <CoinChest className="h-20" />, badge: "+10% BONUS" },
+  { k: 300, art: <CoinBundleVisual level={1} className="h-20" /> },
+  { k: 500, art: <CoinBundleVisual level={2} className="h-20" />, badge: "+2% BONUS" },
+  { k: 1000, art: <CoinBundleVisual level={3} className="h-20" />, badge: "POPULAR", hot: true },
+  { k: 2000, art: <CoinBundleVisual level={4} className="h-20" />, badge: "+7% BONUS" },
+  { k: 5000, art: <CoinBundleVisual level={4} className="h-20" />, badge: "+10% BONUS" },
 ];
 const MIN = 100, MAX = 10000, STEP = 50;
 const PROMOS = { START: 5, LUCKY5: 5, SPIN10: 10, VIP20: 20, CUP10: 10 };
@@ -77,7 +77,7 @@ export default function CoinShop({ points, onCreateOrder, onTopUp, orderCount = 
       <div className="fixed inset-x-0 bottom-0 z-[70] border-t border-white/10 bg-[#0B0E14]/95 px-4 py-3 backdrop-blur-sm lg:hidden">
         <div className="mx-auto flex max-w-xl items-center gap-3">
           <div className="min-w-0 flex-1 leading-tight">
-            <div className="flex items-center gap-1.5 font-display text-xl font-black text-[#F59E0B]"><Coins className="h-4 w-4" /><Num v={fmt(total)} /></div>
+            <div className="flex items-center gap-1.5 font-display text-xl font-black text-[#F59E0B]"><GoldCoinIcon className="h-5 w-5" /><Num v={fmt(total)} /></div>
             <div className="flex items-center gap-1 text-xs text-slate-400"><PointsIcon className="h-3.5 w-3.5" /><Num v={fmt(price)} /> pts{applied && <span className="ml-1 text-[#10B981]">−{PROMOS[applied]}%</span>}{bonusPct > 0 && <span className="ml-1 text-[#10B981]">+{bonusPct}% bonus</span>}</div>
           </div>
           <button onClick={() => setWheel(unlocked && !spinUsed ? "real" : "demo")} aria-label="Bonus wheel" className={`grid h-12 w-12 shrink-0 place-items-center rounded-xl border ${unlocked && !spinUsed ? "animate-pulse border-[#F59E0B] bg-[#F59E0B]/15 text-[#F59E0B]" : "border-white/10 text-slate-400"}`}><Disc3 className="h-5 w-5" /></button>
@@ -99,7 +99,7 @@ export default function CoinShop({ points, onCreateOrder, onTopUp, orderCount = 
           </div>
           <div className="relative flex items-end gap-2">
             <Boot className="absolute -left-40 bottom-0 hidden w-44 -rotate-6 drop-shadow-[0_10px_16px_rgba(0,0,0,.6)] md:block" upper="#151A23" accent="#F59E0B" />
-            <CoinStack stacks={[4, 7, 5]} className="h-28" /><CoinChest className="h-28" />
+            <CoinBundleVisual level={3} className="h-28" /><CoinBundleVisual level={5} className="h-28" />
             <motion.div className="absolute -right-2 -top-10 w-14" animate={{ y: [0, -10, 0], rotate: [0, 20, 0] }} transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}><Ball className="w-full" /></motion.div>
           </div>
         </div>
@@ -148,7 +148,7 @@ export default function CoinShop({ points, onCreateOrder, onTopUp, orderCount = 
           <Step n={3} title="Amount" hint="100K – 10M, step 50K">
             <div className="flex flex-wrap items-center gap-4">
               <div className="flex items-center gap-2 rounded-xl border border-white/10 bg-[#0B0E14] px-3 py-2 focus-within:border-[#F59E0B]/70">
-                <Coins className="h-5 w-5 text-[#F59E0B]" />
+                <GoldCoinIcon className="h-6 w-6" />
                 <input value={text} onChange={e => setText(e.target.value.replace(/[^\d,]/g, ""))} onBlur={commitText} onKeyDown={e => e.key === "Enter" && e.currentTarget.blur()}
                   inputMode="numeric" aria-label="Coins amount" className="w-40 bg-transparent font-display text-2xl font-bold tabular-nums outline-none" />
                 <span className="text-sm text-slate-500">coins</span>
@@ -183,7 +183,14 @@ export default function CoinShop({ points, onCreateOrder, onTopUp, orderCount = 
           <div className={`${card} relative overflow-hidden`}>
             <div className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-transparent via-[#F59E0B] to-transparent" />
             <div className="p-6">
-              <h3 className="font-display text-2xl font-bold uppercase tracking-wide">Order summary</h3>
+              <div className="flex items-center justify-between gap-3">
+                <h3 className="font-display text-2xl font-bold uppercase tracking-wide">Order summary</h3>
+                <AnimatePresence mode="wait" initial={false}>
+                  <motion.div key={bundleLevel(k)} initial={{ opacity: 0, scale: .8, y: 6 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: .9 }} transition={{ duration: .25 }}>
+                    <CoinBundleVisual level={bundleLevel(k)} className="h-16" />
+                  </motion.div>
+                </AnimatePresence>
+              </div>
               <dl className="mt-4 space-y-2.5 text-sm">
                 {[["Platform", P.label], ["Delivery", M.label], ["Coins", fmt(k * 1000)]].map(([a, b]) => (
                   <div key={a} className="flex justify-between gap-3"><dt className="text-slate-400">{a}</dt><dd className="text-right font-semibold"><Num v={b} /></dd></div>
@@ -195,7 +202,7 @@ export default function CoinShop({ points, onCreateOrder, onTopUp, orderCount = 
               <div className="my-4 h-px bg-white/[.07]" />
               <div className="flex items-end justify-between">
                 <span className="text-sm text-slate-400">You get</span>
-                <span className="flex items-center gap-2 font-display text-3xl font-black text-[#F59E0B]"><Coins className="h-6 w-6" /><Num v={fmt(total)} /></span>
+                <span className="flex items-center gap-2 font-display text-3xl font-black text-[#F59E0B]"><GoldCoinIcon className="h-7 w-7" /><Num v={fmt(total)} /></span>
               </div>
 
               <div className="mt-5">

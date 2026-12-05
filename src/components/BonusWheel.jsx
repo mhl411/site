@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { motion, AnimatePresence, animate, useMotionValue, useSpring, useTransform, useVelocity } from "framer-motion";
 import Modal from "./Modal.jsx";
 import { fmt } from "../data.js";
+import { GoldCoinGlyph } from "./CurrencyIcons.jsx";
 
 // Bonus wheel for the Coin Shop. Demo currency only.
 // Sectors are laid out clockwise from the top. weight = chance in %.
@@ -25,8 +26,8 @@ const pt = (a, r = R) => [C + r * Math.sin(a * Math.PI / 180), C - r * Math.cos(
 const arc = (a0, a1, r = R) => { const [x0, y0] = pt(a0, r), [x1, y1] = pt(a1, r); return `M${C} ${C} L${x0} ${y0} A${r} ${r} 0 0 1 ${x1} ${y1} Z`; };
 const pick = () => { let x = Math.random() * 100; for (let i = 0; i < N; i++) { x -= PRIZES[i].weight; if (x < 0) return i; } return 0; };
 
-function Icon({ type, color }) {
-  if (type === "coin") return <g><circle r="13" fill={color} /><circle r="9.5" fill="none" stroke="#000" strokeOpacity=".3" strokeWidth="1.5" /><text y="5" textAnchor="middle" fontSize="13" fontWeight="900" fill="#000" fillOpacity=".55" fontFamily="Barlow Condensed, sans-serif">C</text></g>;
+function Icon({ type, color, uid = "w" }) {
+  if (type === "coin") return <svg x="-16" y="-16" width="32" height="32" viewBox="0 0 64 64" overflow="visible"><GoldCoinGlyph id={`wc${uid}`} /></svg>;
   if (type === "pct") return <g><rect x="-13" y="-10" width="26" height="20" rx="4" fill={color} /><text y="6" textAnchor="middle" fontSize="15" fontWeight="900" fill="#000" fillOpacity=".6" fontFamily="Barlow Condensed, sans-serif">%</text></g>;
   if (type === "card") return <g><rect x="-10" y="-14" width="20" height="28" rx="3" fill={color} /><circle cy="-3" r="4.5" fill="#000" fillOpacity=".5" /><rect x="-6" y="5" width="12" height="3" rx="1" fill="#000" fillOpacity=".5" /></g>;
   return <path d="M-16 8 L-18 -10 L-8 -2 L0 -16 L8 -2 L18 -10 L16 8 Z" fill={color} stroke="#7c2d12" strokeWidth="1.2" />;
@@ -101,7 +102,7 @@ export function Wheel({ onResult, disabled, size = 420 }) {
               {p.shine && <path d={arc(i * SEG, (i + 1) * SEG)} fill={`url(#${gid}sh)`} />}
               {p.jackpot && <path d={arc(i * SEG, (i + 1) * SEG)} fill="none" stroke="#fcd34d" strokeWidth="3" />}
               <g transform={`rotate(${i * SEG + SEG / 2} ${C} ${C})`}>
-                <g transform={`translate(${C} 62)`}><Icon type={p.icon} color={p.jackpot ? "#fcd34d" : p.text} /></g>
+                <g transform={`translate(${C} 62)`}><Icon type={p.icon} uid={p.id} color={p.jackpot ? "#fcd34d" : p.text} /></g>
                 <text x={C} y="108" textAnchor="middle" fontFamily="Barlow Condensed, Impact, sans-serif" fontWeight="900" fontStyle="italic" fontSize="30" fill={p.text}
                   style={{ paintOrder: "stroke" }} stroke="#000" strokeOpacity=".35" strokeWidth="3">{p.label}</text>
                 <text x={C} y="126" textAnchor="middle" fontFamily="Inter, sans-serif" fontWeight="700" fontSize="10.5" letterSpacing="1.5" fill={p.text} opacity=".85">{(p.short || p.sub).toUpperCase()}</text>
@@ -209,7 +210,7 @@ export function WheelModal({ open, demo, onClose, onApply, onSpun }) {
                 <div className="absolute inset-0 animate-spin-slower opacity-30" style={{ background: "repeating-conic-gradient(from 0deg, rgba(255,255,255,.35) 0 6deg, transparent 6deg 18deg)" }} />
                 <div className="relative">
                   <div className="text-[10px] font-bold uppercase tracking-[.3em]" style={{ color: prize.text }}>{prize.tier} prize</div>
-                  <svg viewBox="-24 -24 48 48" className="mx-auto my-2 w-14"><Icon type={prize.icon} color={prize.jackpot ? "#fcd34d" : prize.text} /></svg>
+                  <svg viewBox="-24 -24 48 48" className="mx-auto my-2 w-14"><Icon type={prize.icon} uid={"m" + prize.id} color={prize.jackpot ? "#fcd34d" : prize.text} /></svg>
                   <div className="font-display text-5xl font-black italic leading-none" style={{ color: prize.text, textShadow: "2px 3px 0 rgba(0,0,0,.4)" }}>{prize.label}</div>
                   <div className="mt-1 font-semibold" style={{ color: prize.text }}>{prize.sub}</div>
                   <p className="mt-2 text-xs leading-relaxed" style={{ color: prize.text, opacity: .85 }}>{PRIZE_TEXT[prize.id]}</p>

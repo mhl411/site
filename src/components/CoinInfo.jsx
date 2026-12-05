@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Zap, Gift, ShieldCheck, HardDrive, Coins, Package, Sparkles, MousePointerClick, SlidersHorizontal, Wallet, Timer, Activity } from "lucide-react";
+import { Zap, Gift, ShieldCheck, HardDrive, Package, Sparkles, MousePointerClick, SlidersHorizontal, Wallet, Timer, Activity } from "lucide-react";
+import { GoldCoinIcon } from "./CurrencyIcons.jsx";
 import { fmt } from "../data.js";
 
 // Info blocks under the Coin Shop calculator. Everything shown comes from the player's own saved activity.
@@ -74,7 +75,7 @@ export default function CoinInfo({ history, players }) {
               {history.slice(0, 12).map(h => (
                 <motion.li key={h.id} layout initial={{ opacity: 0, x: 30, height: 0 }} animate={{ opacity: 1, x: 0, height: "auto" }} exit={{ opacity: 0 }} transition={{ type: "spring", stiffness: 260, damping: 26 }}
                   className="flex items-center gap-3 rounded-xl border border-white/[.05] bg-[#0B0E14]/70 px-3 py-2.5">
-                  <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-lg ${h.type === "exchange" ? "bg-[#F59E0B]/15 text-[#F59E0B]" : "bg-violet-500/15 text-violet-300"}`}>{h.type === "exchange" ? <Coins className="h-[18px] w-[18px]" /> : <Package className="h-[18px] w-[18px]" />}</span>
+                  <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-lg ${h.type === "exchange" ? "bg-[#F59E0B]/15 text-[#F59E0B]" : "bg-violet-500/15 text-violet-300"}`}>{h.type === "exchange" ? <GoldCoinIcon className="h-5 w-5" glow={false} /> : <Package className="h-[18px] w-[18px]" />}</span>
                   <div className="min-w-0 flex-1 text-sm">
                     {h.type === "exchange"
                       ? <><div className="font-semibold"><span className="text-[#F59E0B]">+{fmt(h.coins)}</span> coins</div><div className="truncate text-xs text-slate-500">{h.platform} · {h.mode} · −{fmt(h.price)} pts</div></>
