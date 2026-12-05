@@ -179,17 +179,20 @@ export default function CrossbarGame({ stake, coins, onSpend, onWin, onRecord, o
           </div>
         </div>
 
-        {phase === "aiming" ? (
-          <PlayButton tone="gold" icon={Crosshair} onClick={kick} className="mt-4" label="Shoot!" hint="Release when the runner hits your zone" />
-        ) : (
-          stake > coins ? <TopUpButton onClick={start} className="mt-4" /> : (
-            <PlayButton tone="mint" icon={Play} onClick={start} disabled={phase === "flying"} className="mt-4" label={phase === "done" ? "Shoot again" : "Start shot"} hint="Stake is taken at kick-off" amount={fmt(stake)} />
-          )
-        )}
-        <div className="mt-2 flex items-center justify-center gap-1.5 text-[11px] text-slate-500"><Keyboard className="h-3.5 w-3.5" />Space bar starts and shoots</div>
       </div>
 
       <aside className="space-y-4">
+        <div className="space-y-2">
+        {phase === "aiming" ? (
+          <PlayButton tone="gold" icon={Crosshair} onClick={kick} label="Shoot!" hint="Release when the runner hits your zone" />
+        ) : (
+          stake > coins ? <TopUpButton onClick={start} /> : (
+            <PlayButton tone="mint" icon={Play} onClick={start} disabled={phase === "flying"} label={phase === "done" ? "Shoot again" : "Start shot"} hint="Stake is taken at kick-off" amount={fmt(stake)} />
+          )
+        )}
+        <div className="flex items-center justify-center gap-1.5 text-[11px] text-slate-500"><Keyboard className="h-3.5 w-3.5" />Space bar starts and shoots</div>
+
+        </div>
         <div className="rounded-2xl border border-white/[.08] bg-[#11151f]/90 p-5">
           <div className="mb-3 flex items-center gap-2 font-display text-xl font-bold uppercase"><TrophyIcon className="h-5 w-5 text-amber-300" />Payouts</div>
           <ul className="space-y-1.5 text-sm">

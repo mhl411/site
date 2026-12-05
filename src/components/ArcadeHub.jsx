@@ -107,13 +107,16 @@ function PenaltyPanel({ stake, coins, onSpend, onWin, onRecord, onAddDemo, onBus
               )}
             </AnimatePresence>
           </div>
-          {!active && !round?.done && (
-            stake > coins ? <TopUpButton onClick={onAddDemo} className="mt-4" /> : <PlayButton tone="mint" icon={Play} onClick={start} className="mt-4" label="Start round" hint="One shot · pick your corner" amount={fmt(stake)} />
-          )}
-          {active && <div className="mt-4 text-center text-sm text-slate-400">Drag a shot line into a zone and release · stake {fmt(round.stake)} coins</div>}
         </div>
 
         <aside className="space-y-4">
+        <div className="space-y-2">
+          {!active && !round?.done && (
+            stake > coins ? <TopUpButton onClick={onAddDemo} /> : <PlayButton tone="mint" icon={Play} onClick={start} label="Start round" hint="One shot · pick your corner" amount={fmt(stake)} />
+          )}
+          {active && <div className="rounded-xl border border-white/[.08] bg-black/30 px-3 py-3 text-center text-[12px] text-slate-400">Drag a shot line into a zone and release · stake {fmt(round.stake)} coins</div>}
+
+        </div>
           <div className="rounded-2xl border border-white/[.08] bg-[#11151f]/90 p-5">
             <div className="mb-3 flex items-center gap-2 font-display text-xl font-bold uppercase"><TrophyIcon className="h-5 w-5 text-amber-300" />Payouts</div>
             <ul className="space-y-1.5 text-sm">

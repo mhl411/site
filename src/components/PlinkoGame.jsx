@@ -163,15 +163,18 @@ export default function PlinkoGame({ stake, coins, onSpend, onWin, onRecord, onA
         {/* hidden prototype of the ball SVG */}
         <div ref={proto} aria-hidden="true" className="pointer-events-none absolute h-0 w-0 overflow-hidden"><Ball className="h-full w-full drop-shadow-[0_3px_3px_rgba(0,0,0,.6)]" /></div>
 
-        <div className="fit-plinko mx-auto mt-4 w-full max-w-[620px]">
+      </div>
+
+      <aside className="space-y-4">
+        <div className="space-y-2">
+        <div className="w-full">
           {stake > coins ? <TopUpButton onClick={drop} /> : (
             <PlayButton tone="cyan" icon={CircleDot} onClick={drop} disabled={inFlight >= MAX_BALLS} label="Drop ball" hint={inFlight ? `${inFlight} of ${MAX_BALLS} on the board` : "Tap again to drop more"} amount={short(stake)} />
           )}
         </div>
-        <div className="mt-2 text-center text-[11px] text-slate-500">Tap again while balls are falling to drop more. Each ball costs one stake.</div>
-      </div>
+        <div className="text-center text-[11px] text-slate-500">Tap again while balls are falling to drop more. Each ball costs one stake.</div>
 
-      <aside className="space-y-4">
+        </div>
         <div className="rounded-2xl border border-white/[.08] bg-[#11151f]/90 p-5">
           <div className="mb-3 flex items-center gap-2 font-display text-xl font-bold uppercase"><TrophyIcon className="h-5 w-5 text-amber-300" />Pockets</div>
           <ul className="space-y-1 text-sm">
