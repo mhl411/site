@@ -114,7 +114,7 @@ export default function App() {
     const used = Math.min(d.bonusUsed || 0, s.bonus || 0);
     setS(v => ({ ...v, points: v.points - d.price, bonus: Math.max(0, (v.bonus || 0) - used),
       bonusLog: used ? [{ id: d.id + "s", t: Date.now(), kind: "spent", amount: used, ref: d.id }, ...(v.bonusLog || [])].slice(0, 40) : v.bonusLog,
-      orders: [{ ...d, ...(note ? { note } : {}), dest: opt.dest === "game" ? "game" : "balance", ...(opt.dest === "game" ? { gameId: opt.gameId } : {}), user: user?.nickname || null, rank: tier.name, cashbackPct: user ? tier.cashback || 0 : 0, ...(tier.priority && user ? { priority: true } : {}), ...(L.autoOrders ? {} : { status: "pending" }), created: Date.now(), credited: false }, ...(v.orders || [])].slice(0, 30) }));
+      orders: [{ ...d, ...(note ? { note } : {}), dest: opt.dest === "game" ? "game" : "balance", ...(opt.dest === "game" ? { gameId: opt.gameId, gameEmail: opt.gameEmail } : {}), user: user?.nickname || null, rank: tier.name, cashbackPct: user ? tier.cashback || 0 : 0, ...(tier.priority && user ? { priority: true } : {}), ...(L.autoOrders ? {} : { status: "pending" }), created: Date.now(), credited: false }, ...(v.orders || [])].slice(0, 30) }));
     if (d.eventBonus && !L.happyHour) setEvent(e => saveEvent({ ...e, used: true }));
     if (d.promo && findPromo(d.promo)) usePromo(d.promo);
     track("order", { coins: d.total });

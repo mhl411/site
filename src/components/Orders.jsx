@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Check, Loader2, ClipboardList, Copy, BellRing, X, Gamepad2, Monitor, NotebookPen, Wallet } from "lucide-react";
+import { Check, Loader2, ClipboardList, Copy, BellRing, X, Gamepad2, Monitor, NotebookPen, Wallet, Mail, KeyRound, ClipboardPaste } from "lucide-react";
 import Modal from "./Modal.jsx";
 import { PointsIcon } from "./Icons.jsx";
 import { GoldCoinIcon } from "./CurrencyIcons.jsx";
@@ -61,8 +61,12 @@ export function OrderModal({ draft, order, onConfirm, onClose, points }) {
   const cur = order ? stageIndex(order, now) : -1, finished = order && cur === STAGES.length - 1;
   const [copied, setCopied] = useState(false);
   const [note, setNote] = useState(""), [dest, setDest] = useState("balance"), [gameId, setGameId] = useState("");
-  useEffect(() => { if (draft) { setNote(""); setDest("balance"); } }, [draft?.id]);
-  const gameOk = /^[A-Za-z0-9_.-]{4,32}$/.test(gameId.trim()), blocked = dest === "game" && !gameOk;
+  const [gameEmail, setGameEmail] = useState(""), [sentCode, setSentCode] = useState(null), [codeInput, setCodeInput] = useState(""), [verified, setVerified] = useState(false), [codeErr, setCodeErr] = useState(false);
+  useEffect(() => { if (draft) { setNote(""); setDest("balance"); setGameEmail(""); setSentCode(null); setCodeInput(""); setVerified(false); setCodeErr(false); } }, [draft?.id]);
+  const gameOk = /^[A-Za-z0-9_.-]{4,32}$/.test(gameId.trim()), emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(gameEmail.trim());
+  const sendCode = () => { const code = String(Math.floor(100000 + Math.random() * 900000)); setSentCode(code); setCodeInput(""); setCodeErr(false); setVerified(false); };
+  const checkCode = v => { setCodeInput(v); if (v.length === 6) { if (v === sentCode) { setVerified(true); setCodeErr(false); } else setCodeErr(true); } else { setVerified(false); setCodeErr(false); } };
+  const blocked = dest === "game" && (!gameOk || !verified);
   const PlatIcon = o && /pc/i.test(o.platform || "") ? Monitor : Gamepad2;
   const rows = o ? [
     ["Platform", o.platform], ["Delivery", o.modeLabel], ["Coins", fmt(o.coins)],
@@ -128,10 +132,33 @@ export function OrderModal({ draft, order, onConfirm, onClose, points }) {
                     ))}
                   </div>
                   {dest === "game" && (
-                    <div className="mt-2">
+                    <div className="mt-2 space-y-2">
                       <input value={gameId} onChange={e => setGameId(e.target.value)} maxLength={32} placeholder="Public game ID" aria-label="Public game ID"
                         className="h-10 w-full rounded-field border border-line bg-bg-0/60 px-3 text-small text-fg-1 placeholder:text-fg-3 focus:border-gold/50 focus:outline-none focus:ring-2 focus:ring-gold/30" />
-                      <span className="mt-1 block text-[11px] text-fg-3">Public ID only (4–32 characters). Never enter a password. Delivery to the game starts working once the game's server is connected; until then the order is only recorded.</span>
+                      <div className="grid gap-2 sm:grid-cols-2">
+                        <div>
+                          <span className="mb-1 flex items-center gap-1 text-[11px] font-semibold text-fg-3"><Mail className="h-3.5 w-3.5" />Email</span>
+                          <div className="flex gap-1.5">
+                            <input value={gameEmail} onChange={e => { setGameEmail(e.target.value); setSentCode(null); setVerified(false); }} maxLength={64} placeholder="you@example.com" aria-label="Email"
+                              className="h-10 min-w-0 flex-1 rounded-field border border-line bg-bg-0/60 px-3 text-small text-fg-1 placeholder:text-fg-3 focus:border-gold/50 focus:outline-none focus:ring-2 focus:ring-gold/30" />
+                            <button type="button" disabled={!emailOk} onClick={sendCode} className="shrink-0 rounded-field border border-gold/40 bg-gold/10 px-3 text-[12px] font-semibold text-gold disabled:opacity-30">{sentCode ? "Resend" : "Send code"}</button>
+                          </div>
+                        </div>
+                        <div>
+                          <span className="mb-1 flex items-center gap-1 text-[11px] font-semibold text-fg-3"><KeyRound className="h-3.5 w-3.5" />Confirmation code</span>
+                          <input value={codeInput} onChange={e => checkCode(e.target.value.replace(/\D/g, "").slice(0, 6))} maxLength={6} inputMode="numeric" disabled={!sentCode} placeholder="6-digit code" aria-label="Confirmation code"
+                            className={`h-10 w-full rounded-field border bg-bg-0/60 px-3 text-small text-fg-1 placeholder:text-fg-3 outline-none focus:ring-2 disabled:opacity-40 ${verified ? "border-emerald/60 focus:ring-emerald/30" : codeErr ? "border-rose-400/70 focus:ring-rose-400/20" : "border-line focus:border-gold/50 focus:ring-gold/30"}`} />
+                        </div>
+                      </div>
+                      {sentCode && !verified && (
+                        <div className="flex items-center justify-between gap-2 rounded-field border border-gold/30 bg-gold/5 px-3 py-2 text-[11px] text-fg-2">
+                          <span>Demo code for {gameEmail}: <b className="num text-fg-1">{sentCode}</b> · simulated, nothing was sent</span>
+                          <button type="button" onClick={() => checkCode(sentCode)} className="flex shrink-0 items-center gap-1 rounded-md bg-gold px-2 py-1 text-[11px] font-bold text-bg-0"><ClipboardPaste className="h-3 w-3" />Paste</button>
+                        </div>
+                      )}
+                      {verified && <div className="flex items-center gap-1.5 text-[11px] font-semibold text-emerald"><Check className="h-3.5 w-3.5" />Email confirmed</div>}
+                      {codeErr && <div className="text-[11px] font-semibold text-rose-400">Wrong code, try again.</div>}
+                      <span className="block text-[11px] text-fg-3">Public ID only (4–32 characters). Never enter a password. Delivery to the game starts working once the game's server is connected; until then the order is only recorded.</span>
                     </div>
                   )}
                 </fieldset>
@@ -146,7 +173,7 @@ export function OrderModal({ draft, order, onConfirm, onClose, points }) {
                 </div>
                 <div className="mt-5 flex gap-3">
                   <Button variant="outline" size="lg" onClick={onClose} className="flex-1 !font-sans !text-[0.9375rem] !font-semibold !tracking-normal">{t("om.cancel")}</Button>
-                  <Button variant="emerald" size="lg" magnetic sheen data-autofocus disabled={blocked} onClick={() => onConfirm(note.trim(), { dest, gameId: gameId.trim() })} className="flex-[2] uppercase tracking-[.12em]">{t("om.confirm")}</Button>
+                  <Button variant="emerald" size="lg" magnetic sheen data-autofocus disabled={blocked} onClick={() => onConfirm(note.trim(), { dest, gameId: gameId.trim(), gameEmail: gameEmail.trim() })} className="flex-[2] uppercase tracking-[.12em]">{t("om.confirm")}</Button>
                 </div>
               </motion.div>
             ) : (
