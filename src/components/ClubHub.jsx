@@ -49,7 +49,7 @@ export default function ClubHub(props) {
   return (
     <div className="mx-auto max-w-[1040px] space-y-4">
       <div className="space-y-3">
-      <Banner hub={hub} onHub={onHub} value={value} ovr={ovr} rec={rec} xi={Object.keys(lineup).length} />
+      <Banner hub={hub} onHub={onHub} value={value} ovr={ovr} rec={rec} xi={Object.keys(lineup).length} treasury={s.treasury || 0} onTreasury={props.onTreasury} />
 
       {/* console tab bar */}
       <div className="flex items-center gap-2 rounded-[14px] border border-line bg-bg-0/85 p-1.5 shadow-e2 backdrop-blur-md">
@@ -96,7 +96,7 @@ export default function ClubHub(props) {
 }
 
 // ---------------------------------------------------------------- banner
-function Banner({ hub, onHub, value, ovr, rec, xi }) {
+function Banner({ hub, onHub, value, ovr, rec, xi, treasury, onTreasury }) {
   const [edit, setEdit] = useState(false), [name, setName] = useState(hub.name), [crestOpen, setCrestOpen] = useState(false);
   const st = STADIUMS.find(x => x.id === hub.stadium) || STADIUMS[0];
   const save = () => { const n = name.trim().replace(/\s+/g, " ").slice(0, 24); if (n) onHub({ name: n.toUpperCase() }); setEdit(false); };
@@ -137,6 +137,12 @@ function Banner({ hub, onHub, value, ovr, rec, xi }) {
             <div className="mt-2 flex flex-wrap items-center gap-2 text-[12.5px]">
               <span className="rounded-md bg-bg-0/50 px-2 py-0.5 font-bold uppercase tracking-[.18em] text-fg-2">{`Est. ${hub.est}`}</span>
               <span className="rounded-md bg-bg-0/50 px-2 py-0.5 font-semibold text-fg-3">{FORMATION} · {xi}/11</span>
+              {treasury > 0 && (
+                <span className="flex items-center gap-1.5 rounded-md bg-gold/10 py-0.5 pl-2 pr-0.5 font-semibold text-gold ring-1 ring-inset ring-gold/25" title={`${fmt(treasury)} coins in the club treasury`}>
+                  <CoinIcon className="h-3.5 w-3.5" />{`Treasury ${fmtShort(treasury)}`}
+                  <button type="button" onClick={onTreasury} className="rounded bg-gold/20 px-1.5 py-px text-[11px] font-bold text-gold hover:bg-gold/30">To balance</button>
+                </span>
+              )}
             </div>
           </div>
         </div>

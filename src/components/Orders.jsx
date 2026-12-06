@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Check, Loader2, ClipboardList, Copy, BellRing, X, Gamepad2, Monitor, NotebookPen } from "lucide-react";
+import { Check, Loader2, ClipboardList, Copy, BellRing, X, Gamepad2, Monitor, NotebookPen, Wallet, Shield } from "lucide-react";
 import Modal from "./Modal.jsx";
 import { PointsIcon } from "./Icons.jsx";
 import { GoldCoinIcon } from "./CurrencyIcons.jsx";
@@ -60,11 +60,12 @@ export function OrderModal({ draft, order, onConfirm, onClose, points }) {
   const o = order || draft;
   const cur = order ? stageIndex(order, now) : -1, finished = order && cur === STAGES.length - 1;
   const [copied, setCopied] = useState(false);
-  const [note, setNote] = useState("");
-  useEffect(() => { if (draft) setNote(""); }, [draft?.id]);
+  const [note, setNote] = useState(""), [dest, setDest] = useState("balance");
+  useEffect(() => { if (draft) { setNote(""); setDest("balance"); } }, [draft?.id]);
   const PlatIcon = o && /pc/i.test(o.platform || "") ? Monitor : Gamepad2;
   const rows = o ? [
     ["Platform", o.platform], ["Delivery", o.modeLabel], ["Coins", fmt(o.coins)],
+    ...(order ? [["Credit to", o.dest === "club" ? "Club treasury" : "Balance"]] : []),
     ["Bonus", o.bonus ? `+${fmt(o.bonus)} (+${o.bonusPct}%)` : "—"],
     ...(o.wheelBonus ? [["Wheel bonus", `+${fmt(o.wheelBonus)}`]] : []),
     ...(o.milestoneBonus ? [["500K milestone", `+${fmt(o.milestoneBonus)}`]] : []),
@@ -115,6 +116,16 @@ export function OrderModal({ draft, order, onConfirm, onClose, points }) {
                   <div className="flex items-center justify-between gap-3"><dt className="text-fg-3">{t("cs.youPay")}</dt><dd className="num flex items-center gap-1.5 font-display text-[1.5rem] font-black text-fg-1"><PointsIcon className="h-5 w-5" />{fmt(o.price)}</dd></div>
                   <div className="flex flex-wrap justify-between gap-x-3 text-[12px] text-fg-3"><span>Estimated delivery {o.eta}</span><span className="num">Balance after {fmt(points - o.price)} pts</span></div>
                 </dl>
+                <div className="mt-4">
+                  <span className="mb-1.5 block text-[12px] font-semibold text-fg-2">Where should the coins go?</span>
+                  <div role="radiogroup" aria-label="Where should the coins go?" className="grid grid-cols-2 gap-2">
+                    {[["balance", "To balance", Wallet], ["club", "To club", Shield]].map(([id, l, I]) => (
+                      <button key={id} type="button" role="radio" aria-checked={dest === id} onClick={() => setDest(id)}
+                        className={`flex items-center justify-center gap-1.5 rounded-[10px] border px-3 py-2 text-[13px] font-semibold transition-colors ${dest === id ? "border-gold/60 bg-gold/10 text-gold" : "border-line text-fg-3 hover:text-fg-1"}`}><I className="h-4 w-4" />{l}</button>
+                    ))}
+                  </div>
+                  <span className="mt-1 block text-[11px] text-fg-3">{dest === "club" ? "Coins go to your club treasury in My Club. Move them to your balance any time." : "Coins go straight to your balance."}</span>
+                </div>
                 <label className="mt-4 block">
                   <span className="mb-1.5 flex items-center justify-between text-[12px] font-semibold text-fg-2"><span className="flex items-center gap-1.5"><NotebookPen className="h-4 w-4 text-gold" />{t("om.note")} <span className="font-normal text-fg-3">(optional)</span></span><span className="num font-normal text-fg-3">{note.length}/200</span></span>
                   <textarea value={note} onChange={e => setNote(e.target.value.slice(0, 200))} rows={3} placeholder={t("om.notePh")}
@@ -126,7 +137,7 @@ export function OrderModal({ draft, order, onConfirm, onClose, points }) {
                 </div>
                 <div className="mt-5 flex gap-3">
                   <Button variant="outline" size="lg" onClick={onClose} className="flex-1 !font-sans !text-[0.9375rem] !font-semibold !tracking-normal">{t("om.cancel")}</Button>
-                  <Button variant="emerald" size="lg" magnetic sheen data-autofocus onClick={() => onConfirm(note.trim())} className="flex-[2] uppercase tracking-[.12em]">{t("om.confirm")}</Button>
+                  <Button variant="emerald" size="lg" magnetic sheen data-autofocus onClick={() => onConfirm(note.trim(), dest)} className="flex-[2] uppercase tracking-[.12em]">{t("om.confirm")}</Button>
                 </div>
               </motion.div>
             ) : (

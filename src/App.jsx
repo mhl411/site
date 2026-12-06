@@ -94,26 +94,29 @@ export default function App() {
     const due = orders.filter(o => !o.credited && isDone(o, now));
     if (!due.length) return;
     const ids = new Set(due.map(o => o.id)), gain = due.reduce((a, o) => a + o.total, 0);
+    // each order goes to the wallet or, if chosen at checkout, to the club treasury (My Club)
+    const toClub = due.filter(o => o.dest === "club").reduce((a, o) => a + o.total, 0);
     // cashback of the rank the order was placed with, into the bonus wallet
     const cb = due.map(o => ({ o, n: Math.round((o.coins || 0) * (o.cashbackPct || 0) / 100) })).filter(x => x.n > 0);
     const cbSum = cb.reduce((a, x) => a + x.n, 0);
     // referral: the inviter earns 10% of this friend's order coins (paid at their next sign-in here)
     if (user?.referredBy) due.forEach(o => auth.referralReward(user.referredBy, Math.round((o.coins || 0) * REF_PCT / 100)));
-    setS(v => ({ ...v, coins: v.coins + gain, bonus: (v.bonus || 0) + cbSum,
+    setS(v => ({ ...v, coins: v.coins + gain - toClub, treasury: (v.treasury || 0) + toClub, bonus: (v.bonus || 0) + cbSum,
       bonusLog: [...cb.map(x => ({ id: x.o.id + "c", t: Date.now(), kind: "cashback", amount: x.n, ref: x.o.id })), ...(v.bonusLog || [])].slice(0, 40),
       cup: addTurnover(v.cup, gain), orders: (v.orders || []).map(o => (ids.has(o.id) ? { ...o, credited: true } : o)),
       history: [...due.map(o => ({ id: o.id + "h", t: Date.now(), type: "exchange", coins: o.total, price: o.price, platform: o.platform, mode: o.modeLabel })), ...(v.history || [])].slice(0, 50) }));
-    setToast({ kind: "exchange", currency: "coins", gain });
+    if (gain - toClub) setToast({ kind: "exchange", currency: "coins", gain: gain - toClub });
+    if (toClub) setTimeout(() => setToast({ kind: "topup", currency: "coins", gain: toClub, label: "Coins added to your club treasury" }), gain - toClub ? 2600 : 0);
     if (cbSum) setTimeout(() => setToast({ kind: "topup", currency: "coins", gain: cbSum, label: "Cashback to your bonus balance" }), 2600);
     track("credit", { turnover: gain });
     due.forEach(o => emitActivity({ kind: "order", text: `Your order of ${fmt(o.total)} coins was credited (${o.eta}).` }));
   }, [now]);
-  const confirmOrder = note => {
+  const confirmOrder = (note, dest) => {
     const d = orderDraft; if (!d || s.points < d.price) return;
     const used = Math.min(d.bonusUsed || 0, s.bonus || 0);
     setS(v => ({ ...v, points: v.points - d.price, bonus: Math.max(0, (v.bonus || 0) - used),
       bonusLog: used ? [{ id: d.id + "s", t: Date.now(), kind: "spent", amount: used, ref: d.id }, ...(v.bonusLog || [])].slice(0, 40) : v.bonusLog,
-      orders: [{ ...d, ...(note ? { note } : {}), user: user?.nickname || null, rank: tier.name, cashbackPct: user ? tier.cashback || 0 : 0, ...(tier.priority && user ? { priority: true } : {}), ...(L.autoOrders ? {} : { status: "pending" }), created: Date.now(), credited: false }, ...(v.orders || [])].slice(0, 30) }));
+      orders: [{ ...d, ...(note ? { note } : {}), dest: dest === "club" ? "club" : "balance", user: user?.nickname || null, rank: tier.name, cashbackPct: user ? tier.cashback || 0 : 0, ...(tier.priority && user ? { priority: true } : {}), ...(L.autoOrders ? {} : { status: "pending" }), created: Date.now(), credited: false }, ...(v.orders || [])].slice(0, 30) }));
     if (d.eventBonus && !L.happyHour) setEvent(e => saveEvent({ ...e, used: true }));
     if (d.promo && findPromo(d.promo)) usePromo(d.promo);
     track("order", { coins: d.total });
@@ -456,7 +459,8 @@ export default function App() {
                 clubProps={{ owned: s.owned, players: s.players, storage: s.storage || [], protectedIds: s.protected || [], onProtect: toggleProtect, onOpen: open, onSell: sell, onStorageToClub: storageToClub, onSellStorage: sellStorage, onInspect: setInspect }}
                 onRepeat={user ? repeatOrder : null}
                 onReferralDemo={() => { const n = 1000000 * REF_PCT / 100; auth.update(u => ({ ...u, referral: { ...u.referral, invited: u.referral.invited + 1, earned: u.referral.earned + n } })); setS(v => ({ ...v, bonus: (v.bonus || 0) + n, bonusLog: [{ id: `r${Date.now()}`, t: Date.now(), kind: "referral", amount: n, ref: "demo" }, ...(v.bonusLog || [])].slice(0, 40) })); setToast({ kind: "topup", currency: "coins", gain: n, label: "Referral bonus" }); }}
-                onSignIn={() => setAuthAsk({ reason: null })} onSignOut={() => { auth.signOut(); setDashTab("squad"); }} />
+                onSignIn={() => setAuthAsk({ reason: null })} onSignOut={() => { auth.signOut(); setDashTab("squad"); }}
+                onTreasury={() => { const n = s.treasury || 0; if (!n) return; setS(v => ({ ...v, coins: v.coins + (v.treasury || 0), treasury: 0 })); setToast({ kind: "topup", currency: "coins", gain: n, label: "Moved from the club treasury" }); }} />
             </motion.div>
           )}
         </AnimatePresence>
