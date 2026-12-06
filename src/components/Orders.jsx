@@ -121,9 +121,9 @@ export function OrderModal({ draft, order, onConfirm, onClose, points }) {
                   <legend className="mb-2 text-[12px] font-semibold text-fg-2">Where should the coins go?</legend>
                   <div className="grid gap-2 sm:grid-cols-2">
                     {[["balance", "Site balance", Wallet], ["game", "Game account balance", Gamepad2]].map(([k, label, I]) => (
-                      <button key={k} type="button" role="radio" aria-checked={dest === k} onClick={() => setDest(k)}
+                      <button key={k} type="button" role="checkbox" aria-checked={dest === k} onClick={() => setDest(k)}
                         className={`flex items-center gap-2 rounded-[10px] border px-3 py-2 text-left text-[13px] font-semibold transition ${dest === k ? "border-gold/60 bg-gold/10 text-gold" : "border-line text-fg-2 hover:bg-white/5"}`}>
-                        <I className="h-4 w-4 shrink-0" /><span className="min-w-0 flex-1">{label}</span>{dest === k && <Check className="h-3.5 w-3.5" />}
+                        <span className={`grid h-5 w-5 shrink-0 place-items-center rounded-[6px] border ${dest === k ? "border-gold bg-gold text-bg-0" : "border-line"}`}>{dest === k && <Check className="h-3.5 w-3.5" strokeWidth={3} />}</span><I className="h-4 w-4 shrink-0" /><span className="min-w-0 flex-1">{label}</span>
                       </button>
                     ))}
                   </div>
