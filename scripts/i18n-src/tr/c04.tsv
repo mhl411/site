@@ -129,7 +129,7 @@
 628	/ (1 − r), макс. x	/ (1 − r), max. x	/ (1 − r), máx. x	/ (1 − r), max x	/ (1 − r)، الأقصى x
 629	% раундов свисток звучит сразу (x1.00). Возврат	% der Runden werden sofort abgepfiffen (x1.00). Rückfluss	% de las rondas se pitan al instante (x1.00). Devuelve	% des manches sont sifflées tout de suite (x1.00). Retour	% من الجولات تُصفَّر فورًا (x1.00). العائد
 630	% ставок. Показанная карта — лучшая карта из нашей базы, которую можно купить на этот приз; выигранные карты — «Только клуб». Только демо-монеты.	% der Einsätze. Die gezeigte Karte ist die beste Karte unserer Datenbank, die der Gewinn kaufen kann; gewonnene Karten sind „Nur Club“. Nur Demo-Münzen.	% de las apuestas. La carta mostrada es la mejor de nuestra base que puede comprar el premio; las cartas ganadas son Solo club. Solo monedas de demostración.	% des mises. La carte affichée est la meilleure de notre base que le gain peut acheter ; les cartes gagnées sont Club uniquement. Pièces de démo uniquement.	% من الرهانات. البطاقة المعروضة هي أفضل بطاقة في قاعدتنا يمكن للجائزة شراؤها؛ البطاقات المربوحة للنادي فقط. عملات تجريبية فقط.
-631	Что такое Z1-FUT?	Was ist Z1-FUT?	¿Qué es Z1-FUT?	Qu'est-ce que Z1-FUT ?	ما هو Z1-FUT؟
+631	Что такое Z1?	Was ist Z1?	¿Qué es Z1?	Qu'est-ce que Z1 ?	ما هو Z1؟
 632	Используются ли реальные деньги?	Ist echtes Geld im Spiel?	¿Hay dinero real de por medio?	De l'argent réel est-il impliqué ?	هل توجد أموال حقيقية؟
 633	Сколько выполняется заказ в Coin Shop?	Wie lange dauert eine Coin-Shop-Bestellung?	¿Cuánto tarda un pedido de la Tienda de monedas?	Combien de temps prend une commande en Boutique de pièces ?	كم يستغرق طلب متجر العملات؟
 634	Как работают промокоды и бонусы?	Wie funktionieren Promo-Codes und Boni?	¿Cómo funcionan los códigos y los bonos?	Comment fonctionnent les codes promo et les bonus ?	كيف تعمل الرموز الترويجية والمكافآت؟
@@ -138,10 +138,10 @@
 637	Где сохраняется мой прогресс?	Wo wird mein Fortschritt gespeichert?	¿Dónde se guarda mi progreso?	Où ma progression est-elle enregistrée ?	أين يُحفظ تقدّمي؟
 638	=
 639	Я автоматический помощник и знаю только об этом симуляторе. Попробуйте один из быстрых вопросов ниже.	Ich bin ein automatischer Helfer und kenne nur diesen Simulator. Probier eine der Schnellfragen unten.	Soy un asistente automático y solo sé de este simulador. Prueba una de las preguntas rápidas de abajo.	Je suis un assistant automatique et je ne connais que ce simulateur. Essayez une des questions rapides ci-dessous.	أنا مساعد آلي وأعرف عن هذا المحاكي فقط. جرّب أحد الأسئلة السريعة أدناه.
-640	Привет! Я помощник Z1-FUT. Автоматически отвечаю на частые вопросы о симуляторе.	Hi! Ich bin der Z1-FUT-Helfer und beantworte häufige Fragen zum Simulator automatisch.	¡Hola! Soy el asistente de Z1-FUT. Respondo automáticamente a preguntas frecuentes sobre el simulador.	Salut ! Je suis l'assistant Z1-FUT. Je réponds automatiquement aux questions fréquentes sur le simulateur.	مرحبًا! أنا مساعد Z1-FUT. أجيب تلقائيًا عن الأسئلة الشائعة حول المحاكي.
+640	Привет! Я помощник Z1. Автоматически отвечаю на частые вопросы о симуляторе.	Hi! Ich bin der Z1-Helfer und beantworte häufige Fragen zum Simulator automatisch.	¡Hola! Soy el asistente de Z1. Respondo automáticamente a preguntas frecuentes sobre el simulador.	Salut ! Je suis l'assistant Z1. Je réponds automatiquement aux questions fréquentes sur le simulateur.	مرحبًا! أنا مساعد Z1. أجيب تلقائيًا عن الأسئلة الشائعة حول المحاكي.
 641	Чат помощи	Hilfe-Chat	Chat de ayuda	Chat d'aide	دردشة المساعدة
 642	справа внизу	unten rechts	abajo a la derecha	en bas à droite	أسفل اليمين
-643	Помощь Z1-FUT	Z1-FUT-Hilfe	Ayuda de Z1-FUT	Aide Z1-FUT	مساعدة Z1-FUT
+643	Помощь Z1	Z1-Hilfe	Ayuda de Z1	Aide Z1	مساعدة Z1
 644	Автоматические ответы	Automatische Antworten	Respuestas automáticas	Réponses automatiques	إجابات آلية
 645	Закрыть чат	Chat schließen	Cerrar chat	Fermer le chat	إغلاق الدردشة
 646	Печатает	Schreibt	Escribiendo	En train d'écrire	يكتب
@@ -153,7 +153,7 @@
 652	Игроки	Spieler	Jugadores	Joueurs	اللاعبون
 653	Редкие	Selten	Raros	Rares	نادرة
 654	Гарантия	Garantiert	Garantizado	Garanti	مضمون
-655	Z1-FUT — главная	Z1-FUT Startseite	Inicio de Z1-FUT	Accueil Z1-FUT	الرئيسية Z1-FUT
+655	Z1 — главная	Z1 Startseite	Inicio de Z1	Accueil Z1	الرئيسية Z1
 656	Фанатский симулятор паков	Fan-Pack-Simulator	Simulador de sobres para fans	Simulateur de packs de fans	محاكي حزم المعجبين
 657	=
 658	Очки	Punkte	Puntos	Points	النقاط
@@ -170,8 +170,6 @@
 669	=
 670	=
 671	До 15 символов	Bis zu 15 Zeichen	Hasta 15 caracteres	Jusqu'à 15 caractères	حتى 15 حرفًا
-672	=
-673	EA ID или Steam ID	EA ID oder Steam ID	EA ID o Steam ID	EA ID ou Steam ID	EA ID أو Steam ID
 674	Привязано:	Verknüpft:	Vinculado:	Associé :	مرتبط:
 675	Привяжите публичный {0}	Verknüpfe deine öffentliche {0}	Vincula tu {0} público	Associez votre {0} public	اربط {0} العام
 676	Сделать основным	Als Haupt festlegen	Hacer principal	Définir comme principal	اجعله الرئيسي

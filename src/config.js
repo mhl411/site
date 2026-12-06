@@ -1,9 +1,9 @@
 // Project-wide settings.
 
 // Where pack cards come from:
-//   "local"       – Z1-FUT's own fictional database (src/db/players.json). Works everywhere.
+//   "local"       – Z1's own fictional database (src/db/players.json). Works everywhere.
 //   "thesportsdb" – real players from TheSportsDB (names, nationality, club, club badge and the
-//                   transparent `strCutout` portrait), with Z1-FUT's own ratings from REAL_ROSTER.
+//                   transparent `strCutout` portrait), with Z1's own ratings from REAL_ROSTER.
 // If the chosen source can't be reached (no network, blocked inside an embedded preview, rate
 // limit), the site quietly uses the local database instead.
 export const PLAYER_SOURCE = "thesportsdb";
@@ -16,7 +16,7 @@ export const THESPORTSDB_KEY = "123";
 export const PLAYER_CACHE_DAYS = 7;
 
 // Real players to fetch. `q` is the TheSportsDB search name (spaces as underscores).
-// Ratings and positions here are Z1-FUT's own numbers, not taken from any game.
+// Ratings and positions here are Z1's own numbers, not taken from any game.
 export const REAL_ROSTER = [
   { q: "Erling_Haaland", pos: "ST", rating: 88 },
   { q: "Kylian_Mbappe", pos: "ST", rating: 88 },

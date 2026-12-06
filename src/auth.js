@@ -1,4 +1,4 @@
-// Account layer for Z1-FUT's own portal accounts (not linked to any game publisher's accounts).
+// Account layer for Z1's own portal accounts (not linked to any game publisher's accounts).
 // Everything lives in localStorage under "portal_users_db" with a backend-shaped structure:
 //   { version: 2, session: { userId, at, remember } | null, users: { [id]: Profile }, challenges: { [id]: Challenge } }
 // To move to Supabase / Firebase / Node.js, replace the functions in `backend` below; the UI only

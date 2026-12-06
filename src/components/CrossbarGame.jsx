@@ -207,7 +207,7 @@ export default function CrossbarGame({ stake, coins, onSpend, onWin, onRecord, o
           <p className="mt-3 flex gap-1.5 text-[11px] leading-relaxed text-slate-500"><Info className="mt-px h-3.5 w-3.5 shrink-0" />Of every sweep the runner spends {+CB_ZONES.goal[1].toFixed(1)}% of the time in the net zone, {+(CB_ZONES.bar[1] - CB_ZONES.bar[0]).toFixed(1)}% on the gold bar and {+(100 - CB_ZONES.over[0]).toFixed(1)}% over it: that is the chance of each result. It rushes across the gold bar, so it's hard to catch.</p>
         </div>
         <div className="rounded-2xl border border-white/[.08] bg-[#11151f]/90 p-5 text-[12px] leading-relaxed text-slate-400">
-          Arcade coins are the same free demo currency as the rest of Z1-FUT. They have no real value, can't be bought with money and can't be cashed out.
+          Arcade coins are the same free demo currency as the rest of Z1. They have no real value, can't be bought with money and can't be cashed out.
         </div>
       </aside>
     </section>

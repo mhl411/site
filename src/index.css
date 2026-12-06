@@ -3,7 +3,7 @@
 @tailwind utilities;
 
 /* =========================================================================
-   Z1-FUT design system: tokens, base styles and shared utilities.
+   Z1 design system: tokens, base styles and shared utilities.
    Colours are RGB channels so Tailwind opacity modifiers work (bg-bg-1/80).
    ========================================================================= */
 
@@ -359,7 +359,7 @@ html[data-perf="low"] .neon-border::before { animation: none; }
 .race-beam { transform-origin: 50% 0; animation: race-beam 9s cubic-bezier(.45, 0, .55, 1) infinite alternate; }
 @keyframes race-beam { from { transform: rotate(var(--from)); } to { transform: rotate(var(--to)); } }
 
-/* Z1-FUT route loader (compositor-friendly: opacity, transform, stroke-dashoffset) */
+/* Z1 route loader (compositor-friendly: opacity, transform, stroke-dashoffset) */
 .route-loader { opacity: 0; animation: route-in .22s ease-out .12s forwards; }
 @keyframes route-in { to { opacity: 1; } }
 .route-ring { animation: route-spin 1.1s linear infinite; }

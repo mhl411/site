@@ -1,4 +1,4 @@
-// Packs for the store. Prices are in demo currency only. Names and events are Z1-FUT's own.
+// Packs for the store. Prices are in demo currency only. Names and events are Z1's own.
 //
 // Store fields (all optional):
 //   tab            foryou | promo | lightning | classic

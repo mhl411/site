@@ -21,7 +21,7 @@ import { t as tx } from "../i18n.js";
 // 3× a day) and single challenges. Each card shows its repeat rule; one-off challenges get
 // a COMPLETED stamp, cooldown ones a countdown when the limit is used.
 // Workspace: the pitch (bricks = locked ghost players, hover a player to light his links)
-// and on the right Requirements or Solutions (presets made by Z1-FUT; missing cards are
+// and on the right Requirements or Solutions (presets made by Z1; missing cards are
 // bought for demo coins after a confirmation). A slot opens My club / SBC storage / Market.
 // Auto-fill fills empty slots from the club, cheapest first, never protected cards.
 // Submit asks for confirmation, then the cards burn into the reward and the walkout starts.
@@ -312,7 +312,7 @@ function Workspace({ ch, pool, storageCount, coins, draft, available, onBack, on
   );
 }
 
-// Presets made by Z1-FUT. Cost = only the cards you'd have to buy.
+// Presets made by Z1. Cost = only the cards you'd have to buy.
 function Solutions({ ch, pool, coins, onApply, onTopUp }) {
   const sols = useMemo(() => solutions(ch), [ch]);
   const [ask, setAsk] = useState(null);
@@ -320,7 +320,7 @@ function Solutions({ ch, pool, coins, onApply, onTopUp }) {
   return (
     <Card tone={1} pad="md">
       <h2 className="font-display text-display-m uppercase text-fg-1">Ready-made solutions</h2>
-      <p className="mt-1 text-[12px] text-fg-3">Squad templates prepared by Z1-FUT that meet every requirement. Cards you already own with the same position, nation, league and rating are reused; the rest are bought on the demo market.</p>
+      <p className="mt-1 text-[12px] text-fg-3">Squad templates prepared by Z1 that meet every requirement. Cards you already own with the same position, nation, league and rating are reused; the rest are bought on the demo market.</p>
       <ul className="mt-4 space-y-3">
         {sols.map((s, i) => {
           const pl = plans[i], reuse = Object.keys(s.squad).length - pl.buy.length;

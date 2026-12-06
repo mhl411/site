@@ -585,7 +585,7 @@ function SettingsTab({ hub, onHub, user, update, onSignIn, onSignOut, onReferral
       </div>
       {user && (
         <>
-          <section className={box}><H>Gaming tag</H><p className="-mt-2 mb-3 text-[12.5px] text-fg-3">Public PSN / Xbox / PC tag only. Never enter a password for PlayStation, Xbox, EA or Steam here.</p><LinkAccounts user={user} update={update} /></section>
+          <section className={box}><H>Gaming tag</H><p className="-mt-2 mb-3 text-[12.5px] text-fg-3">Public PSN / Xbox / PC tag only. Never enter a password for PlayStation, Xbox or Steam here.</p><LinkAccounts user={user} update={update} /></section>
           <section className={box}>
             <H>Account security</H>
             <SecurityPanel user={user} update={update} />

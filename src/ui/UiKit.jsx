@@ -42,7 +42,7 @@ export default function UiKit() {
     <div className="relative min-h-dvh">
       <Background view="store" />
       <main className="mx-auto max-w-content px-4 py-12 sm:px-8 sm:py-section">
-        <SectionHeader eyebrow="Design system" title="Z1-FUT UI kit" description="Every primitive of the redesign in one place. Tab through the page to check focus, resize to a phone width to see the bottom sheet."
+        <SectionHeader eyebrow="Design system" title="Z1 UI kit" description="Every primitive of the redesign in one place. Tab through the page to check focus, resize to a phone width to see the bottom sheet."
           action={<Button variant="outline" iconRight={<ArrowRight />} onClick={() => { location.hash = ""; }}>Back to the site</Button>} />
 
         <Section title="Colour tokens">

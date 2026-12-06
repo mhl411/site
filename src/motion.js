@@ -1,4 +1,4 @@
-// Z1-FUT motion system.
+// Z1 motion system.
 //
 // One set of curves, durations and springs for the whole site, so every element moves
 // in the same rhythm. All presets animate transform and opacity only: those two run on

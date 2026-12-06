@@ -1,5 +1,5 @@
 import LogoMark from "./LogoMark.jsx";
-// Z1-FUT transition screen. Shown only while a tab switch is still rendering (React transition
+// Z1 transition screen. Shown only while a tab switch is still rendering (React transition
 // pending), and it fades in after a short delay, so a fast switch never flashes it.
 // Everything moves with CSS transform/opacity/stroke-dashoffset, so it keeps animating even
 // while the main thread is busy rendering the next screen.

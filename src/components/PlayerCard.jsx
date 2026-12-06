@@ -5,7 +5,7 @@ import PlayerAvatar, { looksFor } from "./PlayerAvatar.jsx";
 import { RARITY, clubOf, clubLabel } from "../players.js";
 
 const W = 300, H = 440;
-// Chamfered card with a notch at the top. Z1-FUT's own shape.
+// Chamfered card with a notch at the top. Z1's own shape.
 const SHAPE = "polygon(9% 0, 38% 0, 42% 2.2%, 58% 2.2%, 62% 0, 91% 0, 100% 6%, 100% 92%, 91% 100%, 9% 100%, 0 92%, 0 6%)";
 
 // A player card. Designed at 300x440 and scaled to `w`. Layers sit at different depths for parallax.

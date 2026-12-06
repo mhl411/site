@@ -149,7 +149,7 @@ export default function SupportChat({ raised = false, user = null, vip = null, l
                 className="h-10 min-w-0 flex-1 rounded-field border border-line bg-bg-2/80 px-3 text-[14px] text-fg-1 outline-none transition-[border-color,box-shadow] duration-hover ease-out placeholder:text-fg-3 focus:border-brand/60 focus:shadow-[0_0_0_3px_rgb(var(--brand)/.14)]" />
               <button type="submit" aria-label="Send" disabled={!input.trim()} className="pressable grid h-10 w-10 place-items-center rounded-field bg-brand text-bg-0 disabled:opacity-50"><Send className="h-4 w-4" /></button>
             </form>
-            <p className="px-3 pb-2 text-center text-[10.5px] text-fg-3">{REMOTE ? "Chats are stored on the Z1-FUT support server. Never share passwords or card numbers." : "Demo: chats are kept in this browser. Never share passwords or card numbers."}</p>
+            <p className="px-3 pb-2 text-center text-[10.5px] text-fg-3">{REMOTE ? "Chats are stored on the Z1 support server. Never share passwords or card numbers." : "Demo: chats are kept in this browser. Never share passwords or card numbers."}</p>
           </motion.div>
         )}
       </AnimatePresence>

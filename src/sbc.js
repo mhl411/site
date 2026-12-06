@@ -292,7 +292,7 @@ export function autoFill(ch, squad, pool, { order = "low", storageFirst = true, 
 }
 
 // ---- ready-made solutions ---------------------------------------------------------------
-// Presets made by Z1-FUT (not by other users): each is a full squad of demo market cards
+// Presets made by Z1 (not by other users): each is a full squad of demo market cards
 // that meets the requirements. Cheapest rating mix first. Cards you already own with the
 // same position, nation and at least the rating are reused instead of bought.
 function rng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }

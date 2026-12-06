@@ -131,7 +131,7 @@ function PenaltyPanel({ stake, coins, onSpend, onWin, onRecord, onAddDemo, onBus
             <p className="mt-3 flex gap-1.5 text-[11px] leading-relaxed text-slate-500"><Info className="mt-px h-3.5 w-3.5 shrink-0" />The percentage is the chance to score from that zone. A shot outside the frame is a miss. Every zone returns about {Math.round(rtpOf("penalty") * 100)}% of stakes over many rounds.</p>
           </div>
           <div className="rounded-2xl border border-white/[.08] bg-[#11151f]/90 p-5 text-[12px] leading-relaxed text-slate-400">
-            Arcade coins are the same free demo currency as the rest of Z1-FUT. They have no real value, can't be bought with money and can't be cashed out.
+            Arcade coins are the same free demo currency as the rest of Z1. They have no real value, can't be bought with money and can't be cashed out.
           </div>
         </aside>
       </section>

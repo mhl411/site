@@ -6,7 +6,7 @@ import { Gamepad, Gamepad2, Monitor, Send, Check, Loader2, ShieldCheck, Star } f
 export const LINKS = [
   { key: "psn", platform: "ps", title: "PlayStation Network", field: "PSN ID", icon: Gamepad2, color: "#3b82f6", re: /^[A-Za-z][A-Za-z0-9_-]{2,15}$/, hint: "3–16 characters, starts with a letter" },
   { key: "xbox", platform: "xbox", title: "Xbox Live", field: "Gamertag", icon: Gamepad, color: "#22c55e", re: /^[A-Za-z][A-Za-z0-9 ]{0,14}$/, hint: "Up to 15 characters" },
-  { key: "ea", platform: "pc", title: "EA App / Steam", field: "EA ID or Steam ID", icon: Monitor, color: "#f97316", re: /^[A-Za-z0-9_.-]{4,32}$/, hint: "4–32 characters" },
+  { key: "ea", platform: "pc", title: "PC / Steam", field: "Steam ID or PC ID", icon: Monitor, color: "#f97316", re: /^[A-Za-z0-9_.-]{4,32}$/, hint: "4–32 characters" },
 ];
 
 export default function LinkAccounts({ user, update, compact }) {
@@ -47,14 +47,14 @@ export default function LinkAccounts({ user, update, compact }) {
         <div className="grid h-10 w-10 place-items-center rounded-xl bg-[#229ED9]/20 text-[#229ED9]"><Send className="h-5 w-5" /></div>
         <div className="min-w-0 flex-1">
           <div className="font-semibold">Telegram bot notifications</div>
-          <div className="text-xs text-slate-400">Order status updates from @Z1FutBot (demo: notifications appear on the site).</div>
+          <div className="text-xs text-slate-400">Order status updates from @Z1Bot (demo: notifications appear on the site).</div>
         </div>
         {user.telegramBot.linked
           ? <motion.span initial={{ scale: .6 }} animate={{ scale: 1 }} className="flex items-center gap-1 rounded-md bg-sky-400/15 px-2.5 py-1 text-xs font-bold text-sky-300"><Check className="h-3.5 w-3.5" />Linked</motion.span>
-          : <button onClick={linkBot} disabled={bot} className="flex items-center gap-1.5 rounded-lg bg-[#229ED9] px-3 py-2 text-xs font-bold text-white">{bot ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Send className="h-3.5 w-3.5" />}Connect @Z1FutBot</button>}
+          : <button onClick={linkBot} disabled={bot} className="flex items-center gap-1.5 rounded-lg bg-[#229ED9] px-3 py-2 text-xs font-bold text-white">{bot ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Send className="h-3.5 w-3.5" />}Connect @Z1Bot</button>}
       </div>
 
-      {!compact && <p className="flex gap-1.5 text-[11px] leading-relaxed text-slate-500"><ShieldCheck className="mt-px h-3.5 w-3.5 shrink-0 text-neon-mint" />Only public IDs are stored. Z1-FUT never asks for PlayStation, Xbox, EA or Steam passwords, sign-in codes or backup codes. Your main platform is pre-selected in the Coin Shop calculator.</p>}
+      {!compact && <p className="flex gap-1.5 text-[11px] leading-relaxed text-slate-500"><ShieldCheck className="mt-px h-3.5 w-3.5 shrink-0 text-neon-mint" />Only public IDs are stored. Z1 never asks for PlayStation, Xbox or Steam passwords, sign-in codes or backup codes. Your main platform is pre-selected in the Coin Shop calculator.</p>}
     </div>
   );
 }

@@ -1,4 +1,4 @@
-// Z1-FUT LiveOps / Admin Control Panel. Its own page, admin.html (src/admin/main.jsx); the site
+// Z1 LiveOps / Admin Control Panel. Its own page, admin.html (src/admin/main.jsx); the site
 // links to it only from the account menu of an admin account. Every change is saved in localStorage (live.js) and applied
 // to the site at once, in this tab and in every other open tab.
 // Demo only: the admin role is checked in the browser. A real deployment needs server-side checks.
@@ -57,7 +57,7 @@ export default function AdminPanel({ s, setS, user, onExit, onToast, escToExit =
         <div className="flex items-center gap-2.5 border-b border-line px-4 py-4">
           <LogoMark className="h-9 w-9" />
           <div className="min-w-0 flex-1 leading-tight">
-            <div className="font-display text-[19px] font-bold tracking-[.08em]">Z1-<span className="text-brand">FUT</span></div>
+            <div className="font-display text-[19px] font-bold tracking-[.08em]">Z<span className="text-brand">1</span></div>
             <div className="text-[10px] font-bold uppercase tracking-[.22em] text-gold">LiveOps Console</div>
           </div>
           <button type="button" className="grid h-8 w-8 place-items-center rounded-lg text-fg-3 hover:bg-white/5 lg:hidden" onClick={() => setNav(false)} aria-label="Close menu"><X className="h-4 w-4" /></button>
@@ -124,7 +124,7 @@ export default function AdminPanel({ s, setS, user, onExit, onToast, escToExit =
             </motion.div>
           </AnimatePresence>
           <p className="mx-auto mt-8 max-w-[1280px] text-[11.5px] leading-relaxed text-fg-3">
-            Demo LiveOps console: all numbers are Z1-FUT demo coins and points in this browser. Settings are stored in localStorage and the admin role is checked on the client,
+            Demo LiveOps console: all numbers are Z1 demo coins and points in this browser. Settings are stored in localStorage and the admin role is checked on the client,
             so a production build must move both to a server (Supabase / Firebase) with real role checks.
           </p>
         </main>

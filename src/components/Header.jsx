@@ -41,12 +41,12 @@ export function Disclaimer() {
 // mark on hover (one-shot sheen, transform only).
 function Logo({ onHome }) {
   return (
-    <button type="button" onClick={onHome} aria-label="Z1-FUT home" className="group flex shrink-0 items-center gap-2.5 rounded-field">
+    <button type="button" onClick={onHome} aria-label="Z1 home" className="group flex shrink-0 items-center gap-2.5 rounded-field">
       <span className="sheen-on-hover relative grid h-9 w-9 place-items-center overflow-hidden rounded-[10px] border border-brand/40 bg-bg-1 shadow-[inset_0_1px_0_rgb(255_255_255/.08),0_6px_20px_-8px_rgb(var(--brand)/.6)] sm:h-10 sm:w-10">
         <LogoMark />
       </span>
       <span className="hidden text-left leading-none min-[400px]:block">
-        <span className="block whitespace-nowrap font-display text-[22px] font-bold tracking-[.1em] text-fg-1 sm:text-[24px]">Z1-<span className="text-brand">FUT</span></span>
+        <span className="block whitespace-nowrap font-display text-[22px] font-bold tracking-[.1em] text-fg-1 sm:text-[24px]">Z<span className="text-brand">1</span></span>
         <span className="mt-0.5 hidden text-[10px] font-semibold uppercase tracking-[.22em] text-fg-3 2xl:block">Fan Pack Simulator</span>
       </span>
     </button>

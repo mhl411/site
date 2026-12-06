@@ -2,7 +2,7 @@
 //
 // loadPlayers() resolves to { source, players } and never throws:
 //   - PLAYER_SOURCE "thesportsdb": fetches every REAL_ROSTER entry from TheSportsDB (player search,
-//     then the club for its badge), turns them into Z1-FUT cards and caches the result in
+//     then the club for its badge), turns them into Z1 cards and caches the result in
 //     localStorage for PLAYER_CACHE_DAYS, so packs don't spend the rate limit.
 //   - Anything fails (offline, blocked by an embedded preview, 429, bad JSON): the local fictional
 //     database is used, with no error on screen.
@@ -38,7 +38,7 @@ function readCache() {
 }
 const writeCache = players => { try { localStorage.setItem(CACHE_KEY, JSON.stringify({ at: Date.now(), source: PLAYER_SOURCE, players })); } catch {} };
 
-// TheSportsDB player + team -> Z1-FUT card shape (the same fields as src/db/players.json).
+// TheSportsDB player + team -> Z1 card shape (the same fields as src/db/players.json).
 function toCard(entry, pl, team) {
   const parts = (pl.strPlayer || entry.q.replace(/_/g, " ")).split(" ");
   const name = parts.length > 1 ? parts.slice(1).join(" ") : parts[0], first = parts.length > 1 ? parts[0] : "";

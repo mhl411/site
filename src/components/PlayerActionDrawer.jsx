@@ -317,7 +317,7 @@ function Bio({ p, inXI, inSbc, onInspect }) {
   return (
     <div className="space-y-2 rounded-[12px] border border-line bg-bg-0/40 p-3 text-[12.5px]">
       <dl className="space-y-1">{rows.map(([a, b]) => <div key={a} className="flex justify-between gap-3"><dt className="text-fg-3">{a}</dt><dd className="truncate text-right font-semibold text-fg-1">{b}</dd></div>)}</dl>
-      <p className="text-[11px] text-fg-3">Club cards don't play matches in Z1-FUT yet, so there are no match or goal stats for them.</p>
+      <p className="text-[11px] text-fg-3">Club cards don't play matches in Z1 yet, so there are no match or goal stats for them.</p>
       <Button size="sm" variant="outline" block onClick={onInspect}>Card details and traits</Button>
     </div>
   );

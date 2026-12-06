@@ -8,7 +8,7 @@ import { useScrollState, useMedia } from "../ui/hooks.js";
 
 // FAQ accordion. Answers are reused by the help chat.
 export const FAQ = [
-  { q: "What is Z1-FUT?", a: "A free, fan-made pack opening simulator with its own ratings. It is not affiliated with EA or any game publisher.", k: ["what", "z1-fut", "z1", "about"] },
+  { q: "What is Z1?", a: "A free pack opening simulator with its own ratings.", k: ["what", "z1", "about"] },
   { q: "Is any real money involved?", a: "No. Coins and points are demo currency. You can't buy them, sell them or cash them out, and you can top up points for free at any time.", k: ["money", "pay", "real", "price", "cost", "card"] },
   { q: "How long does a Coin Shop order take?", a: "A Safe Trade order completes in about 2 seconds. You can follow every stage in My orders.", k: ["long", "time", "order", "delivery", "wait", "status"] },
   { q: "How do promo codes and bonuses work?", a: "START takes 5% off the points price. Volume bonuses add 2% from 500K, 5% from 1M, 7% from 2M and 10% from 5M.", k: ["promo", "code", "bonus", "discount", "start"] },
@@ -58,7 +58,7 @@ const answer = text => {
   return hit ? hit.a : "I'm an automated helper and only know about this simulator. Try one of the quick questions below.";
 };
 export function HelpChat({ raised = false }) {
-  const [open, setOpen] = useState(false), [msgs, setMsgs] = useState([{ from: "bot", text: "Hi! I'm the Z1-FUT helper. I answer common questions about the simulator automatically." }]);
+  const [open, setOpen] = useState(false), [msgs, setMsgs] = useState([{ from: "bot", text: "Hi! I'm the Z1 helper. I answer common questions about the simulator automatically." }]);
   const [typing, setTyping] = useState(false), [input, setInput] = useState("");
   const end = useRef(null), panel = useRef(null), fab = useRef(null);
   const { dir } = useScrollState(24);
@@ -93,7 +93,7 @@ export function HelpChat({ raised = false }) {
                 <Bot className="h-5 w-5" />
                 <span className="absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full border-2 border-bg-1 bg-brand" />
               </span>
-              <div className="leading-tight"><div className="text-[14px] font-semibold text-fg-1">Z1-FUT Help</div><div className="text-[12px] text-fg-3">Automated answers</div></div>
+              <div className="leading-tight"><div className="text-[14px] font-semibold text-fg-1">Z1 Help</div><div className="text-[12px] text-fg-3">Automated answers</div></div>
               <button type="button" onClick={() => setOpen(false)} aria-label="Close chat"
                 className="pressable ml-auto grid h-9 w-9 place-items-center rounded-field text-fg-3 transition-colors duration-hover ease-out hover:bg-white/[.07] hover:text-fg-1"><X className="h-4 w-4" /></button>
             </div>

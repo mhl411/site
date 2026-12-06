@@ -1,6 +1,6 @@
 import { useId } from "react";
 
-// Z1-FUT mark: "football zone". A top-down pitch (mown stripes, halfway line, centre
+// Z1 mark: "football zone". A top-down pitch (mown stripes, halfway line, centre
 // circle, both boxes) with the Z1 monogram cutting through the centre circle and a ball
 // flying into the top corner. Fills its tile; `draw` adds the route loader's stroke classes.
 export default function LogoMark({ className = "h-full w-full", draw = false }) {

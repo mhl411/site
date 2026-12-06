@@ -82,7 +82,7 @@ export default function OddsModal({ pack, onClose }) {
 
           <p className="mt-4 text-small leading-relaxed text-fg-3">
             Draws are random and independent for each slot. Within a type, every player in the database has an equal chance.
-            Z1-FUT is a free simulator: no real money is involved.
+            Z1 is a free simulator: no real money is involved.
           </p>
         </div>
       )}

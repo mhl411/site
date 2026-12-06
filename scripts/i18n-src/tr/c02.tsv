@@ -25,7 +25,7 @@
 184	Забыли пароль	Passwort vergessen	Contraseña olvidada	Mot de passe oublié	نسيت كلمة المرور
 185	Новый пароль	Neues Passwort	Nueva contraseña	Nouveau mot de passe	كلمة مرور جديدة
 186	Вход или регистрация	Anmelden oder registrieren	Inicia sesión o regístrate	Connexion ou inscription	سجّل الدخول أو أنشئ حسابًا
-187	Аккаунт портала Z1-FUT	Z1-FUT-Portalkonto	Cuenta del portal Z1-FUT	Compte du portail Z1-FUT	حساب بوابة Z1-FUT
+187	Аккаунт портала Z1	Z1-Portalkonto	Cuenta del portal Z1	Compte du portail Z1	حساب بوابة Z1
 188	Регистрация	Registrieren	Registrarse	S'inscrire	التسجيل
 189	Ник на портале	Portal-Nickname	Apodo en el portal	Pseudo du portail	الاسم المستعار في البوابة
 190	монет за новый аккаунт	Münzen für ein neues Konto	monedas por una cuenta nueva	pièces pour un nouveau compte	عملة للحساب الجديد
@@ -33,11 +33,11 @@
 192	Ник свободен	Nickname ist frei	Apodo disponible	Pseudo disponible	الاسم متاح
 193	напр. RabonaKing	z. B. RabonaKing	p. ej. RabonaKing	ex. RabonaKing	مثال: RabonaKing
 194	Email или Telegram	E-Mail oder Telegram	Email o Telegram	E-mail ou Telegram	البريد أو تيليجرام
-195	Код придёт от @Z1FutBot (симуляция)	Der Code kommt von @Z1FutBot (simuliert)	El código llega de @Z1FutBot (simulado)	Le code arrive de @Z1FutBot (simulé)	يصل الرمز من @Z1FutBot (محاكاة)
+195	Код придёт от @Z1Bot (симуляция)	Der Code kommt von @Z1Bot (simuliert)	El código llega de @Z1Bot (simulado)	Le code arrive de @Z1Bot (simulé)	يصل الرمز من @Z1Bot (محاكاة)
 196	Код придёт на email (симуляция)	Der Code kommt per E-Mail (simuliert)	El código llega por email (simulado)	Le code arrive par e-mail (simulé)	يصل الرمز عبر البريد (محاكاة)
 197	you@example.com или @username	you@example.com oder @username	you@example.com o @usuario	you@example.com ou @pseudo	you@example.com أو @username
 198	Введите email или Telegram @username	Gib eine E-Mail oder einen Telegram-@Benutzernamen ein	Introduce un email o un @usuario de Telegram	Saisissez un e-mail ou un @pseudo Telegram	أدخل بريدًا أو @اسم مستخدم تيليجرام
-199	Пароль (только для Z1-FUT)	Passwort (nur für Z1-FUT)	Contraseña (solo para Z1-FUT)	Mot de passe (pour Z1-FUT uniquement)	كلمة المرور (لـ Z1-FUT فقط)
+199	Пароль (только для Z1)	Passwort (nur für Z1)	Contraseña (solo para Z1)	Mot de passe (pour Z1 uniquement)	كلمة المرور (لـ Z1 فقط)
 200	Минимум 8 символов	Mindestens 8 Zeichen	Al menos 8 caracteres	Au moins 8 caractères	8 أحرف على الأقل
 201	Повторите пароль	Passwort wiederholen	Repite la contraseña	Répétez le mot de passe	أعد كتابة كلمة المرور
 202	Пароли не совпадают	Passwörter stimmen nicht überein	Las contraseñas no coinciden	Les mots de passe ne correspondent pas	كلمتا المرور غير متطابقتين
@@ -45,19 +45,19 @@
 204	У меня есть код друга	Ich habe einen Freundescode	Tengo un código de amigo	J'ai un code ami	لدي رمز صديق
 205	Код друга	Freundescode	Código de amigo	Code ami	رمز الصديق
 206	напр. RABONA7QX	z. B. RABONA7QX	p. ej. RABONA7QX	ex. RABONA7QX	مثال: RABONA7QX
-207	Я согласен с правилами: Z1-FUT — фанатский симулятор только с демо-валютой. Этот аккаунт не связан с аккаунтами издателей игр.	Ich stimme den Regeln zu: Z1-FUT ist ein Fan-Simulator nur mit Demo-Währung. Dieses Konto ist mit keinem Publisher-Konto verknüpft.	Acepto las normas: Z1-FUT es un simulador de fans solo con moneda de demostración. Esta cuenta no está vinculada a ninguna cuenta de un editor.	J'accepte les règles : Z1-FUT est un simulateur de fans avec monnaie de démo uniquement. Ce compte n'est lié à aucun compte d'éditeur.	أوافق على القواعد: Z1-FUT محاكٍ للمعجبين بعملة تجريبية فقط. هذا الحساب غير مرتبط بأي حساب لدى ناشر ألعاب.
+207	Я согласен с правилами: Z1 — фанатский симулятор только с демо-валютой. Этот аккаунт не связан с аккаунтами издателей игр.	Ich stimme den Regeln zu: Z1 ist ein Fan-Simulator nur mit Demo-Währung. Dieses Konto ist mit keinem Publisher-Konto verknüpft.	Acepto las normas: Z1 es un simulador de fans solo con moneda de demostración. Esta cuenta no está vinculada a ninguna cuenta de un editor.	J'accepte les règles : Z1 est un simulateur de fans avec monnaie de démo uniquement. Ce compte n'est lié à aucun compte d'éditeur.	أوافق على القواعد: Z1 محاكٍ للمعجبين بعملة تجريبية فقط. هذا الحساب غير مرتبط بأي حساب لدى ناشر ألعاب.
 208	Создать аккаунт и получить код	Konto erstellen & Code erhalten	Crear cuenta y recibir código	Créer le compte et recevoir le code	أنشئ الحساب واحصل على الرمز
 209	Ник, email или @Telegram	Nickname, E-Mail oder @Telegram	Apodo, email o @Telegram	Pseudo, e-mail ou @Telegram	الاسم المستعار أو البريد أو @تيليجرام
 210	RabonaKing или you@example.com	RabonaKing oder you@example.com	RabonaKing o you@example.com	RabonaKing ou you@example.com	RabonaKing أو you@example.com
 211	Пароль	Passwort	Contraseña	Mot de passe	كلمة المرور
 212	Забыли пароль?	Passwort vergessen?	¿Olvidaste la contraseña?	Mot de passe oublié ?	نسيت كلمة المرور؟
-213	Ваш пароль Z1-FUT	Dein Z1-FUT-Passwort	Tu contraseña de Z1-FUT	Votre mot de passe Z1-FUT	كلمة مرورك في Z1-FUT
+213	Ваш пароль Z1	Dein Z1-Passwort	Tu contraseña de Z1	Votre mot de passe Z1	كلمة مرورك في Z1
 214	Запомнить меня на этом устройстве	Auf diesem Gerät angemeldet bleiben	Recordarme en este dispositivo	Se souvenir de moi sur cet appareil	تذكرني على هذا الجهاز
 215	Введите ник, email или Telegram. Мы отправим 6-значный код на контакт вашего аккаунта.	Gib Nickname, E-Mail oder Telegram ein. Wir senden einen 6-stelligen Code an den Kontakt deines Kontos.	Introduce tu apodo, email o Telegram. Enviaremos un código de 6 dígitos al contacto de tu cuenta.	Saisissez votre pseudo, e-mail ou Telegram. Nous enverrons un code à 6 chiffres au contact de votre compte.	أدخل اسمك المستعار أو بريدك أو تيليجرام. سنرسل رمزًا من 6 أرقام إلى جهة الاتصال في حسابك.
 216	Отправить код	Code senden	Enviar código	Envoyer le code	إرسال الرمز
 217	Назад ко входу	Zurück zur Anmeldung	Volver a iniciar sesión	Retour à la connexion	العودة لتسجيل الدخول
 218	Мы отправили 6-значный код на	Wir haben einen 6-stelligen Code gesendet an	Hemos enviado un código de 6 dígitos a	Nous avons envoyé un code à 6 chiffres à	أرسلنا رمزًا من 6 أرقام إلى
-219	через @Z1FutBot	über @Z1FutBot	vía @Z1FutBot	via @Z1FutBot	عبر @Z1FutBot
+219	через @Z1Bot	über @Z1Bot	vía @Z1Bot	via @Z1Bot	عبر @Z1Bot
 220	. Он действует 10 минут.	. Er ist 10 Minuten gültig.	. Es válido durante 10 minutos.	. Il est valable 10 minutes.	. صالح لمدة 10 دقائق.
 221	Проверяем…	Wird geprüft…	Comprobando…	Vérification…	جارٍ التحقق…
 222	Повторная отправка через	Erneut senden in	Reenviar código en	Renvoyer le code dans	إعادة الإرسال بعد
@@ -73,7 +73,6 @@
 232	Подтверждён	Verifiziert	Verificado	Vérifié	موثّق
 233	приветственных монет	Willkommensmünzen	monedas de bienvenida	pièces de bienvenue	عملة ترحيبية
 234	или продолжить через	oder weiter mit	o continúa con	ou continuer avec	أو تابع باستخدام
-235	Аккаунты Z1-FUT отделены от PlayStation, Xbox, EA или Steam. Никогда не вводите здесь те пароли. Демо: аккаунты хранятся только в этом браузере (пароли — в виде хеша).	Z1-FUT-Konten sind getrennt von PlayStation, Xbox, EA oder Steam. Gib diese Passwörter hier niemals ein. Demo: Konten existieren nur in diesem Browser (Passwörter werden gehasht gespeichert).	Las cuentas de Z1-FUT son independientes de PlayStation, Xbox, EA o Steam. Nunca introduzcas esas contraseñas aquí. Demo: las cuentas solo existen en este navegador (contraseñas guardadas con hash).	Les comptes Z1-FUT sont distincts de PlayStation, Xbox, EA ou Steam. N'entrez jamais ces mots de passe ici. Démo : les comptes n'existent que dans ce navigateur (mots de passe hachés).	حسابات Z1-FUT منفصلة عن PlayStation وXbox وEA وSteam. لا تُدخل كلمات مرورها هنا أبدًا. تجريبي: الحسابات موجودة في هذا المتصفح فقط (كلمات المرور مخزنة مشفّرة).
 236	Нападающий	Stürmer	Delantero	Attaquant	مهاجم
 237	Плеймейкер	Spielmacher	Creador	Meneur de jeu	صانع ألعاب
 238	Стена	Mauer	Muro	Mur	الجدار
@@ -117,7 +116,7 @@
 276	Недостаточно очков для {0}	Nicht genug Punkte für {0}	No tienes puntos suficientes para {0}	Pas assez de points pour {0}	النقاط غير كافية لـ {0}
 277	Детали карточки	Kartendetails	Detalles de la carta	Détails de la carte	تفاصيل البطاقة
 278	Фирменные черты	Signatur-Merkmale	Rasgos distintivos	Traits signature	السمات المميزة
-279	Черты — собственные теги Z1-FUT. «+» отмечает элитную версию у карточек с рейтингом 88 и выше.	Merkmale sind eigene Tags von Z1-FUT. Ein „+“ markiert eine Elite-Version auf Karten ab 88.	Los rasgos son etiquetas propias de Z1-FUT. Un «+» marca una versión élite en cartas de 88 o más.	Les traits sont des étiquettes propres à Z1-FUT. Un « + » indique une version élite sur les cartes notées 88 et plus.	السمات وسوم خاصة بـ Z1-FUT. علامة «+» تعني نسخة النخبة في البطاقات بتقييم 88 فأكثر.
+279	Черты — собственные теги Z1. «+» отмечает элитную версию у карточек с рейтингом 88 и выше.	Merkmale sind eigene Tags von Z1. Ein „+“ markiert eine Elite-Version auf Karten ab 88.	Los rasgos son etiquetas propias de Z1. Un «+» marca una versión élite en cartas de 88 o más.	Les traits sont des étiquettes propres à Z1. Un « + » indique une version élite sur les cartes notées 88 et plus.	السمات وسوم خاصة بـ Z1. علامة «+» تعني نسخة النخبة في البطاقات بتقييم 88 فأكثر.
 280	Все	Alle	Todas	Toutes	الكل
 281	Легенды	Legenden	Leyendas	Légendes	الأساطير
 282	Звёзды сезона	Saison-Stars	Estrellas de la temporada	Étoiles de la saison	نجوم الموسم

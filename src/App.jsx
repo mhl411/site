@@ -64,7 +64,7 @@ export default function App() {
   const { t } = useLang(); // interface language; the whole site re-renders on change   // LiveOps config from the Admin panel; re-renders the site on every change
   const [s, setS] = useState(() => load() || { coins: START.coins, points: START.points, owned: [], players: [] });
   // tab switches run as transitions: the old screen stays interactive and, if the new one takes
-  // a moment to render, the Z1-FUT loader shows (see RouteLoader)
+  // a moment to render, the Z1 loader shows (see RouteLoader)
   // player data: cached real players right away, then a background fetch; local DB on any failure
   const [playerSource, setPlayerSource] = useState(() => { const c = cachedPlayers(); if (c) setPool(c.players); return c?.source || "local"; });
   useEffect(() => { let on = true; loadPlayers(part => { if (on && part.length) { setPool(part); setPlayerSource("thesportsdb"); } }).then(r => { if (!on) return; setPool(r.players); setPlayerSource(r.source); }); return () => { on = false; }; }, []);
@@ -300,7 +300,7 @@ export default function App() {
     const g = auth.takeGrants(user.id), n = g.reduce((a, x) => a + x.coins, 0);
     if (!n) return;
     setS(v => ({ ...v, coins: Math.max(0, v.coins + n) }));
-    setToast({ kind: "topup", currency: "coins", gain: n, label: n > 0 ? "Added by the Z1-FUT team" : "Balance corrected by the Z1-FUT team" });
+    setToast({ kind: "topup", currency: "coins", gain: n, label: n > 0 ? "Added by the Z1 team" : "Balance corrected by the Z1 team" });
   }, [user?.grants?.length]);
   // Referral rewards earned by this account while it was away: into the bonus wallet.
   useEffect(() => {
@@ -541,10 +541,10 @@ export default function App() {
       <footer className="relative mt-section-sm border-t border-line sm:mt-section">
         <div className="mx-auto flex max-w-content flex-col items-center gap-5 px-4 py-10 text-center sm:px-8 lg:flex-row lg:justify-between lg:text-left">
           <div className="max-w-prose">
-            <div className="font-display text-[20px] font-bold tracking-[.1em] text-fg-1">Z1-<span className="text-brand">FUT</span></div>
-            <p className="mt-2 text-small text-fg-3">Z1-FUT is an independent fan-made simulator. Not an official EA store and not affiliated with Electronic Arts or any game publisher. No real money is accepted or paid out.</p>
+            <div className="font-display text-[20px] font-bold tracking-[.1em] text-fg-1">Z<span className="text-brand">1</span></div>
+            <p className="mt-2 text-small text-fg-3">Z1 is an independent football simulator. No real money is accepted or paid out.</p>
             <p className="mt-2 text-[12px] text-fg-3">{playerSource === "thesportsdb"
-              ? <>Real player names, photos and club badges from <a href="https://www.thesportsdb.com" target="_blank" rel="noreferrer" className="link-underline hover:text-fg-2">TheSportsDB</a>. Ratings are Z1-FUT's own; promo and Legend cards are fictional.</>
+              ? <>Real player names, photos and club badges from <a href="https://www.thesportsdb.com" target="_blank" rel="noreferrer" className="link-underline hover:text-fg-2">TheSportsDB</a>. Ratings are Z1's own; promo and Legend cards are fictional.</>
               : "Players and clubs are fictional (offline database)."}</p>
             <span className="mt-3 flex flex-wrap gap-x-4 gap-y-1">
               <a href="#ui" className="link-underline text-small text-fg-3 hover:text-fg-2">Design system (UI kit)</a>
@@ -569,7 +569,7 @@ function Maintenance() {
       <div className="max-w-md">
         <div className="mx-auto grid h-16 w-16 place-items-center rounded-2xl bg-gold/15 text-gold ring-1 ring-inset ring-gold/30"><Wrench className="h-8 w-8" /></div>
         <h1 className="mt-5 font-display text-display-l uppercase">Technical works</h1>
-        <p className="mt-2 text-body text-fg-2">Z1-FUT is getting an update. Your club, coins and orders are safe. Please check back in a few minutes.</p>
+        <p className="mt-2 text-body text-fg-2">Z1 is getting an update. Your club, coins and orders are safe. Please check back in a few minutes.</p>
       </div>
     </div>
   );

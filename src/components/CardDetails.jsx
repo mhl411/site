@@ -38,7 +38,7 @@ function Body({ p }) {
               </motion.li>
             ))}
           </ul>
-          <p className="mt-2 text-[11px] text-fg-3">Traits are Z1-FUT's own tags. A "+" marks an elite version on cards rated 88 and up.</p>
+          <p className="mt-2 text-[11px] text-fg-3">Traits are Z1's own tags. A "+" marks an elite version on cards rated 88 and up.</p>
         </div>
       </div>
     </div>

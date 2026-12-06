@@ -111,7 +111,7 @@ function applyLive(c) {
     const pack = {
       id: cp.id, tab: cp.tab || "promo", name: cp.name, short: words[0], tier: "Z1 Special", custom: true,
       items: cp.items, rare: Math.min(cp.items, 3), guarantee: cp.guarantee || `${cp.items} players`, min: cp.min || "75+",
-      blurb: cp.blurb || "A special pack from the Z1-FUT team.", coins: cp.coins, points: cp.points, perAccount: cp.perAccount || undefined,
+      blurb: cp.blurb || "A special pack from the Z1 team.", coins: cp.coins, points: cp.points, perAccount: cp.perAccount || undefined,
       theme: t.theme,
     };
     PACKS.push(pack); packById[pack.id] = pack;

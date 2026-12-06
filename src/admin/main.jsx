@@ -55,7 +55,7 @@ function Login({ user }) {
         <div className="mb-5 flex items-center gap-2.5">
           <LogoMark className="h-10 w-10" />
           <div className="leading-tight">
-            <div className="font-display text-[20px] font-bold tracking-[.08em]">Z1-<span className="text-brand">FUT</span></div>
+            <div className="font-display text-[20px] font-bold tracking-[.08em]">Z<span className="text-brand">1</span></div>
             <div className="text-[10px] font-bold uppercase tracking-[.22em] text-gold">LiveOps Console</div>
           </div>
         </div>

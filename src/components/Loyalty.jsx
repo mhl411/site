@@ -7,7 +7,7 @@ import { getLang } from "../i18n.js";
 import { GoldCoinIcon } from "./CurrencyIcons.jsx";
 
 // Loyalty: VIP ranks by completed order volume, bonus (cashback) wallet and the referral
-// programme. All amounts are Z1-FUT demo coins.
+// programme. All amounts are Z1 demo coins.
 export const BONUS_SPEND_MAX = 0.3; // bonus coins can pay up to 30% of an order's coins
 export const REF_PCT = 10;           // inviter gets 10% of a friend's credited order coins
 
@@ -87,7 +87,7 @@ export function VipPanel({ user, volume, onSignIn }) {
               <p className="mt-2 text-small text-fg-2">{`Only ${fmtShort(t.toNext)} left to ${t.next.name} (${nextLine(t)}).`}</p>
             </div>
           ) : <p className="mt-3 text-small text-gold">Top rank reached.</p>}
-        {t.manual && <p className="mt-2 text-[12px] text-fg-3">Rank set by the Z1-FUT team.</p>}
+        {t.manual && <p className="mt-2 text-[12px] text-fg-3">Rank set by the Z1 team.</p>}
       </div>
       <ol className="grid gap-px border-t border-line bg-line sm:grid-cols-2 xl:grid-cols-4">
         {TIERS.map(x => {
@@ -107,7 +107,7 @@ export function VipPanel({ user, volume, onSignIn }) {
           );
         })}
       </ol>
-      <p className="border-t border-line px-5 py-3 text-[11.5px] text-fg-3">Volume counts the coins of your completed Coin Shop orders. Discount, cashback and bonus coins are Z1-FUT demo currency.</p>
+      <p className="border-t border-line px-5 py-3 text-[11.5px] text-fg-3">Volume counts the coins of your completed Coin Shop orders. Discount, cashback and bonus coins are Z1 demo currency.</p>
     </section>
   );
 }
@@ -152,9 +152,9 @@ export function ReferralPanel({ user, onSignIn, onDemo }) {
     );
   }
   const r = user.referral || {}, link = `${location.origin}${location.pathname}?ref=${r.code}`;
-  const msg = `Join me on Z1-FUT, the fan pack simulator. Sign up with my code ${r.code}: ${link}`;
+  const msg = `Join me on Z1, the fan pack simulator. Sign up with my code ${r.code}: ${link}`;
   const copy = async (what, text) => { try { await navigator.clipboard.writeText(text); } catch {} setCopied(what); setTimeout(() => setCopied(null), 1800); };
-  const tg = `https://t.me/share/url?url=${encodeURIComponent(link)}&text=${encodeURIComponent(`Join me on Z1-FUT, the fan pack simulator. My code: ${r.code}`)}`;
+  const tg = `https://t.me/share/url?url=${encodeURIComponent(link)}&text=${encodeURIComponent(`Join me on Z1, the fan pack simulator. My code: ${r.code}`)}`;
   const native = typeof navigator !== "undefined" && navigator.share;
   const steps = ["Share your link or code", "Your friend signs up with it", `You get ${REF_PCT}% of each of their orders`];
   return (
@@ -189,7 +189,7 @@ export function ReferralPanel({ user, onSignIn, onDemo }) {
               {copied === "discord" ? <Check className="h-4 w-4" /> : <MessageSquare className="h-4 w-4" />}{copied === "discord" ? "Copied: paste in Discord" : "Discord"}
             </button>
             {native ? (
-              <button type="button" onClick={() => navigator.share({ title: "Z1-FUT", text: msg, url: link }).catch(() => {})} className="flex h-11 items-center justify-center gap-2 rounded-[12px] border border-line text-[14px] font-bold text-fg-1 hover:bg-white/5"><Share2 className="h-4 w-4" />More…</button>
+              <button type="button" onClick={() => navigator.share({ title: "Z1", text: msg, url: link }).catch(() => {})} className="flex h-11 items-center justify-center gap-2 rounded-[12px] border border-line text-[14px] font-bold text-fg-1 hover:bg-white/5"><Share2 className="h-4 w-4" />More…</button>
             ) : (
               <button type="button" onClick={() => copy("msg", msg)} className="flex h-11 items-center justify-center gap-2 rounded-[12px] border border-line text-[14px] font-bold text-fg-1 hover:bg-white/5">{copied === "msg" ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}{copied === "msg" ? "Copied" : "Copy message"}</button>
             )}

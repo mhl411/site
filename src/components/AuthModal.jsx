@@ -6,7 +6,7 @@ import Modal from "./Modal.jsx";
 import { backend, strengthLevel, WELCOME_BONUS, NICK_RE, contactKind, nicknameTaken, onCodeSent, RESEND_S } from "../auth.js";
 import { fmt } from "../data.js";
 
-// Sign in / register for Z1-FUT's own portal accounts, with a 6-digit confirmation code.
+// Sign in / register for Z1's own portal accounts, with a 6-digit confirmation code.
 //
 // Screens: signin, signup -> code (verify), forgot -> code (reset) -> newpw, signin with 2FA -> code (login).
 // Codes are delivered by a visual simulation: a message slides in at the top of the screen for
@@ -85,7 +85,7 @@ function IncomingCode({ msg, onPaste, onClose }) {
             <div className="flex items-start gap-3 p-3.5">
               <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full" style={{ background: tg ? "#229ED9" : "#19f5a6" }}>{tg ? <Send className="h-5 w-5 text-white" /> : <Mail className="h-5 w-5 text-black" />}</span>
               <div className="min-w-0 flex-1">
-                <div className="flex items-center justify-between gap-2 text-[11px] text-slate-400"><b className="text-slate-200">{tg ? "Z1-FUT Bot · @Z1FutBot" : "Z1-FUT · no-reply"}</b><span>now · demo</span></div>
+                <div className="flex items-center justify-between gap-2 text-[11px] text-slate-400"><b className="text-slate-200">{tg ? "Z1 Bot · @Z1Bot" : "Z1 · no-reply"}</b><span>now · demo</span></div>
                 <div className="mt-0.5 text-sm text-slate-200">Your portal {msg.purpose === "reset" ? "password reset" : msg.purpose === "login" ? "sign-in" : "verification"} code: <b className="num font-display text-lg tracking-wider text-white">{pretty}</b></div>
                 <div className="mt-0.5 truncate text-[11px] text-slate-500">to {msg.to} · simulated, nothing was sent</div>
               </div>
@@ -159,7 +159,7 @@ export default function AuthModal({ open, reason, onClose, onAuthed, mode }) {
       <IncomingCode msg={open ? msg : null} onPaste={c => { if (screen === "code") setCode(c); }} onClose={() => setMsg(null)} />
       <Modal open={open} onClose={onClose} accent="#19f5a6" width={480} label="Sign in or register">
         <div className="p-6 sm:p-7">
-          <div className="text-[11px] font-semibold uppercase tracking-[.3em] text-neon-mint">Z1-FUT portal account</div>
+          <div className="text-[11px] font-semibold uppercase tracking-[.3em] text-neon-mint">Z1 portal account</div>
           <h3 className="font-display text-3xl font-black uppercase italic leading-tight">{title}</h3>
           {reason && (screen === "signin" || screen === "signup") && <p className="mt-1 text-sm text-amber-200">{reason}</p>}
 
@@ -181,10 +181,10 @@ export default function AuthModal({ open, reason, onClose, onAuthed, mode }) {
                   <input value={nick} onChange={e => setNick(e.target.value)} maxLength={16} placeholder="e.g. RabonaKing" className={inputCls} autoComplete="off" spellCheck={false} />
                   {nickOk && (taken ? <X className="h-4 w-4 text-rose-400" /> : <Check className="h-4 w-4 text-neon-mint" />)}
                 </Field>
-                <Field icon={kind === "telegram" ? AtSign : Mail} label="Email or Telegram" hint={kind === "telegram" ? "The code comes from @Z1FutBot (simulated)" : kind === "email" ? "The code comes by email (simulated)" : "you@example.com or @username"} error={contact && !kind && contact.length > 3 ? "Enter an email or a Telegram @username" : ""}>
+                <Field icon={kind === "telegram" ? AtSign : Mail} label="Email or Telegram" hint={kind === "telegram" ? "The code comes from @Z1Bot (simulated)" : kind === "email" ? "The code comes by email (simulated)" : "you@example.com or @username"} error={contact && !kind && contact.length > 3 ? "Enter an email or a Telegram @username" : ""}>
                   <input value={contact} onChange={e => setContact(e.target.value)} placeholder="you@example.com or @username" className={inputCls} autoComplete="off" spellCheck={false} />
                 </Field>
-                <Field icon={Lock} label="Password (for Z1-FUT only)">
+                <Field icon={Lock} label="Password (for Z1 only)">
                   <PasswordInput value={pw} onChange={setPw} placeholder="At least 8 characters" autoComplete="new-password" show={show} setShow={setShow} />
                 </Field>
                 <Meter pw={pw} />
@@ -204,7 +204,7 @@ export default function AuthModal({ open, reason, onClose, onAuthed, mode }) {
                 </div>
                 <label className="flex cursor-pointer items-start gap-2 text-[13px] text-slate-300">
                   <input type="checkbox" checked={agree} onChange={e => setAgree(e.target.checked)} className="mt-0.5 h-4 w-4 accent-[#19f5a6]" />
-                  <span>I agree to the rules: Z1-FUT is a fan simulator with demo currency only. This account is not linked to any game publisher's account.</span>
+                  <span>I agree to the rules: Z1 is a fan simulator with demo currency only. This account is not linked to any game publisher's account.</span>
                 </label>
                 {err && <p className="rounded-lg bg-rose-500/10 px-3 py-2 text-sm text-rose-300">{err}</p>}
                 <button disabled={!signupOk || !!busy} className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-neon-mint font-display text-lg font-bold uppercase tracking-wider text-black disabled:opacity-40">
@@ -219,7 +219,7 @@ export default function AuthModal({ open, reason, onClose, onAuthed, mode }) {
                   <input value={ident} onChange={e => setIdent(e.target.value)} placeholder="RabonaKing or you@example.com" className={inputCls} autoComplete="off" spellCheck={false} />
                 </Field>
                 <Field icon={Lock} label="Password" right={<button type="button" onClick={() => { setScreen("forgot"); setErr(""); }} className="font-semibold text-neon-mint hover:underline">Forgot password?</button>}>
-                  <PasswordInput value={lpw} onChange={setLpw} placeholder="Your Z1-FUT password" autoComplete="current-password" show={show} setShow={setShow} />
+                  <PasswordInput value={lpw} onChange={setLpw} placeholder="Your Z1 password" autoComplete="current-password" show={show} setShow={setShow} />
                 </Field>
                 <label className="flex cursor-pointer items-center gap-2 text-[13px] text-slate-300"><input type="checkbox" checked={remember} onChange={e => setRemember(e.target.checked)} className="h-4 w-4 accent-[#19f5a6]" />Remember me on this device</label>
                 {err && <p className="rounded-lg bg-rose-500/10 px-3 py-2 text-sm text-rose-300">{err}</p>}
@@ -243,7 +243,7 @@ export default function AuthModal({ open, reason, onClose, onAuthed, mode }) {
               <motion.div key="code" {...slide} className="mt-4 space-y-4">
                 <div className="flex items-start gap-3 rounded-xl border border-white/10 bg-white/[.03] p-3">
                   <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-neon-mint/15"><KeyRound className="h-4 w-4 text-neon-mint" /></span>
-                  <p className="text-sm text-slate-300">We sent a 6-digit code to <b className="text-white">{ch.to}</b>{ch.channel === "telegram" ? " via @Z1FutBot" : ""}. It's valid for 10 minutes.</p>
+                  <p className="text-sm text-slate-300">We sent a 6-digit code to <b className="text-white">{ch.to}</b>{ch.channel === "telegram" ? " via @Z1Bot" : ""}. It's valid for 10 minutes.</p>
                 </div>
                 <CodeInput value={code} onChange={setCode} disabled={busy === "code"} error={!!codeErr} />
                 <div className="h-5 text-center text-sm">{busy === "code" ? <span className="inline-flex items-center gap-1.5 text-slate-400"><Loader2 className="h-4 w-4 animate-spin" />Checking…</span> : codeErr ? <span className="text-rose-300">{codeErr}</span> : null}</div>
@@ -300,7 +300,7 @@ export default function AuthModal({ open, reason, onClose, onAuthed, mode }) {
                   </button>
                 ))}
               </div>
-              <p className="mt-3 flex gap-1.5 text-[11px] leading-relaxed text-slate-500"><ShieldCheck className="mt-px h-3.5 w-3.5 shrink-0 text-neon-mint" />Z1-FUT accounts are separate from PlayStation, Xbox, EA or Steam. Never enter those passwords here. Demo: accounts live in this browser only (passwords are stored hashed).</p>
+              <p className="mt-3 flex gap-1.5 text-[11px] leading-relaxed text-slate-500"><ShieldCheck className="mt-px h-3.5 w-3.5 shrink-0 text-neon-mint" />Z1 accounts are separate from PlayStation, Xbox or Steam. Never enter those passwords here. Demo: accounts live in this browser only (passwords are stored hashed).</p>
             </div>
           )}
         </div>

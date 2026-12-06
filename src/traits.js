@@ -1,4 +1,4 @@
-// Signature traits: Z1-FUT's own play-style tags shown on the card details. Each card gets
+// Signature traits: Z1's own play-style tags shown on the card details. Each card gets
 // a stable set from its id and position; higher ratings get more, and 88+ cards turn their
 // best trait into an elite "+" version.
 export const TRAITS = {

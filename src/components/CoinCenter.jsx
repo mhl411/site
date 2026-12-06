@@ -110,7 +110,7 @@ function OrdersTable({ orders, onOpen, onRepeat, onClear }) {
           </table>
         </div>
       )}
-      <p className="mt-3 text-[11.5px] text-fg-3">An order the Z1-FUT team cancels gives back its points (and any bonus coins used) to your balance automatically.</p>
+      <p className="mt-3 text-[11.5px] text-fg-3">An order the Z1 team cancels gives back its points (and any bonus coins used) to your balance automatically.</p>
     </section>
   );
 }
