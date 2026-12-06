@@ -48,7 +48,8 @@ import { REF_PCT } from "./components/Loyalty.jsx";
 import { hubOf, squadOf, squadOvr, addResult, arcadeResult, addSold, spendRecovery, recoveryLeft, placeInSbc } from "./club.js";
 import LinkAccounts from "./components/LinkAccounts.jsx";
 import Modal from "./components/Modal.jsx";
-import { useAuth, tierOf, WELCOME_BONUS, DAILY_BONUS, canClaimDaily, isAdmin, consumeEmailLink } from "./auth.js";
+import { useAuth, tierOf, WELCOME_BONUS, DAILY_BONUS, canClaimDaily, isAdmin, consumeEmailLink, pendingEmailLink, confirmEmailLink } from "./auth.js";
+import { createPortal } from "react-dom";
 import { useLive, usePromo, findPromo, setAdminView } from "./live.js";
 import { track, ledger } from "./metrics.js";
 import { marketPrice } from "./sbc.js";
@@ -290,15 +291,21 @@ export default function App() {
     const then = authAsk?.then; setAuthAsk(null);
     if (then) { if (isNew) afterOnboard.current = then; else setTimeout(then, 50); }
   };
-  useEffect(() => {
-    consumeEmailLink().then(r => {
-      if (!r) return;
-      if (r.kind === "signedin") onAuthed({ isNew: r.isNew, user: r.user });
-      else if (r.kind === "reset") setAuthAsk({ reason: "", newpw: true });
-      else if (r.kind === "email_change") setAuthAsk({ reason: "Email changed. Sign in to continue." });
-      else if (r.kind === "error") setAuthAsk({ reason: r.message });
-    });
-  }, []);
+  const [pendingConfirm, setPendingConfirm] = useState(() => pendingEmailLink());
+  const applyEmailLinkResult = r => {
+    if (!r) return;
+    if (r.kind === "signedin") onAuthed({ isNew: r.isNew, user: r.user });
+    else if (r.kind === "reset") setAuthAsk({ reason: "", newpw: true });
+    else if (r.kind === "email_change") setAuthAsk({ reason: "Email changed. Sign in to continue." });
+    else if (r.kind === "error") setAuthAsk({ reason: r.message });
+  };
+  const confirmBusy = useRef(false);
+  const doConfirmEmailLink = () => {
+    if (confirmBusy.current || !pendingConfirm) return;
+    confirmBusy.current = true;
+    confirmEmailLink(pendingConfirm.tokenHash, pendingConfirm.type).then(r => { setPendingConfirm(null); applyEmailLinkResult(r); });
+  };
+  useEffect(() => { if (!pendingConfirm) consumeEmailLink().then(applyEmailLinkResult); }, []);
   const claimDaily = () => needAuth("Sign in to claim your daily bonus.", () => {
     if (user && !canClaimDaily(user)) return;
     auth.update({ dailyAt: Date.now() }); setS(v => ({ ...v, coins: v.coins + DAILY_BONUS })); setToast({ kind: "topup", currency: "coins", gain: DAILY_BONUS, label: "Daily bonus" });
@@ -537,6 +544,14 @@ export default function App() {
         onClose={() => { setOrderDraft(null); setViewOrder(null); }} />
       <OddsModal pack={oddsPack} onClose={() => setOddsPack(null)} />
       <AuthModal open={!!authAsk} reason={authAsk?.reason} mode={authAsk?.newpw ? "newpw" : authAsk?.admin ? "signin" : undefined} onClose={() => setAuthAsk(null)} onAuthed={onAuthed} />
+      {pendingConfirm && createPortal(
+        <div className="fixed inset-0 z-[999] grid place-items-center bg-black/80 p-4">
+          <div className="w-full max-w-sm space-y-4 rounded-2xl border border-white/10 bg-ink-950 p-6 text-center">
+            <p className="text-white">{pendingConfirm.type === "recovery" ? "Click to continue resetting your password." : pendingConfirm.type === "email_change" ? "Click to confirm your new email." : "Click to confirm your email and finish signing up."}</p>
+            <button onClick={doConfirmEmailLink} className="h-12 w-full rounded-xl bg-neon-mint font-display text-lg font-bold uppercase tracking-wider text-black">Confirm</button>
+          </div>
+        </div>, document.body,
+      )}
       <Modal open={onboard && !!user} onClose={closeOnboard} accent="#19f5a6" width={560} label="Link your gaming profile">
         {user && <div className="p-6 sm:p-7">
           <div className="text-[11px] font-semibold uppercase tracking-[.3em] text-neon-mint">Welcome, {user.nickname}</div>

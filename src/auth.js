@@ -54,35 +54,49 @@ async function freshToken() {
   try { const j = await sbAuth("/token?grant_type=refresh_token", { refresh_token: s.refresh_token }); const ns = toSession(j); writeSb(ns); return ns; }
   catch { writeSb(null); return null; }
 }
-// Supabase's own ("Confirm signup" / "Reset Password") email templates are locked to the default
-// link-only text unless custom SMTP is set up — so instead of asking people to type a 6-digit code
-// from that email, we let them click the link and finish here, by reading the tokens it lands with.
-export async function consumeEmailLink() {
+// Supabase's own ("Confirm signup" / "Reset Password") email templates, once custom SMTP is set
+// up, can be pointed at this site instead of Supabase's own /verify endpoint — important, because
+// mail providers (Gmail etc.) pre-scan links in a new email for safety, which silently burns a
+// one-time verify link before the person ever opens it. Landing here first and spending the token
+// only when the person clicks a button avoids that: an automated scanner's GET never does that.
+export function pendingEmailLink() {
   if (!REMOTE || typeof location === "undefined") return null;
+  const qs = new URLSearchParams(location.search);
+  const tokenHash = qs.get("token_hash"), type = qs.get("type");
+  return tokenHash && type ? { tokenHash, type } : null;
+}
+export async function confirmEmailLink(tokenHash, type) {
   try {
-    const hash = new URLSearchParams(location.hash.replace(/^#/, ""));
-    const qs = new URLSearchParams(location.search);
-    const type = hash.get("type") || qs.get("type");
-    if (!type) return null;
-    let sess;
-    const at = hash.get("access_token");
-    if (at) {
-      sess = { access_token: at, refresh_token: hash.get("refresh_token"), expires_at: Date.now() + (+hash.get("expires_in") || 3600) * 1000 };
-      const u = await fetch(`${SB_URL}/auth/v1/user`, { headers: { apikey: SB_KEY, Authorization: `Bearer ${at}` } }).then(r => r.json()).catch(() => null);
-      sess.id = u?.id; sess.email = u?.email;
-    } else {
-      const tokenHash = qs.get("token_hash") || hash.get("token_hash");
-      if (!tokenHash) return null;
-      sess = toSession(await sbAuth("/verify", { type, token_hash: tokenHash }));
-    }
+    const sess = toSession(await sbAuth("/verify", { type, token_hash: tokenHash }));
     history.replaceState(null, "", location.pathname);
-    if (!sess?.access_token) return null;
+    if (!sess?.access_token) return { kind: "error", message: "The link expired. Ask for a new one." };
     writeSb(sess);
     if (type === "recovery") return { kind: "reset" };
     if (type === "email_change") return { kind: "email_change" };
     const u = await hydrateProfile(sess, (sess.email || "").split("@")[0]);
     const db = read(); startSession(db, u, true); write(db);
     return { kind: "signedin", user: u, isNew: type === "signup" };
+  } catch (e) { return { kind: "error", message: e.message }; }
+}
+// Fallback for the old implicit-grant link shape (#access_token=...), kept in case an email sent
+// before the template switch is still clicked.
+export async function consumeEmailLink() {
+  if (!REMOTE || typeof location === "undefined") return null;
+  try {
+    const hash = new URLSearchParams(location.hash.replace(/^#/, ""));
+    const type = hash.get("type");
+    const at = hash.get("access_token");
+    if (!type || !at) return null;
+    const sess = { access_token: at, refresh_token: hash.get("refresh_token"), expires_at: Date.now() + (+hash.get("expires_in") || 3600) * 1000 };
+    const u = await fetch(`${SB_URL}/auth/v1/user`, { headers: { apikey: SB_KEY, Authorization: `Bearer ${at}` } }).then(r => r.json()).catch(() => null);
+    sess.id = u?.id; sess.email = u?.email;
+    history.replaceState(null, "", location.pathname);
+    writeSb(sess);
+    if (type === "recovery") return { kind: "reset" };
+    if (type === "email_change") return { kind: "email_change" };
+    const u2 = await hydrateProfile(sess, (sess.email || "").split("@")[0]);
+    const db = read(); startSession(db, u2, true); write(db);
+    return { kind: "signedin", user: u2, isNew: type === "signup" };
   } catch (e) { return { kind: "error", message: e.message }; }
 }
 // Anon-callable RPC (see supabase/profiles.sql): true/false only, exposes nothing else.
