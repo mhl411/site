@@ -60,12 +60,13 @@ export function OrderModal({ draft, order, onConfirm, onClose, points }) {
   const o = order || draft;
   const cur = order ? stageIndex(order, now) : -1, finished = order && cur === STAGES.length - 1;
   const [copied, setCopied] = useState(false);
-  const [note, setNote] = useState("");
-  useEffect(() => { if (draft) setNote(""); }, [draft?.id]);
+  const [note, setNote] = useState(""), [dest, setDest] = useState("balance"), [gameId, setGameId] = useState("");
+  useEffect(() => { if (draft) { setNote(""); setDest("balance"); } }, [draft?.id]);
+  const gameOk = /^[A-Za-z0-9_.-]{4,32}$/.test(gameId.trim()), blocked = dest === "game" && !gameOk;
   const PlatIcon = o && /pc/i.test(o.platform || "") ? Monitor : Gamepad2;
   const rows = o ? [
     ["Platform", o.platform], ["Delivery", o.modeLabel], ["Coins", fmt(o.coins)],
-    ...(order ? [["Credit to", "Balance"]] : []),
+    ...(order ? [["Credit to", order.dest === "game" ? `Game account · ${order.gameId}` : "Site balance"]] : []),
     ["Bonus", o.bonus ? `+${fmt(o.bonus)} (+${o.bonusPct}%)` : "—"],
     ...(o.wheelBonus ? [["Wheel bonus", `+${fmt(o.wheelBonus)}`]] : []),
     ...(o.milestoneBonus ? [["500K milestone", `+${fmt(o.milestoneBonus)}`]] : []),
@@ -116,10 +117,24 @@ export function OrderModal({ draft, order, onConfirm, onClose, points }) {
                   <div className="flex items-center justify-between gap-3"><dt className="text-fg-3">{t("cs.youPay")}</dt><dd className="num flex items-center gap-1.5 font-display text-[1.5rem] font-black text-fg-1"><PointsIcon className="h-5 w-5" />{fmt(o.price)}</dd></div>
                   <div className="flex flex-wrap justify-between gap-x-3 text-[12px] text-fg-3"><span>Estimated delivery {o.eta}</span><span className="num">Balance after {fmt(points - o.price)} pts</span></div>
                 </dl>
-                <div className="mt-4 flex items-center gap-3">
-                  <span className="text-[12px] font-semibold text-fg-2">Where should the coins go?</span>
-                  <span role="status" className="inline-flex items-center gap-1.5 rounded-[10px] border border-gold/60 bg-gold/10 px-3 py-1.5 text-[13px] font-semibold text-gold"><Wallet className="h-4 w-4" />To balance<Check className="h-3.5 w-3.5" /></span>
-                </div>
+                <fieldset className="mt-4">
+                  <legend className="mb-2 text-[12px] font-semibold text-fg-2">Where should the coins go?</legend>
+                  <div className="grid gap-2 sm:grid-cols-2">
+                    {[["balance", "Site balance", Wallet], ["game", "Game account balance", Gamepad2]].map(([k, label, I]) => (
+                      <button key={k} type="button" role="radio" aria-checked={dest === k} onClick={() => setDest(k)}
+                        className={`flex items-center gap-2 rounded-[10px] border px-3 py-2 text-left text-[13px] font-semibold transition ${dest === k ? "border-gold/60 bg-gold/10 text-gold" : "border-line text-fg-2 hover:bg-white/5"}`}>
+                        <I className="h-4 w-4 shrink-0" /><span className="min-w-0 flex-1">{label}</span>{dest === k && <Check className="h-3.5 w-3.5" />}
+                      </button>
+                    ))}
+                  </div>
+                  {dest === "game" && (
+                    <div className="mt-2">
+                      <input value={gameId} onChange={e => setGameId(e.target.value)} maxLength={32} placeholder="Public game ID" aria-label="Public game ID"
+                        className="h-10 w-full rounded-field border border-line bg-bg-0/60 px-3 text-small text-fg-1 placeholder:text-fg-3 focus:border-gold/50 focus:outline-none focus:ring-2 focus:ring-gold/30" />
+                      <span className="mt-1 block text-[11px] text-fg-3">Public ID only (4–32 characters). Never enter a password. Delivery to the game starts working once the game's server is connected; until then the order is only recorded.</span>
+                    </div>
+                  )}
+                </fieldset>
                 <label className="mt-4 block">
                   <span className="mb-1.5 flex items-center justify-between text-[12px] font-semibold text-fg-2"><span className="flex items-center gap-1.5"><NotebookPen className="h-4 w-4 text-gold" />{t("om.note")} <span className="font-normal text-fg-3">(optional)</span></span><span className="num font-normal text-fg-3">{note.length}/200</span></span>
                   <textarea value={note} onChange={e => setNote(e.target.value.slice(0, 200))} rows={3} placeholder={t("om.notePh")}
@@ -131,7 +146,7 @@ export function OrderModal({ draft, order, onConfirm, onClose, points }) {
                 </div>
                 <div className="mt-5 flex gap-3">
                   <Button variant="outline" size="lg" onClick={onClose} className="flex-1 !font-sans !text-[0.9375rem] !font-semibold !tracking-normal">{t("om.cancel")}</Button>
-                  <Button variant="emerald" size="lg" magnetic sheen data-autofocus onClick={() => onConfirm(note.trim())} className="flex-[2] uppercase tracking-[.12em]">{t("om.confirm")}</Button>
+                  <Button variant="emerald" size="lg" magnetic sheen data-autofocus disabled={blocked} onClick={() => onConfirm(note.trim(), { dest, gameId: gameId.trim() })} className="flex-[2] uppercase tracking-[.12em]">{t("om.confirm")}</Button>
                 </div>
               </motion.div>
             ) : (

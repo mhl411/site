@@ -93,7 +93,7 @@ export default function App() {
   useEffect(() => {
     const due = orders.filter(o => !o.credited && isDone(o, now));
     if (!due.length) return;
-    const ids = new Set(due.map(o => o.id)), gain = due.reduce((a, o) => a + o.total, 0);
+    const ids = new Set(due.map(o => o.id)), all = due.reduce((a, o) => a + o.total, 0), gain = due.filter(o => o.dest !== "game").reduce((a, o) => a + o.total, 0), toGame = all - gain;
     // cashback of the rank the order was placed with, into the bonus wallet
     const cb = due.map(o => ({ o, n: Math.round((o.coins || 0) * (o.cashbackPct || 0) / 100) })).filter(x => x.n > 0);
     const cbSum = cb.reduce((a, x) => a + x.n, 0);
@@ -101,19 +101,20 @@ export default function App() {
     if (user?.referredBy) due.forEach(o => auth.referralReward(user.referredBy, Math.round((o.coins || 0) * REF_PCT / 100)));
     setS(v => ({ ...v, coins: v.coins + gain, bonus: (v.bonus || 0) + cbSum,
       bonusLog: [...cb.map(x => ({ id: x.o.id + "c", t: Date.now(), kind: "cashback", amount: x.n, ref: x.o.id })), ...(v.bonusLog || [])].slice(0, 40),
-      cup: addActivity(v.cup, gain, "shop"), orders: (v.orders || []).map(o => (ids.has(o.id) ? { ...o, credited: true } : o)),
+      cup: addActivity(v.cup, all, "shop"), orders: (v.orders || []).map(o => (ids.has(o.id) ? { ...o, credited: true } : o)),
       history: [...due.map(o => ({ id: o.id + "h", t: Date.now(), type: "exchange", coins: o.total, price: o.price, platform: o.platform, mode: o.modeLabel })), ...(v.history || [])].slice(0, 50) }));
-    setToast({ kind: "exchange", currency: "coins", gain });
+    if (gain) setToast({ kind: "exchange", currency: "coins", gain });
+    else if (toGame) setToast({ kind: "topup", currency: "coins", gain: toGame, label: "Order recorded for the game account" });
     if (cbSum) setTimeout(() => setToast({ kind: "topup", currency: "coins", gain: cbSum, label: "Cashback to your bonus balance" }), 2600);
-    track("credit", { turnover: gain });
-    due.forEach(o => emitActivity({ kind: "order", text: `Your order of ${fmt(o.total)} coins was credited (${o.eta}).` }));
+    track("credit", { turnover: all });
+    due.forEach(o => emitActivity({ kind: "order", text: o.dest === "game" ? `Your order of ${fmt(o.total)} coins is recorded for game account ${o.gameId}.` : `Your order of ${fmt(o.total)} coins was credited (${o.eta}).` }));
   }, [now]);
-  const confirmOrder = note => {
+  const confirmOrder = (note, opt = {}) => {
     const d = orderDraft; if (!d || s.points < d.price) return;
     const used = Math.min(d.bonusUsed || 0, s.bonus || 0);
     setS(v => ({ ...v, points: v.points - d.price, bonus: Math.max(0, (v.bonus || 0) - used),
       bonusLog: used ? [{ id: d.id + "s", t: Date.now(), kind: "spent", amount: used, ref: d.id }, ...(v.bonusLog || [])].slice(0, 40) : v.bonusLog,
-      orders: [{ ...d, ...(note ? { note } : {}), dest: "balance", user: user?.nickname || null, rank: tier.name, cashbackPct: user ? tier.cashback || 0 : 0, ...(tier.priority && user ? { priority: true } : {}), ...(L.autoOrders ? {} : { status: "pending" }), created: Date.now(), credited: false }, ...(v.orders || [])].slice(0, 30) }));
+      orders: [{ ...d, ...(note ? { note } : {}), dest: opt.dest === "game" ? "game" : "balance", ...(opt.dest === "game" ? { gameId: opt.gameId } : {}), user: user?.nickname || null, rank: tier.name, cashbackPct: user ? tier.cashback || 0 : 0, ...(tier.priority && user ? { priority: true } : {}), ...(L.autoOrders ? {} : { status: "pending" }), created: Date.now(), credited: false }, ...(v.orders || [])].slice(0, 30) }));
     if (d.eventBonus && !L.happyHour) setEvent(e => saveEvent({ ...e, used: true }));
     if (d.promo && findPromo(d.promo)) usePromo(d.promo);
     track("order", { coins: d.total });
