@@ -306,7 +306,7 @@ export default function ArcadeHub({ coins, history = [], players = [], protected
           <TrophyIcon className="h-9 w-9 shrink-0 text-amber-300" />
           <span className="min-w-0 flex-1">
             <span className="block font-display text-2xl font-black uppercase italic leading-none">Weekly Turnover Race</span>
-            <span className="mt-1 block text-xs text-slate-400">Every stake here counts towards your weekly turnover. See the podium and the prizes.</span>
+            <span className="mt-1 block text-xs text-slate-400">Every round earns Race XP: 1 XP for each 10,000 coins staked. See the podium and the prizes.</span>
           </span>
           <ChevronRight className="h-5 w-5 shrink-0 text-slate-400 transition-transform group-hover:translate-x-1" />
         </button>

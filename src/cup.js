@@ -1,7 +1,6 @@
 // Weekly Turnover Race: a single-player season against computer-controlled rivals.
 // Seasons run Monday 00:00 to Monday 00:00 in the visitor's local time.
-// Score = turnover: every demo coin the visitor spends or receives through the site in the
-// week (arcade stakes, packs bought with coins, coins from Coin Shop orders).
+// Score = XP earned from the week's demo coin turnover in every section (see XP_RATES).
 
 export const CUP_PRIZES = [
   { coins: 2000000, extra: "VIP status: 15% off every Coin Shop order, forever", vip: true },
@@ -10,13 +9,27 @@ export const CUP_PRIZES = [
   ...Array.from({ length: 7 }, () => ({ coins: 150000 })),
 ];
 
-// Adds turnover to the current season's record (starting a new record for a new week).
-export function addTurnover(cup, amount, t = Date.now()) {
+// Race points (XP) from demo coin turnover, per 10,000 coins of each activity:
+//   shop   Coin Shop orders (points → coins exchange), credited coins   x1.5
+//   packs  coin packs and demo market buys                              x1.0
+//   draft  Football Draft entry                                         x1.0
+//   arcade every Arcade round's stake                                   x1.0
+export const XP_RATES = { shop: 1.5, packs: 1, draft: 1, arcade: 1 };
+export const XP_PER = 10000;
+const byOf = c => c?.by || { arcade: c?.turnover || 0 };   // records saved before XP: all arcade
+export const xpBy = c => Object.fromEntries(Object.keys(XP_RATES).map(k => [k, Math.floor(((byOf(c)[k] || 0) * XP_RATES[k]) / XP_PER)]));
+export const xpOf = c => Math.floor(Object.keys(XP_RATES).reduce((a, k) => a + (byOf(c)[k] || 0) * XP_RATES[k], 0) / XP_PER);
+
+// registerActivityTurnover: adds coins of one activity to the current season's record
+// (starting a new record for a new week). XP is always derived from these totals.
+export function registerActivityTurnover(cup, coinsAmount, sourceType, t = Date.now()) {
   const id = seasonOf(t).id;
   // A finished week waits for its prize to be paid out (App does that within a minute).
   if (cup && cup.season !== id) return cup;
   const c = cup || { season: id, turnover: 0, rounds: 0 };
-  return { ...c, turnover: (c.turnover || 0) + Math.max(0, Math.round(amount)), rounds: (c.rounds || 0) + 1 };
+  const n = Math.max(0, Math.round(coinsAmount)), by = { ...byOf(c) }, k = XP_RATES[sourceType] ? sourceType : "arcade";
+  by[k] = (by[k] || 0) + n;
+  return { ...c, by, turnover: (c.turnover || 0) + n, rounds: (c.rounds || 0) + 1 };
 }
 
 export function seasonOf(t = Date.now()) {
@@ -41,10 +54,10 @@ export function rivals(season, t = Date.now()) {
   const frac = Math.min(1, Math.max(0, (t - season.start) / (season.end - season.start)));
   return NAMES.map((name, i) => {
     const r = hash(season.id + name);
-    const final = Math.round(25e6 * Math.pow(.83, i) * (.9 + r * .2) / 1000) * 1000;   // ~25M for the leader, ~4.7M for 10th
+    const final = Math.round(25e6 * Math.pow(.83, i) * (.9 + r * .2) / XP_PER);   // XP: ~2,500 for the leader, ~470 for 10th
     // each rival plays in bursts; progress follows the week with a personal rhythm
     const pace = Math.pow(frac, .85 + r * .3), wobble = Math.sin((t / 3.6e6) * (1 + r) + r * 10) * .015;
-    const score = Math.max(0, Math.round(final * Math.min(1, pace + wobble * frac) / 1000) * 1000);
+    const score = Math.max(0, Math.round(final * Math.min(1, pace + wobble * frac)));
     return { id: name, name, score, color: COLORS[i % COLORS.length], cpu: true };
   });
 }

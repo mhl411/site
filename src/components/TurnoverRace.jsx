@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Bot, Crown, Info, Flag, Gamepad2, Store, Ticket, Disc3, TrendingUp, ChevronUp } from "lucide-react";
-import { CUP_PRIZES, seasonOf, standings } from "../cup.js";
+import { CUP_PRIZES, seasonOf, standings, xpOf, xpBy, XP_RATES } from "../cup.js";
 import { fmtLeft } from "./Timer.jsx";
 import { CoinBundleVisual, GoldCoinIcon } from "./CurrencyIcons.jsx";
 import { Trophy } from "./FootballArt.jsx";
@@ -75,7 +75,7 @@ function Place({ p, place, delay }) {
           <span className="truncate text-[12px] font-semibold text-fg-1 sm:text-small">{p.you ? "You" : p.name}</span>
           {p.cpu && <span className="hidden sm:inline"><CpuTag /></span>}
         </div>
-        <div className="num font-display text-[1.05rem] font-bold leading-tight sm:text-[1.2rem]" style={{ color: m.a }}>{fmtShort(p.score)}</div>
+        <div className="num font-display text-[1.05rem] font-bold leading-tight sm:text-[1.2rem]" style={{ color: m.a }}>{fmt(p.score)} XP</div>
       </motion.div>
 
       {/* step */}
@@ -125,14 +125,16 @@ function Row({ p, lead, index }) {
         </span>
       </span>
       <span className="text-right">
-        <span className="num block font-display text-[1rem] font-bold leading-none text-fg-1">{fmtShort(p.score)}</span>
+        <span className="num block font-display text-[1rem] font-bold leading-none text-fg-1">{fmt(p.score)}</span>
         {pr && <span className="mt-0.5 inline-flex items-center gap-1 rounded-md bg-gold/10 px-1.5 py-px text-[10px] font-semibold text-gold"><GoldCoinIcon className="h-3 w-3" glow={false} />{fmtShort(pr.coins)}</span>}
       </span>
     </motion.li>
   );
 }
 
-export default function TurnoverRace({ turnover = 0, actions = 0, onEndSeason, onArcade, onStore }) {
+export default function TurnoverRace({ cup, actions = 0, onEndSeason, onArcade, onStore }) {
+  const turnover = xpOf(cup), by = xpBy(cup);
+  const [howOpen, setHowOpen] = useState(false);
   const [now, setNow] = useState(Date.now());
   useEffect(() => { const i = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(i); }, []);
   // Rivals move every 15 s; the countdown every second.
@@ -140,7 +142,7 @@ export default function TurnoverRace({ turnover = 0, actions = 0, onEndSeason, o
   const season = useMemo(() => seasonOf(now), [slot]);
   const table = useMemo(() => standings(season, turnover, slot * 15000), [season, turnover, slot]);
   const me = table.find(p => p.you), lead = table[0].score;
-  const ahead = me.rank > 1 ? table[me.rank - 2] : null, gapUp = ahead ? ahead.score - me.score + 1000 : 0;
+  const ahead = me.rank > 1 ? table[me.rank - 2] : null, gapUp = ahead ? ahead.score - me.score + 1 : 0;
   const tenth = table[9], myPrize = CUP_PRIZES[me.rank - 1];
   const rest = table.slice(3, 10);
 
@@ -155,7 +157,7 @@ export default function TurnoverRace({ turnover = 0, actions = 0, onEndSeason, o
             <h1 id="race-title" className="mt-2 font-display text-[clamp(2.2rem,4vw,3.2rem)] font-black uppercase italic leading-[.9] text-fg-1">
               Turnover <span className="text-gold-grad pr-1">Race</span>
             </h1>
-            <p className="mt-1.5 max-w-sm text-[13px] leading-snug text-fg-2">Every demo coin you move this week counts. Finish in the top 10 to win a prize.</p>
+            <p className="mt-1.5 max-w-sm text-[13px] leading-snug text-fg-2">Every demo coin you move this week, in every section, earns XP. Finish in the top 10 to win a prize.</p>
           </div>
           <div className="grid w-full shrink-0 grid-cols-3 gap-2 sm:w-auto sm:gap-3">
             <div className="rounded-card border border-line bg-bg-0/50 px-3 py-2 sm:px-3.5">
@@ -170,8 +172,8 @@ export default function TurnoverRace({ turnover = 0, actions = 0, onEndSeason, o
               </AnimatePresence>
             </div>
             <div className="rounded-card border border-gold/30 bg-gold/[.06] px-3 py-2 sm:px-3.5">
-              <div className="text-[10px] font-semibold uppercase tracking-label text-fg-3">Turnover</div>
-              <div className="num mt-1 font-display text-[1.25rem] font-bold leading-none text-gold sm:text-[1.35rem]">{fmtShort(turnover)}</div>
+              <div className="text-[10px] font-semibold uppercase tracking-label text-fg-3">Race XP</div>
+              <div className="num mt-1 font-display text-[1.25rem] font-bold leading-none text-gold sm:text-[1.35rem]">{fmt(turnover)}</div>
             </div>
           </div>
         </div>
@@ -202,15 +204,16 @@ export default function TurnoverRace({ turnover = 0, actions = 0, onEndSeason, o
         <section aria-labelledby="race-table" className="min-w-0">
           <div className="mb-2 flex items-baseline justify-between gap-3">
             <h2 id="race-table" className="font-display text-[1.4rem] font-bold uppercase leading-none text-fg-1">Places 4–10</h2>
-            <span className="text-[12px] text-fg-3">Prize {fmtShort(CUP_PRIZES[3].coins)} each{tenth && !myPrize ? ` · top 10 from ${fmtShort(tenth.score)}` : ""}</span>
+            <span className="text-[12px] text-fg-3">Prize {fmtShort(CUP_PRIZES[3].coins)} each{tenth && !myPrize ? ` · top 10 from ${fmt(tenth.score)} XP` : ""}</span>
           </div>
           <div className="mb-2 rounded-card border border-brand/40 bg-brand/[.06] px-3 py-2">
             <div className="flex items-center gap-3">
               <Avatar p={me} size={32} />
               <div className="min-w-0 flex-1">
-                <div className="text-small font-semibold text-fg-1">You · <span className="num font-display text-[1.15rem] text-brand">#{me.rank}</span> · <span className="num">{fmt(turnover)}</span> coins</div>
+                <div className="text-small font-semibold text-fg-1">You · <span className="num font-display text-[1.15rem] text-brand">#{me.rank}</span> · <span className="num">{fmt(turnover)}</span> XP</div>
+                <div className="text-[11.5px] text-fg-3">{`Total: ${fmt(turnover)} XP (Shop: ${fmt(by.shop)} XP • Games and packs: ${fmt(turnover - by.shop)} XP)`}</div>
                 <div className="mt-0.5 text-[12px] text-fg-3">
-                  {ahead ? <><ChevronUp className="-mt-0.5 inline h-3.5 w-3.5 text-brand" /><b className="text-fg-1">{fmtShort(gapUp)}</b> more to pass {ahead.name} (#{ahead.rank})</> : "You lead the race!"}
+                  {ahead ? <><ChevronUp className="-mt-0.5 inline h-3.5 w-3.5 text-brand" /><b className="text-fg-1">{`${fmt(gapUp)} XP`}</b> more to pass {ahead.name} (#{ahead.rank})</> : "You lead the race!"}
                   {myPrize ? <> · prize {fmtShort(myPrize.coins)}</> : null}
                 </div>
               </div>
@@ -224,7 +227,25 @@ export default function TurnoverRace({ turnover = 0, actions = 0, onEndSeason, o
         {/* how it works */}
         <Card tone={1} pad="none" className="p-4">
           <div className="flex items-center gap-2"><TrendingUp className="h-4 w-4 text-gold" /><h2 className="font-display text-[1.2rem] font-bold uppercase leading-none text-fg-1">How to climb</h2><span className="ml-auto text-[11px] text-fg-3">{actions} {actions === 1 ? "action" : "actions"} this week</span></div>
-          <p className="mt-1.5 text-[12px] leading-snug text-fg-2">Arcade stakes, coin pack buys and Coin Shop orders all count.</p>
+          <p className="mt-1.5 text-[12px] leading-snug text-fg-2">Coin Shop exchanges, packs, the Draft and Arcade rounds all count.</p>
+          <button type="button" onClick={() => setHowOpen(v => !v)} aria-expanded={howOpen} className="mt-2 flex w-full items-center justify-between rounded-[10px] border border-line px-3 py-2 text-left text-[12.5px] font-semibold text-fg-1 hover:bg-white/5">
+            How are points earned?<ChevronUp className={`h-4 w-4 text-fg-3 transition-transform ${howOpen ? "" : "rotate-180"}`} />
+          </button>
+          <AnimatePresence initial={false}>
+            {howOpen && (
+              <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden">
+                <ul className="mt-2 space-y-1.5 text-[12px]">
+                  {[["Balance top-up (Coin Shop exchange)", XP_RATES.shop, by.shop], ["Packs and market buys", XP_RATES.packs, by.packs], ["Football Draft entry", XP_RATES.draft, by.draft], ["Arcade rounds", XP_RATES.arcade, by.arcade]].map(([l, r, v]) => (
+                    <li key={l} className="flex items-center justify-between gap-2 rounded-[8px] bg-bg-0/50 px-2.5 py-1.5">
+                      <span className="text-fg-2">{l}</span>
+                      <span className="flex shrink-0 items-center gap-2 whitespace-nowrap"><span className="num text-fg-3">{`${fmt(v)} XP`}</span><span className={`num rounded px-1.5 py-0.5 text-[11px] font-bold ${r > 1 ? "bg-gold/15 text-gold" : "bg-white/10 text-fg-1"}`}>{`x${r.toFixed(1)} XP`}</span></span>
+                    </li>
+                  ))}
+                </ul>
+                <p className="mt-1.5 text-[11px] text-fg-3">{`1 XP for every 10,000 coins of turnover, times the rate. Example: a 1M Coin Shop order gives 150 XP, a 100K pack 10 XP, a 150K Draft entry 15 XP.`}</p>
+              </motion.div>
+            )}
+          </AnimatePresence>
           <div className="mt-2.5 grid grid-cols-2 gap-2">
             <Button variant="primary" size="sm" icon={<Gamepad2 />} onClick={onArcade}>Arcade</Button>
             <Button variant="outline" size="sm" icon={<Store />} onClick={onStore}>Store</Button>

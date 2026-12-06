@@ -53,7 +53,7 @@ import { useLive, usePromo, findPromo, setAdminView } from "./live.js";
 import { track, ledger } from "./metrics.js";
 import { marketPrice } from "./sbc.js";
 import { Wrench } from "lucide-react";
-import { seasonOf, seasonById, standings, CUP_PRIZES, addTurnover } from "./cup.js";
+import { seasonOf, seasonById, standings, CUP_PRIZES, registerActivityTurnover as addActivity, xpOf } from "./cup.js";
 
 const load = () => { try { return JSON.parse(localStorage.getItem("pp_store_v3")) || null; } catch { return null; } };
 
@@ -101,7 +101,7 @@ export default function App() {
     if (user?.referredBy) due.forEach(o => auth.referralReward(user.referredBy, Math.round((o.coins || 0) * REF_PCT / 100)));
     setS(v => ({ ...v, coins: v.coins + gain, bonus: (v.bonus || 0) + cbSum,
       bonusLog: [...cb.map(x => ({ id: x.o.id + "c", t: Date.now(), kind: "cashback", amount: x.n, ref: x.o.id })), ...(v.bonusLog || [])].slice(0, 40),
-      cup: addTurnover(v.cup, gain), orders: (v.orders || []).map(o => (ids.has(o.id) ? { ...o, credited: true } : o)),
+      cup: addActivity(v.cup, gain, "shop"), orders: (v.orders || []).map(o => (ids.has(o.id) ? { ...o, credited: true } : o)),
       history: [...due.map(o => ({ id: o.id + "h", t: Date.now(), type: "exchange", coins: o.total, price: o.price, platform: o.platform, mode: o.modeLabel })), ...(v.history || [])].slice(0, 50) }));
     setToast({ kind: "exchange", currency: "coins", gain });
     if (cbSum) setTimeout(() => setToast({ kind: "topup", currency: "coins", gain: cbSum, label: "Cashback to your bonus balance" }), 2600);
@@ -151,7 +151,7 @@ export default function App() {
     setS(v => ({
       ...v,
       ...(currency === "free" ? {} : { [currency]: v[currency] - price }),
-      ...(currency === "coins" ? { cup: addTurnover(v.cup, price) } : {}),
+      ...(currency === "coins" ? { cup: addActivity(v.cup, price, "packs") } : {}),
       buys: recordBuy(pack, v.buys || {}, t),
       previews: fromPreview ? { ...(v.previews || {}), [pack.id]: { ...pv, bought: true } } : v.previews,
       owned: [{ uid, id: pack.id, currency: currency === "free" ? "free" : currency }, ...v.owned],
@@ -232,7 +232,7 @@ export default function App() {
     const cost = cards.reduce((a, c) => a + c.price, 0);
     if (s.coins < cost) { setTopUp(true); return false; }
     const fresh = cards.map(({ price, ...p }) => p);
-    setS(v => ({ ...v, coins: v.coins - cost, cup: addTurnover(v.cup, cost), players: [...fresh, ...v.players] }));
+    setS(v => ({ ...v, coins: v.coins - cost, cup: addActivity(v.cup, cost, "packs"), players: [...fresh, ...v.players] }));
     return true;
   };
   const toggleProtect = uid => setS(v => { const set = new Set(v.protected || []); set.has(uid) ? set.delete(uid) : set.add(uid); return { ...v, protected: [...set] }; });
@@ -255,10 +255,17 @@ export default function App() {
   };
   // Weekly Turnover Race: demo coin turnover, prizes when a season ends (or on the demo "end now" button)
   const cup = s.cup && s.cup.season === seasonOf().id ? s.cup : { season: seasonOf().id, turnover: 0, rounds: 0 };
+  // "+N XP to the weekly Race!" whenever the visitor's Race XP grows (any section)
+  const raceXp = xpOf(cup), lastXp = useRef(null), [xpPing, setXpPing] = useState(null);
+  useEffect(() => {
+    const prev = lastXp.current; lastXp.current = { season: cup.season, xp: raceXp };
+    if (prev && prev.season === cup.season && raceXp > prev.xp) setXpPing({ n: raceXp - prev.xp, k: Date.now() });
+  }, [raceXp, cup.season]);
+  useEffect(() => { if (!xpPing) return undefined; const t = setTimeout(() => setXpPing(null), 2600); return () => clearTimeout(t); }, [xpPing?.k]);
   const finishSeason = (c, t) => {
-    const me = standings(seasonById(c.season), c.turnover || 0, t).find(p => p.you), prize = c.turnover ? CUP_PRIZES[me.rank - 1] : null;
+    const xp = xpOf(c), me = standings(seasonById(c.season), xp, t).find(p => p.you), prize = xp ? CUP_PRIZES[me.rank - 1] : null;
     setS(v => ({ ...v, coins: v.coins + (prize?.coins || 0), vip: v.vip || !!prize?.vip, codes: prize?.code ? [...new Set([...(v.codes || []), prize.code])] : v.codes,
-      freeSpins: (v.freeSpins || 0) + (prize?.spins || 0), raceWins: (v.raceWins || 0) + (c.turnover && me.rank === 1 ? 1 : 0), cup: { season: seasonOf().id, turnover: 0, rounds: 0 } }));
+      freeSpins: (v.freeSpins || 0) + (prize?.spins || 0), raceWins: (v.raceWins || 0) + (xp && me.rank === 1 ? 1 : 0), cup: { season: seasonOf().id, turnover: 0, rounds: 0 } }));
     setToast({ kind: "cup", rank: me.rank, prize });
   };
   useEffect(() => {
@@ -434,7 +441,7 @@ export default function App() {
                 onAddDemo={() => doTopUp("coins", 500000)}
                 onRecord={e => { settle(e.stake, e.payout); track("arcade", { turnover: e.stake, margin: e.stake - e.payout }); ledger(`stake.${e.game}`, e.stake); ledger(`paid.${e.game}`, e.payout); if (e.payout > e.stake) emitActivity({ kind: "arcade", text: `You won x${+(e.payout / e.stake).toFixed(2)} in ${ARCADE_NAMES[e.game] || "the Arcade"} (+${fmt(e.payout)} coins).` }); setS(v => {
                   const st = v.arcadeStats || { rounds: 0, wins: 0 };
-                  return { ...v, record: addResult(v, arcadeResult(e.stake, e.payout)), arcade: [e, ...(v.arcade || [])].slice(0, 20), cup: addTurnover(v.cup, e.stake), arcadeStats: { rounds: st.rounds + 1, wins: st.wins + (e.payout > e.stake ? 1 : 0) } };
+                  return { ...v, record: addResult(v, arcadeResult(e.stake, e.payout)), arcade: [e, ...(v.arcade || [])].slice(0, 20), cup: addActivity(v.cup, e.stake, "arcade"), arcadeStats: { rounds: st.rounds + 1, wins: st.wins + (e.payout > e.stake ? 1 : 0) } };
                 }); }}
                 onRace={() => setView("race")} evoReq={evoReq} />
             </motion.div>
@@ -448,7 +455,7 @@ export default function App() {
               <DraftMode coins={s.coins} tokens={s.draftTokens ?? 1} trophies={s.draftTrophies || 0} draft={s.draft || null}
                 onSave={d => setS(v => ({ ...v, draft: d }))}
                 onMatch={r => setS(v => ({ ...v, record: addResult(v, r.pens ? "d" : r.win ? "w" : "l") }))}
-                onPay={kind => { track("draft", kind === "token" ? {} : { turnover: DRAFT_COST, margin: DRAFT_COST }); if (kind !== "token") ledger("draft.entry", DRAFT_COST); setS(v => (kind === "token" ? { ...v, draftTokens: Math.max(0, (v.draftTokens ?? 1) - 1) } : { ...v, coins: v.coins - DRAFT_COST, cup: addTurnover(v.cup, DRAFT_COST) })); }}
+                onPay={kind => { track("draft", kind === "token" ? {} : { turnover: DRAFT_COST, margin: DRAFT_COST }); if (kind !== "token") ledger("draft.entry", DRAFT_COST); setS(v => (kind === "token" ? { ...v, draftTokens: Math.max(0, (v.draftTokens ?? 1) - 1) } : { ...v, coins: v.coins - DRAFT_COST, cup: addActivity(v.cup, DRAFT_COST, "draft") })); }}
                 onClaim={wins => {
                   const r = DRAFT_REWARDS[wins], t = Date.now(); ledger("draft.reward", r.coins);
                   setS(v => ({ ...v, draft: null, coins: v.coins + r.coins, draftTrophies: (v.draftTrophies || 0) + (r.trophy ? 1 : 0),
@@ -460,7 +467,7 @@ export default function App() {
             </motion.div>
           ) : view === "race" ? (
             <motion.div key="race" variants={page} initial="hidden" animate="show" exit="exit">
-              <TurnoverRace turnover={cup.turnover || 0} actions={cup.rounds || 0} onEndSeason={() => finishSeason(cup, Date.now())}
+              <TurnoverRace cup={cup} actions={cup.rounds || 0} onEndSeason={() => finishSeason(cup, Date.now())}
                 onArcade={() => setView("arcade")} onStore={() => setView("store")} />
             </motion.div>
           ) : (
@@ -478,6 +485,17 @@ export default function App() {
       {L.liveToasts && <ActivityFeed />}
       <PlayerPick key={pick?.uid} pick={pick} onKeep={keepPick} />
       <CardDetails p={inspect} onClose={() => setInspect(null)} />
+      <div className="pointer-events-none fixed inset-x-0 top-[132px] z-[65] flex justify-center">
+      <AnimatePresence>
+        {xpPing && (
+          <motion.button key={xpPing.k} type="button" onClick={() => { setXpPing(null); setView("race"); }}
+            initial={{ opacity: 0, y: -14, scale: 0.9 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: -10 }} transition={{ type: "spring", stiffness: 420, damping: 30 }}
+            className="pointer-events-auto rounded-full border border-gold/40 bg-bg-1/95 px-3.5 py-1.5 text-[13px] font-bold text-gold shadow-e2 backdrop-blur-md">
+            <span className="num">{`+${xpPing.n.toLocaleString("en-US")} XP`}</span> <span>to the weekly Race!</span>
+          </motion.button>
+        )}
+      </AnimatePresence>
+      </div>
       <Toast toast={toast} onClose={closeToast}>
         {t => t.kind === "milestone" ? (
           <ToastBody icon={<Trophy />} title="Milestone reward unlocked" detail="A Milestone 84+ Pack is waiting in your club." detailClass="text-fg-3"
