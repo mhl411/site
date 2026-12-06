@@ -70,10 +70,13 @@ export async function confirmEmailLink(tokenHash, type) {
     const sess = toSession(await sbAuth("/verify", { type, token_hash: tokenHash }));
     history.replaceState(null, "", location.pathname);
     if (!sess?.access_token) return { kind: "error", message: "The link expired. Ask for a new one." };
+    // Some GoTrue responses to a token_hash verify omit the `user` object; fetch it so sess.id/email
+    // are never missing (a missing id would make every later per-user lookup fail).
+    if (!sess.id) { const u = await fetch(`${SB_URL}/auth/v1/user`, { headers: { apikey: SB_KEY, Authorization: `Bearer ${sess.access_token}` } }).then(r => r.json()).catch(() => null); sess.id = u?.id; sess.email = u?.email || sess.email; }
     writeSb(sess);
     if (type === "recovery") return { kind: "reset" };
     if (type === "email_change") return { kind: "email_change" };
-    const u = await hydrateProfile(sess, (sess.email || "").split("@")[0]);
+    const u = await hydrateProfileOrLocal(sess, (sess.email || "").split("@")[0]);
     const db = read(); startSession(db, u, true); write(db);
     return { kind: "signedin", user: u, isNew: type === "signup" };
   } catch (e) { return { kind: "error", message: e.message }; }
@@ -94,7 +97,7 @@ export async function consumeEmailLink() {
     writeSb(sess);
     if (type === "recovery") return { kind: "reset" };
     if (type === "email_change") return { kind: "email_change" };
-    const u2 = await hydrateProfile(sess, (sess.email || "").split("@")[0]);
+    const u2 = await hydrateProfileOrLocal(sess, (sess.email || "").split("@")[0]);
     const db = read(); startSession(db, u2, true); write(db);
     return { kind: "signedin", user: u2, isNew: type === "signup" };
   } catch (e) { return { kind: "error", message: e.message }; }
@@ -119,6 +122,22 @@ async function hydrateProfile(sess, wantNickname) {
   if (remote) u = { ...u, nickname: remote.nickname, avatar: remote.avatar ?? u.avatar, gaming: remote.gaming || u.gaming, telegramBot: remote.telegram_bot || u.telegramBot, referral: remote.referral || u.referral, dailyAt: remote.daily_at ?? u.dailyAt, onboarded: !!remote.onboarded, twoFA: !!remote.two_fa, role: remote.role || u.role, banned: !!remote.banned };
   db.users[u.id] = u; write(db);
   return u;
+}
+// GoTrue already confirmed the account by the time a link-confirm calls this; the public.profiles
+// sync above is a mirror, not the login itself — a hiccup there (RLS not yet seeing a brand-new
+// token, a dropped request) must never leave the person stuck outside their own already-confirmed
+// account. Builds the same local profile hydrateProfile would for a fresh user, with no network
+// call to fail, so a link confirm always finishes signing the person in.
+function localProfile(sess, wantNickname) {
+  const db = read();
+  let u = db.users[sess.id] || newProfile({ nickname: wantNickname || sess.email.split("@")[0], email: sess.email, contact: "email", provider: "email", passwordHash: "remote", salt: "", verified: true });
+  u = { ...u, id: sess.id, email: sess.email, verified: true, verifiedAt: u.verifiedAt || Date.now(), passwordHash: "remote" };
+  db.users[u.id] = u; write(db);
+  return u;
+}
+async function hydrateProfileOrLocal(sess, wantNickname) {
+  try { return await hydrateProfile(sess, wantNickname); }
+  catch { return localProfile(sess, wantNickname); }
 }
 
 const KEY = "portal_users_db", OLD_KEY = "pp_auth_v1", ALIVE = "portal_session_alive";
