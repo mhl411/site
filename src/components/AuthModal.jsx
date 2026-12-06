@@ -3,7 +3,7 @@ import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { Send, Gamepad2, Globe, Mail, Lock, User, Gift, Loader2, ShieldCheck, Check, Eye, EyeOff, AtSign, Ticket, ChevronDown, BadgeCheck, KeyRound, RotateCcw, Pencil, X, ClipboardPaste } from "lucide-react";
 import Modal from "./Modal.jsx";
-import { backend, strengthLevel, WELCOME_BONUS, NICK_RE, EMAIL_RE, contactKind, nicknameTaken, nicknameTakenRemote, REMOTE, onCodeSent, RESEND_S } from "../auth.js";
+import { backend, strengthLevel, WELCOME_BONUS, NICK_RE, EMAIL_RE, contactKind, nicknameTaken, nicknameTakenRemote, REMOTE, onCodeSent, RESEND_S, oauthUrl } from "../auth.js";
 import { fmt } from "../data.js";
 
 // Sign in / register for Z1's own portal accounts, with a 6-digit confirmation code.
@@ -12,10 +12,12 @@ import { fmt } from "../data.js";
 // Codes are delivered by a visual simulation: a message slides in at the top of the screen for
 // 5 seconds with a "Paste code" button (auth.js onCodeSent). A real backend would email the code or
 // send it through the Telegram bot instead.
+// `real: true` providers go through actual Supabase OAuth once REMOTE is on (no password of
+// theirs ever reaches this site); the rest stay the local demo sign-in until they're wired up.
 const PROVIDERS = [
   { id: "telegram", label: "Telegram", icon: Send, bg: "#229ED9", fg: "#fff" },
-  { id: "discord", label: "Discord", icon: Gamepad2, bg: "#5865F2", fg: "#fff" },
-  { id: "google", label: "Google", icon: Globe, bg: "#f8fafc", fg: "#111827" },
+  { id: "discord", label: "Discord", icon: Gamepad2, bg: "#5865F2", fg: "#fff", real: true },
+  { id: "google", label: "Google", icon: Globe, bg: "#f8fafc", fg: "#111827", real: true },
 ];
 const LEVEL = { weak: ["Weak", "bg-rose-500", 1], medium: ["Medium", "bg-amber-400", 2], strong: ["Strong", "bg-emerald-400", 3] };
 
@@ -329,14 +331,21 @@ export default function AuthModal({ open, reason, onClose, onAuthed, mode }) {
             <div className="mt-5">
               <div className="flex items-center gap-3 text-[11px] uppercase tracking-[.2em] text-slate-500"><span className="h-px flex-1 bg-white/10" />or continue with<span className="h-px flex-1 bg-white/10" /></div>
               <div className="mt-3 grid grid-cols-3 gap-2">
-                {PROVIDERS.map(p => (
-                  <button key={p.id} type="button" disabled={!!busy} onClick={() => act(p.id, async () => { const r = await backend.signInWithProvider(p.id); onAuthed?.(r); onClose(); })}
-                    className="flex h-10 items-center justify-center gap-1.5 rounded-xl text-[13px] font-semibold transition hover:brightness-110 disabled:opacity-60" style={{ background: p.bg, color: p.fg }}>
-                    {busy === p.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <p.icon className="h-4 w-4" />}{p.label}
-                  </button>
-                ))}
+                {PROVIDERS.map(p => {
+                  const soon = REMOTE && !p.real;
+                  return (
+                    <button key={p.id} type="button" disabled={!!busy || soon} title={soon ? "Coming soon" : undefined}
+                      onClick={() => {
+                        if (REMOTE && p.real) return location.assign(oauthUrl(p.id));
+                        act(p.id, async () => { const r = await backend.signInWithProvider(p.id); onAuthed?.(r); onClose(); });
+                      }}
+                      className="flex h-10 items-center justify-center gap-1.5 rounded-xl text-[13px] font-semibold transition hover:brightness-110 disabled:opacity-60" style={{ background: p.bg, color: p.fg }}>
+                      {busy === p.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <p.icon className="h-4 w-4" />}{p.label}
+                    </button>
+                  );
+                })}
               </div>
-              <p className="mt-3 flex gap-1.5 text-[11px] leading-relaxed text-slate-500"><ShieldCheck className="mt-px h-3.5 w-3.5 shrink-0 text-neon-mint" />Z1 accounts are separate from PlayStation, Xbox or Steam. Never enter those passwords here. Demo: accounts live in this browser only (passwords are stored hashed).</p>
+              <p className="mt-3 flex gap-1.5 text-[11px] leading-relaxed text-slate-500"><ShieldCheck className="mt-px h-3.5 w-3.5 shrink-0 text-neon-mint" />Z1 accounts are separate from PlayStation, Xbox or Steam. Never enter those passwords here. {REMOTE ? "Google and Discord sign you in for real — your password stays with them, Z1 never sees it." : "Demo: accounts live in this browser only (passwords are stored hashed)."}</p>
             </div>
           )}
         </div>

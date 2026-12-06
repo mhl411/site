@@ -76,20 +76,29 @@ export async function confirmEmailLink(tokenHash, type) {
     writeSb(sess);
     if (type === "recovery") return { kind: "reset" };
     if (type === "email_change") return { kind: "email_change" };
-    const u = await hydrateProfileOrLocal(sess, (sess.email || "").split("@")[0]);
+    const { user: u, isNew } = await hydrateProfileOrLocal(sess, (sess.email || "").split("@")[0]);
     const db = read(); startSession(db, u, true); write(db);
-    return { kind: "signedin", user: u, isNew: type === "signup" };
+    return { kind: "signedin", user: u, isNew };
   } catch (e) { return { kind: "error", message: e.message }; }
 }
-// Fallback for the old implicit-grant link shape (#access_token=...), kept in case an email sent
-// before the template switch is still clicked.
+// A Google/Discord sign-in sends the browser here with the same #access_token=... hash shape as
+// the old email-link fallback above, just with no `type` at all (type is an email-action thing).
+// This doubles as that OAuth return handler: any access_token with no recognised type is a plain
+// sign-in, new or returning.
+export function oauthUrl(provider) {
+  return `${SB_URL}/auth/v1/authorize?provider=${provider}&redirect_to=${encodeURIComponent(location.origin + location.pathname)}`;
+}
+function sanitizeNick(raw) {
+  const n = (raw || "").replace(/[^A-Za-z0-9_.-]/g, "").slice(0, 16);
+  return n.length >= 3 ? n : "Player" + Math.floor(1000 + Math.random() * 9000);
+}
 export async function consumeEmailLink() {
   if (!REMOTE || typeof location === "undefined") return null;
   try {
     const hash = new URLSearchParams(location.hash.replace(/^#/, ""));
     const type = hash.get("type");
     const at = hash.get("access_token");
-    if (!type || !at) return null;
+    if (!at) return null;
     const sess = { access_token: at, refresh_token: hash.get("refresh_token"), expires_at: Date.now() + (+hash.get("expires_in") || 3600) * 1000 };
     const u = await fetch(`${SB_URL}/auth/v1/user`, { headers: { apikey: SB_KEY, Authorization: `Bearer ${at}` } }).then(r => r.json()).catch(() => null);
     sess.id = u?.id; sess.email = u?.email;
@@ -97,9 +106,11 @@ export async function consumeEmailLink() {
     writeSb(sess);
     if (type === "recovery") return { kind: "reset" };
     if (type === "email_change") return { kind: "email_change" };
-    const u2 = await hydrateProfileOrLocal(sess, (sess.email || "").split("@")[0]);
+    const meta = u?.user_metadata || {};
+    const nick = sanitizeNick((sess.email || "").split("@")[0] || meta.full_name || meta.name || meta.user_name);
+    const { user: u2, isNew } = await hydrateProfileOrLocal(sess, nick);
     const db = read(); startSession(db, u2, true); write(db);
-    return { kind: "signedin", user: u2, isNew: type === "signup" };
+    return { kind: "signedin", user: u2, isNew };
   } catch (e) { return { kind: "error", message: e.message }; }
 }
 // Anon-callable RPC (see supabase/profiles.sql): true/false only, exposes nothing else.
@@ -111,8 +122,10 @@ export async function nicknameTakenRemote(nick) {
 // the cached local Profile so every existing screen keeps reading the same shape as before.
 async function hydrateProfile(sess, wantNickname) {
   const db = read();
+  const hadLocal = !!db.users[sess.id];
   let remote = null;
   try { const rows = await sbRest(`/profiles?id=eq.${sess.id}&select=*`, { token: sess.access_token }); remote = rows && rows[0]; } catch {}
+  const isNew = !remote && !hadLocal;
   if (!remote && wantNickname) {
     try { const created = await sbRest(`/profiles`, { method: "POST", token: sess.access_token, body: { id: sess.id, nickname: wantNickname } }); remote = Array.isArray(created) ? created[0] : created; }
     catch (e) { throw new Error(/nickname|duplicate/i.test(e.message) ? "This nickname is already taken." : e.message); }
@@ -121,7 +134,7 @@ async function hydrateProfile(sess, wantNickname) {
   u = { ...u, id: sess.id, email: sess.email, verified: true, verifiedAt: u.verifiedAt || Date.now(), passwordHash: "remote" };
   if (remote) u = { ...u, nickname: remote.nickname, avatar: remote.avatar ?? u.avatar, gaming: remote.gaming || u.gaming, telegramBot: remote.telegram_bot || u.telegramBot, referral: remote.referral || u.referral, dailyAt: remote.daily_at ?? u.dailyAt, onboarded: !!remote.onboarded, twoFA: !!remote.two_fa, role: remote.role || u.role, banned: !!remote.banned };
   db.users[u.id] = u; write(db);
-  return u;
+  return { user: u, isNew };
 }
 // GoTrue already confirmed the account by the time a link-confirm calls this; the public.profiles
 // sync above is a mirror, not the login itself — a hiccup there (RLS not yet seeing a brand-new
@@ -130,10 +143,11 @@ async function hydrateProfile(sess, wantNickname) {
 // call to fail, so a link confirm always finishes signing the person in.
 function localProfile(sess, wantNickname) {
   const db = read();
+  const isNew = !db.users[sess.id];
   let u = db.users[sess.id] || newProfile({ nickname: wantNickname || sess.email.split("@")[0], email: sess.email, contact: "email", provider: "email", passwordHash: "remote", salt: "", verified: true });
   u = { ...u, id: sess.id, email: sess.email, verified: true, verifiedAt: u.verifiedAt || Date.now(), passwordHash: "remote" };
   db.users[u.id] = u; write(db);
-  return u;
+  return { user: u, isNew };
 }
 async function hydrateProfileOrLocal(sess, wantNickname) {
   try { return await hydrateProfile(sess, wantNickname); }
