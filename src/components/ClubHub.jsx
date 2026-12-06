@@ -61,14 +61,15 @@ export default function ClubHub(props) {
       {/* console tab bar */}
       <div className="flex items-center gap-2 rounded-[14px] border border-line bg-bg-0/85 p-1.5 shadow-e2 backdrop-blur-md">
         <kbd className="hidden h-7 min-w-9 place-items-center rounded-md border border-line-strong bg-bg-2 px-1.5 font-sans text-[12px] font-bold text-fg-2 sm:grid" title="Previous tab (Q)">Q</kbd>
-        <div role="tablist" aria-label="My Club" className="no-scrollbar flex flex-1 gap-0.5 overflow-x-auto lg:justify-center">
+        <div role="tablist" aria-label="My Club" className="no-scrollbar flex flex-1 gap-0.5 overflow-x-auto lg:justify-center"
+          style={{ maskImage: "linear-gradient(90deg, transparent 0, #000 10px, #000 calc(100% - 10px), transparent 100%)", WebkitMaskImage: "linear-gradient(90deg, transparent 0, #000 10px, #000 calc(100% - 10px), transparent 100%)" }}>
           {TABS.map(x => {
             const on = x.id === tab;
             return (
               <button key={x.id} type="button" role="tab" aria-selected={on} onClick={() => setTab(x.id)}
-                className={`relative flex shrink-0 items-center gap-2 rounded-[9px] px-3 py-2 font-display text-[13px] font-bold uppercase italic tracking-wide transition-colors sm:px-3.5 sm:text-[13.5px] ${on ? "text-bg-0" : "text-fg-3 hover:text-fg-1"}`}>
+                className={`relative flex shrink-0 items-center gap-1.5 rounded-[9px] px-2.5 py-1.5 font-display text-[11px] font-bold uppercase italic tracking-wide transition-colors sm:gap-2 sm:px-3.5 sm:py-2 sm:text-[13.5px] ${on ? "text-bg-0" : "text-fg-3 hover:text-fg-1"}`}>
                 {on && <motion.span layoutId="hub-tab" transition={spring.snappy} className="absolute inset-0 rounded-[10px] bg-brand-fill shadow-[0_0_24px_-6px_rgb(var(--brand)/.9)]" />}
-                <x.icon className="relative h-4 w-4" /><span className="relative">{x.label}</span>
+                <x.icon className="relative h-3.5 w-3.5 sm:h-4 sm:w-4" /><span className="relative">{x.label}</span>
               </button>
             );
           })}

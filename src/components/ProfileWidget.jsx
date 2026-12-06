@@ -50,8 +50,8 @@ export default function ProfileWidget({ user, volume, coins, club, bonus = 0, on
   if (!user) {
     return (
       <button type="button" onClick={onSignIn}
-        className="pressable flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-[10px] bg-brand-fill px-2.5 text-[13px] font-semibold text-bg-0 shadow-[inset_0_1px_0_rgb(255_255_255/.45),0_8px_24px_-10px_rgb(var(--brand)/.7)] transition-shadow duration-hover ease-out hover:shadow-[inset_0_1px_0_rgb(255_255_255/.5),0_12px_30px_-10px_rgb(var(--brand)/.85)] sm:px-3.5">
-        <LogIn className="h-4 w-4" aria-hidden="true" />
+        className="pressable flex h-7 shrink-0 items-center justify-center gap-1.5 rounded-[8px] bg-brand-fill px-2 text-[12px] font-semibold text-bg-0 shadow-[inset_0_1px_0_rgb(255_255_255/.45),0_8px_24px_-10px_rgb(var(--brand)/.7)] transition-shadow duration-hover ease-out hover:shadow-[inset_0_1px_0_rgb(255_255_255/.5),0_12px_30px_-10px_rgb(var(--brand)/.85)] sm:h-9 sm:rounded-[10px] sm:px-3.5 sm:text-[13px]">
+        <LogIn className="h-3.5 w-3.5 sm:h-4 sm:w-4" aria-hidden="true" />
         <span className="sr-only sm:not-sr-only">Sign in</span>
       </button>
     );
@@ -63,9 +63,9 @@ export default function ProfileWidget({ user, volume, coins, club, bonus = 0, on
   return (
     <div ref={ref} className="relative shrink-0">
       <button ref={trigger} type="button" onClick={() => setOpen(o => !o)} aria-haspopup="menu" aria-expanded={open} aria-label={`${club?.name || "My Club"}: account menu`}
-        className="pressable flex h-9 items-center gap-2 rounded-[10px] border border-line bg-bg-1/70 p-0.5 shadow-hairline transition-colors duration-hover ease-out hover:border-line-strong sm:pr-2">
+        className="pressable flex h-7 items-center gap-2 rounded-[8px] border border-line bg-bg-1/70 p-0.5 shadow-hairline transition-colors duration-hover ease-out hover:border-line-strong sm:h-9 sm:rounded-[10px] sm:pr-2">
         <span className="relative">
-          <ClubCrest crest={club?.crest} className="h-8 w-8" glow={false} />
+          <ClubCrest crest={club?.crest} className="h-6 w-6 sm:h-8 sm:w-8" glow={false} />
           {club?.ovr ? <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 rounded bg-brand px-0.5 font-display text-[9px] font-black leading-[11px] text-bg-0 2xl:hidden">{club.ovr}</span> : null}
           {daily && <span className="absolute -right-0.5 -top-0.5 h-3 w-3 rounded-full border-2 border-bg-1 bg-gold" aria-label="Daily bonus available" />}
         </span>

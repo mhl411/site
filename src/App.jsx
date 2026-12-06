@@ -435,7 +435,7 @@ export default function App() {
                   {tab === "foryou" && <TabIntro title={t("tab.foryouTitle")} text={t("tab.foryouText")} />}
                   {tab === "lightning" && <TabIntro title={t("tab.lightningTitle")} text={t("tab.lightningText")} />}
                   {tab === "classic" && <TabIntro title={t("tab.classicTitle")} text={t("tab.classicText")} />}
-                  <div className={`grid gap-3 sm:gap-4 sm:grid-cols-2 lg:grid-cols-3 ${list.length > 3 ? "xl:grid-cols-4" : ""}`}>
+                  <div className={`grid grid-cols-2 gap-2.5 sm:gap-4 lg:grid-cols-3 ${list.length > 3 ? "xl:grid-cols-4" : ""}`}>
                     {list.map((p, i) => <PackCard key={p.id} pack={p} index={i} {...packProps} />)}
                   </div>
                 </motion.div>

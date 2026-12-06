@@ -21,7 +21,7 @@ export default function LangSwitcher({ className = "" }) {
   return (
     <div ref={ref} className={`relative ${className}`}>
       <button type="button" onClick={() => setOpen(o => !o)} aria-haspopup="listbox" aria-expanded={open} aria-label={`${t("lang.label")}: ${cur.label}`} title={t("lang.label")}
-        className="pressable flex h-9 items-center gap-1.5 rounded-[10px] border border-line bg-bg-1/70 px-2 text-[12px] font-semibold text-fg-2 transition-colors hover:text-fg-1">
+        className="pressable flex h-7 items-center gap-1.5 rounded-[8px] border border-line bg-bg-1/70 px-1.5 text-[12px] font-semibold text-fg-2 transition-colors hover:text-fg-1 sm:h-9 sm:rounded-[10px] sm:px-2">
         <span className="text-[15px] leading-none" aria-hidden="true">{cur.flag}</span>
         <span className="hidden sm:inline">{cur.short}</span>
         <ChevronDown className={`hidden h-3.5 w-3.5 text-fg-3 transition-transform sm:block ${open ? "rotate-180" : ""}`} aria-hidden="true" />

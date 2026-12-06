@@ -12,10 +12,13 @@ import { spring } from "../motion.js";
 // - block: stretch to the container's width, options share it equally
 // Keyboard: arrow keys move and select, Home / End jump to the ends (WAI-ARIA radio group).
 // The indicator is a shared-layout element, so it slides with a transform, never a resize.
+// On phones every size collapses to one compact, strict row (px-2.5 py-1.5, text-xs
+// uppercase) so a control never wraps or grows into something oversized next to the
+// other controls around it; it grows back into its real size from sm: up.
 const SIZE = {
-  sm: "h-9 px-3 text-small font-semibold",
-  md: "h-11 px-4 text-[0.9375rem] font-semibold",
-  lg: "h-13 px-5 font-display text-[1.25rem] font-bold uppercase tracking-[.03em]",
+  sm: "h-7 px-2.5 py-1.5 text-[11px] font-semibold uppercase tracking-wider sm:h-9 sm:px-3 sm:py-0 sm:text-small sm:tracking-normal sm:normal-case",
+  md: "h-7 px-2.5 py-1.5 text-[11px] font-semibold uppercase tracking-wider sm:h-11 sm:px-4 sm:py-0 sm:text-[0.9375rem] sm:tracking-normal sm:normal-case",
+  lg: "h-7 px-2.5 py-1.5 font-sans text-[11px] font-semibold uppercase tracking-wider sm:h-13 sm:px-5 sm:py-0 sm:font-display sm:text-[1.25rem] sm:font-bold sm:tracking-[.03em]",
 };
 const LINE = {
   brand: "from-transparent via-brand to-transparent",
@@ -50,7 +53,8 @@ export default function Segmented({ options, value, onChange, size = "md", tone 
 
   return (
     <div role="radiogroup" aria-label={label}
-      className={`relative inline-flex gap-1 rounded-[12px] border border-line bg-bg-1/70 p-1 shadow-hairline ${block ? "flex w-full" : "w-fit max-w-full overflow-x-auto no-scrollbar"} ${className}`}>
+      style={!block ? { maskImage: "linear-gradient(90deg, transparent 0, #000 12px, #000 calc(100% - 12px), transparent 100%)", WebkitMaskImage: "linear-gradient(90deg, transparent 0, #000 12px, #000 calc(100% - 12px), transparent 100%)" } : undefined}
+      className={`relative inline-flex gap-1 rounded-[12px] border border-line bg-bg-1/70 p-1 shadow-hairline ${block ? "flex w-full" : "w-fit max-w-full overflow-x-auto no-scrollbar scroll-px-3"} ${className}`}>
       {options.map((o, i) => {
         const on = o.value === value;
         return (

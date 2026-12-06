@@ -51,7 +51,7 @@ export function Disclaimer() {
 function Logo({ onHome }) {
   return (
     <button type="button" onClick={onHome} aria-label="Z1 home" className="group flex shrink-0 items-center gap-2.5 rounded-field">
-      <span className="sheen-on-hover relative grid h-9 w-9 place-items-center overflow-hidden rounded-[10px] border border-brand/40 bg-bg-1 shadow-[inset_0_1px_0_rgb(255_255_255/.08),0_6px_20px_-8px_rgb(var(--brand)/.6)] sm:h-10 sm:w-10">
+      <span className="sheen-on-hover relative grid h-7 w-7 place-items-center overflow-hidden rounded-[8px] border border-brand/40 bg-bg-1 shadow-[inset_0_1px_0_rgb(255_255_255/.08),0_6px_20px_-8px_rgb(var(--brand)/.6)] sm:h-10 sm:w-10 sm:rounded-[10px]">
         <LogoMark />
       </span>
     </button>
@@ -70,10 +70,10 @@ function Amount({ icon, value, label, tint }) {
     prev.current = value;
   }, [value]);
   return (
-    <div className="flex items-center gap-1.5" title={`${label}: ${fmt(value)}`} aria-label={`${label}: ${fmt(value)}`}>
+    <div className="flex items-center gap-1" title={`${label}: ${fmt(value)}`} aria-label={`${label}: ${fmt(value)}`}>
       <span ref={iconRef} className="inline-flex">{icon}</span>
       <span className="leading-none">
-        <span className={`text-[13px] font-semibold leading-none tracking-[-.01em] sm:text-[14px] ${tint}`}>
+        <span className={`text-[11px] font-semibold leading-none tracking-[-.01em] sm:text-[14px] ${tint}`}>
           <span className="sm:hidden num">{fmtShort(value)}</span>
           <CountUp value={value} format={fmt} className="hidden sm:inline" />
         </span>
@@ -85,14 +85,14 @@ function Amount({ icon, value, label, tint }) {
 // Coins and points in one capsule, with a single free top-up button.
 function Balance({ coins, points, onTopUp }) {
   return (
-    <div className="num flex h-9 items-center gap-2.5 rounded-[10px] border border-line bg-bg-1/70 pl-2.5 pr-1 shadow-hairline sm:gap-3">
-      <Amount icon={<CoinIcon className="h-4 w-4 sm:h-[18px] sm:w-[18px]" />} value={coins} label="Coins" tint="text-fg-1" />
-      <span className="h-4 w-px bg-line" aria-hidden="true" />
-      <Amount icon={<PointsIcon className="h-4 w-4 sm:h-[18px] sm:w-[18px]" />} value={points} label="Points" tint="text-fg-1" />
+    <div className="num flex h-7 items-center gap-1.5 rounded-[8px] border border-line bg-bg-1/70 pl-2 pr-0.5 shadow-hairline sm:h-9 sm:gap-2.5 sm:rounded-[10px] sm:pl-2.5 sm:pr-1 sm:gap-3">
+      <Amount icon={<CoinIcon className="h-3.5 w-3.5 sm:h-[18px] sm:w-[18px]" />} value={coins} label="Coins" tint="text-fg-1" />
+      <span className="h-3 w-px bg-line sm:h-4" aria-hidden="true" />
+      <Amount icon={<PointsIcon className="h-3.5 w-3.5 sm:h-[18px] sm:w-[18px]" />} value={points} label="Points" tint="text-fg-1" />
       <button type="button" onClick={onTopUp} aria-label="Top up balance for free" title="Free top up"
-        className={`pressable grid h-7 w-7 place-items-center rounded-[8px] transition-colors duration-hover ease-out
+        className={`pressable grid h-6 w-6 place-items-center rounded-[6px] transition-colors duration-hover ease-out sm:h-7 sm:w-7 sm:rounded-[8px]
           ${coins < 15000 ? "bg-gold-fill text-[#3b2300] shadow-glow-gold" : "bg-white/[.05] text-fg-2 hover:bg-brand hover:text-bg-0"}`}>
-        <Plus className="h-3.5 w-3.5" strokeWidth={2.5} />
+        <Plus className="h-3 w-3 sm:h-3.5 sm:w-3.5" strokeWidth={2.5} />
       </button>
     </div>
   );
@@ -154,10 +154,10 @@ function Header({ view, setView, coins, points, badges, onTopUp, account, top = 
       {top}
       <div className="relative">
       <div aria-hidden="true" className={`glass absolute inset-0 border-x-0 border-t-0 transition-opacity duration-enter ease-out ${scrolled ? "opacity-100" : "opacity-0"}`} />
-      <div className="relative mx-auto grid h-14 max-w-content grid-cols-[auto_1fr_auto] items-center gap-3 px-4 sm:h-[60px] sm:gap-6 sm:px-8">
+      <div className="relative mx-auto grid h-12 max-w-content grid-cols-[auto_1fr_auto] items-center gap-2 px-3 sm:h-[60px] sm:gap-6 sm:px-8">
         <Logo onHome={() => setView("store")} />
         <div className="flex justify-center"><DesktopNav view={view} setView={setView} badges={badges} /></div>
-        <div className="flex items-center gap-2 sm:gap-3">
+        <div className="flex items-center gap-1.5 sm:gap-3">
           <LangSwitcher />
           <div className="hidden md:block"><SoundToggle /></div>
           <Balance coins={coins} points={points} onTopUp={onTopUp} />

@@ -53,7 +53,7 @@ export default function PackCard({ pack, coins, points, buys, previews, now, onB
         style={{ background: `radial-gradient(50% 70% at 50% 0%, ${t.a}30, transparent)` }} />
 
       {/* stage */}
-      <div className="relative flex h-[168px] items-center justify-center pt-6 [perspective:1100px] sm:h-[250px] sm:pt-10"
+      <div className="relative flex h-[128px] items-center justify-center pt-4 [perspective:1100px] sm:h-[250px] sm:pt-10"
         {...handlers}
         onPointerEnter={e => fine(e) && setHover(true)}
         onPointerLeave={e => { handlers.onPointerLeave(e); setHover(false); }}>
@@ -61,22 +61,22 @@ export default function PackCard({ pack, coins, points, buys, previews, now, onB
         <span aria-hidden="true" className="absolute bottom-3 left-1/2 h-2 w-36 -translate-x-1/2 rounded-[50%] blur-md transition-opacity duration-enter ease-out"
           style={{ background: t.a, opacity: hover ? 0.7 : 0.35 }} />
         <motion.div animate={{ y: hover ? -8 : 0, scale: hover ? 1.04 : 1 }} transition={spring.soft}>
-          <PackVisual pack={pack} w={sm ? 128 : 92} rx={rx} ry={ry} gx={gx} gy={gy} hovered={hover} />
+          <PackVisual pack={pack} w={sm ? 128 : 68} rx={rx} ry={ry} gx={gx} gy={gy} hovered={hover} />
         </motion.div>
-        <div className="absolute left-3 top-3 sm:left-4 sm:top-4"><PackBadges pack={pack} /></div>
-        <div className="absolute right-3 top-3 sm:right-4 sm:top-4"><PackTimer pack={pack} buys={buys} now={now} /></div>
+        <div className="absolute left-2 top-2 sm:left-4 sm:top-4"><PackBadges pack={pack} compact={!sm} /></div>
+        <div className="absolute right-2 top-2 sm:right-4 sm:top-4"><PackTimer pack={pack} buys={buys} now={now} compact={!sm} /></div>
       </div>
 
       {/* info */}
-      <div className="relative flex flex-1 flex-col gap-2 border-t border-line p-3 sm:gap-3.5 sm:p-5">
+      <div className="relative flex flex-1 flex-col gap-1.5 border-t border-line p-2.5 sm:gap-3.5 sm:p-5">
         <div>
-          <h3 id={`pack-${pack.id}`} className="font-display text-[1.375rem] font-bold uppercase leading-none tracking-[.01em] text-fg-1 sm:text-[1.75rem]">{pack.name}</h3>
-          <PackContents pack={pack} className="mt-1.5 sm:mt-2" />
+          <h3 id={`pack-${pack.id}`} className="truncate font-display text-[0.9375rem] font-bold uppercase leading-none tracking-[.01em] text-fg-1 sm:text-[1.75rem]">{pack.name}</h3>
+          <PackContents pack={pack} className="mt-1 sm:mt-2" compact={!sm} />
           <p className="mt-1.5 hidden text-small leading-relaxed text-fg-3 sm:mt-2 sm:block">{pack.blurb}</p>
         </div>
-        <OddsButton onClick={() => onOdds(pack)} color={t.a} className="h-9 sm:h-10" />
+        <OddsButton onClick={() => onOdds(pack)} color={t.a} className="h-7 sm:h-10" compact={!sm} />
         <div className="mt-auto">
-          <PackActions pack={pack} coins={coins} points={points} buys={buys} previews={previews} now={now} onBuy={onBuy} onTopUp={onTopUp} onPreview={onPreview} />
+          <PackActions pack={pack} coins={coins} points={points} buys={buys} previews={previews} now={now} onBuy={onBuy} onTopUp={onTopUp} onPreview={onPreview} compact={!sm} />
         </div>
       </div>
     </motion.article>
@@ -85,17 +85,17 @@ export default function PackCard({ pack, coins, points, buys, previews, now, onB
 
 // "Pack probabilities" row that opens the odds window. Always visible next to the buy
 // buttons, never hidden behind a menu.
-export function OddsButton({ onClick, color, className = "h-10" }) {
+export function OddsButton({ onClick, color, className = "h-10", compact = false }) {
   return (
-    <button type="button" onClick={onClick} aria-haspopup="dialog"
-      className={`pressable group/odds flex w-full items-center justify-between rounded-field border border-line bg-bg-2/40 px-3 text-label font-semibold uppercase tracking-label text-fg-2 transition-colors duration-hover ease-out hover:border-line-strong hover:bg-bg-3/60 hover:text-fg-1 ${className}`}>
-      <span className="flex items-center gap-2">
-        <svg viewBox="0 0 20 20" className="h-4 w-4" fill="none" stroke={color} strokeWidth="1.8" aria-hidden="true">
+    <button type="button" onClick={onClick} aria-haspopup="dialog" aria-label="Pack probabilities"
+      className={`pressable group/odds flex w-full items-center justify-between rounded-field border border-line bg-bg-2/40 px-2.5 text-[10px] font-semibold uppercase tracking-wider text-fg-2 transition-colors duration-hover ease-out hover:border-line-strong hover:bg-bg-3/60 hover:text-fg-1 sm:px-3 sm:text-label sm:tracking-label ${className}`}>
+      <span className="flex items-center gap-1.5 sm:gap-2">
+        <svg viewBox="0 0 20 20" className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" fill="none" stroke={color} strokeWidth="1.8" aria-hidden="true">
           <circle cx="10" cy="10" r="7.5" /><path d="M10 9v5M10 6.2v.1" strokeLinecap="round" />
         </svg>
-        Pack probabilities
+        {compact ? "Odds" : "Pack probabilities"}
       </span>
-      <svg viewBox="0 0 16 16" className="h-4 w-4 text-fg-3 transition-transform duration-hover ease-out group-hover/odds:translate-x-0.5" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+      <svg viewBox="0 0 16 16" className="h-3.5 w-3.5 shrink-0 text-fg-3 transition-transform duration-hover ease-out group-hover/odds:translate-x-0.5 sm:h-4 sm:w-4" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
         <path d="M6 3.5 10.5 8 6 12.5" strokeLinecap="round" strokeLinejoin="round" />
       </svg>
     </button>
