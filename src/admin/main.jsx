@@ -49,7 +49,7 @@ function Login({ user }) {
   };
   const field = "h-11 w-full rounded-[10px] border border-line bg-bg-2/60 px-3 text-[14px] text-fg-1 outline-none transition-colors focus:border-brand/60";
   return (
-    <div className="grid min-h-screen place-items-center bg-bg-0 p-5 text-fg-1">
+    <div className="grid min-h-[100dvh] place-items-center bg-bg-0 p-5 text-fg-1">
       <form onSubmit={submit} className="w-full max-w-sm rounded-[18px] border border-line bg-bg-1 p-6 shadow-2xl">
         <div className="mb-5 flex items-center gap-2.5">
           <LogoMark className="h-10 w-10" />

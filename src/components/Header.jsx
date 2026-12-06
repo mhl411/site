@@ -150,7 +150,7 @@ function Header({ view, setView, coins, points, badges, onTopUp, account, top = 
   const { scrolled } = useScrollState(24);
   useLang(); // nav labels follow the interface language
   return (
-    <header className="sticky top-0 z-40">
+    <header className="sticky top-0 z-40 pt-safe">
       {top}
       <div className="relative">
       <div aria-hidden="true" className={`glass absolute inset-0 border-x-0 border-t-0 transition-opacity duration-enter ease-out ${scrolled ? "opacity-100" : "opacity-0"}`} />
@@ -159,7 +159,7 @@ function Header({ view, setView, coins, points, badges, onTopUp, account, top = 
         <div className="flex justify-center"><DesktopNav view={view} setView={setView} badges={badges} /></div>
         <div className="flex items-center gap-2 sm:gap-3">
           <LangSwitcher />
-          <SoundToggle />
+          <div className="hidden md:block"><SoundToggle /></div>
           <Balance coins={coins} points={points} onTopUp={onTopUp} />
           {account}
         </div>

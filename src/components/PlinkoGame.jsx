@@ -127,7 +127,7 @@ export default function PlinkoGame({ stake, coins, onSpend, onWin, onRecord, onA
           <div className="rounded-lg border border-white/10 bg-black/40 px-3 py-1 text-xs text-slate-300">On the board: <b className="text-white">{inFlight}</b>/{MAX_BALLS}</div>
         </div>
 
-        <div className="fit-plinko mx-auto max-w-[620px]">
+        <div className="game-surface fit-plinko mx-auto max-w-[620px]">
           <div ref={box} className="relative w-full overflow-hidden rounded-2xl border border-emerald-300/15 shadow-[inset_0_0_60px_rgba(0,0,0,.6)]" style={{ aspectRatio: `${W} / ${H}` }}>
             <Board />
             {/* pegs: glowing chips */}

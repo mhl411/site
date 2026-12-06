@@ -206,7 +206,7 @@ export default function EvolutionRush({ stake, coins, players = [], protectedIds
           </div>
         </div>
 
-        <div className="relative aspect-[16/11] w-full overflow-hidden rounded-2xl bg-[#050912] sm:aspect-[16/9]">
+        <div className="game-surface relative aspect-[16/11] w-full overflow-hidden rounded-2xl bg-[#050912] sm:aspect-[16/9]">
           {/* night stadium: floodlights, stands, pitch */}
           <div className="absolute inset-0 bg-[radial-gradient(120%_70%_at_50%_0%,#13203a,transparent_60%)]" />
           {[12, 88].map(x => (

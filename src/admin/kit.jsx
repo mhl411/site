@@ -93,7 +93,7 @@ export function Pill({ children, tone = "neutral" }) {
 
 export function Table({ head, children, empty, min = 720 }) {
   return (
-    <div className="-mx-1 overflow-x-auto px-1">
+    <div className="-mx-1 overflow-x-auto px-1" style={{ WebkitOverflowScrolling: "touch" }}>
       <table className="w-full text-[13px]" style={{ minWidth: min }}>
         <thead>
           <tr className="text-left text-[10.5px] uppercase tracking-[.16em] text-fg-3">{head.map((h, i) => <th key={i} className="whitespace-nowrap px-2 pb-2 font-semibold">{h}</th>)}</tr>

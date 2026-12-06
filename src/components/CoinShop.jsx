@@ -6,6 +6,7 @@ import { GoldCoinIcon, CoinBundleVisual, bundleLevel } from "./CurrencyIcons.jsx
 import { Boot, Ball } from "./FootballArt.jsx";
 import { PointsIcon } from "./Icons.jsx";
 import { Button, Card, Badge, Input } from "../ui/index.js";
+import { useMedia } from "../ui/hooks.js";
 import { ease, spring, staggerDelay, canHover } from "../motion.js";
 import { fmt } from "../data.js";
 import { WheelModal } from "./BonusWheel.jsx";
@@ -68,10 +69,25 @@ function Num({ v, className = "" }) {
 }
 
 // Selectable option tile used for platforms and delivery modes (WAI-ARIA radio).
-function Option({ on, onSelect, onKeyDown, tone = "gold", icon: Icon, title, meta, desc, badge, tabIndex }) {
+// compact: a vertical one-thumb tile (icon over short label) for a tight 3-up grid on phones.
+function Option({ on, onSelect, onKeyDown, tone = "gold", icon: Icon, title, meta, desc, badge, tabIndex, compact }) {
   const c = tone === "gold"
     ? { ring: "border-gold/60 bg-gold/[.07] shadow-[inset_0_0_24px_rgb(var(--gold)/.12)]", chip: "bg-gold text-[#3b2300]", dot: "border-gold bg-gold" }
     : { ring: "border-emerald/60 bg-emerald/[.07] shadow-[inset_0_0_24px_rgb(var(--emerald)/.12)]", chip: "bg-emerald text-[#022c22]", dot: "border-emerald bg-emerald" };
+  if (compact) {
+    return (
+      <button type="button" role="radio" aria-checked={on} tabIndex={tabIndex} onClick={onSelect} onKeyDown={onKeyDown}
+        className={`pressable relative flex w-full min-h-[72px] min-w-0 flex-col items-center gap-1.5 rounded-card border px-1 py-3 text-center transition-[border-color,background-color,box-shadow] duration-hover ease-out
+          ${on ? c.ring : "border-line bg-bg-2/40 hover:border-line-strong hover:bg-bg-2/70"}`}>
+        <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-field transition-colors duration-hover ${on ? c.chip : "bg-white/[.05] text-fg-2"}`}><Icon className="h-4 w-4" /></span>
+        <span className="w-full min-w-0 truncate text-[11.5px] font-semibold leading-tight text-fg-1">{title}</span>
+        {meta && <span className="flex items-center gap-1 text-[10.5px] text-fg-3">{meta}</span>}
+        <span aria-hidden="true" className={`absolute right-1.5 top-1.5 grid h-4 w-4 place-items-center rounded-full border-2 transition-colors duration-hover ${on ? c.dot : "border-fg-3/50"}`}>
+          {on && <Check className="h-2.5 w-2.5 text-bg-0" strokeWidth={3.5} />}
+        </span>
+      </button>
+    );
+  }
   return (
     <button type="button" role="radio" aria-checked={on} tabIndex={tabIndex} onClick={onSelect} onKeyDown={onKeyDown}
       className={`pressable relative flex min-w-0 items-start gap-3 rounded-card border p-4 text-left transition-[border-color,background-color,box-shadow] duration-hover ease-out
@@ -111,6 +127,7 @@ export default function CoinShop({ points, coins = 0, onCreateOrder, onTopUp, or
   const [platform, setPlatform] = useState(defaultPlatform || "ps"), [mode, setMode] = useState("instant"), [k, setK] = useState(1000);
   const [text, setText] = useState(fmt(1000 * 1000)), [promo, setPromo] = useState(""), [applied, setApplied] = useState(null), [promoErr, setPromoErr] = useState(false), [redeemed, setRedeemed] = useState("");
   const sliderId = useId();
+  const phone = useMedia("(max-width: 639px)");
   useEffect(() => { setSpinUsed(false); setWheelBonus(0); }, [orderCount]);
   useEffect(() => { if (defaultPlatform) setPlatform(defaultPlatform); }, [defaultPlatform]);
   useEffect(() => setText(fmt(k * 1000)), [k]);
@@ -220,9 +237,9 @@ export default function CoinShop({ points, coins = 0, onCreateOrder, onTopUp, or
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
         <div className="min-w-0 space-y-6">
           <Step n={1} title={t("cs.platform")} hint={t("cs.rateHint")}>
-            <div role="radiogroup" aria-label={t("cs.platform")} className="grid gap-3 sm:grid-cols-3">
+            <div role="radiogroup" aria-label={t("cs.platform")} className="grid grid-cols-3 gap-2 sm:gap-3">
               {PL.map((p, i) => (
-                <Option key={p.id} on={p.id === platform} tabIndex={p.id === platform ? 0 : -1} onSelect={() => setPlatform(p.id)} onKeyDown={e => platKeys(e, i)}
+                <Option key={p.id} compact={phone} on={p.id === platform} tabIndex={p.id === platform ? 0 : -1} onSelect={() => setPlatform(p.id)} onKeyDown={e => platKeys(e, i)}
                   icon={p.icon} title={p.label} meta={<><PointsIcon className="h-3.5 w-3.5" />{p.rate} pts</>} />
               ))}
             </div>
