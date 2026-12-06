@@ -56,7 +56,6 @@
 555	Чемпион драфта!	Draft-Champion!	¡Campeón del draft!	Champion du draft !	بطل الدرافت!
 556	+ Трофей чемпиона в профиле	+ Champion-Trophäe in deinem Profil	+ Trofeo de campeón en tu perfil	+ Trophée de champion sur votre profil	+ كأس البطل في ملفك
 557	Забрать награды	Belohnungen abholen	Reclamar recompensas	Récupérer les récompenses	استلم المكافآت
-558	Симулятор онлайн · Зачисление: мгновенно	Simulator online · Gutschrift: sofort	Simulador en línea · Abono: instantáneo	Simulateur en ligne · Crédit : instantané	المحاكي متصل · الإضافة: فورية
 559	Игровое событие:	Spiel-Event:	Evento del juego:	Événement :	حدث اللعبة:
 560	% бонусных монет	% Bonusmünzen	% de monedas extra	% de pièces bonus	% عملات إضافية
 561	на ваш следующий заказ в Coin Shop	auf deine nächste Coin-Shop-Bestellung	en tu próximo pedido de la Tienda de monedas	sur votre prochaine commande en Boutique de pièces	على طلبك القادم في متجر العملات
@@ -137,15 +136,12 @@
 636	Что происходит с дубликатами?	Was passiert mit Duplikaten?	¿Qué pasa con los duplicados?	Que deviennent les doublons ?	ماذا يحدث للبطاقات المكررة؟
 637	Где сохраняется мой прогресс?	Wo wird mein Fortschritt gespeichert?	¿Dónde se guarda mi progreso?	Où ma progression est-elle enregistrée ?	أين يُحفظ تقدّمي؟
 638	=
-639	Я автоматический помощник и знаю только об этом симуляторе. Попробуйте один из быстрых вопросов ниже.	Ich bin ein automatischer Helfer und kenne nur diesen Simulator. Probier eine der Schnellfragen unten.	Soy un asistente automático y solo sé de este simulador. Prueba una de las preguntas rápidas de abajo.	Je suis un assistant automatique et je ne connais que ce simulateur. Essayez une des questions rapides ci-dessous.	أنا مساعد آلي وأعرف عن هذا المحاكي فقط. جرّب أحد الأسئلة السريعة أدناه.
-640	Привет! Я помощник Z1. Автоматически отвечаю на частые вопросы о симуляторе.	Hi! Ich bin der Z1-Helfer und beantworte häufige Fragen zum Simulator automatisch.	¡Hola! Soy el asistente de Z1. Respondo automáticamente a preguntas frecuentes sobre el simulador.	Salut ! Je suis l'assistant Z1. Je réponds automatiquement aux questions fréquentes sur le simulateur.	مرحبًا! أنا مساعد Z1. أجيب تلقائيًا عن الأسئلة الشائعة حول المحاكي.
 641	Чат помощи	Hilfe-Chat	Chat de ayuda	Chat d'aide	دردشة المساعدة
 642	справа внизу	unten rechts	abajo a la derecha	en bas à droite	أسفل اليمين
 643	Помощь Z1	Z1-Hilfe	Ayuda de Z1	Aide Z1	مساعدة Z1
 644	Автоматические ответы	Automatische Antworten	Respuestas automáticas	Réponses automatiques	إجابات آلية
 645	Закрыть чат	Chat schließen	Cerrar chat	Fermer le chat	إغلاق الدردشة
 646	Печатает	Schreibt	Escribiendo	En train d'écrire	يكتب
-647	Спросите о симуляторе…	Frag etwas zum Simulator…	Pregunta sobre el simulador…	Posez une question sur le simulateur…	اسأل عن المحاكي…
 648	Сообщение	Nachricht	Mensaje	Message	رسالة
 649	Закрыть чат помощи	Hilfe-Chat schließen	Cerrar chat de ayuda	Fermer le chat d'aide	إغلاق دردشة المساعدة
 650	Открыть чат помощи	Hilfe-Chat öffnen	Abrir chat de ayuda	Ouvrir le chat d'aide	فتح دردشة المساعدة

@@ -152,9 +152,9 @@ export function ReferralPanel({ user, onSignIn, onDemo }) {
     );
   }
   const r = user.referral || {}, link = `${location.origin}${location.pathname}?ref=${r.code}`;
-  const msg = `Join me on Z1, the football pack simulator. Sign up with my code ${r.code}: ${link}`;
+  const msg = `Join me on Z1. Sign up with my code ${r.code}: ${link}`;
   const copy = async (what, text) => { try { await navigator.clipboard.writeText(text); } catch {} setCopied(what); setTimeout(() => setCopied(null), 1800); };
-  const tg = `https://t.me/share/url?url=${encodeURIComponent(link)}&text=${encodeURIComponent(`Join me on Z1, the football pack simulator. My code: ${r.code}`)}`;
+  const tg = `https://t.me/share/url?url=${encodeURIComponent(link)}&text=${encodeURIComponent(`Join me on Z1. My code: ${r.code}`)}`;
   const native = typeof navigator !== "undefined" && navigator.share;
   const steps = ["Share your link or code", "Your friend signs up with it", `You get ${REF_PCT}% of each of their orders`];
   return (

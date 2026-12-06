@@ -21,7 +21,7 @@ function StatusPills() {
     <span className="hidden items-center gap-2 lg:flex">
       <span className="flex items-center gap-1.5 rounded-full border border-emerald/30 bg-emerald/10 px-2.5 py-0.5 text-[11px] font-semibold text-emerald">
         <span className="relative flex h-2 w-2"><span className="decor-loop absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald opacity-60" /><span className="relative inline-flex h-2 w-2 rounded-full bg-emerald" /></span>
-        Simulator online · Credit: instant
+        Credit: instant
       </span>
     </span>
   );

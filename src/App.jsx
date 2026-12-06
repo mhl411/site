@@ -542,7 +542,7 @@ export default function App() {
         <div className="mx-auto flex max-w-content flex-col items-center gap-5 px-4 py-10 text-center sm:px-8 lg:flex-row lg:justify-between lg:text-left">
           <div className="max-w-prose">
             <div className="font-display text-[20px] font-bold tracking-[.1em] text-fg-1">Z<span className="text-brand">1</span></div>
-            <p className="mt-2 text-small text-fg-3">Z1 is an independent football simulator. No real money is accepted or paid out.</p>
+            <p className="mt-2 text-small text-fg-3">Z1 does not accept or pay out real money.</p>
             <p className="mt-2 text-[12px] text-fg-3">{playerSource === "thesportsdb"
               ? <>Real player names, photos and club badges from <a href="https://www.thesportsdb.com" target="_blank" rel="noreferrer" className="link-underline hover:text-fg-2">TheSportsDB</a>. Ratings are Z1's own; promo and Legend cards are fictional.</>
               : "Players and clubs are fictional (offline database)."}</p>

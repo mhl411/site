@@ -204,7 +204,7 @@ export default function AuthModal({ open, reason, onClose, onAuthed, mode }) {
                 </div>
                 <label className="flex cursor-pointer items-start gap-2 text-[13px] text-slate-300">
                   <input type="checkbox" checked={agree} onChange={e => setAgree(e.target.checked)} className="mt-0.5 h-4 w-4 accent-[#19f5a6]" />
-                  <span>I agree to the rules: Z1 is a football simulator with demo currency only. This account is not linked to any game publisher's account.</span>
+                  <span>I agree to the rules: Z1 uses demo currency only. This account is not linked to any game publisher's account.</span>
                 </label>
                 {err && <p className="rounded-lg bg-rose-500/10 px-3 py-2 text-sm text-rose-300">{err}</p>}
                 <button disabled={!signupOk || !!busy} className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-neon-mint font-display text-lg font-bold uppercase tracking-wider text-black disabled:opacity-40">

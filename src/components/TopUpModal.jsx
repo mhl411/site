@@ -13,7 +13,7 @@ export default function TopUpModal({ open, onClose, onTopUp, coins, points }) {
   return (
     <Modal open={open} onClose={onClose} accent="#fcd34d" width={620} label="Top up balance">
       <div className="p-6 sm:p-7">
-        <div className="text-[11px] font-semibold uppercase tracking-[.3em] text-slate-400">Simulator wallet</div>
+        <div className="text-[11px] font-semibold uppercase tracking-[.3em] text-slate-400">Demo wallet</div>
         <h3 className="mt-1 font-display text-4xl font-black uppercase leading-none">Top up balance</h3>
         <p className="mt-2 text-sm text-slate-400">It's free. Coins and points here are demo currency and have no real value.</p>
         <div className="mt-4 flex gap-4 text-sm text-slate-300">

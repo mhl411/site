@@ -257,7 +257,7 @@ export function WheelModal({ open, demo, onClose, onApply, onSpun }) {
                     </li>
                   ))}
                 </ul>
-                <p className="mt-3 text-[11px] leading-relaxed text-slate-500">Press SPIN in the centre. {demo ? "Demo spins can be repeated." : "One spin per 1M+ order."} Prizes are demo coins and codes for this simulator.</p>
+                <p className="mt-3 text-[11px] leading-relaxed text-slate-500">Press SPIN in the centre. {demo ? "Demo spins can be repeated." : "One spin per 1M+ order."} Prizes are Z1 demo coins and codes.</p>
               </motion.div>
             )}
           </AnimatePresence>

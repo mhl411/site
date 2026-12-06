@@ -371,7 +371,7 @@ export default function CoinShop({ points, onCreateOrder, onTopUp, orderCount = 
                 ))}
               </ul>
               <p className="mt-3 flex items-start gap-1.5 text-[12px] leading-relaxed text-fg-3">
-                <Info className="mt-px h-3.5 w-3.5 shrink-0" />Simulator only. Points and coins are free demo currency with no real value and can't be bought or cashed out.
+                <Info className="mt-px h-3.5 w-3.5 shrink-0" />Points and coins are free demo currency with no real value and can't be bought or cashed out.
               </p>
             </div>
           </Card>

@@ -47,7 +47,7 @@ function Logo({ onHome }) {
       </span>
       <span className="hidden text-left leading-none min-[400px]:block">
         <span className="block whitespace-nowrap font-display text-[22px] font-bold tracking-[.1em] text-fg-1 sm:text-[24px]">Z<span className="text-brand">1</span></span>
-        <span className="mt-0.5 hidden text-[10px] font-semibold uppercase tracking-[.22em] text-fg-3 2xl:block">Football Pack Simulator</span>
+        <span className="mt-0.5 hidden text-[10px] font-semibold uppercase tracking-[.22em] text-fg-3 2xl:block">Football Packs</span>
       </span>
     </button>
   );
