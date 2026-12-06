@@ -5,7 +5,7 @@ import { PlayButton, TopUpButton } from "./ArcadeButton.jsx";
 import { Goal, Ball, CornerFlag } from "./FootballArt.jsx";
 import { fmt } from "../data.js";
 import { sfx } from "../sfx.js";
-import { crossbarZones, crossbarMult } from "../arcadeEconomy.js";
+import { crossbarZones, crossbarMult, resolveGameRound } from "../arcadeEconomy.js";
 import { t as tx } from "../i18n.js";
 
 // Meter: zones are drawn at fixed heights (VIS, % of the meter). The chance to stop in a zone is
@@ -24,7 +24,19 @@ const sweepTime = () => 100;
 const BALL = { x: 50, y: 88, w: 8.5 };     // ball on the spot, % of the scene
 const BAR = { l: 4.5, r: 95.5, t: 5.6, h: 3.9 }; // crossbar in % of the scene (matches the Goal art)
 const short = n => (n >= 1e6 ? `${n / 1e6}M` : `${n / 1000}K`);
-const zoneOf = v => (v < VIS.goal[1] ? "goal" : v < VIS.bar[1] ? "bar" : "over");
+// The round's zone is drawn by resolveGameRound (honest, same chances the Payouts panel shows), not
+// from the click's timing; this only decides where the runner *looks* like it stopped for that zone.
+// Jackpot (bar): magnetises to the centre of the gold line. Otherwise: keeps the player's own click
+// position if it already lands in the resolved zone, else slips 2-3 points past the nearer edge of
+// the zone the click missed, so a near-miss still reads as a near-miss.
+const settleV = (zone, clickV) => {
+  const [lo, hi] = VIS[zone];
+  if (zone === "bar") return lo + (hi - lo) * (0.5 + (Math.random() - 0.5) * 0.3);
+  if (clickV >= lo && clickV <= hi) return clickV;
+  const fromHi = clickV > hi;
+  const target = fromHi ? hi - (2 + Math.random() * 1.5) : lo + (2 + Math.random() * 1.5);
+  return Math.min(hi - 0.2, Math.max(lo + 0.2, target));
+};
 const LABEL = { goal: "GOAL!", bar: "CROSSBAR!", over: "OVER THE BAR!" };
 
 export default function CrossbarGame({ stake, coins, onSpend, onWin, onRecord, onAddDemo, onBusy, factor = 1 }) {
@@ -64,9 +76,10 @@ export default function CrossbarGame({ stake, coins, onSpend, onWin, onRecord, o
 
   const kick = async () => {
     if (phase !== "aiming") return;
-    const v = valueAt(performance.now()); stop.current = v; place(v);
-    const CZ = clock.current.Z, zone = zoneOf(v), mult = crossbarMult(zone), st = clock.current.stake, payout = Math.round(st * mult);
+    const clickV = valueAt(performance.now()), st = clock.current.stake;
     setPhase("flying"); sfx.kick(.7);
+    const { zone, mult, payout } = await resolveGameRound("crossbar", st, { factor });
+    const v = settleV(zone, clickV); stop.current = v; place(v);
     const r = scene.current.getBoundingClientRect(), W = r.width, H = r.height;
     const px = x => ((x - BALL.x) / 100) * W, py = y => ((y - BALL.y) / 100) * H;
     const tx = 30 + Math.random() * 40;

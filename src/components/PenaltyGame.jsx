@@ -3,7 +3,7 @@ import { motion, AnimatePresence, useAnimationControls } from "framer-motion";
 import { Goal, Ball, CornerFlag } from "./FootballArt.jsx";
 import { fmt } from "../data.js";
 import { sfx } from "../sfx.js";
-import { ARCADE_ECONOMY_CONFIG, penaltyZone } from "../arcadeEconomy.js";
+import { ARCADE_ECONOMY_CONFIG, penaltyZone, resolveGameRound } from "../arcadeEconomy.js";
 
 // Penalty shoot-out mini game. Aim inside the goal and click or tap to shoot.
 // Geometry in % of the play area (560 x 430 design).
@@ -84,9 +84,10 @@ export default function PenaltyGame({ onReward, arcade }) {
     let r = Math.random(), col = r < .4 ? "L" : r < .6 ? "C" : "R", row = Math.random() < .5 ? "high" : "low";
     let zone = null;
     if (arcade) {
-      // arcade round: the zone sets the scoring chance (see arcadeEconomy.js), the keeper acts it out
+      // arcade round: resolveGameRound draws the result first (same honest chance the Payouts panel
+      // shows), the keeper then acts out whatever it drew
       zone = penaltyZone(u, v);
-      if (!outcome || outcome === "post") outcome = Math.random() < arcade.chance(zone) ? "goal" : "saved";
+      if (!outcome || outcome === "post") outcome = (await resolveGameRound("penalty", 1, { zone, factor: arcade.factor })).scored ? "goal" : "saved";
     }
     if (!outcome) {
       const inCol = col === "L" ? u < .42 : col === "R" ? u > .58 : u > .3 && u < .7;

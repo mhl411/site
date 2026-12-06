@@ -91,7 +91,7 @@ function PenaltyPanel({ stake, coins, onSpend, onWin, onRecord, onAddDemo, onBus
             <div className="mt-1 text-xs text-slate-400">One shot per round. Pick a zone: the harder the corner, the bigger the multiplier and the better the keeper's chance.</div>
           </div>
           <div className="relative">
-            <PenaltyGame arcade={{ active, onShot, chance: z => penaltyChance(z, round?.f ?? factor), idleText: round?.done ? null : stake > coins ? t("ar.notEnough") : `Start a round · ${short(stake)}` }} />
+            <PenaltyGame arcade={{ active, onShot, chance: z => penaltyChance(z, round?.f ?? factor), factor: round?.f ?? factor, idleText: round?.done ? null : stake > coins ? t("ar.notEnough") : `Start a round · ${short(stake)}` }} />
             <AnimatePresence>
               {round?.done && (
                 <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="absolute inset-0 z-10 grid place-items-center rounded-2xl bg-black/60">

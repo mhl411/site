@@ -124,25 +124,57 @@ export function rtpOf(game) {
 //             pockets (higher). The lowest pocket pays x0.2, so Plinko can't go under 20%.
 //   evolution whistle point R / (1 − r)
 export const PLINKO_MIN_RTP = Math.min(...C.plinko.mult) * 100;
+// Adequate game range: the Admin panel's RTP sliders (test mode) never go outside this, so every
+// reachable setting still reads as a fair, honestly-advertised game — no all-or-nothing extremes.
+export const RTP_MIN = 75, RTP_MAX = 98;
+const clampRtp = v => Math.min(RTP_MAX, Math.max(RTP_MIN, v));
 export function applyArcade(rtp = {}, anti = {}) {
-  const k = (rtp.penalty ?? 90) / 100 / PEN_BASE;
+  const k = clampRtp(rtp.penalty ?? 90) / 100 / PEN_BASE;
   for (const [id, z] of Object.entries(C.penalty.zones)) { z.mult = BASE.penalty[id].mult; z.chance = Math.min(0.98, BASE.penalty[id].chance * k); }
   const cb = C.crossbar.zones, cbBase = BASE.crossbar.goal.share * BASE.crossbar.goal.mult + BASE.crossbar.bar.share * BASE.crossbar.bar.mult;
-  const sc = (rtp.crossbar ?? 61.2) / cbBase;
+  const sc = clampRtp(rtp.crossbar ?? 90) / cbBase;
   cb.goal.mult = BASE.crossbar.goal.mult; cb.bar.mult = BASE.crossbar.bar.mult;
   cb.goal.share = BASE.crossbar.goal.share * sc; cb.bar.share = BASE.crossbar.bar.share * sc; cb.over.share = Math.max(0, 100 - cb.goal.share - cb.bar.share);
   BASE.plinko.forEach((m, i) => { C.plinko.mult[i] = m; });
-  const R = Math.max(PLINKO_MIN_RTP, rtp.plinko ?? 90.2) / 100, fairR = FAIR.reduce((a, q, i) => a + q * BASE.plinko[i], 0);
+  const R = clampRtp(rtp.plinko ?? 90.2) / 100, fairR = FAIR.reduce((a, q, i) => a + q * BASE.plinko[i], 0);
   const lo = BASE.plinko.indexOf(Math.min(...BASE.plinko)), hiM = Math.max(...BASE.plinko);
   if (Math.abs(R - fairR) < 0.002) DIST = FAIR.slice();
   else if (R < fairR) { const a = (R - BASE.plinko[lo]) / (fairR - BASE.plinko[lo]); DIST = FAIR.map((q, i) => a * q + (i === lo ? 1 - a : 0)); }
   else { const a = (hiM - R) / (hiM - fairR), edges = BASE.plinko.map(m => (m === hiM ? 1 : 0)), ne = edges.reduce((x, y) => x + y, 0); DIST = FAIR.map((q, i) => a * q + (1 - a) * edges[i] / ne); }
   PLINKO_RTP = plinkoRtpOf(C.plinko.mult);
-  C.evolution.rtp = (rtp.evolution ?? 90) / 100;
-  C.targetRtp = (rtp.evolution ?? 90) / 100;
+  C.evolution.rtp = clampRtp(rtp.evolution ?? 90) / 100;
+  C.targetRtp = clampRtp(rtp.evolution ?? 90) / 100;
   C.antiDrain.from = +anti.from || BASE.antiDrain.from;
   C.antiDrain.full = Math.max(C.antiDrain.from * 2, BASE.antiDrain.full);
   C.antiDrain.cut = (anti.cut ?? 5) / 100;
+}
+
+// ---- Outcome-first round resolution ----
+// Every mini-game asks this ONE function for its result before it animates anything: the number
+// is decided first, from the exact same honest chances the Payouts panel shows, and the component
+// only has to pick how to *show* that result. It's declared async on purpose — a real backend can
+// later replace the body with a single `fetch('/api/game/play', ...)` call and nothing in the
+// three games below has to change.
+// gameId: "penalty" (params: { zone, factor }) | "crossbar" (params: { factor }) | "plinko" (params: {}).
+export async function resolveGameRound(gameId, betAmount, params = {}) {
+  const factor = params.factor ?? 1;
+  if (gameId === "penalty") {
+    const { zone } = params;
+    const scored = Math.random() < penaltyChance(zone, factor);
+    const mult = scored ? C.penalty.zones[zone].mult : 0;
+    return { zone, scored, mult, payout: Math.round(betAmount * mult) };
+  }
+  if (gameId === "crossbar") {
+    const Z = crossbarZones(factor), r = Math.random() * 100;
+    const zone = r < Z.goal[1] ? "goal" : r < Z.bar[1] ? "bar" : "over";
+    const mult = crossbarMult(zone);
+    return { zone, mult, payout: Math.round(betAmount * mult) };
+  }
+  if (gameId === "plinko") {
+    const path = plinkoPath(), pocket = path.reduce((a, b) => a + b, 0), mult = C.plinko.mult[pocket];
+    return { pocket, path, mult, payout: Math.round(betAmount * mult) };
+  }
+  throw new Error(`resolveGameRound: unknown game "${gameId}"`);
 }
 
 // Monte Carlo check for the Admin panel: plays n rounds with the same draws the games use

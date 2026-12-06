@@ -13,7 +13,7 @@ import { useTickets, useOperatorHeartbeat } from "../support.js";
 import { useLive, setLive, DEFAULTS, DEFAULT_RATES } from "../live.js";
 import { lastDays, openTabs, resetMetrics, readLedger, resetLedger } from "../metrics.js";
 import { ADMIN_STATUS, statusOf } from "../orders.js";
-import { ARCADE_ECONOMY_CONFIG as AC, rtpOf, PLINKO_RTP, simulateRtp, plinkoChance, PLINKO_MIN_RTP } from "../arcadeEconomy.js";
+import { ARCADE_ECONOMY_CONFIG as AC, rtpOf, PLINKO_RTP, simulateRtp, plinkoChance, RTP_MIN, RTP_MAX } from "../arcadeEconomy.js";
 import { PRIZES } from "../components/BonusWheel.jsx";
 import { backend } from "../auth.js";
 import { fmt } from "../data.js";
@@ -295,7 +295,7 @@ function OrdersSection({ L, save, s, setS, onToast }) {
 const GAMES = [
   { id: "penalty", label: "Penalty Shootout", detail: () => Object.values(AC.penalty.zones).map(z => `${z.label} x${z.mult.toFixed(2)} @ ${(z.chance * 100).toFixed(1)}%`).join(" · ") },
   { id: "crossbar", label: "Crossbar Challenge", detail: () => `Net x${AC.crossbar.zones.goal.mult} @ ${AC.crossbar.zones.goal.share.toFixed(1)}% · Crossbar x${AC.crossbar.zones.bar.mult} @ ${AC.crossbar.zones.bar.share.toFixed(1)}%` },
-  { id: "plinko", label: "Pitch Plinko", detail: () => `Pockets ${AC.plinko.mult.slice(0, 5).map((m, k) => `x${m} ${(plinkoChance(k) * (k < 4 ? 2 : 1) * 100).toFixed(1)}%`).join(" · ")}`, min: () => PLINKO_MIN_RTP },
+  { id: "plinko", label: "Pitch Plinko", detail: () => `Pockets ${AC.plinko.mult.slice(0, 5).map((m, k) => `x${m} ${(plinkoChance(k) * (k < 4 ? 2 : 1) * 100).toFixed(1)}%`).join(" · ")}` },
   { id: "evolution", label: "Evolution Rush", detail: () => `Whistle ${rtpOf("evolution").toFixed(2)} / (1 − r) · ${Math.round((1 - rtpOf("evolution")) * 100)}% at once` },
 ];
 
@@ -437,13 +437,13 @@ function EconomySection({ L, save }) {
   const setW = (i, k, v) => setWheel(w => w.map((p, j) => (j === i ? { ...p, [k]: v } : p)));
   return (
     <div className="space-y-5">
-      <Panel title="RTP engine" icon={SlidersHorizontal} desc="Test mode: these values apply only while you are signed in as admin. Visitors always play the standard RTP (Penalty 90%, Crossbar 61.2%, Plinko 90.2%, Evolution 90%), with the zones and chances they know. The x's never change; RTP moves the win chances, and the Payouts panel shows them."
+      <Panel title="RTP engine" icon={SlidersHorizontal} desc={`Test mode: these values apply only while you are signed in as admin. Visitors always play the standard RTP (90% on every game), with the zones and chances they know. Kept to an adequate ${RTP_MIN}–${RTP_MAX}% range so every setting still reads as a fair game. The x's never change; RTP moves the win chances, and the Payouts panel shows them.`}
         right={<Btn size="sm" icon={RotateCcw} onClick={() => save({ rtp: DEFAULTS.rtp })}>Defaults</Btn>}>
         <div className="grid gap-x-8 gap-y-6 md:grid-cols-2">
           {GAMES.map(g => (
             <div key={g.id} className="rounded-[12px] border border-line bg-bg-2/30 p-3.5">
-              <Slider label={g.label} min={g.min ? g.min() : 0} max={100} step={0.1} value={Math.max(g.min ? g.min() : 0, L.rtp[g.id])} onChange={v => save(c => ({ ...c, rtp: { ...c.rtp, [g.id]: v } }))}
-                color={L.rtp[g.id] > 98 ? "rgb(var(--danger))" : L.rtp[g.id] < 80 ? "rgb(var(--gold))" : "rgb(var(--brand))"} />
+              <Slider label={g.label} min={RTP_MIN} max={RTP_MAX} step={0.1} value={Math.min(RTP_MAX, Math.max(RTP_MIN, L.rtp[g.id]))} onChange={v => save(c => ({ ...c, rtp: { ...c.rtp, [g.id]: v } }))}
+                color={L.rtp[g.id] > 95 ? "rgb(var(--brand))" : L.rtp[g.id] < 80 ? "rgb(var(--gold))" : "rgb(var(--brand))"} />
               <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-[11.5px] text-fg-3">
                 <span className="num">{g.detail()}</span>
                 <span>Formula: <b className="text-fg-2">{(rtpOf(g.id) * 100).toFixed(1)}%</b></span>

@@ -5,7 +5,7 @@ import { PlayButton, TopUpButton } from "./ArcadeButton.jsx";
 import { Ball } from "./FootballArt.jsx";
 import { fmt } from "../data.js";
 import { sfx } from "../sfx.js";
-import { ARCADE_ECONOMY_CONFIG, PLINKO_RTP, plinkoChance as binom, plinkoPath } from "../arcadeEconomy.js";
+import { ARCADE_ECONOMY_CONFIG, PLINKO_RTP, plinkoChance as binom, resolveGameRound } from "../arcadeEconomy.js";
 import { t as tx } from "../i18n.js";
 
 // 8 bounce rows -> 9 pockets. Each bounce is a fair left/right, so pocket k has probability C(8,k)/256.
@@ -51,14 +51,14 @@ export default function PlinkoGame({ stake, coins, onSpend, onWin, onRecord, onA
 
   const flash = (el, kf, opts) => el && el.animate(kf, opts);
 
-  const drop = () => {
+  const drop = async () => {
     if (live.current >= MAX_BALLS) return;
     if (stake > coins) return onAddDemo();
     onSpend(stake);
     const st = stake;
-    // pre-computed path to a pocket drawn from the shown pocket chances (arcadeEconomy.plinkoPath)
-    const path = plinkoPath();
-    const k = path.reduce((a, b) => a + b, 0), mult = PLINKO_MULT[k], payout = Math.round(st * mult);
+    // resolveGameRound draws the pocket first, from the same honest chances the Payouts panel shows;
+    // the bounce path is then generated to land exactly there
+    const { pocket: k, path, mult, payout } = await resolveGameRound("plinko", st);
 
     const rect = box.current.getBoundingClientRect(), ux = rect.width / W, uy = rect.height / H;
     const ballU = S * .62;                                   // ball diameter in units
