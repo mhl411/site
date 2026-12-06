@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Check, Loader2, ClipboardList, Copy, BellRing, X, Gamepad2, Monitor, NotebookPen, Wallet, Shield } from "lucide-react";
+import { Check, Loader2, ClipboardList, Copy, BellRing, X, Gamepad2, Monitor, NotebookPen, Wallet } from "lucide-react";
 import Modal from "./Modal.jsx";
 import { PointsIcon } from "./Icons.jsx";
 import { GoldCoinIcon } from "./CurrencyIcons.jsx";
@@ -65,7 +65,7 @@ export function OrderModal({ draft, order, onConfirm, onClose, points }) {
   const PlatIcon = o && /pc/i.test(o.platform || "") ? Monitor : Gamepad2;
   const rows = o ? [
     ["Platform", o.platform], ["Delivery", o.modeLabel], ["Coins", fmt(o.coins)],
-    ...(order ? [["Credit to", o.dest === "club" ? "Club treasury" : "Balance"]] : []),
+    ...(order ? [["Credit to", o.dest === "arcade" ? "Arcade" : "Balance"]] : []),
     ["Bonus", o.bonus ? `+${fmt(o.bonus)} (+${o.bonusPct}%)` : "—"],
     ...(o.wheelBonus ? [["Wheel bonus", `+${fmt(o.wheelBonus)}`]] : []),
     ...(o.milestoneBonus ? [["500K milestone", `+${fmt(o.milestoneBonus)}`]] : []),
@@ -119,12 +119,12 @@ export function OrderModal({ draft, order, onConfirm, onClose, points }) {
                 <div className="mt-4">
                   <span className="mb-1.5 block text-[12px] font-semibold text-fg-2">Where should the coins go?</span>
                   <div role="radiogroup" aria-label="Where should the coins go?" className="grid grid-cols-2 gap-2">
-                    {[["balance", "To balance", Wallet], ["club", "To club", Shield]].map(([id, l, I]) => (
+                    {[["balance", "To balance", Wallet], ["arcade", "To Arcade", Gamepad2]].map(([id, l, I]) => (
                       <button key={id} type="button" role="radio" aria-checked={dest === id} onClick={() => setDest(id)}
                         className={`flex items-center justify-center gap-1.5 rounded-[10px] border px-3 py-2 text-[13px] font-semibold transition-colors ${dest === id ? "border-gold/60 bg-gold/10 text-gold" : "border-line text-fg-3 hover:text-fg-1"}`}><I className="h-4 w-4" />{l}</button>
                     ))}
                   </div>
-                  <span className="mt-1 block text-[11px] text-fg-3">{dest === "club" ? "Coins go to your club treasury in My Club. Move them to your balance any time." : "Coins go straight to your balance."}</span>
+                  <span className="mt-1 block text-[11px] text-fg-3">{dest === "arcade" ? "Coins go to your balance and the Arcade opens as soon as they arrive." : "Coins go straight to your balance."}</span>
                 </div>
                 <label className="mt-4 block">
                   <span className="mb-1.5 flex items-center justify-between text-[12px] font-semibold text-fg-2"><span className="flex items-center gap-1.5"><NotebookPen className="h-4 w-4 text-gold" />{t("om.note")} <span className="font-normal text-fg-3">(optional)</span></span><span className="num font-normal text-fg-3">{note.length}/200</span></span>
