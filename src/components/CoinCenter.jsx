@@ -25,37 +25,13 @@ export default function CoinCenter({ tab, setTab, orders, coins, points, onDemoT
   const [dir, setDir] = useState(1);
   const go = id => { setDir(id === "orders" ? 1 : -1); setTab(id); };
   const active = orders.filter(o => !o.credited && statusOf(o) !== "cancelled" && statusOf(o) !== "completed").length;
+  // Layout (user, 2026-12-06): no tab buttons or top-up strip above the Coin Shop banner.
+  // The shop comes first; the orders table sits below it.
   return (
     <div className="space-y-5">
-      <div role="tablist" aria-label="Coin Center" className="relative grid grid-cols-2 gap-1.5 rounded-[18px] border border-line bg-bg-1/80 p-1.5 shadow-e2">
-        {TABS.map(x => {
-          const on = tab === x.id;
-          return (
-            <button key={x.id} type="button" role="tab" aria-selected={on} onClick={() => go(x.id)}
-              className={`relative flex items-center gap-3 rounded-[14px] px-3 py-3 text-left transition-colors sm:px-5 sm:py-4 ${on ? "text-bg-0" : "text-fg-2 hover:text-fg-1"}`}>
-              {on && <motion.span layoutId="coin-center-tab" transition={spring.snappy} className="absolute inset-0 rounded-[14px] bg-brand-fill shadow-[0_0_30px_-8px_rgb(var(--brand)/.9)]" />}
-              <span className={`relative grid h-10 w-10 shrink-0 place-items-center rounded-[12px] ${on ? "bg-bg-0/15" : "bg-white/[.05]"}`}><x.icon className="h-5 w-5" /></span>
-              <span className="relative min-w-0">
-                <span className="block font-display text-[15px] font-black uppercase italic leading-tight sm:text-[18px]">{x.label}</span>
-                <span className={`hidden text-[12px] sm:block ${on ? "text-bg-0/70" : "text-fg-3"}`}>{x.sub}</span>
-              </span>
-              {x.id === "orders" && active > 0 && <span className="relative ml-auto grid h-6 min-w-6 place-items-center rounded-full bg-gold px-1.5 text-[11px] font-black text-bg-0">{active}</span>}
-            </button>
-          );
-        })}
-      </div>
-
-      <AnimatePresence mode="wait" initial={false} custom={dir}>
-        <motion.div key={tab} custom={dir} initial={{ opacity: 0, x: 40 * dir }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -40 * dir }} transition={{ duration: 0.25, ease: ease.out }}>
-          {tab === "exchange" ? (
-            <div className="space-y-5">
-              <TopUpStrip coins={coins} points={points} onDemoTopUp={onDemoTopUp} />
-              {children}
-              {below}
-            </div>
-          ) : <OrdersTable orders={orders} onOpen={onOpen} onRepeat={onRepeat} onClear={onClear} />}
-        </motion.div>
-      </AnimatePresence>
+      {children}
+      {orders.length > 0 && <OrdersTable orders={orders} onOpen={onOpen} onRepeat={onRepeat} onClear={onClear} />}
+      {below}
     </div>
   );
 }
