@@ -16,6 +16,9 @@ function channels(color) {
 const CloseIcon = () => (
   <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
 );
+const BackIcon = () => (
+  <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7" /></svg>
+);
 
 // Dialog used by every pop-up on the site.
 //
@@ -34,8 +37,9 @@ const CloseIcon = () => (
 // - role="dialog", aria-modal, and aria-labelledby when a title is given (aria-label otherwise)
 //
 // Props: open, onClose, label, title (optional visible heading), accent (hex),
-// width (px, desktop), dismissible (default true), className (panel).
-export default function Modal({ open, onClose, children, accent = "#19f5a6", width = 560, label, title, dismissible = true, className = "" }) {
+// width (px, desktop), dismissible (default true), className (panel), onBack (shows a
+// back arrow next to Close, for a dialog with its own earlier step to return to).
+export default function Modal({ open, onClose, children, accent = "#19f5a6", width = 560, label, title, dismissible = true, className = "", onBack }) {
   const phone = useMedia("(max-width: 639px)");
   const panel = useRef(null);
   const titleId = `dlg-${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
@@ -98,6 +102,12 @@ export default function Modal({ open, onClose, children, accent = "#19f5a6", wid
               </div>
             )}
 
+            {onBack && (
+              <button type="button" onClick={onBack} aria-label="Back"
+                className="pressable absolute left-3 top-3 z-[4] grid h-10 w-10 place-items-center rounded-field text-fg-3 transition-colors duration-hover ease-out hover:bg-white/[.07] hover:text-fg-1">
+                <BackIcon />
+              </button>
+            )}
             {dismissible && (
               <button type="button" onClick={close} aria-label="Close"
                 className="pressable absolute right-3 top-3 z-[4] grid h-10 w-10 place-items-center rounded-field text-fg-3 transition-colors duration-hover ease-out hover:bg-white/[.07] hover:text-fg-1">

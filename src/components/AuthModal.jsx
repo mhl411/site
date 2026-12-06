@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "framer-motion";
-import { Send, Gamepad2, Globe, Mail, Lock, User, Gift, Loader2, ShieldCheck, Check, Eye, EyeOff, AtSign, Ticket, ChevronDown, ArrowLeft, BadgeCheck, KeyRound, RotateCcw, Pencil, X, ClipboardPaste } from "lucide-react";
+import { Send, Gamepad2, Globe, Mail, Lock, User, Gift, Loader2, ShieldCheck, Check, Eye, EyeOff, AtSign, Ticket, ChevronDown, BadgeCheck, KeyRound, RotateCcw, Pencil, X, ClipboardPaste } from "lucide-react";
 import Modal from "./Modal.jsx";
 import { backend, strengthLevel, WELCOME_BONUS, NICK_RE, EMAIL_RE, contactKind, nicknameTaken, nicknameTakenRemote, REMOTE, onCodeSent, RESEND_S } from "../auth.js";
 import { fmt } from "../data.js";
@@ -163,6 +163,11 @@ export default function AuthModal({ open, reason, onClose, onAuthed, mode }) {
   const saveContact = () => act("contact", async () => { const r = await backend.changeContact(ch.userId, newContact); setCh({ ...r, purpose: "verify", sentAt: Date.now(), userId: ch.userId }); setContact(newContact); setEditing(false); setCode(""); });
   const setNew = e => { e.preventDefault(); if (!lvl || lvl === "weak" || !match || busy) return; act("newpw", async () => finish(await backend.finishReset(resetToken, pw), "Password changed")); };
 
+  // A back arrow shows only where the modal has an earlier step of its own to return to
+  // (not for the two top-level tabs, or for a screen a link from email dropped you straight into).
+  const backTo = { forgot: "signin", code: ch?.purpose === "verify" ? "signup" : ch?.purpose === "reset" ? "forgot" : "signin" }[screen];
+  const goBack = backTo ? () => { setScreen(backTo); setErr(""); setCodeErr(""); } : undefined;
+
   const tab = screen === "signin" || screen === "forgot" ? "signin" : "signup";
   const title = { signin: "Sign in", signup: "Create your account", code: ch?.purpose === "reset" ? "Reset password" : ch?.purpose === "login" ? "Two-step sign-in" : "Confirm your account", forgot: "Forgot password", newpw: "New password", done: done?.label || "" }[screen];
   const slide = { initial: { opacity: 0, x: 14 }, animate: { opacity: 1, x: 0 }, exit: { opacity: 0, x: -14 }, transition: { duration: .22 } };
@@ -170,10 +175,12 @@ export default function AuthModal({ open, reason, onClose, onAuthed, mode }) {
   return (
     <>
       <IncomingCode msg={open ? msg : null} onPaste={c => { if (screen === "code") setCode(c); }} onClose={() => setMsg(null)} />
-      <Modal open={open} onClose={onClose} accent="#19f5a6" width={480} label="Sign in or register">
+      <Modal open={open} onClose={onClose} onBack={goBack} accent="#19f5a6" width={480} label="Sign in or register">
         <div className="p-6 sm:p-7">
-          <div className="text-[11px] font-semibold uppercase tracking-[.3em] text-neon-mint">Z1 portal account</div>
-          <h3 className="font-display text-3xl font-black uppercase italic leading-tight">{title}</h3>
+          <div className={backTo ? "pl-9" : ""}>
+            <div className="text-[11px] font-semibold uppercase tracking-[.3em] text-neon-mint">Z1 portal account</div>
+            <h3 className="font-display text-3xl font-black uppercase italic leading-tight">{title}</h3>
+          </div>
           {reason && (screen === "signin" || screen === "signup") && <p className="mt-1 text-sm text-amber-200">{reason}</p>}
 
           {(screen === "signin" || screen === "signup") && (
@@ -248,7 +255,6 @@ export default function AuthModal({ open, reason, onClose, onAuthed, mode }) {
                 <Field icon={User} label={REMOTE ? "Email" : "Nickname, email or @Telegram"}><input value={ident} onChange={e => setIdent(e.target.value)} placeholder={REMOTE ? "you@example.com" : ""} className={inputCls} autoComplete="off" spellCheck={false} /></Field>
                 {err && <p className="rounded-lg bg-rose-500/10 px-3 py-2 text-sm text-rose-300">{err}</p>}
                 <button disabled={!ident || !!busy} className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-neon-mint font-display text-lg font-bold uppercase tracking-wider text-black disabled:opacity-40">{busy === "forgot" ? <Loader2 className="h-5 w-5 animate-spin" /> : "Send code"}</button>
-                <button type="button" onClick={() => { setScreen("signin"); setErr(""); }} className="mx-auto flex items-center gap-1 text-sm text-slate-400 hover:text-white"><ArrowLeft className="h-4 w-4" />Back to sign in</button>
               </motion.form>
             )}
 
@@ -279,9 +285,8 @@ export default function AuthModal({ open, reason, onClose, onAuthed, mode }) {
                     <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
                       {left > 0 ? <span className="text-slate-500">Resend code in <b className="num text-slate-300">{left}</b> s</span>
                         : <button onClick={resend} disabled={!!busy} className="flex items-center gap-1.5 font-semibold text-neon-mint hover:underline"><RotateCcw className="h-4 w-4" />Resend code</button>}
-                      {ch.purpose === "verify"
-                        ? <button onClick={() => { setEditing(v => !v); setNewContact(contact); setErr(""); }} className="flex items-center gap-1.5 text-slate-400 hover:text-white"><Pencil className="h-4 w-4" />Change email/Telegram</button>
-                        : <button onClick={() => { setScreen("signin"); setErr(""); }} className="flex items-center gap-1 text-slate-400 hover:text-white"><ArrowLeft className="h-4 w-4" />Back</button>}
+                      {ch.purpose === "verify" &&
+                        <button onClick={() => { setEditing(v => !v); setNewContact(contact); setErr(""); }} className="flex items-center gap-1.5 text-slate-400 hover:text-white"><Pencil className="h-4 w-4" />Change email/Telegram</button>}
                     </div>
                     <AnimatePresence initial={false}>
                       {editing && (
