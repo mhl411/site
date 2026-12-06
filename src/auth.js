@@ -54,6 +54,37 @@ async function freshToken() {
   try { const j = await sbAuth("/token?grant_type=refresh_token", { refresh_token: s.refresh_token }); const ns = toSession(j); writeSb(ns); return ns; }
   catch { writeSb(null); return null; }
 }
+// Supabase's own ("Confirm signup" / "Reset Password") email templates are locked to the default
+// link-only text unless custom SMTP is set up — so instead of asking people to type a 6-digit code
+// from that email, we let them click the link and finish here, by reading the tokens it lands with.
+export async function consumeEmailLink() {
+  if (!REMOTE || typeof location === "undefined") return null;
+  try {
+    const hash = new URLSearchParams(location.hash.replace(/^#/, ""));
+    const qs = new URLSearchParams(location.search);
+    const type = hash.get("type") || qs.get("type");
+    if (!type) return null;
+    let sess;
+    const at = hash.get("access_token");
+    if (at) {
+      sess = { access_token: at, refresh_token: hash.get("refresh_token"), expires_at: Date.now() + (+hash.get("expires_in") || 3600) * 1000 };
+      const u = await fetch(`${SB_URL}/auth/v1/user`, { headers: { apikey: SB_KEY, Authorization: `Bearer ${at}` } }).then(r => r.json()).catch(() => null);
+      sess.id = u?.id; sess.email = u?.email;
+    } else {
+      const tokenHash = qs.get("token_hash") || hash.get("token_hash");
+      if (!tokenHash) return null;
+      sess = toSession(await sbAuth("/verify", { type, token_hash: tokenHash }));
+    }
+    history.replaceState(null, "", location.pathname);
+    if (!sess?.access_token) return null;
+    writeSb(sess);
+    if (type === "recovery") return { kind: "reset" };
+    if (type === "email_change") return { kind: "email_change" };
+    const u = await hydrateProfile(sess, (sess.email || "").split("@")[0]);
+    const db = read(); startSession(db, u, true); write(db);
+    return { kind: "signedin", user: u, isNew: type === "signup" };
+  } catch (e) { return { kind: "error", message: e.message }; }
+}
 // Anon-callable RPC (see supabase/profiles.sql): true/false only, exposes nothing else.
 export async function nicknameTakenRemote(nick) {
   try { const r = await fetch(`${SB_URL}/rest/v1/rpc/nickname_taken`, { method: "POST", headers: { "Content-Type": "application/json", apikey: SB_KEY, Authorization: `Bearer ${SB_KEY}` }, body: JSON.stringify({ p_nick: nick }) });
@@ -180,7 +211,7 @@ export const backend = {
       const email = contact.trim();
       if (!EMAIL_RE.test(email)) throw new Error("Enter a valid email address.");
       if (await nicknameTakenRemote(nickname)) throw new Error("This nickname is already taken.");
-      await sbAuth("/signup", { email, password, data: { nickname } });
+      await sbAuth(`/signup?redirect_to=${encodeURIComponent(location.origin + location.pathname)}`, { email, password, data: { nickname } });
       return { userId: email, challengeId: email, to: email, channel: "email", purpose: "verify", pendingNick: nickname };
     }
     await wait(600);
@@ -209,8 +240,9 @@ export const backend = {
   },
   async resendCode(challengeId, purpose = "verify") {
     if (REMOTE) {
-      if (purpose === "reset") await sbAuth("/recover", { email: challengeId });
-      else await sbAuth("/resend", { type: "signup", email: challengeId });
+      const rt = `?redirect_to=${encodeURIComponent(location.origin + location.pathname)}`;
+      if (purpose === "reset") await sbAuth(`/recover${rt}`, { email: challengeId });
+      else await sbAuth(`/resend${rt}`, { type: "signup", email: challengeId });
       return { challengeId, to: challengeId, channel: "email", purpose };
     }
     const db = read(), ch = db.challenges[challengeId]; if (!ch) throw new Error("The code expired. Start again.");
@@ -273,7 +305,7 @@ export const backend = {
     if (REMOTE) {
       const email = ident.trim();
       if (!EMAIL_RE.test(email)) throw new Error("Enter the email on your account.");
-      await sbAuth("/recover", { email });
+      await sbAuth(`/recover?redirect_to=${encodeURIComponent(location.origin + location.pathname)}`, { email });
       return { challengeId: email, to: email, channel: "email", purpose: "reset" };
     }
     await wait(500);

@@ -48,7 +48,7 @@ import { REF_PCT } from "./components/Loyalty.jsx";
 import { hubOf, squadOf, squadOvr, addResult, arcadeResult, addSold, spendRecovery, recoveryLeft, placeInSbc } from "./club.js";
 import LinkAccounts from "./components/LinkAccounts.jsx";
 import Modal from "./components/Modal.jsx";
-import { useAuth, tierOf, WELCOME_BONUS, DAILY_BONUS, canClaimDaily, isAdmin } from "./auth.js";
+import { useAuth, tierOf, WELCOME_BONUS, DAILY_BONUS, canClaimDaily, isAdmin, consumeEmailLink } from "./auth.js";
 import { useLive, usePromo, findPromo, setAdminView } from "./live.js";
 import { track, ledger } from "./metrics.js";
 import { marketPrice } from "./sbc.js";
@@ -290,6 +290,15 @@ export default function App() {
     const then = authAsk?.then; setAuthAsk(null);
     if (then) { if (isNew) afterOnboard.current = then; else setTimeout(then, 50); }
   };
+  useEffect(() => {
+    consumeEmailLink().then(r => {
+      if (!r) return;
+      if (r.kind === "signedin") onAuthed({ isNew: r.isNew, user: r.user });
+      else if (r.kind === "reset") setAuthAsk({ reason: "", newpw: true });
+      else if (r.kind === "email_change") setAuthAsk({ reason: "Email changed. Sign in to continue." });
+      else if (r.kind === "error") setAuthAsk({ reason: r.message });
+    });
+  }, []);
   const claimDaily = () => needAuth("Sign in to claim your daily bonus.", () => {
     if (user && !canClaimDaily(user)) return;
     auth.update({ dailyAt: Date.now() }); setS(v => ({ ...v, coins: v.coins + DAILY_BONUS })); setToast({ kind: "topup", currency: "coins", gain: DAILY_BONUS, label: "Daily bonus" });
@@ -527,7 +536,7 @@ export default function App() {
       <OrderModal draft={orderDraft} order={viewOrder ? orders.find(o => o.id === viewOrder) : null} points={s.points} onConfirm={confirmOrder}
         onClose={() => { setOrderDraft(null); setViewOrder(null); }} />
       <OddsModal pack={oddsPack} onClose={() => setOddsPack(null)} />
-      <AuthModal open={!!authAsk} reason={authAsk?.reason} mode={authAsk?.admin ? "signin" : undefined} onClose={() => setAuthAsk(null)} onAuthed={onAuthed} />
+      <AuthModal open={!!authAsk} reason={authAsk?.reason} mode={authAsk?.newpw ? "newpw" : authAsk?.admin ? "signin" : undefined} onClose={() => setAuthAsk(null)} onAuthed={onAuthed} />
       <Modal open={onboard && !!user} onClose={closeOnboard} accent="#19f5a6" width={560} label="Link your gaming profile">
         {user && <div className="p-6 sm:p-7">
           <div className="text-[11px] font-semibold uppercase tracking-[.3em] text-neon-mint">Welcome, {user.nickname}</div>

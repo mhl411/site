@@ -121,7 +121,13 @@ export default function AuthModal({ open, reason, onClose, onAuthed, mode }) {
   const [resetToken, setResetToken] = useState(null), [done, setDone] = useState(null);
   const [msg, setMsg] = useState(null);
 
-  useEffect(() => { if (open) { setErr(""); setBusy(null); setPw(""); setPw2(""); setLpw(""); setCode(""); setCodeErr(""); setDone(null); setScreen(s => (mode === "signin" || s === "signin" ? "signin" : "signup")); } else setMsg(null); }, [open]);
+  useEffect(() => {
+    if (open) {
+      setErr(""); setBusy(null); setPw(""); setPw2(""); setLpw(""); setCode(""); setCodeErr(""); setDone(null);
+      if (mode === "newpw") { setResetToken("remote"); setScreen("newpw"); }
+      else setScreen(s => (mode === "signin" || s === "signin" ? "signin" : "signup"));
+    } else setMsg(null);
+  }, [open, mode]);
   useEffect(() => onCodeSent(m => { setMsg({ ...m, at: Date.now() }); }), []);
   useEffect(() => { if (screen !== "code") return; const t = setInterval(() => setLeft(Math.max(0, Math.ceil(((ch?.sentAt || 0) + RESEND_S * 1000 - Date.now()) / 1000))), 250); return () => clearInterval(t); }, [screen, ch?.sentAt]);
 
@@ -248,31 +254,49 @@ export default function AuthModal({ open, reason, onClose, onAuthed, mode }) {
 
             {screen === "code" && ch && (
               <motion.div key="code" {...slide} className="mt-4 space-y-4">
-                <div className="flex items-start gap-3 rounded-xl border border-white/10 bg-white/[.03] p-3">
-                  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-neon-mint/15"><KeyRound className="h-4 w-4 text-neon-mint" /></span>
-                  <p className="text-sm text-slate-300">We sent a 6-digit code to <b className="text-white">{ch.to}</b>{ch.channel === "telegram" ? " via @Z1Bot" : ""}. It's valid for 10 minutes.</p>
-                </div>
-                <CodeInput value={code} onChange={setCode} disabled={busy === "code"} error={!!codeErr} />
-                <div className="h-5 text-center text-sm">{busy === "code" ? <span className="inline-flex items-center gap-1.5 text-slate-400"><Loader2 className="h-4 w-4 animate-spin" />Checking…</span> : codeErr ? <span className="text-rose-300">{codeErr}</span> : null}</div>
-                <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
-                  {left > 0 ? <span className="text-slate-500">Resend code in <b className="num text-slate-300">{left}</b> s</span>
-                    : <button onClick={resend} disabled={!!busy} className="flex items-center gap-1.5 font-semibold text-neon-mint hover:underline"><RotateCcw className="h-4 w-4" />Resend code</button>}
-                  {ch.purpose === "verify" && !REMOTE
-                    ? <button onClick={() => { setEditing(v => !v); setNewContact(contact); setErr(""); }} className="flex items-center gap-1.5 text-slate-400 hover:text-white"><Pencil className="h-4 w-4" />Change email/Telegram</button>
-                    : ch.purpose !== "verify" ? <button onClick={() => { setScreen("signin"); setErr(""); }} className="flex items-center gap-1 text-slate-400 hover:text-white"><ArrowLeft className="h-4 w-4" />Back</button> : <span />}
-                </div>
-                <AnimatePresence initial={false}>
-                  {editing && (
-                    <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden">
-                      <div className="flex items-end gap-2 pt-1">
-                        <div className="flex-1"><Field icon={contactKind(newContact) === "telegram" ? AtSign : Mail} label="New email or Telegram"><input value={newContact} onChange={e => setNewContact(e.target.value)} className={inputCls} autoComplete="off" spellCheck={false} /></Field></div>
-                        <button onClick={saveContact} disabled={!contactKind(newContact) || !!busy} className="h-[46px] rounded-xl bg-white px-4 text-sm font-bold text-black disabled:opacity-40">{busy === "contact" ? <Loader2 className="h-4 w-4 animate-spin" /> : "Send"}</button>
-                      </div>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-                {err && <p className="rounded-lg bg-rose-500/10 px-3 py-2 text-sm text-rose-300">{err}</p>}
-                <p className="text-center text-[11px] text-slate-500">{REMOTE ? "Check your inbox (and spam folder) for the email with this code." : "Demo: the code arrives as a simulated message at the top of the screen."}</p>
+                {REMOTE ? (
+                  <>
+                    <div className="flex items-start gap-3 rounded-xl border border-white/10 bg-white/[.03] p-3">
+                      <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-neon-mint/15"><Mail className="h-4 w-4 text-neon-mint" /></span>
+                      <p className="text-sm text-slate-300">We emailed a confirmation link to <b className="text-white">{ch.to}</b>. Open it on this device — this screen updates on its own once you do.</p>
+                    </div>
+                    <div className="flex items-center justify-center gap-2 py-2 text-sm text-slate-400"><Loader2 className="h-4 w-4 animate-spin" />Waiting for confirmation…</div>
+                    <div className="flex items-center justify-center gap-2 text-sm">
+                      {left > 0 ? <span className="text-slate-500">Resend in <b className="num text-slate-300">{left}</b> s</span>
+                        : <button onClick={resend} disabled={!!busy} className="flex items-center gap-1.5 font-semibold text-neon-mint hover:underline"><RotateCcw className="h-4 w-4" />Resend email</button>}
+                    </div>
+                    {err && <p className="rounded-lg bg-rose-500/10 px-3 py-2 text-sm text-rose-300">{err}</p>}
+                    <p className="text-center text-[11px] text-slate-500">Check your inbox (and spam folder).</p>
+                  </>
+                ) : (
+                  <>
+                    <div className="flex items-start gap-3 rounded-xl border border-white/10 bg-white/[.03] p-3">
+                      <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-neon-mint/15"><KeyRound className="h-4 w-4 text-neon-mint" /></span>
+                      <p className="text-sm text-slate-300">We sent a 6-digit code to <b className="text-white">{ch.to}</b>{ch.channel === "telegram" ? " via @Z1Bot" : ""}. It's valid for 10 minutes.</p>
+                    </div>
+                    <CodeInput value={code} onChange={setCode} disabled={busy === "code"} error={!!codeErr} />
+                    <div className="h-5 text-center text-sm">{busy === "code" ? <span className="inline-flex items-center gap-1.5 text-slate-400"><Loader2 className="h-4 w-4 animate-spin" />Checking…</span> : codeErr ? <span className="text-rose-300">{codeErr}</span> : null}</div>
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
+                      {left > 0 ? <span className="text-slate-500">Resend code in <b className="num text-slate-300">{left}</b> s</span>
+                        : <button onClick={resend} disabled={!!busy} className="flex items-center gap-1.5 font-semibold text-neon-mint hover:underline"><RotateCcw className="h-4 w-4" />Resend code</button>}
+                      {ch.purpose === "verify"
+                        ? <button onClick={() => { setEditing(v => !v); setNewContact(contact); setErr(""); }} className="flex items-center gap-1.5 text-slate-400 hover:text-white"><Pencil className="h-4 w-4" />Change email/Telegram</button>
+                        : <button onClick={() => { setScreen("signin"); setErr(""); }} className="flex items-center gap-1 text-slate-400 hover:text-white"><ArrowLeft className="h-4 w-4" />Back</button>}
+                    </div>
+                    <AnimatePresence initial={false}>
+                      {editing && (
+                        <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden">
+                          <div className="flex items-end gap-2 pt-1">
+                            <div className="flex-1"><Field icon={contactKind(newContact) === "telegram" ? AtSign : Mail} label="New email or Telegram"><input value={newContact} onChange={e => setNewContact(e.target.value)} className={inputCls} autoComplete="off" spellCheck={false} /></Field></div>
+                            <button onClick={saveContact} disabled={!contactKind(newContact) || !!busy} className="h-[46px] rounded-xl bg-white px-4 text-sm font-bold text-black disabled:opacity-40">{busy === "contact" ? <Loader2 className="h-4 w-4 animate-spin" /> : "Send"}</button>
+                          </div>
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+                    {err && <p className="rounded-lg bg-rose-500/10 px-3 py-2 text-sm text-rose-300">{err}</p>}
+                    <p className="text-center text-[11px] text-slate-500">Demo: the code arrives as a simulated message at the top of the screen.</p>
+                  </>
+                )}
               </motion.div>
             )}
 
