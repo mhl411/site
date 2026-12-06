@@ -1,7 +1,7 @@
 import { TrophyRoomScene } from "./Scenes.jsx";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { motion, AnimatePresence, LayoutGroup } from "framer-motion";
-import { Shield } from "lucide-react";
+import { Shield, Lock, Puzzle, CheckSquare, Square, X as XIcon } from "lucide-react";
 import PackVisual from "./PackVisual.jsx";
 import PlayerCard from "./PlayerCard.jsx";
 import { CoinIcon } from "./Icons.jsx";
@@ -38,9 +38,15 @@ const POS = [["all", "All positions"], ["GK", "GK"], ["DEF", "DEF"], ["MID", "MI
 const LINE = { GK: ["GK"], DEF: ["CB", "LB", "RB"], MID: ["CM", "CDM", "CAM"], ATT: ["ST", "LW", "RW"] };
 const SORTS = [["rating", "Rating: high to low"], ["low", "Rating: low to high"], ["value", "Quick-sell value"], ["new", "Newest first"]];
 
-export default function Club({ owned, players, storage = [], protectedIds = [], onProtect, onOpen, onSell, onStorageToClub, onSellStorage, onInspect, embedded = false, squadIds = null }) {
+export default function Club({ owned, players, storage = [], protectedIds = [], onProtect, onOpen, onSell, onStorageToClub, onSellStorage, onInspect, embedded = false, squadIds = null, sbcIds = null, onCard, onSbcMany }) {
   const prot = new Set(protectedIds);
-  const xi = squadIds || new Set();
+  const xi = squadIds || new Set(), sbc = sbcIds || new Set();
+  // Multi-select: tick cards, then quick sell them or send them to a Squad Challenge at once.
+  const [multi, setMulti] = useState(false), [sel, setSel] = useState(() => new Set()), [armSel, setArmSel] = useState(false);
+  useEffect(() => { if (!multi) { setSel(new Set()); setArmSel(false); } }, [multi]);
+  useEffect(() => { setSel(v => { const ids = new Set(players.map(p => p.uid)); const n = new Set([...v].filter(u => ids.has(u))); return n.size === v.size ? v : n; }); }, [players]);
+  useEffect(() => { if (!armSel) return undefined; const t = setTimeout(() => setArmSel(false), 4000); return () => clearTimeout(t); }, [armSel]);
+  const toggleSel = uid => { setArmSel(false); setSel(v => { const n = new Set(v); if (n.has(uid)) n.delete(uid); else n.add(uid); return n; }); };
   const [pos, setPos] = useState("all"), [sort, setSort] = useState("rating");
   const byId = Object.fromEntries(PACKS.map(p => [p.id, p]));
   const [filter, setFilter] = useState("all");
@@ -63,7 +69,7 @@ export default function Club({ owned, players, storage = [], protectedIds = [], 
   const sellDupes = dupes.filter(p => !p.clubOnly);
   const dupeValue = sellDupes.reduce((a, p) => a + sellValue(p), 0);
   const clubValue = players.filter(p => !p.clubOnly).reduce((a, p) => a + sellValue(p), 0);
-  const allSellable = players.filter(p => !p.clubOnly && !prot.has(p.uid) && !xi.has(p.uid)), allValue = allSellable.reduce((a, p) => a + sellValue(p), 0);
+  const allSellable = players.filter(p => !p.clubOnly && !prot.has(p.uid) && !xi.has(p.uid) && !sbc.has(p.uid)), allValue = allSellable.reduce((a, p) => a + sellValue(p), 0);
   const storeSellable = storage.filter(p => !p.clubOnly);
   const storeValue = storeSellable.reduce((a, p) => a + sellValue(p), 0);
   const order = useMemo(() => Object.fromEntries(players.map((p, i) => [p.uid, i])), [players]);
@@ -148,7 +154,12 @@ export default function Club({ owned, players, storage = [], protectedIds = [], 
           description="Every card you pulled, highest rated first. Sell duplicates for coins to open more packs."
           action={
             <div className="flex flex-wrap justify-end gap-2">
-            {allSellable.length > 0 && (
+            {onCard && players.length > 0 && (
+              <Button variant={multi ? "primary" : "outline"} size="lg" onClick={() => setMulti(v => !v)} icon={multi ? <XIcon className="h-4 w-4" /> : <CheckSquare className="h-4 w-4" />} aria-pressed={multi}>
+                {multi ? "Done selecting" : "Multi-select"}
+              </Button>
+            )}
+            {!multi && allSellable.length > 0 && (
               <Button variant={armAll ? "danger" : "outline"} size="lg" onClick={() => { if (armAll) { setArmAll(false); onSell(allSellable.map(p => p.uid)); } else setArmAll(true); }}
                 aria-label={armAll ? `Confirm: quick sell all ${allSellable.length} cards` : `Quick sell all ${allSellable.length} cards`}
                 iconRight={<span className="inline-flex items-center gap-1 rounded-md bg-black/15 px-2 py-0.5 font-sans text-small font-bold"><CoinIcon className="h-4 w-4" />+{fmt(allValue)}</span>}>
@@ -156,7 +167,7 @@ export default function Club({ owned, players, storage = [], protectedIds = [], 
               </Button>
             )}
             <AnimatePresence>
-              {sellDupes.length > 0 && (
+              {!multi && sellDupes.length > 0 && (
                 <motion.div key="sell" initial={{ opacity: 0, scale: 0.92 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.92 }} transition={spring.snappy}>
                   <Button variant="gold" size="lg" sheen magnetic onClick={() => onSell(sellDupes.map(p => p.uid))}
                     iconRight={<span className="inline-flex items-center gap-1 rounded-md bg-black/15 px-2 py-0.5 font-sans text-small font-bold"><CoinIcon className="h-4 w-4" />+{fmt(dupeValue)}</span>}>
@@ -186,13 +197,39 @@ export default function Club({ owned, players, storage = [], protectedIds = [], 
               style={{ gridTemplateColumns: `repeat(auto-fill, ${cardW}px)` }}>
               <AnimatePresence mode="popLayout" initial={false}>
                 {shown.map(({ p, dup }, i) => (
-                  <SquadCard key={p.uid} xi={xi.has(p.uid)} p={p} dup={dup} count={counts[cardKey(p)]} w={cardW} index={i} onSell={() => onSell([p.uid])} prot={prot.has(p.uid)} onProtect={onProtect && (() => onProtect(p.uid))} onInspect={onInspect && (() => onInspect(p))} />
+                  <SquadCard key={p.uid} xi={xi.has(p.uid)} inSbc={sbc.has(p.uid)} multi={multi} picked={sel.has(p.uid)} onCard={onCard && (() => (multi ? toggleSel(p.uid) : onCard(p)))} p={p} dup={dup} count={counts[cardKey(p)]} w={cardW} index={i} onSell={() => onSell([p.uid])} prot={prot.has(p.uid)} onProtect={onProtect && (() => onProtect(p.uid))} onInspect={onInspect && (() => onInspect(p))} />
                 ))}
               </AnimatePresence>
             </motion.ul>
           </LayoutGroup>
         ) : <Empty text="Your squad is empty. Players from opened packs will be kept here." />}
         {players.length > 0 && !shown.length && <Empty text="No cards match this filter." />}
+        <AnimatePresence>
+          {multi && (
+            <motion.div initial={{ y: 80, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 80, opacity: 0 }} transition={spring.snappy}
+              className="sticky bottom-3 z-30 mt-4 flex flex-wrap items-center gap-2 rounded-[14px] border border-line-strong bg-bg-1/95 p-2.5 shadow-e3 backdrop-blur-md">
+              {(() => {
+                const picked = players.filter(p => sel.has(p.uid)), sellable = picked.filter(p => !p.clubOnly), gain = sellable.reduce((a, p) => a + sellValue(p), 0);
+                return (
+                  <>
+                    <span className="px-2 text-[13px] font-semibold text-fg-1">{`${picked.length} selected`}</span>
+                    <button type="button" onClick={() => setSel(new Set(shown.map(x => x.p.uid)))} className="text-[12px] font-semibold text-fg-3 hover:text-fg-1">Select all shown</button>
+                    {sel.size > 0 && <button type="button" onClick={() => setSel(new Set())} className="text-[12px] font-semibold text-fg-3 hover:text-fg-1">Clear</button>}
+                    <div className="ml-auto flex flex-wrap gap-2">
+                      <Button size="md" variant="outline" icon={<Puzzle className="h-4 w-4" />} disabled={!picked.length} onClick={() => onSbcMany?.(picked.map(p => p.uid))}>Send selected to SBC</Button>
+                      <Button size="md" variant={armSel ? "danger" : "gold"} disabled={!sellable.length}
+                        onClick={() => { if (!armSel) { setArmSel(true); return; } setArmSel(false); onSell(sellable.map(p => p.uid)); setSel(new Set()); }}
+                        iconRight={<span className="inline-flex items-center gap-1 rounded-md bg-black/15 px-2 py-0.5 font-sans text-small font-bold"><CoinIcon className="h-4 w-4" />+{fmt(gain)}</span>}>
+                        {armSel ? `Confirm: sell ${sellable.length}` : `Quick sell selected (${sellable.length})`}
+                      </Button>
+                    </div>
+                    {picked.length > sellable.length && <p className="w-full px-2 text-[11px] text-fg-3">Club only cards are skipped when selling.</p>}
+                  </>
+                );
+              })()}
+            </motion.div>
+          )}
+        </AnimatePresence>
       </section>
     </div>
   );
@@ -219,29 +256,37 @@ function OwnedPack({ pack, index, w, onOpen }) {
 }
 
 // One card in the squad grid, with its duplicate / count badge and a sell button.
-function SquadCard({ p, dup, count, w, index, onSell, prot, onProtect, onInspect, xi }) {
+function SquadCard({ p, dup, count, w, index, onSell, prot, onProtect, onInspect, xi, inSbc, multi, picked, onCard }) {
   return (
     <motion.li layout className="group relative"
       initial={{ opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0, transition: { duration: 0.4, delay: Math.min(index, 16) * 0.02, ease: ease.out } }}
       exit={{ opacity: 0, scale: 0.6, y: -24, transition: { duration: 0.25, ease: ease.in } }}
       transition={spring.soft}>
-      <button type="button" onClick={onInspect} aria-label={`Details: ${p.first} ${p.name}, ${p.rating}`} className="block rounded-[12px] outline-none focus-visible:ring-2 focus-visible:ring-brand">
-        <PlayerCard p={p} w={w} glow={RARITY[p.tier].neon} interactive />
+      <button type="button" onClick={onCard || onInspect} aria-pressed={multi ? picked : undefined} aria-label={multi ? `${picked ? "Unselect" : "Select"} ${p.first} ${p.name}` : `Details: ${p.first} ${p.name}, ${p.rating}`}
+        className={`block rounded-[12px] outline-none transition-[transform,opacity] focus-visible:ring-2 focus-visible:ring-brand ${multi && !picked ? "opacity-60" : ""} ${multi && picked ? "ring-2 ring-brand ring-offset-2 ring-offset-bg-0" : ""}`}>
+        <PlayerCard p={p} w={w} glow={RARITY[p.tier].neon} interactive={!multi} />
       </button>
+      {multi && <span aria-hidden="true" className={`pointer-events-none absolute left-1.5 top-1.5 z-20 grid h-6 w-6 place-items-center rounded-md shadow-e1 ${picked ? "bg-brand text-bg-0" : "bg-bg-0/85 text-fg-3 ring-1 ring-line"}`}>{picked ? <CheckSquare className="h-4 w-4" /> : <Square className="h-4 w-4" />}</span>}
+      {/* status: green shield = in the squad, yellow puzzle = in a Squad Challenge squad */}
+      {(xi || inSbc) && (
+        <span className="absolute -right-1.5 -top-1.5 z-10 flex gap-0.5">
+          {xi && <span className="grid h-6 w-6 place-items-center rounded-full bg-emerald text-bg-0 shadow-e1" title="In your squad"><Shield className="h-3.5 w-3.5" /></span>}
+          {inSbc && <span className="grid h-6 w-6 place-items-center rounded-full bg-gold text-bg-0 shadow-e1" title="In a Squad Challenge squad"><Puzzle className="h-3.5 w-3.5" /></span>}
+        </span>
+      )}
       {/* protect: Squad Challenges auto-fill and templates never use protected cards */}
-      {onProtect && (
+      {onProtect && !multi && (
         <button type="button" onClick={onProtect} aria-pressed={prot} aria-label={prot ? `Unprotect ${p.name}` : `Protect ${p.name} from Squad Challenges`} title={prot ? "Protected from Squad Challenges" : "Protect from Squad Challenges"}
           className={`pressable absolute -left-1.5 -top-1.5 z-10 grid h-7 w-7 place-items-center rounded-full shadow-e1 transition-colors ${prot ? "bg-brand text-bg-0" : "bg-bg-0/80 text-fg-3 ring-1 ring-line hover:text-fg-1 [@media(hover:hover)_and_(pointer:fine)]:opacity-0 [@media(hover:hover)_and_(pointer:fine)]:group-hover:opacity-100"}`}>
-          <Shield className="h-3.5 w-3.5" />
+          <Lock className="h-3.5 w-3.5" />
         </button>
       )}
-      {xi && <span className="absolute -right-1.5 -top-1.5 z-10 rounded-full bg-brand px-1.5 py-0.5 text-[9.5px] font-black text-bg-0 shadow-e1" title="In your active squad">XI</span>}
       {dup
         ? <Badge variant="solid" tone="danger" size="sm" className="absolute -top-1.5 left-1/2 -translate-x-1/2 shadow-e1">Duplicate</Badge>
         : count > 1 && <Badge variant="solid" tone="neutral" size="sm" className="absolute -top-1.5 left-1/2 -translate-x-1/2 !bg-fg-1 !text-bg-0 shadow-e1">×{count}</Badge>}
       {/* touch: a button under the card; mouse: an overlay that appears on hover */}
-      {p.clubOnly ? (
+      {multi ? null : p.clubOnly ? (
         <div className="mt-1.5 flex h-7 items-center justify-center rounded-field text-[11px] font-bold uppercase tracking-wider text-fg-3 ring-1 ring-inset ring-line [@media(hover:hover)_and_(pointer:fine)]:hidden">Club only</div>
       ) : <button type="button" onClick={onSell} aria-label={`Sell ${p.name} for ${fmt(sellValue(p))} coins`}
         className={[

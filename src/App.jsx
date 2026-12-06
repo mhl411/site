@@ -45,7 +45,7 @@ import ProfileWidget from "./components/ProfileWidget.jsx";
 import ClubHub from "./components/ClubHub.jsx";
 import CoinCenter from "./components/CoinCenter.jsx";
 import { REF_PCT } from "./components/Loyalty.jsx";
-import { hubOf, squadOf, squadOvr, addResult, arcadeResult, addSold, spendRecovery, recoveryLeft } from "./club.js";
+import { hubOf, squadOf, squadOvr, addResult, arcadeResult, addSold, spendRecovery, recoveryLeft, placeInSbc } from "./club.js";
 import LinkAccounts from "./components/LinkAccounts.jsx";
 import Modal from "./components/Modal.jsx";
 import { useAuth, tierOf, WELCOME_BONUS, DAILY_BONUS, canClaimDaily, isAdmin } from "./auth.js";
@@ -187,7 +187,7 @@ export default function App() {
   // pack except the milestone reward moves the milestone counter.
   const finish = ({ keep, storage, sell: sold }) => {
     const pack = opening.pack, all = [...keep, ...storage, ...sold], top = all.sort((a, b) => b.rating - a.rating)[0];
-    const tag = p => (pack.clubOnly ? { ...p, clubOnly: true } : p);
+    const tag = p => ({ ...p, got: p.got || Date.now(), from: p.from || pack.name, ...(pack.clubOnly ? { clubOnly: true } : {}) });
     const gain = sold.reduce((a, p) => a + sellValue(p), 0); ledger("pack.quicksell", gain);
     const counts = !pack.hidden;
     const before = s.opened || 0, after = before + (counts ? 1 : 0);
@@ -317,6 +317,19 @@ export default function App() {
   const openDash = t => { setDashTab(HUB_TAB[t] || t); setView("club"); window.scrollTo({ top: 0 }); };
   const hub = hubOf(s, user);
   const onHub = patch => setS(v => ({ ...v, hub: { ...hubOf(v, user), ...patch } }));
+  // Player Action Drawer → Squad Challenges / Evolution Rush
+  const [sbcReq, setSbcReq] = useState(null), [evoReq, setEvoReq] = useState(null);
+  const onSbc = (chId, uids) => {
+    const ch = challengeById[chId]; if (!ch) return;
+    const cards = uids.map(u => s.players.find(p => p.uid === u)).filter(Boolean);
+    const { draft, placed } = placeInSbc(ch, (s.sbcDraft || {})[chId], cards);
+    setS(v => ({ ...v, sbcDraft: { ...(v.sbcDraft || {}), [chId]: draft } }));
+    if (placed.length < cards.length) setToast({ kind: "topup", currency: "coins", gain: 0, label: `${placed.length} of ${cards.length} cards fit in ${ch.name}` });
+    setSbcReq({ id: chId, n: Date.now() }); setView("sbc");
+  };
+  const onEvolve = uid => { setEvoReq({ uid, n: Date.now() }); setView("arcade"); };
+  // a request is used once: leaving the section forgets it
+  useEffect(() => { if (view !== "arcade") setEvoReq(null); if (view !== "sbc") setSbcReq(null); }, [view]);
   const hubOvr = squadOvr(squadOf(hub, s.players).lineup);
   const recover = uid => {
     const c = (s.recovery?.list || []).find(p => p.uid === uid);
@@ -423,12 +436,12 @@ export default function App() {
                   const st = v.arcadeStats || { rounds: 0, wins: 0 };
                   return { ...v, record: addResult(v, arcadeResult(e.stake, e.payout)), arcade: [e, ...(v.arcade || [])].slice(0, 20), cup: addTurnover(v.cup, e.stake), arcadeStats: { rounds: st.rounds + 1, wins: st.wins + (e.payout > e.stake ? 1 : 0) } };
                 }); }}
-                onRace={() => setView("race")} />
+                onRace={() => setView("race")} evoReq={evoReq} />
             </motion.div>
           ) : view === "sbc" ? (
             <motion.div key="sbc" variants={page} initial="hidden" animate="show" exit="exit">
               <SquadChallenges players={s.players} storage={s.storage || []} protectedIds={s.protected || []} coins={s.coins} done={s.sbcDone || {}} drafts={s.sbcDraft || {}} badges={s.badges || []}
-                onDraft={sbcDraft} onBuyCards={sbcBuy} onSubmit={sbcSubmit} onTopUp={() => setTopUp(true)} />
+                onDraft={sbcDraft} onBuyCards={sbcBuy} onSubmit={sbcSubmit} onTopUp={() => setTopUp(true)} openReq={sbcReq} />
             </motion.div>
           ) : view === "draft" ? (
             <motion.div key="draft" variants={page} initial="hidden" animate="show" exit="exit">
@@ -456,7 +469,7 @@ export default function App() {
                 clubProps={{ owned: s.owned, players: s.players, storage: s.storage || [], protectedIds: s.protected || [], onProtect: toggleProtect, onOpen: open, onSell: sell, onStorageToClub: storageToClub, onSellStorage: sellStorage, onInspect: setInspect }}
                 onRepeat={user ? repeatOrder : null}
                 onReferralDemo={() => { const n = 1000000 * REF_PCT / 100; auth.update(u => ({ ...u, referral: { ...u.referral, invited: u.referral.invited + 1, earned: u.referral.earned + n } })); setS(v => ({ ...v, bonus: (v.bonus || 0) + n, bonusLog: [{ id: `r${Date.now()}`, t: Date.now(), kind: "referral", amount: n, ref: "demo" }, ...(v.bonusLog || [])].slice(0, 40) })); setToast({ kind: "topup", currency: "coins", gain: n, label: "Referral bonus" }); }}
-                onSignIn={() => setAuthAsk({ reason: null })} onSignOut={() => { auth.signOut(); setDashTab("squad"); }} />
+                onSignIn={() => setAuthAsk({ reason: null })} onSignOut={() => { auth.signOut(); setDashTab("squad"); }} onSbc={onSbc} onEvolve={onEvolve} />
             </motion.div>
           )}
         </AnimatePresence>

@@ -29,8 +29,9 @@ const LEVEL_TONE = { Starter: "gold", Advanced: "info", Elite: "danger" };
 const REPEAT_ICON = { once: Lock, unlimited: InfinityIcon, cooldown: RotateCw };
 const STORAGE_MAX = 50;
 
-export default function SquadChallenges({ players, storage = [], protectedIds = [], coins, done = {}, drafts = {}, badges = [], onDraft, onBuyCards, onSubmit, onTopUp }) {
-  const [openId, setOpenId] = useState(null);
+export default function SquadChallenges({ players, storage = [], protectedIds = [], coins, done = {}, drafts = {}, badges = [], onDraft, onBuyCards, onSubmit, onTopUp, openReq }) {
+  const [openId, setOpenId] = useState(() => openReq?.id || null);
+  useEffect(() => { if (openReq?.id) setOpenId(openReq.id); }, [openReq?.n]);
   const now = Date.now();
   const prot = useMemo(() => new Set(protectedIds), [protectedIds]);
   const pool = useMemo(() => [

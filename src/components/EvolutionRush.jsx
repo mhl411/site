@@ -73,9 +73,11 @@ function GrowthChart({ pts, color, lost }) {
   );
 }
 
-export default function EvolutionRush({ stake, coins, players = [], protectedIds = [], bankCap, onLimit, onSpend, onWin, onRecord, onAddDemo, onBusy, onTakeCard, onGiveCard }) {
-  const [mode, setMode] = useState("coins");
-  const [pickUid, setPickUid] = useState(null);
+export default function EvolutionRush({ stake, coins, players = [], protectedIds = [], bankCap, onLimit, onSpend, onWin, onRecord, onAddDemo, onBusy, onTakeCard, onGiveCard, initialPick }) {
+  // opened from a card's action drawer: that card is already picked
+  const [mode, setMode] = useState(() => (initialPick ? "cards" : "coins"));
+  const [pickUid, setPickUid] = useState(() => initialPick?.uid || null);
+  useEffect(() => { if (initialPick) { setMode("cards"); setPickUid(initialPick.uid); } }, [initialPick?.n]);
   const [autoOn, setAutoOn] = useState(false), [auto, setAuto] = useState("2.00");
   const [round, setRound] = useState(null); // { base, stake, seed, whistle, start, phase: run|won|lost|done, m, choice }
   const [m, setM] = useState(1);
@@ -85,7 +87,7 @@ export default function EvolutionRush({ stake, coins, players = [], protectedIds
   live.current = round;
 
   const prot = useMemo(() => new Set(protectedIds), [protectedIds]);
-  const eligible = useMemo(() => players.filter(p => ["bronze", "silver", "gold"].includes(p.tier) && !prot.has(p.uid)).sort((a, b) => b.rating - a.rating).slice(0, 40), [players, prot]);
+  const eligible = useMemo(() => players.filter(p => ["bronze", "silver", "gold"].includes(p.tier) && !prot.has(p.uid)).sort((a, b) => b.rating - a.rating).filter((p, i) => i < 40 || p.uid === pickUid), [players, prot, pickUid]);
   const picked = eligible.find(p => p.uid === pickUid) || null;
   const cardStake = picked ? marketPrice(picked) : 0;
   const running = round?.phase === "run";

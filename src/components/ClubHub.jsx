@@ -7,6 +7,7 @@ import Pitch from "./Pitch.jsx";
 import PlayerCard from "./PlayerCard.jsx";
 import Modal from "./Modal.jsx";
 import Club from "./Club.jsx";
+import PlayerActionDrawer, { SbcList } from "./PlayerActionDrawer.jsx";
 import LinkAccounts from "./LinkAccounts.jsx";
 import { SecurityPanel } from "./SecurityPanel.jsx";
 import { CoinIcon } from "./Icons.jsx";
@@ -17,7 +18,7 @@ import { FORMATIONS, fits } from "../sbc.js";
 import { tierOf, TIERS } from "../auth.js";
 import { isDone } from "../orders.js";
 import { getLang } from "../i18n.js";
-import { FORMATION, BENCH_SIZE, SHAPES, SYMBOLS, COLORS, STADIUMS, KITS, TROPHIES, RECOVERY_PER_DAY, squadOf, squadOvr, squadChem, autoSquad, clubValue, recordOf, recoveryLeft, inSquad } from "../club.js";
+import { FORMATION, BENCH_SIZE, SHAPES, SYMBOLS, COLORS, STADIUMS, KITS, TROPHIES, RECOVERY_PER_MONTH, squadOf, squadOvr, squadChem, autoSquad, clubValue, recordOf, recoveryLeft, inSquad, sbcUids } from "../club.js";
 
 // My Club hub: the club's home screen in a console-menu style. Banner with the crest,
 // name and three club numbers; four tabs (Squad, Club players, Club history, Club settings).
@@ -35,6 +36,12 @@ export default function ClubHub(props) {
   const { s, hub, onHub, user, tab, setTab } = props;
   const { lineup, bench } = useMemo(() => squadOf(hub, s.players), [hub, s.players]);
   const ovr = squadOvr(lineup), value = useMemo(() => clubValue(s.players), [s.players]), rec = recordOf(s);
+  // Player Action Drawer: { uid, where }; pick = the squad picker ({ kind: "slot", id } | { kind: "bench", i })
+  const [act, setAct] = useState(null), [pick, setPick] = useState(null), [sbcMany, setSbcMany] = useState(null);
+  const sbcSet = useMemo(() => sbcUids(s), [s.sbcDraft]);
+  const locate = uid => { const id = Object.keys(lineup).find(k => lineup[k]?.uid === uid); if (id) return { kind: "slot", id }; const i = bench.findIndex(b => b?.uid === uid); return i >= 0 ? { kind: "bench", i } : { kind: "club" }; };
+  const openCard = p => setAct({ uid: p.uid, where: locate(p.uid) });
+  const actCard = act ? s.players.find(p => p.uid === act.uid) || null : null;
 
   useEffect(() => {
     const key = e => {
@@ -78,8 +85,8 @@ export default function ClubHub(props) {
 
       <AnimatePresence mode="wait">
         <motion.div key={tab} initial={{ opacity: 0, x: 24 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -24 }} transition={{ duration: 0.22, ease: ease.out }}>
-          {tab === "squad" && <SquadTab {...props} lineup={lineup} bench={bench} ovr={ovr} />}
-          {tab === "players" && <PlayersTab {...props} />}
+          {tab === "squad" && <SquadTab {...props} lineup={lineup} bench={bench} ovr={ovr} pick={pick} setPick={setPick} onCard={openCard} sbcSet={sbcSet} />}
+          {tab === "players" && <PlayersTab {...props} squadSet={inSquad(hub)} sbcSet={sbcSet} onCard={openCard} onSbcMany={setSbcMany} />}
           {tab === "history" && <HistoryTab {...props} />}
           {tab === "vip" && (
             <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_380px]">
@@ -91,6 +98,17 @@ export default function ClubHub(props) {
           {tab === "settings" && <SettingsTab {...props} />}
         </motion.div>
       </AnimatePresence>
+
+      <PlayerActionDrawer p={actCard} where={act?.where || { kind: "club" }} s={s} hub={hub} lineup={lineup} bench={bench} sbcSet={sbcSet}
+        onClose={() => setAct(null)} onHub={onHub} onSell={props.clubProps.onSell} onSbc={props.onSbc} onEvolve={props.onEvolve} onInspect={props.onInspect}
+        onPick={w => { setTab("squad"); setPick(w); }} />
+      <Modal open={!!sbcMany} onClose={() => setSbcMany(null)} label="Send selected to SBC" width={460}>
+        <div className="p-5 sm:p-6">
+          <h3 className="pr-10 font-display text-[1.4rem] font-black uppercase italic text-fg-1">{`Send ${sbcMany?.length || 0} cards to SBC`}</h3>
+          <p className="mb-3 mt-1 text-[12.5px] text-fg-3">The cards fill free slots of the challenge, positions first. Then the challenge opens.</p>
+          {sbcMany && <SbcList s={s} cards={s.players.filter(p => sbcMany.includes(p.uid))} onPick={ch => { props.onSbc(ch.id, sbcMany); setSbcMany(null); }} />}
+        </div>
+      </Modal>
     </div>
   );
 }
@@ -215,8 +233,7 @@ function CrestEditor({ crest, onChange, onDone }) {
 }
 
 // ---------------------------------------------------------------- squad
-function SquadTab({ s, hub, onHub, lineup, bench, ovr, onInspect }) {
-  const [pick, setPick] = useState(null); // { kind: "slot", id } | { kind: "bench", i }
+function SquadTab({ s, hub, onHub, lineup, bench, ovr, onInspect, pick, setPick, onCard }) {
   const chem = squadChem(lineup);
   const sm = typeof window !== "undefined" && window.matchMedia("(min-width: 640px)").matches;
   const auto = () => onHub(autoSquad(s.players));
@@ -241,7 +258,7 @@ function SquadTab({ s, hub, onHub, lineup, bench, ovr, onInspect }) {
           <div>
             <h2 id="xi-title" className="font-display text-[1.6rem] font-black uppercase italic leading-none text-fg-1">Active squad</h2>
             <p className="mt-1 text-small text-fg-3">{`${FORMATION} · Team OVR ${ovr || "—"} · Chemistry ${chem.total}/${chem.max}`}</p>
-            <p className="text-[12px] text-fg-3">Tap a slot to change a player.</p>
+            <p className="text-[12px] text-fg-3">Tap a player for actions, or an empty slot to add one.</p>
           </div>
           <div className="flex gap-2">
             {(Object.keys(lineup).length > 0 || bench.some(Boolean)) && <Button variant="outline" size="md" icon={<Eraser className="h-4 w-4" />} onClick={() => onHub({ lineup: {}, bench: [] })}>Clear</Button>}
@@ -249,12 +266,12 @@ function SquadTab({ s, hub, onHub, lineup, bench, ovr, onInspect }) {
           </div>
         </div>
         {!s.players.length && <p className="rounded-[12px] border border-dashed border-line-strong bg-bg-1/40 p-4 text-center text-small text-fg-2">Your club has no players yet. Open a pack in the store, then come back to build your XI.</p>}
-        <div className="mx-auto max-w-[460px]"><Pitch formation={FORMATION} squad={lineup} per={chem.per} onSlot={id => setPick({ kind: "slot", id })} active={pick?.kind === "slot" ? pick.id : null} /></div>
+        <div className="mx-auto max-w-[460px]"><Pitch formation={FORMATION} squad={lineup} per={chem.per} onSlot={id => (lineup[id] ? onCard(lineup[id]) : setPick({ kind: "slot", id }))} active={pick?.kind === "slot" ? pick.id : null} /></div>
         <div>
           <div className="mb-2 flex items-center gap-2 text-[11px] font-bold uppercase tracking-[.18em] text-fg-3"><Shirt className="h-3.5 w-3.5" />{`Substitutes · ${bench.filter(Boolean).length}/${BENCH_SIZE}`}</div>
           <div className="no-scrollbar flex gap-1.5 overflow-x-auto rounded-[14px] border border-line bg-bg-1/60 p-2 sm:justify-center">
             {bench.map((p, i) => (
-              <button key={i} type="button" onClick={() => setPick({ kind: "bench", i })} aria-label={p ? `Sub ${i + 1}: ${p.first} ${p.name}, ${p.rating}. Change` : `Sub ${i + 1}: empty. Add a player`}
+              <button key={i} type="button" onClick={() => (p ? onCard(p) : setPick({ kind: "bench", i }))} aria-label={p ? `Sub ${i + 1}: ${p.first} ${p.name}, ${p.rating}. Change` : `Sub ${i + 1}: empty. Add a player`}
                 className="pressable shrink-0 rounded-[10px] outline-none focus-visible:ring-2 focus-visible:ring-brand">
                 {p ? <PlayerCard p={p} w={sm ? 62 : 56} glow={false} /> : (
                   <div className="grid place-items-center rounded-[10px] border border-dashed border-line-strong bg-bg-0/40 text-fg-3" style={{ width: sm ? 62 : 56, height: Math.round((sm ? 62 : 56) * 440 / 300) }}>
@@ -442,19 +459,19 @@ function StadiumCard({ hub, onHub }) {
 }
 
 // ---------------------------------------------------------------- club players + recovery
-function PlayersTab({ s, hub, clubProps, onRecover }) {
+function PlayersTab({ s, hub, clubProps, onRecover, squadSet, sbcSet, onCard, onSbcMany }) {
   const [view, setView] = useState("cards");
   const left = recoveryLeft(s), list = s.recovery?.list || [];
   return (
     <div className="space-y-5">
       <Segmented label="Club players" value={view} onChange={setView} options={[
         { value: "cards", label: `Club cards · ${s.players.length}` },
-        { value: "recovery", label: <span className="inline-flex items-center gap-1.5"><Undo2 className="h-4 w-4" />{`Quick sell recovery · ${left}/${RECOVERY_PER_DAY}`}</span> },
+        { value: "recovery", label: <span className="inline-flex items-center gap-1.5"><Undo2 className="h-4 w-4" />{`Quick sell recovery · ${left}/${RECOVERY_PER_MONTH}`}</span> },
       ]} />
-      {view === "cards" ? <Club {...clubProps} embedded squadIds={inSquad(hub)} /> : (
+      {view === "cards" ? <Club {...clubProps} embedded squadIds={squadSet} sbcIds={sbcSet} onCard={onCard} onSbcMany={onSbcMany} /> : (
         <section>
           <p className="mb-4 max-w-2xl text-small text-fg-2">Sold a card by mistake? Buy it back for exactly the coins it sold for. The last 20 quick-sold cards are listed.</p>
-          <p className="-mt-3 mb-4 text-small font-semibold text-gold">{`Recoveries left today: ${left} of ${RECOVERY_PER_DAY}`}</p>
+          <p className="-mt-3 mb-4 text-small font-semibold text-gold">{`Recoveries left this month: ${left} of ${RECOVERY_PER_MONTH}`}</p>
           {!list.length ? <p className="rounded-panel border border-dashed border-line-strong bg-bg-1/40 p-10 text-center text-body text-fg-2">Nothing quick sold yet.</p> : (
             <ul className="grid grid-cols-[repeat(auto-fill,minmax(116px,1fr))] gap-3">
               {list.map(p => (

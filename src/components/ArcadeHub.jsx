@@ -138,8 +138,8 @@ function PenaltyPanel({ stake, coins, onSpend, onWin, onRecord, onAddDemo, onBus
   );
 }
 
-export default function ArcadeHub({ coins, history = [], players = [], protectedIds = [], onTakeCard, onGiveCard, onSpend, onWin, onAddDemo, onRecord, onRace }) {
-  const [stake, setStake] = useState(25000), [game, setGame] = useState(null);
+export default function ArcadeHub({ coins, history = [], players = [], protectedIds = [], onTakeCard, onGiveCard, onSpend, onWin, onAddDemo, onRecord, onRace, evoReq }) {
+  const [stake, setStake] = useState(25000), [game, setGame] = useState(() => (evoReq ? "evolution" : null));
   const G = GAMES.find(g => g.id === game) || null;
   // opening a game scrolls the page to the top so the game sits in the middle of the screen
   const openGame = id => { if (active) return; setGame(id); requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: "smooth" })); };
@@ -284,7 +284,7 @@ export default function ArcadeHub({ coins, history = [], players = [], protected
           <div className="mt-4 font-display text-3xl font-black uppercase italic">{G.name} is paused</div>
           <p className="mt-1 max-w-md text-sm text-slate-400">The Arcade prize pool is at its payout reserve, so new rounds can't be covered right now. It refills as rounds are played in the other games. Nothing was taken from your balance.</p>
         </section>
-      ) : game === "evolution" ? <EvolutionRush {...panel} bankCap={guard ? bankCap : undefined} onLimit={onLimit} players={players} protectedIds={protectedIds} onTakeCard={onTakeCard} onGiveCard={onGiveCard} /> : game === "penalty" ? <PenaltyPanel {...panel} /> : game === "crossbar" ? <CrossbarGame {...panel} /> : game === "plinko" ? <PlinkoGame {...panel} /> : G.ready ? null : (
+      ) : game === "evolution" ? <EvolutionRush {...panel} initialPick={evoReq} bankCap={guard ? bankCap : undefined} onLimit={onLimit} players={players} protectedIds={protectedIds} onTakeCard={onTakeCard} onGiveCard={onGiveCard} /> : game === "penalty" ? <PenaltyPanel {...panel} /> : game === "crossbar" ? <CrossbarGame {...panel} /> : game === "plinko" ? <PlinkoGame {...panel} /> : G.ready ? null : (
         <section className="grid place-items-center rounded-2xl border border-dashed border-white/15 bg-[#0d1119]/70 px-6 py-16 text-center">
           <div className="w-28 opacity-80">{G.art}</div>
           <div className="mt-4 font-display text-3xl font-black uppercase italic">{G.name}</div>

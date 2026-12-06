@@ -6,7 +6,7 @@ import { cardKey, sellValue } from "./odds.js";
 
 export const FORMATION = "4-3-3";
 export const BENCH_SIZE = 7;
-export const RECOVERY_PER_DAY = 5;
+export const RECOVERY_PER_MONTH = 5;
 
 export const SHAPES = [
   { id: "shield", label: "Shield" },
@@ -76,14 +76,32 @@ export function autoSquad(players) {
 export const inSquad = hub => new Set([...Object.values(hub.lineup || {}), ...(hub.bench || [])].filter(Boolean));
 
 // Quick sell recovery: the last sold cards can be bought back for exactly what they sold
-// for, 5 times per day (UTC).
-const day = (t = Date.now()) => Math.floor(t / 864e5);
-export const recoveryLeft = s => RECOVERY_PER_DAY - (s.recovery?.day === day() ? s.recovery.used : 0);
-export const addSold = (s, cards) => ({ ...(s.recovery || { day: day(), used: 0 }), list: [...cards.map(p => ({ ...p, soldFor: sellValue(p), soldAt: Date.now() })), ...(s.recovery?.list || [])].slice(0, 20) });
+// for, 5 times per calendar month (UTC).
+const month = (t = Date.now()) => { const d = new Date(t); return d.getUTCFullYear() * 12 + d.getUTCMonth(); };
+export const recoveryLeft = s => RECOVERY_PER_MONTH - (s.recovery?.month === month() ? s.recovery.used : 0);
+export const addSold = (s, cards) => ({ ...(s.recovery || { month: month(), used: 0 }), list: [...cards.map(p => ({ ...p, soldFor: sellValue(p), soldAt: Date.now() })), ...(s.recovery?.list || [])].slice(0, 20) });
 export const spendRecovery = (s, uid) => {
-  const r = s.recovery || { list: [] }, used = r.day === day() ? r.used : 0;
-  return { ...r, day: day(), used: used + 1, list: r.list.filter(p => p.uid !== uid) };
+  const r = s.recovery || { list: [] }, used = r.month === month() ? r.used : 0;
+  return { ...r, month: month(), used: used + 1, list: r.list.filter(p => p.uid !== uid) };
 };
+
+// Cards placed in any Squad Challenge draft (shown with the yellow SBC badge).
+export const sbcUids = s => new Set(Object.values(s.sbcDraft || {}).flatMap(d => Object.values(d || {})).filter(Boolean));
+// Puts cards into a challenge draft: each takes the first free slot of its position,
+// otherwise the first free slot. Cards already in the draft stay where they are.
+export function placeInSbc(ch, draft, cards) {
+  const d = { ...(draft || {}) }, slots = FORMATIONS[ch.formation].slots.filter(x => !(ch.bricks || {})[x.id]);
+  const has = new Set(Object.values(d)), placed = [];
+  for (const p of cards) {
+    if (has.has(p.uid)) continue;
+    const sl = slots.find(x => !d[x.id] && fits(x.pos, p)) || slots.find(x => !d[x.id]);
+    if (!sl) break;
+    d[sl.id] = p.uid; has.add(p.uid); placed.push(p.uid);
+  }
+  return { draft: d, placed };
+}
+// When a card came into the club: saved at opening; older cards carry it in their id.
+export const gotAt = p => p.got || (typeof p.uid === "string" && /^[0-9a-z]{8}/.test(p.uid) ? parseInt(p.uid.slice(0, 8), 36) : null);
 
 // Trophy cabinet. `got` reads the saved state; locked ones show how to earn them.
 export const TROPHIES = [

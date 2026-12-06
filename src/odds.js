@@ -102,15 +102,17 @@ export function openPack(id) {
   return out.sort((a, b) => RANK[b.tier] - RANK[a.tier] || b.rating - a.rating || b.rare - a.rare);
 }
 
-// Quick-sell value in demo coins.
+// Quick-sell value in demo coins: by rarity, then 20% more (Legends 15%) per rating point.
+// Anchors (user's spec, 2026-12-06): Gold 82 = 5K, Star of the Week 88 = 35K, Legend 94 = 150K.
+const round = v => (v >= 10000 ? Math.round(v / 1000) * 1000 : Math.round(v / 100) * 100);
 export function sellValue(p) {
   const r = p.rating;
-  if (p.tier === "legend") return 20000 + (r - 88) * 4000;
-  if (p.tier === "star") return 3000 + (r - 84) * 800;
-  if (p.tier === "weekly") return 1500 + (r - 84) * 400;
-  if (p.tier === "gold") return p.rare ? 400 + (r - 75) * 60 : 150 + (r - 75) * 25;
-  if (p.tier === "silver") return p.rare ? 120 : 80;
-  return p.rare ? 60 : 25;
+  if (p.tier === "legend") return round(150000 * 1.15 ** (r - 94));
+  if (p.tier === "star") return round(50000 * 1.2 ** (r - 88));
+  if (p.tier === "weekly") return round(35000 * 1.2 ** (r - 88));
+  if (p.tier === "gold") return round((p.rare ? 5000 : 3000) * 1.2 ** (r - 82));
+  if (p.tier === "silver") return p.rare ? 600 : 400;
+  return p.rare ? 300 : 150;
 }
 // Same card = same database player, or for generated bronze the same name, rating and position.
 export const cardKey = p => p.pid || `${p.name}-${p.rating}-${p.pos}-${p.tier}`;

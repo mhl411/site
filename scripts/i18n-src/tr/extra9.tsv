@@ -1,0 +1,79 @@
+Starting XI · {0}	Стартовый состав · {0}	Startelf · {0}	Once inicial · {0}	Onze de départ · {0}	التشكيلة الأساسية · {0}
+Substitute {0}	Запасной {0}	Ersatzspieler {0}	Suplente {0}	Remplaçant {0}	البديل {0}
+Club player	Игрок клуба	Clubspieler	Jugador del club	Joueur du club	لاعب النادي
+In starting XI	В основном составе	In der Startelf	En el once inicial	Dans le onze de départ	في التشكيلة الأساسية
+On the bench	На скамейке	Auf der Bank	En el banquillo	Sur le banc	على مقاعد البدلاء
+In an SBC squad	Задействован в ИПК	In einem SBC-Team	En una plantilla de SBC	Dans une équipe de DCE	ضمن تشكيلة تحدٍّ
+Protected	Защищена	Geschützt	Protegida	Protégée	محمية
+Squad	Состав	Kader	Plantilla	Effectif	التشكيلة
+Send to club	Убрать в клуб	In den Club schicken	Enviar al club	Renvoyer au club	إرسال إلى النادي
+Take him out of the squad. The card stays in your club.	Убрать из состава. Карточка останется в клубе.	Aus dem Kader nehmen. Die Karte bleibt im Club.	Sácalo de la plantilla. La carta sigue en tu club.	Le retirer de l'effectif. La carte reste dans votre club.	إخراجه من التشكيلة. تبقى البطاقة في ناديك.
+Swap with a substitute	Поменять местами со скамейкой	Mit einem Ersatzspieler tauschen	Cambiar con un suplente	Échanger avec un remplaçant	التبديل مع لاعب بديل
+Swap with a starter	Поменять местами с игроком основы	Mit einem Startspieler tauschen	Cambiar con un titular	Échanger avec un titulaire	التبديل مع لاعب أساسي
+No substitutes yet.	Запасных пока нет.	Noch keine Ersatzspieler.	Aún no hay suplentes.	Pas encore de remplaçants.	لا يوجد بدلاء بعد.
+No starters yet.	Игроков основы пока нет.	Noch keine Startspieler.	Aún no hay titulares.	Pas encore de titulaires.	لا يوجد لاعبون أساسيون بعد.
+Change player	Заменить игрока	Spieler wechseln	Cambiar jugador	Changer de joueur	تغيير اللاعب
+Pick any card from your club for this spot.	Выберите любую карточку из клуба на это место.	Wähle eine beliebige Karte aus deinem Club für diese Position.	Elige cualquier carta de tu club para este puesto.	Choisissez n'importe quelle carte du club pour ce poste.	اختر أي بطاقة من ناديك لهذا المركز.
+Put in starting XI	Поставить в стартовый состав	In die Startelf stellen	Poner en el once inicial	Mettre dans le onze de départ	إدخاله في التشكيلة الأساسية
+Goes straight to the free {0} slot.	Встанет сразу на свободную позицию {0}.	Kommt direkt auf die freie Position {0}.	Va directo al puesto libre {0}.	Va directement au poste libre {0}.	سيذهب مباشرة إلى المركز الشاغر {0}.
+Choose the slot he takes.	Выберите позицию для него.	Wähle seine Position.	Elige el puesto que ocupará.	Choisissez son poste.	اختر المركز الذي سيشغله.
+Empty	Пусто	Leer	Vacío	Vide	فارغ
+Green: his position. A player already there goes back to the club.	Зелёные — его позиция. Игрок, который там стоит, вернётся в клуб.	Grün: seine Position. Ein Spieler dort geht zurück in den Club.	Verde: su posición. Quien esté allí vuelve al club.	Vert : son poste. Le joueur déjà placé retourne au club.	الأخضر: مركزه. اللاعب الموجود هناك يعود إلى النادي.
+Squad Challenges	Испытания подбора состава	Squad-Challenges	Desafíos de plantilla	Défis de création d'équipe	تحديات بناء التشكيلة
+Send to SBC	Отправить в ИПК	Zur SBC schicken	Enviar a SBC	Envoyer en DCE	إرسال إلى التحدي
+Pick a challenge: the card takes the first free slot that fits.	Выберите испытание: карточка займёт первую свободную подходящую позицию.	Wähle eine Challenge: Die Karte nimmt den ersten freien passenden Platz.	Elige un desafío: la carta ocupa el primer puesto libre que encaje.	Choisissez un défi : la carte prend le premier poste libre adapté.	اختر تحدياً: تأخذ البطاقة أول مركز شاغر مناسب.
+Quick sell	Быстрая продажа	Schnellverkauf	Venta rápida	Vente rapide	بيع سريع
+Instant quick sell	Мгновенная быстрая продажа	Sofortiger Schnellverkauf	Venta rápida instantánea	Vente rapide instantanée	بيع سريع فوري
+· goes to Quick sell recovery	· попадёт в восстановление квикселла	· landet in der Schnellverkauf-Rückholung	· va a la recuperación de ventas rápidas	· va dans la récupération de vente rapide	· تنتقل إلى استرداد البيع السريع
+This card is in an SBC squad. Selling it removes it from there too.	Карточка стоит в составе ИПК. При продаже она пропадёт и оттуда.	Diese Karte steckt in einem SBC-Team. Ein Verkauf entfernt sie auch dort.	Esta carta está en una plantilla de SBC. Venderla también la quita de allí.	Cette carte est dans une équipe de DCE. La vendre l'en retire aussi.	هذه البطاقة ضمن تشكيلة تحدٍّ. بيعها يزيلها من هناك أيضاً.
+This card is in your squad. Selling it leaves the spot empty.	Карточка стоит в составе. После продажи место останется пустым.	Diese Karte ist in deinem Kader. Nach dem Verkauf bleibt der Platz leer.	Esta carta está en tu plantilla. Al venderla el puesto queda vacío.	Cette carte est dans votre effectif. La vendre laisse le poste vide.	هذه البطاقة في تشكيلتك. بيعها يترك المركز فارغاً.
+Confirm: sell for {0}	Подтвердить: продать за {0}	Bestätigen: für {0} verkaufen	Confirmar: vender por {0}	Confirmer : vendre pour {0}	تأكيد: البيع مقابل {0}
+Quick sell for {0}	Быстро продать за {0}	Schnell verkaufen für {0}	Venta rápida por {0}	Vente rapide pour {0}	بيع سريع مقابل {0}
+Club only: this card can't be quick sold.	Только клуб: эту карточку нельзя быстро продать.	Nur Club: Diese Karte kann nicht schnell verkauft werden.	Solo club: esta carta no se puede vender rápido.	Club uniquement : cette carte ne peut pas être vendue rapidement.	للنادي فقط: لا يمكن بيع هذه البطاقة بيعاً سريعاً.
+Stake in Evolution Rush	Поставить на кон в Evolution Rush	In Evolution Rush einsetzen	Apostar en Evolution Rush	Miser dans Evolution Rush	المراهنة بها في Evolution Rush
+Opens Evolution Rush with this card picked (value {0}).	Откроет Evolution Rush с этой карточкой (стоимость {0}).	Öffnet Evolution Rush mit dieser Karte (Wert {0}).	Abre Evolution Rush con esta carta elegida (valor {0}).	Ouvre Evolution Rush avec cette carte choisie (valeur {0}).	يفتح Evolution Rush مع اختيار هذه البطاقة (القيمة {0}).
+Protected cards can't be staked.	Защищённые карточки нельзя ставить на кон.	Geschützte Karten können nicht eingesetzt werden.	Las cartas protegidas no se pueden apostar.	Les cartes protégées ne peuvent pas être misées.	لا يمكن المراهنة بالبطاقات المحمية.
+Only Bronze, Silver and Gold cards can enter Evolution Rush.	В Evolution Rush можно поставить только бронзовые, серебряные и золотые карточки.	Nur Bronze-, Silber- und Goldkarten können in Evolution Rush.	Solo cartas de bronce, plata y oro pueden entrar en Evolution Rush.	Seules les cartes bronze, argent et or peuvent entrer dans Evolution Rush.	فقط البطاقات البرونزية والفضية والذهبية تدخل Evolution Rush.
+Compare stats	Сравнить характеристики	Werte vergleichen	Comparar estadísticas	Comparer les stats	مقارنة الإحصائيات
+Player bio	Био игрока	Spielerprofil	Biografía del jugador	Bio du joueur	نبذة اللاعب
+No challenges open right now.	Сейчас нет доступных испытаний.	Gerade sind keine Challenges offen.	No hay desafíos abiertos ahora.	Aucun défi ouvert pour le moment.	لا توجد تحديات متاحة الآن.
+{0}/{1} filled	заполнено {0}/{1}	{0}/{1} besetzt	{0}/{1} ocupados	{0}/{1} remplis	{0}/{1} مكتمل
+· a slot fits his position	· есть позиция под него	· ein Platz passt zu seiner Position	· hay un puesto de su posición	· un poste correspond à sa position	· يوجد مركز يناسبه
+· no slot of his position free	· свободной позиции под него нет	· kein passender Platz frei	· no hay puesto libre de su posición	· aucun poste libre à sa position	· لا يوجد مركز شاغر يناسبه
+· {0} of {1} will fit	· поместится {0} из {1}	· {0} von {1} passen	· cabrán {0} de {1}	· {0} sur {1} rentreront	· سيتسع {0} من {1}
+· full	· заполнено	· voll	· completo	· complet	· مكتمل
+My club	Мой клуб	Mein Club	Mi club	Mon club	ناديي
+Database	База данных	Datenbank	Base de datos	Base de données	قاعدة البيانات
+Search a player	Поиск игрока	Spieler suchen	Buscar un jugador	Chercher un joueur	ابحث عن لاعب
+No cards found.	Карточки не найдены.	Keine Karten gefunden.	No se encontraron cartas.	Aucune carte trouvée.	لم يتم العثور على بطاقات.
+← Compare with another card	← Сравнить с другой карточкой	← Mit einer anderen Karte vergleichen	← Comparar con otra carta	← Comparer avec une autre carte	← قارن مع بطاقة أخرى
+Compare with {0} {1}	Сравнить с {0} {1}	Mit {0} {1} vergleichen	Comparar con {0} {1}	Comparer avec {0} {1}	قارن مع {0} {1}
+Swap with {0} {1}	Поменять с {0} {1}	Mit {0} {1} tauschen	Cambiar con {0} {1}	Échanger avec {0} {1}	التبديل مع {0} {1}
+Joined the club	В клубе с	Im Club seit	En el club desde	Au club depuis	انضم إلى النادي
+Came from	Получен из	Herkunft	Procedencia	Provenance	المصدر
+Quick sell value	Цена быстрой продажи	Schnellverkaufswert	Valor de venta rápida	Valeur de vente rapide	قيمة البيع السريع
+Market value	Рыночная стоимость	Marktwert	Valor de mercado	Valeur marchande	القيمة السوقية
+In your squad	В составе	In deinem Kader	En tu plantilla	Dans votre effectif	في تشكيلتك
+Yes	Да	Ja	Sí	Oui	نعم
+No	Нет	Nein	No	Non	لا
+{0} coins	{0} монет	{0} Münzen	{0} monedas	{0} pièces	{0} عملة
+Club cards don't play matches in Z1-FUT yet, so there are no match or goal stats for them.	Карточки клуба пока не играют матчи в Z1-FUT, поэтому статистики матчей и голов у них нет.	Clubkarten spielen in Z1-FUT noch keine Spiele, daher gibt es keine Spiel- oder Torstatistik.	Las cartas del club aún no juegan partidos en Z1-FUT, así que no hay estadísticas de partidos ni goles.	Les cartes du club ne jouent pas encore de matchs dans Z1-FUT, il n'y a donc pas de stats de matchs ni de buts.	بطاقات النادي لا تلعب مباريات في Z1-FUT بعد، لذا لا توجد إحصائيات مباريات أو أهداف.
+Card details and traits	Детали карточки и черты	Kartendetails und Eigenschaften	Detalles y rasgos de la carta	Détails et traits de la carte	تفاصيل البطاقة وسماتها
+Multi-select	Массовый выбор	Mehrfachauswahl	Selección múltiple	Sélection multiple	تحديد متعدد
+Done selecting	Готово	Auswahl beenden	Terminar selección	Terminer la sélection	إنهاء التحديد
+{0} selected	Выбрано: {0}	{0} ausgewählt	{0} seleccionadas	{0} sélectionnées	تم تحديد {0}
+Select all shown	Выбрать все показанные	Alle angezeigten auswählen	Seleccionar todas las mostradas	Tout sélectionner	تحديد كل المعروض
+Send selected to SBC	Закинуть выбранные в ИПК	Ausgewählte zur SBC schicken	Enviar seleccionadas a SBC	Envoyer la sélection en DCE	إرسال المحدد إلى التحدي
+Confirm: sell {0}	Подтвердить: продать {0}	Bestätigen: {0} verkaufen	Confirmar: vender {0}	Confirmer : vendre {0}	تأكيد: بيع {0}
+Quick sell selected ({0})	Продать выбранные ({0})	Ausgewählte schnell verkaufen ({0})	Venta rápida de seleccionadas ({0})	Vendre la sélection ({0})	بيع المحدد سريعاً ({0})
+Club only cards are skipped when selling.	Карточки «Только клуб» при продаже пропускаются.	Nur-Club-Karten werden beim Verkauf übersprungen.	Las cartas solo club se omiten al vender.	Les cartes club uniquement sont ignorées à la vente.	يتم تخطي بطاقات النادي فقط عند البيع.
+Select {0} {1}	Выбрать {0} {1}	{0} {1} auswählen	Seleccionar {0} {1}	Sélectionner {0} {1}	تحديد {0} {1}
+Unselect {0} {1}	Снять выбор {0} {1}	{0} {1} abwählen	Quitar selección {0} {1}	Désélectionner {0} {1}	إلغاء تحديد {0} {1}
+In your squad	В составе	In deinem Kader	En tu plantilla	Dans votre effectif	في تشكيلتك
+In a Squad Challenge squad	Задействован в ИПК	In einem SBC-Team	En una plantilla de SBC	Dans une équipe de DCE	ضمن تشكيلة تحدٍّ
+Send {0} cards to SBC	Отправить {0} карт в ИПК	{0} Karten zur SBC schicken	Enviar {0} cartas a SBC	Envoyer {0} cartes en DCE	إرسال {0} بطاقات إلى التحدي
+The cards fill free slots of the challenge, positions first. Then the challenge opens.	Карточки займут свободные позиции испытания, сначала по своим позициям. Затем откроется испытание.	Die Karten füllen freie Plätze der Challenge, zuerst nach Position. Dann öffnet sich die Challenge.	Las cartas ocupan puestos libres del desafío, primero por posición. Luego se abre el desafío.	Les cartes remplissent les postes libres du défi, d'abord par position. Puis le défi s'ouvre.	تملأ البطاقات المراكز الشاغرة في التحدي، حسب المركز أولاً. ثم يُفتح التحدي.
+{0} of {1} cards fit in {2}	В {2} поместилось {0} из {1} карт	{0} von {1} Karten passen in {2}	Cabían {0} de {1} cartas en {2}	{0} cartes sur {1} placées dans {2}	تم وضع {0} من {1} بطاقات في {2}
+Tap a player for actions, or an empty slot to add one.	Нажмите на игрока, чтобы открыть действия, или на пустую позицию, чтобы добавить.	Tippe auf einen Spieler für Aktionen oder auf einen leeren Platz, um einen hinzuzufügen.	Toca un jugador para ver acciones, o un puesto vacío para añadir uno.	Touchez un joueur pour ses actions, ou un poste vide pour en ajouter un.	اضغط على لاعب لعرض الإجراءات، أو على مركز فارغ لإضافة لاعب.
+Recoveries left this month: {0} of {1}	Осталось восстановлений в этом месяце: {0} из {1}	Verbleibende Rückholungen diesen Monat: {0} von {1}	Recuperaciones restantes este mes: {0} de {1}	Récupérations restantes ce mois-ci : {0} sur {1}	مرات الاسترداد المتبقية هذا الشهر: {0} من {1}
+Close	Закрыть	Schließen	Cerrar	Fermer	إغلاق
