@@ -104,18 +104,16 @@ export default function App() {
       cup: addTurnover(v.cup, gain), orders: (v.orders || []).map(o => (ids.has(o.id) ? { ...o, credited: true } : o)),
       history: [...due.map(o => ({ id: o.id + "h", t: Date.now(), type: "exchange", coins: o.total, price: o.price, platform: o.platform, mode: o.modeLabel })), ...(v.history || [])].slice(0, 50) }));
     setToast({ kind: "exchange", currency: "coins", gain });
-    // "To Arcade" chosen at checkout: coins are on the balance, so take the visitor to the Arcade
-    if (due.some(o => o.dest === "arcade")) setTimeout(() => { setViewOrder(null); setView("arcade"); }, 1200);
     if (cbSum) setTimeout(() => setToast({ kind: "topup", currency: "coins", gain: cbSum, label: "Cashback to your bonus balance" }), 2600);
     track("credit", { turnover: gain });
     due.forEach(o => emitActivity({ kind: "order", text: `Your order of ${fmt(o.total)} coins was credited (${o.eta}).` }));
   }, [now]);
-  const confirmOrder = (note, dest) => {
+  const confirmOrder = note => {
     const d = orderDraft; if (!d || s.points < d.price) return;
     const used = Math.min(d.bonusUsed || 0, s.bonus || 0);
     setS(v => ({ ...v, points: v.points - d.price, bonus: Math.max(0, (v.bonus || 0) - used),
       bonusLog: used ? [{ id: d.id + "s", t: Date.now(), kind: "spent", amount: used, ref: d.id }, ...(v.bonusLog || [])].slice(0, 40) : v.bonusLog,
-      orders: [{ ...d, ...(note ? { note } : {}), dest: dest === "arcade" ? "arcade" : "balance", user: user?.nickname || null, rank: tier.name, cashbackPct: user ? tier.cashback || 0 : 0, ...(tier.priority && user ? { priority: true } : {}), ...(L.autoOrders ? {} : { status: "pending" }), created: Date.now(), credited: false }, ...(v.orders || [])].slice(0, 30) }));
+      orders: [{ ...d, ...(note ? { note } : {}), dest: "balance", user: user?.nickname || null, rank: tier.name, cashbackPct: user ? tier.cashback || 0 : 0, ...(tier.priority && user ? { priority: true } : {}), ...(L.autoOrders ? {} : { status: "pending" }), created: Date.now(), credited: false }, ...(v.orders || [])].slice(0, 30) }));
     if (d.eventBonus && !L.happyHour) setEvent(e => saveEvent({ ...e, used: true }));
     if (d.promo && findPromo(d.promo)) usePromo(d.promo);
     track("order", { coins: d.total });
