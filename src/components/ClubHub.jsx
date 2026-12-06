@@ -47,18 +47,19 @@ export default function ClubHub(props) {
   }, [tab, setTab]);
 
   return (
-    <div className="space-y-5">
+    <div className="mx-auto max-w-[1040px] space-y-4">
+      <div className="space-y-3">
       <Banner hub={hub} onHub={onHub} value={value} ovr={ovr} rec={rec} xi={Object.keys(lineup).length} />
 
       {/* console tab bar */}
       <div className="flex items-center gap-2 rounded-[14px] border border-line bg-bg-0/85 p-1.5 shadow-e2 backdrop-blur-md">
         <kbd className="hidden h-7 min-w-9 place-items-center rounded-md border border-line-strong bg-bg-2 px-1.5 font-sans text-[12px] font-bold text-fg-2 sm:grid" title="Previous tab (Q)">Q</kbd>
-        <div role="tablist" aria-label="My Club" className="no-scrollbar flex flex-1 gap-1 overflow-x-auto">
+        <div role="tablist" aria-label="My Club" className="no-scrollbar flex flex-1 gap-0.5 overflow-x-auto lg:justify-center">
           {TABS.map(x => {
             const on = x.id === tab;
             return (
               <button key={x.id} type="button" role="tab" aria-selected={on} onClick={() => setTab(x.id)}
-                className={`relative flex shrink-0 items-center gap-2 rounded-[10px] px-3.5 py-2.5 font-display text-[14px] font-bold uppercase italic tracking-wide transition-colors sm:px-5 sm:text-[15px] ${on ? "text-bg-0" : "text-fg-3 hover:text-fg-1"}`}>
+                className={`relative flex shrink-0 items-center gap-2 rounded-[9px] px-3 py-2 font-display text-[13px] font-bold uppercase italic tracking-wide transition-colors sm:px-3.5 sm:text-[13.5px] ${on ? "text-bg-0" : "text-fg-3 hover:text-fg-1"}`}>
                 {on && <motion.span layoutId="hub-tab" transition={spring.snappy} className="absolute inset-0 rounded-[10px] bg-brand-fill shadow-[0_0_24px_-6px_rgb(var(--brand)/.9)]" />}
                 <x.icon className="relative h-4 w-4" /><span className="relative">{x.label}</span>
               </button>
@@ -66,6 +67,7 @@ export default function ClubHub(props) {
           })}
         </div>
         <kbd className="hidden h-7 min-w-9 place-items-center rounded-md border border-line-strong bg-bg-2 px-1.5 font-sans text-[12px] font-bold text-fg-2 sm:grid" title="Next tab (E)">E</kbd>
+      </div>
       </div>
 
       {s.owned.length > 0 && tab !== "players" && (
@@ -106,12 +108,12 @@ function Banner({ hub, onHub, value, ovr, rec, xi }) {
       <div aria-hidden="true" className="absolute inset-0 opacity-[.07] [background:repeating-linear-gradient(115deg,#fff_0_2px,transparent_2px_14px)]" />
       <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-1" style={{ background: `linear-gradient(90deg, ${hub.crest.c1}, transparent)` }} />
 
-      <div className="relative grid gap-6 p-5 sm:p-8 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
-        <div className="flex min-w-0 items-center gap-4 sm:gap-7">
+      <div className="relative grid gap-4 p-4 sm:px-6 sm:py-5 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
+        <div className="flex min-w-0 items-center gap-4 sm:gap-5">
           <button type="button" onClick={() => setCrestOpen(o => !o)} aria-expanded={crestOpen} aria-label="Edit club crest" title="Edit crest"
             className="group relative shrink-0 rounded-2xl outline-none focus-visible:ring-2 focus-visible:ring-brand">
             <motion.div key={JSON.stringify(hub.crest)} initial={{ scale: 0.85, rotate: -6 }} animate={{ scale: 1, rotate: 0 }} transition={spring.pop}>
-              <ClubCrest crest={hub.crest} className="h-24 w-24 sm:h-36 sm:w-36" title={`${hub.name} crest`} />
+              <ClubCrest crest={hub.crest} className="h-16 w-16 sm:h-24 sm:w-24" title={`${hub.name} crest`} />
             </motion.div>
             <span className="absolute -bottom-1 -right-1 grid h-8 w-8 place-items-center rounded-full border border-line-strong bg-bg-0/90 text-fg-2 shadow-e1 transition-colors group-hover:text-brand"><Pencil className="h-3.5 w-3.5" /></span>
           </button>
@@ -127,7 +129,7 @@ function Banner({ hub, onHub, value, ovr, rec, xi }) {
               </form>
             ) : (
               <div className="mt-1 flex min-w-0 items-center gap-3">
-                <h1 id="hub-name" className="line-clamp-2 break-words font-display text-[clamp(1.7rem,5.5vw,3.75rem)] font-black uppercase italic leading-[.95] text-fg-1 [text-shadow:0_4px_30px_rgb(0_0_0/.6)]" data-no-i18n>{hub.name}</h1>
+                <h1 id="hub-name" className="line-clamp-2 break-words font-display text-[clamp(1.5rem,3.6vw,2.6rem)] font-black uppercase italic leading-[.95] text-fg-1 [text-shadow:0_4px_30px_rgb(0_0_0/.6)]" data-no-i18n>{hub.name}</h1>
                 <button type="button" onClick={() => { setName(hub.name); setEdit(true); }} aria-label="Rename club" title="Rename club"
                   className="grid h-9 w-9 shrink-0 place-items-center rounded-[10px] border border-line bg-bg-0/50 text-fg-2 transition-colors hover:border-brand/60 hover:text-brand"><Pencil className="h-4 w-4" /></button>
               </div>
@@ -139,7 +141,7 @@ function Banner({ hub, onHub, value, ovr, rec, xi }) {
           </div>
         </div>
 
-        <div className="grid grid-cols-3 gap-2 sm:gap-3 lg:w-[480px]">
+        <div className="grid grid-cols-3 gap-2 sm:gap-3 lg:w-[400px]">
           <BigStat icon={Coins} label="Club value" tone="text-gold" value={<><CoinIcon className="h-5 w-5" />{fmtShort(value)}</>} title={`${fmt(value)} coins (market value of every card)`} />
           <BigStat icon={Gauge} label="Team OVR" tone="text-brand" value={<>{ovr || "—"}<span className="ml-1 text-[.5em] font-bold not-italic text-fg-3">OVR</span></>} title="Rating of the active starting XI" />
           <BigStat icon={Swords} label="Club record" tone="text-fg-1" value={<span className="whitespace-nowrap text-[.78em]"><span className="text-emerald">{rec.w}W</span><span className="text-fg-3"> - </span><span className="text-fg-2">{rec.d}D</span><span className="text-fg-3"> - </span><span className="text-danger">{rec.l}L</span></span>} title="Wins, draws and losses in Draft matches and Arcade rounds" />
@@ -158,9 +160,9 @@ function Banner({ hub, onHub, value, ovr, rec, xi }) {
 }
 function BigStat({ icon: I, label, value, tone, title }) {
   return (
-    <div title={title} className="rounded-[14px] border border-white/10 bg-bg-0/55 p-3 shadow-[inset_0_1px_0_rgb(255_255_255/.06)] backdrop-blur-sm sm:p-4">
+    <div title={title} className="rounded-[12px] border border-white/10 bg-bg-0/55 p-2.5 shadow-[inset_0_1px_0_rgb(255_255_255/.06)] backdrop-blur-sm sm:p-3">
       <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[.18em] text-fg-3 sm:text-[11px]"><I className="h-3.5 w-3.5" />{label}</div>
-      <div className={`mt-1.5 flex items-center gap-1.5 font-display text-[clamp(1.25rem,3.2vw,2rem)] font-black italic leading-none ${tone}`}>{value}</div>
+      <div className={`mt-1.5 flex items-center gap-1.5 font-display text-[clamp(1.1rem,2.4vw,1.6rem)] font-black italic leading-none ${tone}`}>{value}</div>
     </div>
   );
 }
@@ -233,8 +235,8 @@ function SquadTab({ s, hub, onHub, lineup, bench, ovr, onInspect }) {
   const target = pick?.kind === "slot" ? FORMATIONS[FORMATION].slots.find(x => x.id === pick.id) : null;
 
   return (
-    <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_380px]">
-      <section className="space-y-4" aria-labelledby="xi-title">
+    <div className="mx-auto grid max-w-[1040px] gap-5 xl:grid-cols-[minmax(0,1fr)_340px]">
+      <section className="mx-auto w-full max-w-[560px] space-y-4" aria-labelledby="xi-title">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
             <h2 id="xi-title" className="font-display text-[1.6rem] font-black uppercase italic leading-none text-fg-1">Active squad</h2>
@@ -247,16 +249,16 @@ function SquadTab({ s, hub, onHub, lineup, bench, ovr, onInspect }) {
           </div>
         </div>
         {!s.players.length && <p className="rounded-[12px] border border-dashed border-line-strong bg-bg-1/40 p-4 text-center text-small text-fg-2">Your club has no players yet. Open a pack in the store, then come back to build your XI.</p>}
-        <Pitch formation={FORMATION} squad={lineup} per={chem.per} onSlot={id => setPick({ kind: "slot", id })} active={pick?.kind === "slot" ? pick.id : null} />
+        <div className="mx-auto max-w-[460px]"><Pitch formation={FORMATION} squad={lineup} per={chem.per} onSlot={id => setPick({ kind: "slot", id })} active={pick?.kind === "slot" ? pick.id : null} /></div>
         <div>
           <div className="mb-2 flex items-center gap-2 text-[11px] font-bold uppercase tracking-[.18em] text-fg-3"><Shirt className="h-3.5 w-3.5" />{`Substitutes · ${bench.filter(Boolean).length}/${BENCH_SIZE}`}</div>
-          <div className="no-scrollbar flex gap-2 overflow-x-auto rounded-[14px] border border-line bg-bg-1/60 p-2.5">
+          <div className="no-scrollbar flex gap-1.5 overflow-x-auto rounded-[14px] border border-line bg-bg-1/60 p-2 sm:justify-center">
             {bench.map((p, i) => (
               <button key={i} type="button" onClick={() => setPick({ kind: "bench", i })} aria-label={p ? `Sub ${i + 1}: ${p.first} ${p.name}, ${p.rating}. Change` : `Sub ${i + 1}: empty. Add a player`}
                 className="pressable shrink-0 rounded-[10px] outline-none focus-visible:ring-2 focus-visible:ring-brand">
-                {p ? <PlayerCard p={p} w={sm ? 84 : 70} glow={false} /> : (
-                  <div className="grid place-items-center rounded-[10px] border border-dashed border-line-strong bg-bg-0/40 text-fg-3" style={{ width: sm ? 84 : 70, height: Math.round((sm ? 84 : 70) * 440 / 300) }}>
-                    <span className="text-center font-display text-[13px] font-bold">SUB<br />{i + 1}</span>
+                {p ? <PlayerCard p={p} w={sm ? 62 : 56} glow={false} /> : (
+                  <div className="grid place-items-center rounded-[10px] border border-dashed border-line-strong bg-bg-0/40 text-fg-3" style={{ width: sm ? 62 : 56, height: Math.round((sm ? 62 : 56) * 440 / 300) }}>
+                    <span className="text-center font-display text-[11px] font-bold">SUB<br />{i + 1}</span>
                   </div>
                 )}
               </button>
@@ -413,7 +415,14 @@ function StadiumCard({ hub, onHub }) {
       <div className="space-y-3 p-4">
         <div>
           <div className="mb-1.5 text-[11px] font-bold uppercase tracking-[.16em] text-fg-3">Lighting</div>
-          <Segmented size="sm" block label="Stadium lighting" value={st.id} onChange={v => onHub({ stadium: v })} options={STADIUMS.map(x => ({ value: x.id, label: x.label }))} />
+          <div role="radiogroup" aria-label="Stadium lighting" className="grid grid-cols-3 gap-1.5">
+            {STADIUMS.map(x => (
+              <button key={x.id} type="button" role="radio" aria-checked={st.id === x.id} onClick={() => onHub({ stadium: x.id })}
+                className={`flex flex-col items-center gap-1 rounded-[10px] border px-1.5 py-2 text-center text-[12px] font-semibold leading-tight transition-colors ${st.id === x.id ? "border-brand bg-brand/10 text-fg-1" : "border-line text-fg-3 hover:text-fg-1"}`}>
+                <span className="h-2 w-8 rounded-full" style={{ background: `linear-gradient(90deg, ${x.sky[1]}, ${x.light})` }} />{x.label}
+              </button>
+            ))}
+          </div>
         </div>
         <div>
           <div className="mb-1.5 text-[11px] font-bold uppercase tracking-[.16em] text-fg-3">Kit</div>
