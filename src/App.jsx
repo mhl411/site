@@ -543,7 +543,7 @@ export default function App() {
       <OrderModal draft={orderDraft} order={viewOrder ? orders.find(o => o.id === viewOrder) : null} points={s.points} onConfirm={confirmOrder}
         onClose={() => { setOrderDraft(null); setViewOrder(null); }} />
       <OddsModal pack={oddsPack} onClose={() => setOddsPack(null)} />
-      <AuthModal open={!!authAsk} reason={authAsk?.reason} mode={authAsk?.newpw ? "newpw" : authAsk?.admin ? "signin" : undefined} onClose={() => setAuthAsk(null)} onAuthed={onAuthed} />
+      <AuthModal open={!!authAsk && (!user || authAsk?.newpw)} reason={authAsk?.reason} mode={authAsk?.newpw ? "newpw" : authAsk?.admin ? "signin" : undefined} onClose={() => setAuthAsk(null)} onAuthed={onAuthed} />
       {pendingConfirm && createPortal(
         <div className="fixed inset-0 z-[999] grid place-items-center bg-black/80 p-4">
           <div className="w-full max-w-sm space-y-4 rounded-2xl border border-white/10 bg-ink-950 p-6 text-center">
