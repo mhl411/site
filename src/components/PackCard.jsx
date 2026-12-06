@@ -4,6 +4,7 @@ import PackVisual from "./PackVisual.jsx";
 import useTilt from "./useTilt.js";
 import PackActions, { PackBadges, PackContents, PackTimer } from "./PackActions.jsx";
 import { ease, dur, spring, staggerDelay, usePauseOffscreen } from "../motion.js";
+import { useMedia } from "../ui/hooks.js";
 
 // Hex "#22d3ee" -> "34 211 238", for the spotlight and other rgb(var()) colours.
 export const hexToRgb = hex => {
@@ -31,6 +32,7 @@ export function PackFact({ label, value, accent, wide = false, className = "" })
 export default function PackCard({ pack, coins, points, buys, previews, now, onBuy, onOdds, onTopUp, onPreview, index = 0 }) {
   const { rx, ry, gx, gy, handlers } = useTilt();
   const [hover, setHover] = useState(false);
+  const sm = useMedia("(min-width: 640px)");
   const ref = useRef(null);
   usePauseOffscreen(ref);
   const t = pack.theme;
@@ -51,7 +53,7 @@ export default function PackCard({ pack, coins, points, buys, previews, now, onB
         style={{ background: `radial-gradient(50% 70% at 50% 0%, ${t.a}30, transparent)` }} />
 
       {/* stage */}
-      <div className="relative flex h-[250px] items-center justify-center pt-10 [perspective:1100px]"
+      <div className="relative flex h-[168px] items-center justify-center pt-6 [perspective:1100px] sm:h-[250px] sm:pt-10"
         {...handlers}
         onPointerEnter={e => fine(e) && setHover(true)}
         onPointerLeave={e => { handlers.onPointerLeave(e); setHover(false); }}>
@@ -59,20 +61,20 @@ export default function PackCard({ pack, coins, points, buys, previews, now, onB
         <span aria-hidden="true" className="absolute bottom-3 left-1/2 h-2 w-36 -translate-x-1/2 rounded-[50%] blur-md transition-opacity duration-enter ease-out"
           style={{ background: t.a, opacity: hover ? 0.7 : 0.35 }} />
         <motion.div animate={{ y: hover ? -8 : 0, scale: hover ? 1.04 : 1 }} transition={spring.soft}>
-          <PackVisual pack={pack} w={128} rx={rx} ry={ry} gx={gx} gy={gy} hovered={hover} />
+          <PackVisual pack={pack} w={sm ? 128 : 92} rx={rx} ry={ry} gx={gx} gy={gy} hovered={hover} />
         </motion.div>
-        <div className="absolute left-4 top-4"><PackBadges pack={pack} /></div>
-        <div className="absolute right-4 top-4"><PackTimer pack={pack} buys={buys} now={now} /></div>
+        <div className="absolute left-3 top-3 sm:left-4 sm:top-4"><PackBadges pack={pack} /></div>
+        <div className="absolute right-3 top-3 sm:right-4 sm:top-4"><PackTimer pack={pack} buys={buys} now={now} /></div>
       </div>
 
       {/* info */}
-      <div className="relative flex flex-1 flex-col gap-3.5 border-t border-line p-4 sm:p-5">
+      <div className="relative flex flex-1 flex-col gap-2 border-t border-line p-3 sm:gap-3.5 sm:p-5">
         <div>
-          <h3 id={`pack-${pack.id}`} className="font-display text-[1.75rem] font-bold uppercase leading-none tracking-[.01em] text-fg-1">{pack.name}</h3>
-          <PackContents pack={pack} className="mt-2" />
-          <p className="mt-2 text-small leading-relaxed text-fg-3">{pack.blurb}</p>
+          <h3 id={`pack-${pack.id}`} className="font-display text-[1.375rem] font-bold uppercase leading-none tracking-[.01em] text-fg-1 sm:text-[1.75rem]">{pack.name}</h3>
+          <PackContents pack={pack} className="mt-1.5 sm:mt-2" />
+          <p className="mt-1.5 hidden text-small leading-relaxed text-fg-3 sm:mt-2 sm:block">{pack.blurb}</p>
         </div>
-        <OddsButton onClick={() => onOdds(pack)} color={t.a} />
+        <OddsButton onClick={() => onOdds(pack)} color={t.a} className="h-9 sm:h-10" />
         <div className="mt-auto">
           <PackActions pack={pack} coins={coins} points={points} buys={buys} previews={previews} now={now} onBuy={onBuy} onTopUp={onTopUp} onPreview={onPreview} />
         </div>
@@ -83,10 +85,10 @@ export default function PackCard({ pack, coins, points, buys, previews, now, onB
 
 // "Pack probabilities" row that opens the odds window. Always visible next to the buy
 // buttons, never hidden behind a menu.
-export function OddsButton({ onClick, color, className = "" }) {
+export function OddsButton({ onClick, color, className = "h-10" }) {
   return (
     <button type="button" onClick={onClick} aria-haspopup="dialog"
-      className={`pressable group/odds flex h-10 w-full items-center justify-between rounded-field border border-line bg-bg-2/40 px-3 text-label font-semibold uppercase tracking-label text-fg-2 transition-colors duration-hover ease-out hover:border-line-strong hover:bg-bg-3/60 hover:text-fg-1 ${className}`}>
+      className={`pressable group/odds flex w-full items-center justify-between rounded-field border border-line bg-bg-2/40 px-3 text-label font-semibold uppercase tracking-label text-fg-2 transition-colors duration-hover ease-out hover:border-line-strong hover:bg-bg-3/60 hover:text-fg-1 ${className}`}>
       <span className="flex items-center gap-2">
         <svg viewBox="0 0 20 20" className="h-4 w-4" fill="none" stroke={color} strokeWidth="1.8" aria-hidden="true">
           <circle cx="10" cy="10" r="7.5" /><path d="M10 9v5M10 6.2v.1" strokeLinecap="round" />

@@ -403,10 +403,10 @@ export default function App() {
         </div>
       )}
 
-      <main className="mx-auto max-w-content px-4 pb-16 pt-6 sm:px-8 sm:pt-10">
+      <main className="mx-auto max-w-content px-4 pb-16 pt-4 sm:px-8 sm:pt-10">
         <AnimatePresence mode="wait">
           {view === "store" ? (
-            <motion.div key="store" variants={page} initial="hidden" animate="show" exit="exit" className="space-y-10">
+            <motion.div key="store" variants={page} initial="hidden" animate="show" exit="exit" className="space-y-6 sm:space-y-10">
               {/* store tabs: centred, in a lit frame so they read as the page's main switch */}
               <div className="flex flex-col items-center gap-3 text-center">
                 <div className="relative mx-auto w-fit max-w-full rounded-[18px] p-px [background:linear-gradient(90deg,transparent,rgb(var(--brand)/.55),rgb(168_85_247/.45),transparent)] shadow-[0_18px_50px_-24px_rgb(var(--brand)/.7)]">
@@ -421,7 +421,7 @@ export default function App() {
               </div>
               <MilestoneBar opened={s.opened || 0} rewards={rewards} onOpenReward={openReward} />
               <AnimatePresence mode="wait" initial={false}>
-                <motion.div key={tab} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0, transition: tr.enter }} exit={{ opacity: 0, transition: tr.exit }} className="space-y-8 sm:space-y-10">
+                <motion.div key={tab} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0, transition: tr.enter }} exit={{ opacity: 0, transition: tr.exit }} className="space-y-5 sm:space-y-10">
                   {s.coins < 15000 && (
                     <motion.div initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} transition={tr.enter} role="status"
                       className="flex flex-col gap-3 rounded-card border border-gold/25 bg-gold/[.06] px-4 py-3 shadow-hairline sm:flex-row sm:items-center sm:justify-between sm:px-5">
@@ -435,7 +435,7 @@ export default function App() {
                   {tab === "foryou" && <TabIntro title={t("tab.foryouTitle")} text={t("tab.foryouText")} />}
                   {tab === "lightning" && <TabIntro title={t("tab.lightningTitle")} text={t("tab.lightningText")} />}
                   {tab === "classic" && <TabIntro title={t("tab.classicTitle")} text={t("tab.classicText")} />}
-                  <div className={`grid gap-4 sm:grid-cols-2 lg:grid-cols-3 ${list.length > 3 ? "xl:grid-cols-4" : ""}`}>
+                  <div className={`grid gap-3 sm:gap-4 sm:grid-cols-2 lg:grid-cols-3 ${list.length > 3 ? "xl:grid-cols-4" : ""}`}>
                     {list.map((p, i) => <PackCard key={p.id} pack={p} index={i} {...packProps} />)}
                   </div>
                 </motion.div>

@@ -32,6 +32,7 @@ export const EASE = [0.16, 1, 0.3, 1];
 const T = { led: 0, project: 1.2, card: 2.4, fill: 3.5, step: 0.35, done: 5.3 };
 const GLOW = { gold: "#F59E0B", weekly: "#F59E0B", bronze: "#F59E0B", star: "#38BDF8", legend: "#F8FAFC", silver: "#F8FAFC" };
 const COLS = 16, ROWS = 10;
+const COLS_SM = 10, ROWS_SM = 6; // phones: a quarter of the dots, still reads as the flag
 const SPRING = { type: "spring", stiffness: 260, damping: 20 };
 
 // Colour of the flag at (x, y) in its 60×40 design space (same rules as Emblems.Flag).
@@ -55,35 +56,37 @@ function flagColorAt(f, x, y) {
   return null;
 }
 // Real-player nations without a flag design: the three-letter code drawn in LEDs.
-function codeGrid(code, color) {
-  const c = document.createElement("canvas"); c.width = COLS; c.height = ROWS;
-  const g = c.getContext("2d"); g.fillStyle = "#000"; g.fillRect(0, 0, COLS, ROWS);
-  g.fillStyle = "#fff"; g.font = "bold 8px sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(code, COLS / 2, ROWS / 2 + 0.5);
-  const d = g.getImageData(0, 0, COLS, ROWS).data;
-  return Array.from({ length: COLS * ROWS }, (_, k) => (d[k * 4] > 90 ? color : null));
+function codeGrid(code, color, cols, rows) {
+  const c = document.createElement("canvas"); c.width = cols; c.height = rows;
+  const g = c.getContext("2d"); g.fillStyle = "#000"; g.fillRect(0, 0, cols, rows);
+  g.fillStyle = "#fff"; g.font = "bold 8px sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(code, cols / 2, rows / 2 + 0.5);
+  const d = g.getImageData(0, 0, cols, rows).data;
+  return Array.from({ length: cols * rows }, (_, k) => (d[k * 4] > 90 ? color : null));
 }
 const lum = hex => { const n = parseInt(hex.slice(1, 7), 16); return (0.3 * ((n >> 16) & 255) + 0.59 * ((n >> 8) & 255) + 0.11 * (n & 255)) / 255; };
-function ledsFor(p, glow) {
+function ledsFor(p, glow, cols, rows) {
   const f = nationOf(p.nation)?.f;
-  if (!f) return codeGrid((p.nationName || String(p.nation || "").slice(2) || "???").replace(/[^a-z]/gi, "").slice(0, 3).toUpperCase(), glow);
-  return Array.from({ length: COLS * ROWS }, (_, k) => {
-    const cx = k % COLS, cy = Math.floor(k / COLS);
-    return flagColorAt(f, ((cx + 0.5) * 60) / COLS, ((cy + 0.5) * 40) / ROWS);
+  if (!f) return codeGrid((p.nationName || String(p.nation || "").slice(2) || "???").replace(/[^a-z]/gi, "").slice(0, 3).toUpperCase(), glow, cols, rows);
+  return Array.from({ length: cols * rows }, (_, k) => {
+    const cx = k % cols, cy = Math.floor(k / cols);
+    return flagColorAt(f, ((cx + 0.5) * 60) / cols, ((cy + 0.5) * 40) / rows);
   });
 }
 
-// The LED matrix: round diodes, each with a soft halo; dark flag colours stay as unlit diodes.
-function LedFlag({ leds, size }) {
+// The LED matrix: round diodes, each with a soft halo (one shadow layer only — phones don't
+// need the second, bigger glow layer, which is the expensive part at ~100+ diodes); dark flag
+// colours stay as unlit diodes.
+function LedFlag({ leds, size, cols, big }) {
   const flicker = useMemo(() => new Set(Array.from({ length: 9 }, () => Math.floor(Math.random() * leds.length))), [leds.length]);
   return (
-    <motion.div className="grid" style={{ gridTemplateColumns: `repeat(${COLS}, ${size}px)`, gap: size * 0.42 }}
+    <motion.div className="grid" style={{ gridTemplateColumns: `repeat(${cols}, ${size}px)`, gap: size * 0.42 }}
       initial="off" animate="on" variants={{ on: { transition: { staggerChildren: 0 } } }}>
       {leds.map((c, k) => {
-        const col = k % COLS, row = Math.floor(k / COLS), lit = c && lum(c) > 0.09;
+        const col = k % cols, row = Math.floor(k / cols), lit = c && lum(c) > 0.09;
         return (
           <motion.span key={k} className={`block rounded-full ${flicker.has(k) && lit ? "led-flicker" : ""}`}
             style={{ width: size, height: size, background: lit ? `radial-gradient(circle at 38% 34%, #fff 0 18%, ${c} 46%)` : "#141418",
-              boxShadow: lit ? `0 0 ${size * 0.7}px ${size * 0.12}px ${c}cc, 0 0 ${size * 2.2}px ${c}55` : "inset 0 0 0 1px rgba(255,255,255,.04)" }}
+              boxShadow: lit ? (big ? `0 0 ${size * 0.7}px ${size * 0.12}px ${c}cc, 0 0 ${size * 2.2}px ${c}55` : `0 0 ${size * 0.9}px ${size * 0.15}px ${c}aa`) : "inset 0 0 0 1px rgba(255,255,255,.04)" }}
             variants={{ off: { opacity: 0, scale: 0.4 }, on: { opacity: lit ? 1 : 0.55, scale: 1, transition: { delay: 0.18 + col * 0.042 + row * 0.006, duration: 0.42, ease: EASE } } }} />
         );
       })}
@@ -98,7 +101,7 @@ const shieldPath = (w, h) => {
 };
 
 // The black monolith card and its contents.
-function ObsidianCard({ p, glow, w, start }) {
+function ObsidianCard({ p, glow, w, start, sm }) {
   const h = Math.round(w * 1.48), path = shieldPath(w, h);
   const { rx, ry, gx, gy, handlers } = useTilt({ baseY: 0, baseX: 0, max: 9 });
   const [hover, setHover] = useState(false);
@@ -116,9 +119,11 @@ function ObsidianCard({ p, glow, w, start }) {
         <svg viewBox={`0 0 ${w} ${h}`} className="absolute inset-0 h-full w-full overflow-visible" aria-hidden="true">
           <defs>
             <linearGradient id="obs-face" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#141418" /><stop offset=".45" stopColor="#0A0A0C" /><stop offset="1" stopColor="#060608" /></linearGradient>
-            <filter id="obs-edge" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="3.2" /></filter>
+            {sm && <filter id="obs-edge" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="3.2" /></filter>}
           </defs>
-          <path d={path} fill="none" stroke={glow} strokeWidth="3" opacity=".55" filter="url(#obs-edge)" />
+          {/* SVG blur filters are a known iOS Safari crash/perf risk (forces software rendering);
+              phones get a plain, unfiltered wider stroke instead of the blurred glow edge. */}
+          <path d={path} fill="none" stroke={glow} strokeWidth={sm ? 3 : 1.5} opacity={sm ? ".55" : ".7"} filter={sm ? "url(#obs-edge)" : undefined} />
           <path d={path} fill="url(#obs-face)" />
           <path d={path} fill="none" stroke={glow} strokeWidth="1" />
           <path d={`M${w * 0.08} 1 H${w * 0.92}`} stroke="#fff" strokeOpacity=".22" strokeWidth="1" />
@@ -175,7 +180,12 @@ function ObsidianCard({ p, glow, w, start }) {
 
 // Background: still black, but alive. Everything moves by transform/opacity (CSS loops in
 // index.css, .obs-*), so the compositor runs it without repaints.
-function Backdrop({ glow, lit }) {
+// Phones skip the heaviest layers outright (the spinning full-screen conic-gradient rays, both
+// studio beams, the 3D floor grid and the 26 dust particles): each is cheap alone but iOS Safari
+// struggles to keep all of them composited at once on a phone GPU, which is what was crashing
+// the tab on a real iPhone. The breathing glow and the two drifting orbs are what reads from a
+// phone's distance anyway.
+function Backdrop({ glow, lit, phone }) {
   return (
     <motion.div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden"
       initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 1.2, ease: EASE }}>
@@ -183,24 +193,28 @@ function Backdrop({ glow, lit }) {
       <motion.div className="obs-breathe absolute left-1/2 top-1/2 h-[120vmin] w-[120vmin] -translate-x-1/2 -translate-y-1/2 rounded-full"
         animate={{ opacity: lit ? 1 : 0.7 }} transition={{ duration: 1.2, ease: EASE }}
         style={{ background: `radial-gradient(closest-side, ${glow}55, ${glow}1c 45%, transparent 72%)` }} />
-      {/* slow light rays turning behind the centre */}
-      <div className="absolute left-1/2 top-1/2 h-[170vmax] w-[170vmax] -translate-x-1/2 -translate-y-1/2 opacity-60"
-        style={{ maskImage: "radial-gradient(closest-side, #000 10%, transparent 62%)", WebkitMaskImage: "radial-gradient(closest-side, #000 10%, transparent 62%)" }}>
-        <div className="obs-rays h-full w-full" style={{ background: `repeating-conic-gradient(from 0deg, ${glow}24 0deg 5deg, transparent 5deg 22deg)` }} />
-      </div>
+      {!phone && (
+        <>
+          {/* slow light rays turning behind the centre */}
+          <div className="absolute left-1/2 top-1/2 h-[170vmax] w-[170vmax] -translate-x-1/2 -translate-y-1/2 opacity-60"
+            style={{ maskImage: "radial-gradient(closest-side, #000 10%, transparent 62%)", WebkitMaskImage: "radial-gradient(closest-side, #000 10%, transparent 62%)" }}>
+            <div className="obs-rays h-full w-full" style={{ background: `repeating-conic-gradient(from 0deg, ${glow}24 0deg 5deg, transparent 5deg 22deg)` }} />
+          </div>
+          {/* studio beams sweeping from the top */}
+          <div className="obs-beam-a absolute -top-[10%] left-[18%] h-[130%] w-[34vmin] origin-top" style={{ background: `linear-gradient(90deg, transparent, ${glow}30 50%, transparent)`, clipPath: "polygon(44% 0, 56% 0, 100% 100%, 0 100%)", maskImage: "linear-gradient(180deg,#000,transparent 78%)", WebkitMaskImage: "linear-gradient(180deg,#000,transparent 78%)" }} />
+          <div className="obs-beam-b absolute -top-[10%] right-[18%] h-[130%] w-[28vmin] origin-top" style={{ background: "linear-gradient(90deg, transparent, rgba(248,250,252,.14) 50%, transparent)", clipPath: "polygon(44% 0, 56% 0, 100% 100%, 0 100%)", maskImage: "linear-gradient(180deg,#000,transparent 72%)", WebkitMaskImage: "linear-gradient(180deg,#000,transparent 72%)" }} />
+          {/* reflective floor grid in perspective, slowly flowing toward the viewer */}
+          <div className="absolute inset-x-0 bottom-0 h-[42%] [perspective:500px]" style={{ maskImage: "linear-gradient(0deg, #000 10%, transparent 95%)", WebkitMaskImage: "linear-gradient(0deg, #000 10%, transparent 95%)" }}>
+            <div className="obs-floor absolute -inset-x-[50%] bottom-0 h-[200%] origin-bottom [transform:rotateX(68deg)]"
+              style={{ backgroundImage: `linear-gradient(${glow}40 1px, transparent 1px), linear-gradient(90deg, ${glow}40 1px, transparent 1px)`, backgroundSize: "64px 64px" }} />
+          </div>
+          {/* dust in the light */}
+          {DUST.map((d, i) => <span key={i} className="obs-dust absolute rounded-full bg-white" style={{ left: `${d.x}%`, top: `${d.y}%`, width: d.s, height: d.s, opacity: d.o, animationDuration: `${d.t}s`, animationDelay: `${-d.t * d.p}s` }} />)}
+        </>
+      )}
       {/* two coloured orbs drifting */}
       <div className="obs-orb-a absolute left-[8%] top-[12%] h-[55vmin] w-[55vmin] rounded-full" style={{ background: `radial-gradient(closest-side, ${glow}33, transparent 70%)` }} />
       <div className="obs-orb-b absolute bottom-[4%] right-[6%] h-[60vmin] w-[60vmin] rounded-full" style={{ background: "radial-gradient(closest-side, rgba(99,102,241,.22), transparent 70%)" }} />
-      {/* studio beams sweeping from the top */}
-      <div className="obs-beam-a absolute -top-[10%] left-[18%] h-[130%] w-[34vmin] origin-top" style={{ background: `linear-gradient(90deg, transparent, ${glow}30 50%, transparent)`, clipPath: "polygon(44% 0, 56% 0, 100% 100%, 0 100%)", maskImage: "linear-gradient(180deg,#000,transparent 78%)", WebkitMaskImage: "linear-gradient(180deg,#000,transparent 78%)" }} />
-      <div className="obs-beam-b absolute -top-[10%] right-[18%] h-[130%] w-[28vmin] origin-top" style={{ background: "linear-gradient(90deg, transparent, rgba(248,250,252,.14) 50%, transparent)", clipPath: "polygon(44% 0, 56% 0, 100% 100%, 0 100%)", maskImage: "linear-gradient(180deg,#000,transparent 72%)", WebkitMaskImage: "linear-gradient(180deg,#000,transparent 72%)" }} />
-      {/* reflective floor grid in perspective, slowly flowing toward the viewer */}
-      <div className="absolute inset-x-0 bottom-0 h-[42%] [perspective:500px]" style={{ maskImage: "linear-gradient(0deg, #000 10%, transparent 95%)", WebkitMaskImage: "linear-gradient(0deg, #000 10%, transparent 95%)" }}>
-        <div className="obs-floor absolute -inset-x-[50%] bottom-0 h-[200%] origin-bottom [transform:rotateX(68deg)]"
-          style={{ backgroundImage: `linear-gradient(${glow}40 1px, transparent 1px), linear-gradient(90deg, ${glow}40 1px, transparent 1px)`, backgroundSize: "64px 64px" }} />
-      </div>
-      {/* dust in the light */}
-      {DUST.map((d, i) => <span key={i} className="obs-dust absolute rounded-full bg-white" style={{ left: `${d.x}%`, top: `${d.y}%`, width: d.s, height: d.s, opacity: d.o, animationDuration: `${d.t}s`, animationDelay: `${-d.t * d.p}s` }} />)}
       <div className="absolute inset-0" style={{ background: "radial-gradient(120% 90% at 50% 50%, transparent 55%, rgba(0,0,0,.65))" }} />
     </motion.div>
   );
@@ -221,7 +235,8 @@ export default function PackOpening({ pack, players, clubKeys, onFinish, preview
   const root = useRef(null), contRef = useRef(null);
   const sm = useMedia("(min-width: 640px)");
   const cardW = sm ? 300 : 248;
-  const leds = useMemo(() => ledsFor(best, glow), [best, glow]);
+  const ledCols = sm ? COLS : COLS_SM, ledRows = sm ? ROWS : ROWS_SM;
+  const leds = useMemo(() => ledsFor(best, glow, ledCols, ledRows), [best, glow, ledCols, ledRows]);
 
   useScrollLock(true);
   useFocusTrap(root, true);
@@ -274,7 +289,7 @@ export default function PackOpening({ pack, players, clubKeys, onFinish, preview
       <p className="sr-only" aria-live="polite">{phase === "card" && canGo ? `Best pull: ${bestLabel}.` : `Opening ${pack.name}.`}</p>
 
       {/* the room: rarity-coloured light that breathes, slow rays, drifting orbs, a lit floor */}
-      {phase !== "items" && <Backdrop glow={glow} lit={phase === "card"} />}
+      {phase !== "items" && <Backdrop glow={glow} lit={phase === "card"} phone={!sm} />}
 
       <AnimatePresence mode="wait">
         {/* 0.0–2.2 s: LED flag, then the projected crest and position */}
@@ -283,7 +298,7 @@ export default function PackOpening({ pack, players, clubKeys, onFinish, preview
             exit={{ opacity: 0, transition: { duration: 0.5, ease: EASE } }}>
             <motion.div animate={phase === "project" ? { y: sm ? -110 : -80, opacity: 0.5, scale: 0.82 } : { y: 0, opacity: 1, scale: 1 }}
               transition={{ duration: 1, ease: EASE }}>
-              <LedFlag leds={leds} size={ledSize} />
+              <LedFlag leds={leds} size={ledSize} cols={ledCols} big={sm} />
             </motion.div>
             {phase === "project" && (
               <div className="absolute flex flex-col items-center" style={{ top: "50%", transform: `translateY(${sm ? -10 : -20}px)` }}>
@@ -313,7 +328,7 @@ export default function PackOpening({ pack, players, clubKeys, onFinish, preview
             )}
             <motion.div initial={skipped ? { opacity: 0, scale: 0.94 } : { opacity: 0, scale: 0.55, y: 40 }} animate={{ opacity: 1, scale: 1, y: 0 }}
               transition={{ duration: skipped ? 0.6 : 1.0, ease: EASE }}>
-              <ObsidianCard p={best} glow={glow} w={cardW} start={fillAt} />
+              <ObsidianCard p={best} glow={glow} w={cardW} start={fillAt} sm={sm} />
             </motion.div>
             <motion.div className="mt-5 font-sans text-[11px] font-medium uppercase tracking-[.5em]" style={{ color: glow }}
               initial={{ opacity: 0 }} animate={{ opacity: canGo ? 0.85 : 0 }} transition={{ duration: 0.8, ease: EASE }}>
