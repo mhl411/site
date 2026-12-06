@@ -60,9 +60,10 @@ export function OrderModal({ draft, order, onConfirm, onClose, points }) {
   const o = order || draft;
   const cur = order ? stageIndex(order, now) : -1, finished = order && cur === STAGES.length - 1;
   const [copied, setCopied] = useState(false);
+  const lockedToGame = draft?.paySource === "balance";
   const [note, setNote] = useState(""), [dest, setDest] = useState("balance"), [gameId, setGameId] = useState("");
   const [gameEmail, setGameEmail] = useState("");
-  useEffect(() => { if (draft) { setNote(""); setDest("balance"); setGameEmail(""); } }, [draft?.id]);
+  useEffect(() => { if (draft) { setNote(""); setDest(draft.paySource === "balance" ? "game" : "balance"); setGameEmail(""); } }, [draft?.id]);
   const gameOk = /^[A-Za-z0-9_.-]{4,32}$/.test(gameId.trim()), emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(gameEmail.trim());
   const blocked = dest === "game" && (!gameOk || !emailOk);
   const PlatIcon = o && /pc/i.test(o.platform || "") ? Monitor : Gamepad2;
@@ -123,12 +124,13 @@ export function OrderModal({ draft, order, onConfirm, onClose, points }) {
                   <legend className="mb-2 text-[12px] font-semibold text-fg-2">Where should the coins go?</legend>
                   <div className="grid gap-2 sm:grid-cols-2">
                     {[["balance", "Site balance", Wallet], ["game", "Game account balance", Gamepad2]].map(([k, label, I]) => (
-                      <button key={k} type="button" role="checkbox" aria-checked={dest === k} onClick={() => setDest(k)}
-                        className={`flex items-center gap-2 rounded-[10px] border px-3 py-2 text-left text-[13px] font-semibold transition ${dest === k ? "border-gold/60 bg-gold/10 text-gold" : "border-line text-fg-2 hover:bg-white/5"}`}>
+                      <button key={k} type="button" role="checkbox" aria-checked={dest === k} disabled={lockedToGame && k === "balance"} onClick={() => setDest(k)}
+                        className={`flex items-center gap-2 rounded-[10px] border px-3 py-2 text-left text-[13px] font-semibold transition disabled:cursor-not-allowed disabled:opacity-40 ${dest === k ? "border-gold/60 bg-gold/10 text-gold" : "border-line text-fg-2 hover:bg-white/5"}`}>
                         <span className={`grid h-5 w-5 shrink-0 place-items-center rounded-[6px] border ${dest === k ? "border-gold bg-gold text-bg-0" : "border-line"}`}>{dest === k && <Check className="h-3.5 w-3.5" strokeWidth={3} />}</span><I className="h-4 w-4 shrink-0" /><span className="min-w-0 flex-1">{label}</span>
                       </button>
                     ))}
                   </div>
+                  {lockedToGame && <span className="mt-1.5 block text-[11px] text-fg-3">Paid from your site balance, so this order only goes to the game account.</span>}
                   {dest === "game" && (
                     <div className="mt-2 space-y-2">
                       <input value={gameId} onChange={e => setGameId(e.target.value)} maxLength={32} placeholder="Public game ID" aria-label="Public game ID"

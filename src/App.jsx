@@ -93,12 +93,14 @@ export default function App() {
   useEffect(() => {
     const due = orders.filter(o => !o.credited && isDone(o, now));
     if (!due.length) return;
-    const ids = new Set(due.map(o => o.id)), all = due.reduce((a, o) => a + o.total, 0), gain = due.filter(o => o.dest !== "game").reduce((a, o) => a + o.total, 0), toGame = all - gain;
-    // cashback of the rank the order was placed with, into the bonus wallet
-    const cb = due.map(o => ({ o, n: Math.round((o.coins || 0) * (o.cashbackPct || 0) / 100) })).filter(x => x.n > 0);
+    const ids = new Set(due.map(o => o.id)), bought = due.filter(o => !o.fromBalance);
+    const gain = bought.filter(o => o.dest !== "game").reduce((a, o) => a + o.total, 0), all = bought.reduce((a, o) => a + o.total, 0);
+    const toGame = due.filter(o => o.dest === "game").reduce((a, o) => a + o.total, 0);
+    // cashback of the rank the order was placed with, into the bonus wallet (purchased orders only — a balance withdrawal isn't a new purchase)
+    const cb = bought.map(o => ({ o, n: Math.round((o.coins || 0) * (o.cashbackPct || 0) / 100) })).filter(x => x.n > 0);
     const cbSum = cb.reduce((a, x) => a + x.n, 0);
     // referral: the inviter earns 10% of this friend's order coins (paid at their next sign-in here)
-    if (user?.referredBy) due.forEach(o => auth.referralReward(user.referredBy, Math.round((o.coins || 0) * REF_PCT / 100)));
+    if (user?.referredBy) bought.forEach(o => auth.referralReward(user.referredBy, Math.round((o.coins || 0) * REF_PCT / 100)));
     setS(v => ({ ...v, coins: v.coins + gain, bonus: (v.bonus || 0) + cbSum,
       bonusLog: [...cb.map(x => ({ id: x.o.id + "c", t: Date.now(), kind: "cashback", amount: x.n, ref: x.o.id })), ...(v.bonusLog || [])].slice(0, 40),
       cup: addActivity(v.cup, all, "shop"), orders: (v.orders || []).map(o => (ids.has(o.id) ? { ...o, credited: true } : o)),
@@ -110,11 +112,13 @@ export default function App() {
     due.forEach(o => emitActivity({ kind: "order", text: o.dest === "game" ? `Your order of ${fmt(o.total)} coins is recorded for game account ${o.gameId}.` : `Your order of ${fmt(o.total)} coins was credited (${o.eta}).` }));
   }, [now]);
   const confirmOrder = (note, opt = {}) => {
-    const d = orderDraft; if (!d || s.points < d.price) return;
+    const d = orderDraft; if (!d) return;
+    const fromBalance = d.paySource === "balance";
+    if (fromBalance ? s.coins < d.coins : s.points < d.price) return;
     const used = Math.min(d.bonusUsed || 0, s.bonus || 0);
-    setS(v => ({ ...v, points: v.points - d.price, bonus: Math.max(0, (v.bonus || 0) - used),
+    setS(v => ({ ...v, ...(fromBalance ? { coins: v.coins - d.coins } : { points: v.points - d.price }), bonus: Math.max(0, (v.bonus || 0) - used),
       bonusLog: used ? [{ id: d.id + "s", t: Date.now(), kind: "spent", amount: used, ref: d.id }, ...(v.bonusLog || [])].slice(0, 40) : v.bonusLog,
-      orders: [{ ...d, ...(note ? { note } : {}), dest: opt.dest === "game" ? "game" : "balance", ...(opt.dest === "game" ? { gameId: opt.gameId, gameEmail: opt.gameEmail } : {}), user: user?.nickname || null, rank: tier.name, cashbackPct: user ? tier.cashback || 0 : 0, ...(tier.priority && user ? { priority: true } : {}), ...(L.autoOrders ? {} : { status: "pending" }), created: Date.now(), credited: false }, ...(v.orders || [])].slice(0, 30) }));
+      orders: [{ ...d, ...(note ? { note } : {}), dest: fromBalance ? "game" : (opt.dest === "game" ? "game" : "balance"), fromBalance, ...((fromBalance || opt.dest === "game") ? { gameId: opt.gameId, gameEmail: opt.gameEmail } : {}), user: user?.nickname || null, rank: tier.name, cashbackPct: user ? tier.cashback || 0 : 0, ...(tier.priority && user ? { priority: true } : {}), ...(L.autoOrders ? {} : { status: "pending" }), created: Date.now(), credited: false }, ...(v.orders || [])].slice(0, 30) }));
     if (d.eventBonus && !L.happyHour) setEvent(e => saveEvent({ ...e, used: true }));
     if (d.promo && findPromo(d.promo)) usePromo(d.promo);
     track("order", { coins: d.total });
@@ -424,7 +428,7 @@ export default function App() {
               <CoinCenter tab={coinTab} setTab={setCoinTab} orders={orders} coins={s.coins} points={s.points} onDemoTopUp={onDemoTopUp} onOpen={setViewOrder}
                 onRepeat={user ? repeatOrder : null} onClear={() => setS(v => ({ ...v, orders: (v.orders || []).filter(o => !o.credited && o.status !== "cancelled") }))}
                 below={<><Faq /><CoinInfo history={s.history || []} players={s.players} /></>}>
-                <CoinShop user={user} volume={volume} bonusBalance={s.bonus || 0} cashbackPct={user ? tier.cashback || 0 : 0} onSignIn={() => setAuthAsk({ reason: null })} points={s.points} orderCount={orders[0]?.id} discountPct={personalPct} discountLabel={personalLabel} defaultPlatform={user?.gaming.primary || null} codes={s.codes || []} freeSpins={s.freeSpins || 0} eventOn={eventOn} onUseFreeSpin={() => setS(v => ({ ...v, freeSpins: Math.max(0, (v.freeSpins || 0) - 1) }))} onTopUp={() => setTopUp(true)} onRedeem={redeem} onCreateOrder={d => needAuth("Sign in to create an order.", () => setOrderDraft({ ...d, id: newOrderId() }))} />
+                <CoinShop user={user} volume={volume} coins={s.coins} bonusBalance={s.bonus || 0} cashbackPct={user ? tier.cashback || 0 : 0} onSignIn={() => setAuthAsk({ reason: null })} points={s.points} orderCount={orders[0]?.id} discountPct={personalPct} discountLabel={personalLabel} defaultPlatform={user?.gaming.primary || null} codes={s.codes || []} freeSpins={s.freeSpins || 0} eventOn={eventOn} onUseFreeSpin={() => setS(v => ({ ...v, freeSpins: Math.max(0, (v.freeSpins || 0) - 1) }))} onTopUp={() => setTopUp(true)} onRedeem={redeem} onCreateOrder={d => needAuth("Sign in to create an order.", () => setOrderDraft({ ...d, id: newOrderId() }))} />
               </CoinCenter>
             </motion.div>
           ) : view === "arcade" ? (

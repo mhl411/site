@@ -1,7 +1,7 @@
 import { CoinShopScene } from "./Scenes.jsx";
 import { useEffect, useId, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Disc3, Lock, Gamepad2, Gamepad, Monitor, Zap, Sparkles, TicketPercent, Clock, Check, ShieldCheck, Info, Gift } from "lucide-react";
+import { Disc3, Lock, Gamepad2, Gamepad, Monitor, Zap, Sparkles, TicketPercent, Clock, Check, ShieldCheck, Info, Gift, Wallet, CreditCard, Send, TriangleAlert } from "lucide-react";
 import { GoldCoinIcon, CoinBundleVisual, bundleLevel } from "./CurrencyIcons.jsx";
 import { Boot, Ball } from "./FootballArt.jsx";
 import { PointsIcon } from "./Icons.jsx";
@@ -104,8 +104,9 @@ const radioKeys = (items, value, set) => (e, i) => {
 
 // Coin Shop page: steps on the left, a sticky order summary on the right (desktop), a fixed
 // total bar above the bottom navigation (phones and tablets).
-export default function CoinShop({ points, onCreateOrder, onTopUp, orderCount = 0, discountPct = 0, discountLabel = "VIP", defaultPlatform = null, codes = [], freeSpins = 0, onUseFreeSpin, eventOn = false, onRedeem, user = null, volume = 0, bonusBalance = 0, cashbackPct = 0, onSignIn }) {
+export default function CoinShop({ points, coins = 0, onCreateOrder, onTopUp, orderCount = 0, discountPct = 0, discountLabel = "VIP", defaultPlatform = null, codes = [], freeSpins = 0, onUseFreeSpin, eventOn = false, onRedeem, user = null, volume = 0, bonusBalance = 0, cashbackPct = 0, onSignIn }) {
   const [useBonus, setUseBonus] = useState(false);
+  const [paySource, setPaySource] = useState("points");
   const [wheel, setWheel] = useState(null), [spinUsed, setSpinUsed] = useState(false), [wheelBonus, setWheelBonus] = useState(0);
   const [platform, setPlatform] = useState(defaultPlatform || "ps"), [mode, setMode] = useState("instant"), [k, setK] = useState(1000);
   const [text, setText] = useState(fmt(1000 * 1000)), [promo, setPromo] = useState(""), [applied, setApplied] = useState(null), [promoErr, setPromoErr] = useState(false), [redeemed, setRedeemed] = useState("");
@@ -135,6 +136,10 @@ export default function CoinShop({ points, onCreateOrder, onTopUp, orderCount = 
   const total = k * 1000 + bonus + wheelBonus + milestoneBonus + eventBonus;
   const unlocked = k >= wheelMin();
   const enough = points >= price, pct = ((k - MIN) / (MAX - MIN)) * 100;
+  const fromBalance = paySource === "balance";
+  const missingCoins = Math.max(0, k * 1000 - coins), enoughCoins = missingCoins === 0;
+  const selectAllBalance = () => setK(snap(Math.max(MIN, Math.floor(coins / 1000))));
+  const dispTotal = fromBalance ? k * 1000 : total, dispPrice = fromBalance ? 0 : price;
 
   const applyPrize = pr => { if (pr.coins) setWheelBonus(pr.coins); if (pr.code) { setPromo(pr.code); setApplied(pr.code); setPromoErr(false); } };
   const commitText = () => { const n = parseInt(text.replace(/\D/g, ""), 10), v = snap(isNaN(n) ? MIN : n / 1000); setK(v); setText(fmt(v * 1000)); };
@@ -148,8 +153,13 @@ export default function CoinShop({ points, onCreateOrder, onTopUp, orderCount = 
     setApplied(null); setPromoErr(!!c);
   };
   const buy = () => {
+    if (fromBalance) {
+      if (!enoughCoins) return;
+      onCreateOrder({ platform: P.label, platformId: P.id, mode: M.id, modeLabel: M.label, eta: M.eta, coins: k * 1000, bonus: 0, bonusPct: 0, total: k * 1000, promo: null, discount: 0, vipDiscount: 0, discountLabel, base: k * 1000, price: 0, wheelBonus: 0, milestoneBonus: 0, eventBonus: 0, bonusUsed: 0, bonusOff: 0, paySource: "balance" });
+      return;
+    }
     if (!enough) return onTopUp();
-    onCreateOrder({ platform: P.label, platformId: P.id, mode: M.id, modeLabel: M.label, eta: M.eta, coins: k * 1000, bonus, bonusPct, total, promo: applied, discount: disc, vipDiscount: vipDisc, discountLabel, base, price, wheelBonus, milestoneBonus, eventBonus, bonusUsed: bonusOff ? bonusUsed : 0, bonusOff });
+    onCreateOrder({ platform: P.label, platformId: P.id, mode: M.id, modeLabel: M.label, eta: M.eta, coins: k * 1000, bonus, bonusPct, total, promo: applied, discount: disc, vipDiscount: vipDisc, discountLabel, base, price, wheelBonus, milestoneBonus, eventBonus, bonusUsed: bonusOff ? bonusUsed : 0, bonusOff, paySource: "points" });
     setUseBonus(false);
   };
   const platKeys = radioKeys(PL, platform, setPlatform), modeKeys = radioKeys(MODES, mode, setMode);
@@ -161,21 +171,27 @@ export default function CoinShop({ points, onCreateOrder, onTopUp, orderCount = 
       <div className="glass fixed inset-x-0 z-[55] border-x-0 border-b-0 px-4 py-3 lg:hidden" style={{ bottom: "var(--bottom-nav)" }}>
         <div className="mx-auto flex max-w-xl items-center gap-2.5">
           <div className="min-w-0 flex-1 leading-tight">
-            <div className="flex items-center gap-1.5 font-display text-[1.25rem] font-black text-gold"><GoldCoinIcon className="h-5 w-5 shrink-0" /><Num v={fmt(total)} /></div>
-            <div className="flex min-w-0 items-center gap-1 truncate text-[12px] text-fg-3">
-              <PointsIcon className="h-3.5 w-3.5 shrink-0" /><Num v={fmt(price)} /> pts
-              {bonusPct > 0 && <span className="ml-1 text-emerald">+{bonusPct}%</span>}
-              {applied && <span className="ml-1 text-emerald">−{promoPct(applied)}%</span>}
-            </div>
+            <div className="flex items-center gap-1.5 font-display text-[1.25rem] font-black text-gold"><GoldCoinIcon className="h-5 w-5 shrink-0" /><Num v={fmt(dispTotal)} /></div>
+            {fromBalance ? (
+              <div className="flex min-w-0 items-center gap-1 truncate text-[12px] text-fg-3"><Wallet className="h-3.5 w-3.5 shrink-0" />from site balance</div>
+            ) : (
+              <div className="flex min-w-0 items-center gap-1 truncate text-[12px] text-fg-3">
+                <PointsIcon className="h-3.5 w-3.5 shrink-0" /><Num v={fmt(price)} /> pts
+                {bonusPct > 0 && <span className="ml-1 text-emerald">+{bonusPct}%</span>}
+                {applied && <span className="ml-1 text-emerald">−{promoPct(applied)}%</span>}
+              </div>
+            )}
           </div>
-          <button type="button" onClick={() => setWheel(wheelReady ? "real" : "demo")} aria-label={wheelReady ? "Spin the bonus wheel" : "Test spin the bonus wheel (demo)"}
-            className={`pressable relative grid h-12 w-12 shrink-0 place-items-center rounded-[12px] border transition-colors duration-hover ${wheelReady ? "border-gold bg-gold/15 text-gold" : "border-line text-fg-3"}`}>
-            {wheelReady && <span aria-hidden="true" className="ping-ring decor-loop absolute inset-0 rounded-[12px] border-2 border-gold" />}
-            <Disc3 className="h-5 w-5" />
-          </button>
-          <Button variant={enough ? "emerald" : "outline"} size="lg" onClick={buy}
-            className={`shrink-0 !px-4 uppercase tracking-wider ${enough ? "" : "border-dashed !border-gold/50 text-gold"}`}>
-            {enough ? "Order" : "Top up"}
+          {!fromBalance && (
+            <button type="button" onClick={() => setWheel(wheelReady ? "real" : "demo")} aria-label={wheelReady ? "Spin the bonus wheel" : "Test spin the bonus wheel (demo)"}
+              className={`pressable relative grid h-12 w-12 shrink-0 place-items-center rounded-[12px] border transition-colors duration-hover ${wheelReady ? "border-gold bg-gold/15 text-gold" : "border-line text-fg-3"}`}>
+              {wheelReady && <span aria-hidden="true" className="ping-ring decor-loop absolute inset-0 rounded-[12px] border-2 border-gold" />}
+              <Disc3 className="h-5 w-5" />
+            </button>
+          )}
+          <Button variant={(fromBalance ? enoughCoins : enough) ? (fromBalance ? "gold" : "emerald") : "outline"} size="lg" onClick={buy} disabled={fromBalance && !enoughCoins}
+            className={`shrink-0 !px-4 uppercase tracking-wider ${(fromBalance ? enoughCoins : enough) ? "" : "border-dashed !border-gold/50 text-gold"}`}>
+            {fromBalance ? (enoughCoins ? "Withdraw" : "Not enough") : (enough ? "Order" : "Top up")}
           </Button>
         </div>
       </div>
@@ -231,7 +247,7 @@ export default function CoinShop({ points, onCreateOrder, onTopUp, orderCount = 
               <div className="flex items-center gap-3">
                 <div className="font-display text-[2.25rem] font-black leading-none text-gold"><Num v={kLabel(k)} /></div>
                 <AnimatePresence mode="wait" initial={false}>
-                  {volumeBonus(k) > 0 && (
+                  {!fromBalance && volumeBonus(k) > 0 && (
                     <motion.span key={volumeBonus(k)} initial={{ scale: 0.7, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.8, opacity: 0 }} transition={spring.pop}>
                       <Badge tone="emerald">+{volumeBonus(k)}% volume bonus</Badge>
                     </motion.span>
@@ -256,7 +272,7 @@ export default function CoinShop({ points, onCreateOrder, onTopUp, orderCount = 
                     {...(canHover() ? { whileHover: { y: -4 } } : {})} whileTap={{ scale: 0.97 }} transition={spring.snappy}
                     className={`relative flex min-w-0 flex-col items-center rounded-card border px-2 pb-3 pt-5 transition-[border-color,background-color,box-shadow] duration-hover ease-out
                       ${on ? "border-gold bg-gold/[.08] shadow-glow-gold" : "border-line bg-bg-2/40 hover:border-line-strong"}`}>
-                    {p.badge && (
+                    {p.badge && !fromBalance && (
                       <span className={`absolute -top-2.5 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-[6px] px-1.5 py-0.5 text-[9px] font-black uppercase tracking-wider ${p.hot ? "bg-emerald text-[#022c22]" : "bg-gold text-[#3b2300]"}`}>{p.badge}</span>
                     )}
                     <CoinBundleVisual level={p.level} className="h-16 sm:h-20" />
@@ -266,7 +282,7 @@ export default function CoinShop({ points, onCreateOrder, onTopUp, orderCount = 
                 );
               })}
             </div>
-            <MilestoneHint k={k} fmtK={kLabel} onAdd={n => setK(snap(k + n))} />
+            {!fromBalance && <MilestoneHint k={k} fmtK={kLabel} onAdd={n => setK(snap(k + n))} />}
           </Step>
         </div>
 
@@ -288,23 +304,25 @@ export default function CoinShop({ points, onCreateOrder, onTopUp, orderCount = 
                 {[[t("cs.platform"), P.label], [t("cs.delivery"), M.label], [t("cs.coins"), fmt(k * 1000)]].map(([a, b]) => (
                   <div key={a} className="flex justify-between gap-3"><dt className="text-fg-3">{a}</dt><dd className="min-w-0 text-right font-semibold text-fg-1"><Num v={b} /></dd></div>
                 ))}
-                <div className="flex justify-between gap-3">
-                  <dt className="flex items-center gap-1.5 text-fg-3"><Sparkles className="h-3.5 w-3.5 text-emerald" />{t("cs.bonus")} {bonusPct > 0 && `(+${bonusPct}%)`}</dt>
-                  <dd className="font-semibold text-emerald"><Num v={bonus ? `+${fmt(bonus)}` : "—"} /></dd>
-                </div>
-                {milestoneBonus > 0 && (
+                {!fromBalance && (
+                  <div className="flex justify-between gap-3">
+                    <dt className="flex items-center gap-1.5 text-fg-3"><Sparkles className="h-3.5 w-3.5 text-emerald" />{t("cs.bonus")} {bonusPct > 0 && `(+${bonusPct}%)`}</dt>
+                    <dd className="font-semibold text-emerald"><Num v={bonus ? `+${fmt(bonus)}` : "—"} /></dd>
+                  </div>
+                )}
+                {!fromBalance && milestoneBonus > 0 && (
                   <div className="flex justify-between gap-3">
                     <dt className="flex items-center gap-1.5 text-fg-3"><Gift className="h-3.5 w-3.5 text-emerald" />{t("cs.milestone")}</dt>
                     <dd className="font-semibold text-emerald">+{fmt(milestoneBonus)}</dd>
                   </div>
                 )}
-                {eventBonus > 0 && (
+                {!fromBalance && eventBonus > 0 && (
                   <div className="flex justify-between gap-3">
                     <dt className="flex items-center gap-1.5 text-fg-3"><Zap className="h-3.5 w-3.5 text-gold" />{t("cs.event")} (+{EVENT_PCT}%)</dt>
                     <dd className="font-semibold text-gold"><Num v={`+${fmt(eventBonus)}`} /></dd>
                   </div>
                 )}
-                {wheelBonus > 0 && (
+                {!fromBalance && wheelBonus > 0 && (
                   <div className="flex justify-between gap-3">
                     <dt className="flex items-center gap-1.5 text-fg-3"><Disc3 className="h-3.5 w-3.5 text-gold" />{t("cs.wheel")}</dt>
                     <dd className="font-semibold text-gold">+{fmt(wheelBonus)}</dd>
@@ -312,57 +330,100 @@ export default function CoinShop({ points, onCreateOrder, onTopUp, orderCount = 
                 )}
               </dl>
 
-              <div className="mt-4"><VipProgress user={user} volume={volume} adding={k * 1000} onSignIn={onSignIn} /></div>
+              {!fromBalance && <div className="mt-4"><VipProgress user={user} volume={volume} adding={k * 1000} onSignIn={onSignIn} /></div>}
 
-              <WheelBar k={k} unlocked={unlocked} used={spinUsed} free={freeSpins} onFree={() => setWheel("free")} onSpin={() => setWheel("real")} onDemo={() => setWheel("demo")} />
+              {!fromBalance && <WheelBar k={k} unlocked={unlocked} used={spinUsed} free={freeSpins} onFree={() => setWheel("free")} onSpin={() => setWheel("real")} onDemo={() => setWheel("demo")} />}
 
               <div className="my-4 h-px bg-line" />
               <div className="flex items-end justify-between gap-3">
                 <span className="text-small text-fg-3">{t("cs.youGet")}</span>
-                <span className="flex items-center gap-2 font-display text-[1.875rem] font-black leading-none text-gold"><GoldCoinIcon className="h-7 w-7" /><Num v={fmt(total)} /></span>
+                <span className="flex items-center gap-2 font-display text-[1.875rem] font-black leading-none text-gold"><GoldCoinIcon className="h-7 w-7" /><Num v={fmt(dispTotal)} /></span>
               </div>
 
+              {/* payment source */}
               <div className="mt-5">
-                <Input label={t("cs.promo")} value={promo} className="[&_input]:uppercase" prefix={<TicketPercent />}
-                  error={promoErr ? (typeof promoErr === "string" ? promoErr : "This code doesn't exist. Try START.") : undefined}
-                  hint={redeemed ? redeemed : applied ? `${applied} applied: −${promoPct(applied)}% on the price` : undefined}
-                  onChange={e => { setPromo(e.target.value); setPromoErr(false); }} onKeyDown={e => e.key === "Enter" && applyPromo()}
-                  suffix={<Button size="sm" variant="outline" onClick={applyPromo} className="uppercase tracking-wider">{t("cs.apply")}</Button>} />
-              </div>
-
-              <div className="mt-5 space-y-1.5 text-small">
-                {vipDisc > 0 && <div className="flex justify-between gap-3 text-gold"><span>{discountLabel}</span><span className="num">−{fmt(vipDisc)} pts ({discountPct}%)</span></div>}
-                {(applied || vipDisc > 0) && <div className="flex justify-between gap-3 text-fg-3"><span>{t("cs.price")}</span><span className="num line-through">{fmt(base)} pts</span></div>}
-                {applied && <div className="flex justify-between gap-3 text-emerald"><span>Promo {applied}</span><span className="num">−{fmt(disc)} pts</span></div>}
-                {user && (
-                  <label className={`flex cursor-pointer items-center gap-3 rounded-[12px] border p-2.5 transition-colors ${useBonus ? "border-emerald/50 bg-emerald/[.07]" : "border-line hover:border-line-strong"} ${bonusBalance ? "" : "cursor-not-allowed opacity-60"}`}>
-                    <input type="checkbox" className="peer sr-only" checked={useBonus} disabled={!bonusBalance} onChange={e => setUseBonus(e.target.checked)} />
-                    <span aria-hidden="true" className={`relative h-6 w-10 shrink-0 rounded-full transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-brand ${useBonus ? "bg-emerald" : "bg-white/15"}`}><span className={`absolute top-1 h-4 w-4 rounded-full bg-white transition-[left] ${useBonus ? "left-5" : "left-1"}`} /></span>
-                    <span className="min-w-0 flex-1 leading-tight">
-                      <span className="block text-[13px] font-semibold text-fg-1">Use bonus coins (up to 30% of the volume)</span>
-                      <span className="block text-[11.5px] text-fg-3">{bonusBalance ? `Bonus balance: ${fmt(bonusBalance)}` : "No bonus coins yet: cashback arrives after your orders."}</span>
-                    </span>
-                    {bonusOff > 0 && <span className="num shrink-0 font-semibold text-emerald">−{fmt(bonusOff)} pts</span>}
-                  </label>
-                )}
-                {bonusOff > 0 && <div className="flex justify-between gap-3 text-[12px] text-fg-3"><span>{`Bonus coins used: ${fmt(bonusUsed)}`}</span><span className="num">{`max ${fmt(Math.floor(k * 1000 * BONUS_SPEND_MAX))}`}</span></div>}
-                <div className="flex items-end justify-between gap-3">
-                  <span className="text-fg-3">{t("cs.total")}</span>
-                  <span className="flex items-center gap-2 font-display text-[2.25rem] font-black leading-none text-fg-1"><PointsIcon className="h-7 w-7" /><Num v={fmt(price)} /></span>
-                </div>
-                {cashback > 0 && <div className="flex justify-between gap-3 text-[12px] text-emerald"><span>{`Cashback ${cashbackPct}% after credit`}</span><span className="num">+{fmt(cashback)} bonus</span></div>}
-                <div className="flex justify-between gap-3 text-[12px] text-fg-3">
-                  <span className="flex items-center gap-1"><Clock className="h-3.5 w-3.5" />{t("cs.delivery")} <span>{M.eta}</span></span>
-                  <span className="num">{t("cs.balance", { n: fmt(points) })}</span>
+                <span className="mb-2 block text-[12px] font-semibold text-fg-2">Payment method</span>
+                <div role="radiogroup" aria-label="Payment method" className="grid gap-2 sm:grid-cols-2">
+                  {[["points", "Pay with points", CreditCard], ["balance", "Pay from site balance", Wallet]].map(([k2, label, I]) => (
+                    <button key={k2} type="button" role="radio" aria-checked={paySource === k2} onClick={() => setPaySource(k2)}
+                      className={`flex items-center gap-2 rounded-[10px] border px-3 py-2 text-left text-[13px] font-semibold transition ${paySource === k2 ? "border-gold/60 bg-gold/10 text-gold" : "border-line text-fg-2 hover:bg-white/5"}`}>
+                      <span className={`grid h-5 w-5 shrink-0 place-items-center rounded-[6px] border ${paySource === k2 ? "border-gold bg-gold text-bg-0" : "border-line"}`}>{paySource === k2 && <Check className="h-3.5 w-3.5" strokeWidth={3} />}</span>
+                      <I className="h-4 w-4 shrink-0" /><span className="min-w-0 flex-1">{label}</span>
+                    </button>
+                  ))}
                 </div>
               </div>
 
-              <Button variant={enough ? "emerald" : "outline"} size="lg" block magnetic={enough} sheen={enough} onClick={buy}
-                className={`mt-5 uppercase tracking-[.12em] ${enough ? "" : "border-dashed !border-gold/50 text-gold"}`}>
-                {enough ? t("cs.create") : t("cs.notEnough")}
-              </Button>
+              {fromBalance ? (
+                <div className="mt-4 space-y-2.5 rounded-card border border-gold/25 bg-gold/[.05] p-3.5 text-small">
+                  <div className="flex items-center justify-between gap-3">
+                    <span className="flex items-center gap-1.5 text-fg-3"><Wallet className="h-4 w-4 text-gold" />Available on balance</span>
+                    <span className="flex items-center gap-1.5 font-semibold text-fg-1"><GoldCoinIcon className="h-4 w-4" />{fmt(coins)} coins</span>
+                  </div>
+                  <button type="button" onClick={selectAllBalance} className="w-full rounded-field border border-line py-1.5 text-[12px] font-semibold text-fg-2 hover:bg-white/5">Select all</button>
+                  {!enoughCoins && (
+                    <div className="space-y-2 rounded-field border border-rose-400/40 bg-rose-400/[.08] p-2.5">
+                      <div className="flex items-start gap-1.5 text-[12px] font-semibold text-rose-300"><TriangleAlert className="mt-px h-3.5 w-3.5 shrink-0" />Not enough balance (missing {kLabel(Math.ceil(missingCoins / 1000))})</div>
+                      <div className="flex gap-2">
+                        <button type="button" onClick={selectAllBalance} className="flex-1 rounded-field border border-line py-1.5 text-[11.5px] font-semibold text-fg-2 hover:bg-white/5">Fit to my balance</button>
+                        <button type="button" onClick={() => setPaySource("points")} className="flex-1 rounded-field border border-line py-1.5 text-[11.5px] font-semibold text-fg-2 hover:bg-white/5">Pay with points instead</button>
+                      </div>
+                    </div>
+                  )}
+                  <p className="flex items-start gap-1.5 text-[11px] leading-relaxed text-fg-3"><Info className="mt-px h-3 w-3 shrink-0" />This moves coins you already have on the site. Nothing new is bought, and the order follows the destination you pick next (game account recorded until the game's server is connected).</p>
+                </div>
+              ) : (
+                <>
+                  <div className="mt-5">
+                    <Input label={t("cs.promo")} value={promo} className="[&_input]:uppercase" prefix={<TicketPercent />}
+                      error={promoErr ? (typeof promoErr === "string" ? promoErr : "This code doesn't exist. Try START.") : undefined}
+                      hint={redeemed ? redeemed : applied ? `${applied} applied: −${promoPct(applied)}% on the price` : undefined}
+                      onChange={e => { setPromo(e.target.value); setPromoErr(false); }} onKeyDown={e => e.key === "Enter" && applyPromo()}
+                      suffix={<Button size="sm" variant="outline" onClick={applyPromo} className="uppercase tracking-wider">{t("cs.apply")}</Button>} />
+                  </div>
+
+                  <div className="mt-5 space-y-1.5 text-small">
+                    {vipDisc > 0 && <div className="flex justify-between gap-3 text-gold"><span>{discountLabel}</span><span className="num">−{fmt(vipDisc)} pts ({discountPct}%)</span></div>}
+                    {(applied || vipDisc > 0) && <div className="flex justify-between gap-3 text-fg-3"><span>{t("cs.price")}</span><span className="num line-through">{fmt(base)} pts</span></div>}
+                    {applied && <div className="flex justify-between gap-3 text-emerald"><span>Promo {applied}</span><span className="num">−{fmt(disc)} pts</span></div>}
+                    {user && (
+                      <label className={`flex cursor-pointer items-center gap-3 rounded-[12px] border p-2.5 transition-colors ${useBonus ? "border-emerald/50 bg-emerald/[.07]" : "border-line hover:border-line-strong"} ${bonusBalance ? "" : "cursor-not-allowed opacity-60"}`}>
+                        <input type="checkbox" className="peer sr-only" checked={useBonus} disabled={!bonusBalance} onChange={e => setUseBonus(e.target.checked)} />
+                        <span aria-hidden="true" className={`relative h-6 w-10 shrink-0 rounded-full transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-brand ${useBonus ? "bg-emerald" : "bg-white/15"}`}><span className={`absolute top-1 h-4 w-4 rounded-full bg-white transition-[left] ${useBonus ? "left-5" : "left-1"}`} /></span>
+                        <span className="min-w-0 flex-1 leading-tight">
+                          <span className="block text-[13px] font-semibold text-fg-1">Use bonus coins (up to 30% of the volume)</span>
+                          <span className="block text-[11.5px] text-fg-3">{bonusBalance ? `Bonus balance: ${fmt(bonusBalance)}` : "No bonus coins yet: cashback arrives after your orders."}</span>
+                        </span>
+                        {bonusOff > 0 && <span className="num shrink-0 font-semibold text-emerald">−{fmt(bonusOff)} pts</span>}
+                      </label>
+                    )}
+                    {bonusOff > 0 && <div className="flex justify-between gap-3 text-[12px] text-fg-3"><span>{`Bonus coins used: ${fmt(bonusUsed)}`}</span><span className="num">{`max ${fmt(Math.floor(k * 1000 * BONUS_SPEND_MAX))}`}</span></div>}
+                    <div className="flex items-end justify-between gap-3">
+                      <span className="text-fg-3">{t("cs.total")}</span>
+                      <span className="flex items-center gap-2 font-display text-[2.25rem] font-black leading-none text-fg-1"><PointsIcon className="h-7 w-7" /><Num v={fmt(dispPrice)} /></span>
+                    </div>
+                    {cashback > 0 && <div className="flex justify-between gap-3 text-[12px] text-emerald"><span>{`Cashback ${cashbackPct}% after credit`}</span><span className="num">+{fmt(cashback)} bonus</span></div>}
+                    <div className="flex justify-between gap-3 text-[12px] text-fg-3">
+                      <span className="flex items-center gap-1"><Clock className="h-3.5 w-3.5" />{t("cs.delivery")} <span>{M.eta}</span></span>
+                      <span className="num">{t("cs.balance", { n: fmt(points) })}</span>
+                    </div>
+                  </div>
+                </>
+              )}
+
+              {fromBalance ? (
+                <Button variant={enoughCoins ? "gold" : "outline"} size="lg" block magnetic={enoughCoins} sheen={enoughCoins} disabled={!enoughCoins} onClick={buy}
+                  className={`mt-5 !text-[1.05rem] uppercase tracking-[.04em] ${enoughCoins ? "" : "border-dashed !border-gold/50 text-gold opacity-60"}`} icon={<Send />}>
+                  {enoughCoins ? `Withdraw ${kLabel(k)} to the game` : `Not enough balance (missing ${kLabel(Math.ceil(missingCoins / 1000))})`}
+                </Button>
+              ) : (
+                <Button variant={enough ? "emerald" : "outline"} size="lg" block magnetic={enough} sheen={enough} onClick={buy}
+                  className={`mt-5 uppercase tracking-[.12em] ${enough ? "" : "border-dashed !border-gold/50 text-gold"}`}>
+                  {enough ? t("cs.create") : t("cs.notEnough")}
+                </Button>
+              )}
               <ul aria-label="What you get" className="mt-3 grid grid-cols-3 gap-1.5">
-                {[[t("cs.b1a"), t("cs.b1b")], [t("cs.b2a"), t("cs.b2b")], [t("cs.b3a"), t("cs.b3b")]].map(([a, b]) => (
+                {[fromBalance ? ["No new coins", "just your balance"] : [t("cs.b1a"), t("cs.b1b")], [t("cs.b2a"), t("cs.b2b")], [t("cs.b3a"), t("cs.b3b")]].map(([a, b]) => (
                   <li key={a} className="flex min-w-0 flex-col items-center gap-1 rounded-[10px] border border-line bg-bg-2/40 px-1.5 py-2 text-center">
                     <ShieldCheck className="h-4 w-4 text-emerald" aria-hidden="true" />
                     <span className="text-[11px] font-semibold leading-tight text-fg-1">{a}</span>
