@@ -6,7 +6,7 @@ import { createRoot } from "react-dom/client";
 import { MotionConfig } from "framer-motion";
 import { initPerfMode } from "../motion.js";
 import { initLive } from "../live.js";
-import { ensureAdmin, useAuth, isAdmin, backend } from "../auth.js";
+import { ensureAdmin, useAuth, isAdmin, backend, signInAdminLocal } from "../auth.js";
 import AdminPanel from "./AdminPanel.jsx";
 import LogoMark from "../components/LogoMark.jsx";
 import "../index.css";
@@ -42,9 +42,8 @@ function Login({ user }) {
   const submit = async e => {
     e.preventDefault(); setErr(""); setBusy(true);
     try {
-      const r = await backend.signIn({ ident: ident.trim(), password: pw });
-      if (r.needCode) setErr("This account needs a code. Sign in on the site first.");
-      else if (!isAdmin(r.user)) { backend.signOut(); setErr("This account has no admin rights."); }
+      const r = await signInAdminLocal({ ident: ident.trim(), password: pw });
+      if (!isAdmin(r.user)) { backend.signOut(); setErr("This account has no admin rights."); }
     } catch (x) { setErr(x.message); }
     setBusy(false);
   };

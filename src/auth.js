@@ -452,6 +452,19 @@ export async function ensureAdmin() {
 }
 export const isAdmin = u => u?.role === "admin";
 
+// The admin panel always checks this browser's local demo roster, never Supabase (REMOTE) — a real
+// visitor's Supabase account is never an admin, and the demo admin/admin123 account only ever lived
+// here, so routing it through backend.signIn (which requires an email once REMOTE is on) would lock
+// the admin panel out as soon as real accounts are enabled.
+export async function signInAdminLocal({ ident, password, remember = true }) {
+  await wait(300);
+  const db = read(), user = findUser(db, ident);
+  if (!user || !user.passwordHash || user.passwordHash !== await hashPw(password, user.salt)) throw new Error("Wrong nickname/email or password.");
+  if (user.banned) throw new Error("This account is blocked. Contact support.");
+  startSession(db, user, remember); write(db);
+  return { user, isNew: false };
+}
+
 export function useAuth() {
   const [db, setDb] = useState(read);
   useEffect(() => { const f = () => setDb(read()); subs.add(f); const st = e => e.key === KEY && f(); window.addEventListener("storage", st); return () => { subs.delete(f); window.removeEventListener("storage", st); }; }, []);
