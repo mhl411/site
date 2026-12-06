@@ -27,10 +27,9 @@ const MODES = [
   { id: "boost", get label() { return t("cs.boost"); }, badge: "+3%", get desc() { return t("cs.boostDesc"); }, icon: Sparkles, eta: "~5 sec", extra: 3 },
 ];
 const PRESETS = [
-  { k: 300, level: 1 },
+  { k: 100, level: 1 },
   { k: 500, level: 2, badge: "+2% bonus" },
   { k: 1000, level: 3, badge: "Popular", hot: true },
-  { k: 2000, level: 4, badge: "+7% bonus" },
   { k: 5000, level: 4, badge: "+10% bonus" },
 ];
 const MIN = 100, MAX = 10000, STEP = 50;
@@ -250,7 +249,7 @@ export default function CoinShop({ points, onCreateOrder, onTopUp, orderCount = 
               <div aria-hidden="true" className="mt-2 flex justify-between text-[11px] font-semibold text-fg-3">{["100K", "2.5M", "5M", "7.5M", "10M"].map(l => <span key={l}>{l}</span>)}</div>
             </div>
 
-            <div role="group" aria-label="Quick amounts" className="mt-6 grid grid-cols-2 gap-3 min-[420px]:grid-cols-3 sm:grid-cols-5">
+            <div role="group" aria-label="Quick amounts" className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
               {PRESETS.map(p => {
                 const on = p.k === k;
                 return (

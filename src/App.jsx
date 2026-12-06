@@ -20,7 +20,7 @@ import { leftFor, recordBuy, lightningState, canPreview, PREVIEW_COOLDOWN } from
 import PackCard from "./components/PackCard.jsx";
 import CoinShop from "./components/CoinShop.jsx";
 import CoinInfo from "./components/CoinInfo.jsx";
-import { OrderModal, OrdersPanel, useNow } from "./components/Orders.jsx";
+import { OrderModal, useNow } from "./components/Orders.jsx";
 import { newOrderId, isDone, statusOf } from "./orders.js";
 import { Faq } from "./components/Extras.jsx";
 import SupportChat from "./components/SupportChat.jsx";
@@ -43,6 +43,7 @@ import { challengeById, rewardCard } from "./sbc.js";
 import AuthModal from "./components/AuthModal.jsx";
 import ProfileWidget from "./components/ProfileWidget.jsx";
 import ClubHub from "./components/ClubHub.jsx";
+import CoinCenter from "./components/CoinCenter.jsx";
 import { REF_PCT } from "./components/Loyalty.jsx";
 import { hubOf, squadOf, squadOvr, addResult, arcadeResult, addSold, spendRecovery, recoveryLeft } from "./club.js";
 import LinkAccounts from "./components/LinkAccounts.jsx";
@@ -324,6 +325,10 @@ export default function App() {
     setS(v => ({ ...v, coins: v.coins - soldFor, players: [card, ...v.players], recovery: spendRecovery(v, uid) }));
     setToast({ kind: "topup", currency: "coins", gain: -soldFor, label: `${card.first} ${card.name} is back in your club` });
   };
+  // Free demo top-up of points or coins (Coin Center, top-up window). Demo currency only.
+  const onDemoTopUp = (kind, amount) => doTopUp(kind, amount);
+  const [coinTab, setCoinTab] = useState("exchange");
+  const repeatOrder = o => setOrderDraft({ platform: o.platform, platformId: o.platformId, mode: o.mode, modeLabel: o.modeLabel, eta: o.eta, coins: o.coins, bonus: o.bonus, bonusPct: o.bonusPct, total: o.total - (o.wheelBonus || 0) - (o.eventBonus || 0), eventBonus: 0, promo: null, discount: 0, vipDiscount: o.vipDiscount, discountLabel: o.discountLabel, base: o.base, price: o.base - (o.vipDiscount || 0), wheelBonus: 0, bonusUsed: 0, bonusOff: 0, id: newOrderId() });
   const doTopUp = (kind, amount) => { setS(v => ({ ...v, [kind]: v[kind] + amount, history: kind === "coins" ? [{ id: `t${Date.now()}`, t: Date.now(), type: "topup", coins: amount }, ...(v.history || [])].slice(0, 50) : v.history })); setToast({ kind: "topup", currency: kind, gain: amount }); };
   const clubKeys = new Set(s.players.map(cardKey));
   // Short labels on phones; the row scrolls sideways if it still does not fit.
@@ -395,10 +400,11 @@ export default function App() {
             </motion.div>
           ) : view === "coins" ? (
             <motion.div key="coins" variants={page} initial="hidden" animate="show" exit="exit">
-              <CoinShop user={user} volume={volume} bonusBalance={s.bonus || 0} cashbackPct={user ? tier.cashback || 0 : 0} onSignIn={() => setAuthAsk({ reason: null })} points={s.points} orderCount={orders[0]?.id} discountPct={personalPct} discountLabel={personalLabel} defaultPlatform={user?.gaming.primary || null} codes={s.codes || []} freeSpins={s.freeSpins || 0} eventOn={eventOn} onUseFreeSpin={() => setS(v => ({ ...v, freeSpins: Math.max(0, (v.freeSpins || 0) - 1) }))} onTopUp={() => setTopUp(true)} onRedeem={redeem} onCreateOrder={d => needAuth("Sign in to create an order.", () => setOrderDraft({ ...d, id: newOrderId() }))} />
-              <div className="mt-6"><OrdersPanel orders={orders} onOpen={setViewOrder} onClear={() => setS(v => ({ ...v, orders: (v.orders || []).filter(o => !o.credited) }))} /></div>
-              <div className="mt-6"><Faq /></div>
-              <div className="mt-6"><CoinInfo history={s.history || []} players={s.players} /></div>
+              <CoinCenter tab={coinTab} setTab={setCoinTab} orders={orders} coins={s.coins} points={s.points} onDemoTopUp={onDemoTopUp} onOpen={setViewOrder}
+                onRepeat={user ? repeatOrder : null} onClear={() => setS(v => ({ ...v, orders: (v.orders || []).filter(o => !o.credited && o.status !== "cancelled") }))}
+                below={<><Faq /><CoinInfo history={s.history || []} players={s.players} /></>}>
+                <CoinShop user={user} volume={volume} bonusBalance={s.bonus || 0} cashbackPct={user ? tier.cashback || 0 : 0} onSignIn={() => setAuthAsk({ reason: null })} points={s.points} orderCount={orders[0]?.id} discountPct={personalPct} discountLabel={personalLabel} defaultPlatform={user?.gaming.primary || null} codes={s.codes || []} freeSpins={s.freeSpins || 0} eventOn={eventOn} onUseFreeSpin={() => setS(v => ({ ...v, freeSpins: Math.max(0, (v.freeSpins || 0) - 1) }))} onTopUp={() => setTopUp(true)} onRedeem={redeem} onCreateOrder={d => needAuth("Sign in to create an order.", () => setOrderDraft({ ...d, id: newOrderId() }))} />
+              </CoinCenter>
             </motion.div>
           ) : view === "arcade" ? (
             <motion.div key="arcade" variants={page} initial="hidden" animate="show" exit="exit">
@@ -448,7 +454,7 @@ export default function App() {
             <motion.div key="club" variants={page} initial="hidden" animate="show" exit="exit">
               <ClubHub s={s} hub={hub} onHub={onHub} user={user} update={auth.update} tab={dashTab} setTab={setDashTab} orders={orders} volume={volume} now={Date.now()} onInspect={setInspect} onRecover={recover}
                 clubProps={{ owned: s.owned, players: s.players, storage: s.storage || [], protectedIds: s.protected || [], onProtect: toggleProtect, onOpen: open, onSell: sell, onStorageToClub: storageToClub, onSellStorage: sellStorage, onInspect: setInspect }}
-                onRepeat={user ? (o => setOrderDraft({ platform: o.platform, platformId: o.platformId, mode: o.mode, modeLabel: o.modeLabel, eta: o.eta, coins: o.coins, bonus: o.bonus, bonusPct: o.bonusPct, total: o.total - (o.wheelBonus || 0) - (o.eventBonus || 0), eventBonus: 0, promo: null, discount: 0, vipDiscount: o.vipDiscount, discountLabel: o.discountLabel, base: o.base, price: o.base - (o.vipDiscount || 0), wheelBonus: 0, id: newOrderId() })) : null}
+                onRepeat={user ? repeatOrder : null}
                 onReferralDemo={() => { const n = 1000000 * REF_PCT / 100; auth.update(u => ({ ...u, referral: { ...u.referral, invited: u.referral.invited + 1, earned: u.referral.earned + n } })); setS(v => ({ ...v, bonus: (v.bonus || 0) + n, bonusLog: [{ id: `r${Date.now()}`, t: Date.now(), kind: "referral", amount: n, ref: "demo" }, ...(v.bonusLog || [])].slice(0, 40) })); setToast({ kind: "topup", currency: "coins", gain: n, label: "Referral bonus" }); }}
                 onSignIn={() => setAuthAsk({ reason: null })} onSignOut={() => { auth.signOut(); setDashTab("squad"); }} />
             </motion.div>
