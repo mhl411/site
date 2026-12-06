@@ -13,15 +13,24 @@ import LangSwitcher from "./LangSwitcher.jsx";
 
 // The seven screens, shared by the header navigation and the phone bottom bar.
 // `main` ones sit in the phone tab bar; the rest live behind its "More" tab.
+// `accent`: each tab's own colour, so the active pill/underline/icon hints at what's
+// behind it (pitch green for packs, gold for coins, a violet arcade glow, and so on)
+// instead of every tab lighting up the same way.
 export const NAV = [
-  { id: "store", get label() { return t("nav.store"); }, Icon: StoreIcon, main: true },
-  { id: "coins", get label() { return t("nav.coins"); }, get short() { return t("nav.coinsShort"); }, Icon: p => <CoinIcon {...p} />, main: true },
-  { id: "arcade", get label() { return t("nav.arcade"); }, Icon: Gamepad2 },
-  { id: "sbc", get label() { return t("nav.sbc"); }, get short() { return t("nav.sbcShort"); }, Icon: Puzzle },
-  { id: "draft", get label() { return t("nav.draft"); }, Icon: Swords, main: true },
-  { id: "race", get label() { return t("nav.race"); }, Icon: Trophy },
-  { id: "club", get label() { return t("nav.club"); }, Icon: ClubIcon, main: true },
+  { id: "store", get label() { return t("nav.store"); }, Icon: StoreIcon, main: true, accent: "#19f5a6" },
+  { id: "coins", get label() { return t("nav.coins"); }, get short() { return t("nav.coinsShort"); }, Icon: p => <CoinIcon {...p} />, main: true, accent: "#fbbf24" },
+  { id: "arcade", get label() { return t("nav.arcade"); }, Icon: Gamepad2, accent: "#a78bfa" },
+  { id: "sbc", get label() { return t("nav.sbc"); }, get short() { return t("nav.sbcShort"); }, Icon: Puzzle, accent: "#38bdf8" },
+  { id: "draft", get label() { return t("nav.draft"); }, Icon: Swords, main: true, accent: "#fb7185" },
+  { id: "race", get label() { return t("nav.race"); }, Icon: Trophy, accent: "#f59e0b" },
+  { id: "club", get label() { return t("nav.club"); }, Icon: ClubIcon, main: true, accent: "#34d399" },
 ];
+// "#rrggbb" -> "r g b", for rgb(var(--acc)/alpha) in the styles below.
+export function accentRgb(hex) {
+  let h = (hex || "#19f5a6").replace("#", ""); if (h.length === 3) h = h.split("").map(c => c + c).join("");
+  const n = parseInt(h, 16);
+  return `${(n >> 16) & 255} ${(n >> 8) & 255} ${n & 255}`;
+}
 
 // Slim disclaimer line above the header. Same message as before, quieter styling.
 export function Disclaimer() {
@@ -99,19 +108,21 @@ function Balance({ coins, points, onTopUp }) {
 function DesktopNav({ view, setView, badges = {} }) {
   return (
     <nav aria-label="Main" className="hidden items-center gap-0.5 rounded-[12px] border border-line bg-bg-1/60 p-[3px] shadow-hairline md:flex">
-      {NAV.map(({ id, label, Icon }) => {
+      {NAV.map(({ id, label, Icon, accent }) => {
         const on = view === id, b = badges[id] || 0;
         return (
           <button key={id} type="button" onClick={() => setView(id)} aria-current={on ? "page" : undefined} title={label} aria-label={b ? `${label}, ${b} waiting` : label}
-            className={`pressable relative flex h-8 items-center gap-1.5 whitespace-nowrap rounded-[9px] px-2.5 text-[13px] font-medium transition-colors duration-hover ease-out xl:px-3
+            style={{ "--acc": accentRgb(accent) }}
+            className={`pressable group relative flex h-8 items-center gap-1.5 whitespace-nowrap rounded-[9px] px-2.5 text-[13px] font-medium transition-colors duration-hover ease-out xl:px-3
               ${on ? "text-fg-1" : "text-fg-3 hover:text-fg-1"}`}>
             {on && (
               <motion.span layoutId="nav-pill" transition={spring.snappy} aria-hidden="true"
-                className="absolute inset-0 rounded-[9px] border border-line-strong bg-[linear-gradient(180deg,rgb(var(--bg-3)),rgb(var(--bg-2)))] shadow-[inset_0_1px_0_rgb(255_255_255/.08),0_6px_16px_-8px_rgb(0_0_0/.8)]">
-                <span className="absolute inset-x-3 -bottom-[4px] h-[2px] rounded-full bg-brand shadow-[0_0_10px_rgb(var(--brand)/.9)]" />
+                className="absolute inset-0 overflow-hidden rounded-[9px] border border-line-strong bg-[linear-gradient(180deg,rgb(var(--bg-3)),rgb(var(--bg-2)))] shadow-[inset_0_1px_0_rgb(255_255_255/.08),0_6px_16px_-8px_rgb(0_0_0/.8)]">
+                <span aria-hidden="true" className="absolute inset-0 opacity-80" style={{ background: "radial-gradient(70% 140% at 50% 115%, rgb(var(--acc)/.22), transparent)" }} />
+                <span className="absolute inset-x-3 -bottom-[4px] h-[2px] rounded-full bg-[rgb(var(--acc))] shadow-[0_0_10px_rgb(var(--acc)/.9)]" />
               </motion.span>
             )}
-            <span className={`relative inline-flex [&>svg]:h-4 [&>svg]:w-4 ${on ? "text-brand" : ""}`}><Icon className="h-4 w-4" /></span>
+            <span className={`relative inline-flex transition-colors duration-hover ease-out [&>svg]:h-4 [&>svg]:w-4 ${on ? "text-[rgb(var(--acc))]" : "group-hover:text-[rgb(var(--acc))]"}`}><Icon className="h-4 w-4" /></span>
             <span className="relative hidden xl:inline">{label}</span>
             {b > 0 && <span className="absolute -right-1 -top-1 min-w-[16px] rounded-full bg-gold px-1 text-center text-[10px] font-bold leading-[16px] text-[#3b2300] xl:relative xl:right-auto xl:top-auto">{b > 99 ? "99+" : b}</span>}
           </button>

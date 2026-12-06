@@ -1,7 +1,7 @@
 import { memo, useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { LayoutGrid } from "lucide-react";
-import { NAV } from "./Header.jsx";
+import { NAV, accentRgb } from "./Header.jsx";
 import { spring } from "../motion.js";
 import { haptic } from "../ui/hooks.js";
 import { t, useLang } from "../i18n.js";
@@ -16,12 +16,12 @@ function Badge({ n }) {
   return <span className="absolute -right-2.5 -top-1.5 min-w-[18px] rounded-full border-2 border-bg-1 bg-gold px-1 text-center text-[10px] font-bold leading-[14px] text-[#3b2300]">{n > 99 ? "99+" : n}</span>;
 }
 
-function Tab({ on, label, Icon, badge, onClick, expanded }) {
+function Tab({ on, label, Icon, badge, onClick, expanded, accent }) {
   return (
-    <button type="button" aria-current={on ? "page" : undefined} aria-expanded={expanded} onClick={onClick}
+    <button type="button" aria-current={on ? "page" : undefined} aria-expanded={expanded} onClick={onClick} style={accent ? { "--acc": accentRgb(accent) } : undefined}
       className={`pressable relative flex flex-col items-center justify-center gap-1 text-[11px] font-semibold transition-colors duration-hover ease-out ${on ? "text-fg-1" : "text-fg-3"}`}>
-      {on && <motion.span layoutId="mnav-line" transition={spring.snappy} aria-hidden="true" className="absolute inset-x-5 top-0 h-[2px] rounded-full bg-brand shadow-[0_0_12px_rgb(var(--brand)/.8)]" />}
-      <span className={`relative inline-flex transition-transform duration-hover ease-out [&>svg]:h-[22px] [&>svg]:w-[22px] ${on ? "-translate-y-px text-brand" : ""}`}>
+      {on && <motion.span layoutId="mnav-line" transition={spring.snappy} aria-hidden="true" className={`absolute inset-x-5 top-0 h-[2px] rounded-full ${accent ? "bg-[rgb(var(--acc))] shadow-[0_0_12px_rgb(var(--acc)/.8)]" : "bg-brand shadow-[0_0_12px_rgb(var(--brand)/.8)]"}`} />}
+      <span className={`relative inline-flex transition-transform duration-hover ease-out [&>svg]:h-[22px] [&>svg]:w-[22px] ${on ? `-translate-y-px ${accent ? "text-[rgb(var(--acc))]" : "text-brand"}` : ""}`}>
         <Icon className="h-[22px] w-[22px]" /><Badge n={badge} />
       </span>
       <span className="relative">{label}</span>
@@ -45,10 +45,10 @@ function MobileNav({ view, setView, badges = {} }) {
               className="glass fixed inset-x-0 z-[67] rounded-t-[18px] border-x-0 border-b-0 p-3 md:hidden" style={{ bottom: "var(--bottom-nav)" }}>
               <div className="mx-auto mb-2 h-1 w-10 rounded-full bg-white/20" aria-hidden="true" />
               <div className="grid grid-cols-3 gap-2">
-                {REST.map(({ id, label, Icon }) => (
-                  <button key={id} type="button" onClick={() => go(id)} aria-current={view === id ? "page" : undefined}
-                    className={`pressable relative flex flex-col items-center gap-1.5 rounded-card border p-3 text-[12px] font-semibold ${view === id ? "border-brand/60 bg-brand/10 text-fg-1" : "border-line bg-bg-2/50 text-fg-2"}`}>
-                    <span className="relative inline-flex [&>svg]:h-6 [&>svg]:w-6"><Icon className="h-6 w-6" /><Badge n={badges[id]} /></span>{label}
+                {REST.map(({ id, label, Icon, accent }) => (
+                  <button key={id} type="button" onClick={() => go(id)} aria-current={view === id ? "page" : undefined} style={{ "--acc": accentRgb(accent) }}
+                    className={`pressable relative flex flex-col items-center gap-1.5 rounded-card border p-3 text-[12px] font-semibold ${view === id ? "border-[rgb(var(--acc)/.6)] bg-[rgb(var(--acc)/.1)] text-fg-1" : "border-line bg-bg-2/50 text-fg-2"}`}>
+                    <span className={`relative inline-flex [&>svg]:h-6 [&>svg]:w-6 ${view === id ? "text-[rgb(var(--acc))]" : ""}`}><Icon className="h-6 w-6" /><Badge n={badges[id]} /></span>{label}
                   </button>
                 ))}
               </div>
@@ -58,7 +58,7 @@ function MobileNav({ view, setView, badges = {} }) {
       </AnimatePresence>
       <nav aria-label="Main" className="glass fixed inset-x-0 bottom-0 z-[60] border-x-0 border-b-0 pb-[var(--safe-bottom)] md:hidden">
         <div className="mx-auto grid h-16 max-w-md grid-cols-5">
-          {MAIN.map(({ id, label, short, Icon }) => <Tab key={id} on={view === id && !more} label={short || label} Icon={Icon} badge={badges[id]} onClick={() => go(id)} />)}
+          {MAIN.map(({ id, label, short, Icon, accent }) => <Tab key={id} on={view === id && !more} label={short || label} Icon={Icon} accent={accent} badge={badges[id]} onClick={() => go(id)} />)}
           <Tab on={inRest || more} label={t("nav.more")} Icon={LayoutGrid} badge={restBadge} expanded={more} onClick={() => setMore(m => !m)} />
         </div>
       </nav>
