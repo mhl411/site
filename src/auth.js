@@ -192,6 +192,17 @@ export const backend = {
     if (u.passwordHash && u.passwordHash !== await hashPw(current, u.salt)) throw new Error("The current password is wrong.");
     const salt = newSalt(); db.users[u.id] = { ...u, salt, passwordHash: await hashPw(next, salt) }; write(db);
   },
+  // Change the email of an already signed-in, verified account (demo: no new confirmation code; a real backend would send one).
+  async changeEmail(current, next) {
+    await wait(400);
+    const db = read(), u = db.session && db.users[db.session.userId]; if (!u) throw new Error("Sign in first.");
+    if (u.passwordHash && u.passwordHash !== await hashPw(current, u.salt)) throw new Error("The current password is wrong.");
+    const c = next.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c)) throw new Error("Enter a valid email address.");
+    if (Object.values(db.users).some(x => x.id !== u.id && lc(x.email) === lc(c))) throw new Error("This email is already used by another account.");
+    db.users[u.id] = { ...u, email: c, contact: "email" }; write(db);
+    return db.users[u.id];
+  },
   signOut() { const db = read(); db.session = null; write(db); },
 
   // ---- Admin panel (demo: the role lives in this browser; a real backend checks it on the server) ----

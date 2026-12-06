@@ -15,6 +15,13 @@ export function SecurityPanel({ user, update }) {
     try { await backend.changePassword(cur, pw); setMsg({ ok: true, text: "Password changed." }); setCur(""); setPw(""); setPw2(""); setOpen(false); }
     catch (err) { setMsg({ ok: false, text: err.message }); } finally { setBusy(false); }
   };
+  const [eOpen, setEOpen] = useState(false), [eCur, setECur] = useState(""), [eNew, setENew] = useState(""), [eBusy, setEBusy] = useState(false), [eMsg, setEMsg] = useState(null);
+  const eOk = (!user.passwordHash || eCur) && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(eNew.trim());
+  const saveEmail = async e => {
+    e.preventDefault(); if (!eOk || eBusy) return; setEBusy(true); setEMsg(null);
+    try { await backend.changeEmail(eCur, eNew); setEMsg({ ok: true, text: "Email changed." }); setECur(""); setENew(""); setEOpen(false); }
+    catch (err) { setEMsg({ ok: false, text: err.message }); } finally { setEBusy(false); }
+  };
   const tg = user.contact === "telegram" && user.telegram;
   const inp = "h-10 w-full rounded-lg border border-white/10 bg-black/40 px-3 text-sm outline-none focus:border-neon-mint/60";
   return (
@@ -49,6 +56,26 @@ export function SecurityPanel({ user, update }) {
             )}
           </AnimatePresence>
           {msg && <p className={`mt-2 text-sm ${msg.ok ? "text-neon-mint" : "text-rose-300"}`}>{msg.text}</p>}
+        </div>
+      )}
+
+      {user.passwordHash !== undefined && (
+        <div className="rounded-2xl border border-white/10 bg-white/[.03] p-4">
+          <button onClick={() => setEOpen(v => !v)} aria-expanded={eOpen} className="flex w-full items-center gap-3 text-left">
+            <Mail className="h-5 w-5 text-slate-300" /><span className="flex-1 font-semibold">Change email</span><span className="text-xs text-slate-500">{eOpen ? "Close" : "Open"}</span>
+          </button>
+          <AnimatePresence initial={false}>
+            {eOpen && (
+              <motion.form onSubmit={saveEmail} initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden">
+                <div className="space-y-2 pt-3">
+                  {user.passwordHash && <input type="password" value={eCur} onChange={e => setECur(e.target.value)} placeholder="Current password" autoComplete="current-password" className={inp} />}
+                  <input type="email" value={eNew} onChange={e => setENew(e.target.value)} placeholder="New email" autoComplete="email" className={inp} />
+                  <button disabled={!eOk || eBusy} className="flex h-10 w-full items-center justify-center gap-2 rounded-lg bg-neon-mint text-sm font-bold text-black disabled:opacity-40">{eBusy ? <Loader2 className="h-4 w-4 animate-spin" /> : "Save new email"}</button>
+                </div>
+              </motion.form>
+            )}
+          </AnimatePresence>
+          {eMsg && <p className={`mt-2 text-sm ${eMsg.ok ? "text-neon-mint" : "text-rose-300"}`}>{eMsg.text}</p>}
         </div>
       )}
 
