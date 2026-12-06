@@ -297,7 +297,7 @@ export default function App() {
     if (r.kind === "signedin") onAuthed({ isNew: r.isNew, user: r.user }, true);
     else if (r.kind === "reset") setAuthAsk({ reason: "", newpw: true });
     else if (r.kind === "email_change") setAuthAsk({ reason: "Email changed. Sign in to continue.", admin: true });
-    else if (r.kind === "error") setAuthAsk({ reason: `${r.message} If you already clicked this link once, your account may already exist — try signing in instead.`, admin: true });
+    else if (r.kind === "error") setAuthAsk({ reason: `Confirm link error: ${r.message}`, admin: true });
   };
   const confirmBusy = useRef(false);
   const doConfirmEmailLink = () => {
