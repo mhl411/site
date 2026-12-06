@@ -286,15 +286,15 @@ export default function App() {
   const tier = tierOf(volume, user?.vipTier), personalPct = Math.max(user ? tier.discount : 0, s.vip ? 15 : 0);
   const personalLabel = s.vip && 15 >= tier.discount ? "Cup VIP" : tier.name;
   const needAuth = (reason, then) => { if (user) return then(); setAuthAsk({ reason, then }); };
-  const onAuthed = ({ isNew, user: u }) => {
-    if (isNew) { setS(v => ({ ...v, coins: v.coins + WELCOME_BONUS })); setToast({ kind: "topup", currency: "coins", gain: WELCOME_BONUS, label: "Welcome bonus" }); setOnboard(true); }
+  const onAuthed = ({ isNew, user: u }, skipOnboard) => {
+    if (isNew) { setS(v => ({ ...v, coins: v.coins + WELCOME_BONUS })); setToast({ kind: "topup", currency: "coins", gain: WELCOME_BONUS, label: "Welcome bonus" }); if (!skipOnboard) setOnboard(true); }
     const then = authAsk?.then; setAuthAsk(null);
     if (then) { if (isNew) afterOnboard.current = then; else setTimeout(then, 50); }
   };
   const [pendingConfirm, setPendingConfirm] = useState(() => pendingEmailLink());
   const applyEmailLinkResult = r => {
     if (!r) return;
-    if (r.kind === "signedin") onAuthed({ isNew: r.isNew, user: r.user });
+    if (r.kind === "signedin") onAuthed({ isNew: r.isNew, user: r.user }, true);
     else if (r.kind === "reset") setAuthAsk({ reason: "", newpw: true });
     else if (r.kind === "email_change") setAuthAsk({ reason: "Email changed. Sign in to continue." });
     else if (r.kind === "error") setAuthAsk({ reason: r.message });
