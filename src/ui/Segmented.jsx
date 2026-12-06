@@ -22,6 +22,12 @@ const LINE = {
   gold: "from-transparent via-gold to-transparent",
   neutral: "from-transparent via-white/40 to-transparent",
 };
+// "#rrggbb" -> "r g b", for an option's own `accent` (overrides `tone` for that option only).
+function accentRgb(hex) {
+  let h = (hex || "").replace("#", ""); if (h.length === 3) h = h.split("").map(c => c + c).join("");
+  const n = parseInt(h, 16);
+  return `${(n >> 16) & 255} ${(n >> 8) & 255} ${n & 255}`;
+}
 
 export default function Segmented({ options, value, onChange, size = "md", tone = "brand", block = false, label, className = "" }) {
   const id = useId().replace(/[^a-zA-Z0-9]/g, "");
@@ -49,21 +55,24 @@ export default function Segmented({ options, value, onChange, size = "md", tone 
         const on = o.value === value;
         return (
           <button key={o.value} ref={el => (refs.current[i] = el)} type="button" role="radio" aria-checked={on}
-            tabIndex={on ? 0 : -1} disabled={o.disabled}
+            tabIndex={on ? 0 : -1} disabled={o.disabled} style={o.accent ? { "--acc": accentRgb(o.accent) } : undefined}
             onClick={() => !on && onChange(o.value)} onKeyDown={e => move(e, i)}
-            className={`pressable relative inline-flex min-w-0 items-center justify-center gap-2 whitespace-nowrap rounded-field transition-colors duration-hover ease-out
+            className={`pressable group relative inline-flex min-w-0 items-center justify-center gap-2 whitespace-nowrap rounded-field transition-colors duration-hover ease-out
               ${SIZE[size]} ${block ? "flex-1" : "shrink-0"}
               ${on ? "text-fg-1" : "text-fg-3 hover:text-fg-2"} ${o.disabled ? "cursor-not-allowed opacity-40" : ""}`}>
             {on && (
               <motion.span layoutId={`seg-${id}`} transition={spring.snappy} aria-hidden="true"
-                className="absolute inset-0 rounded-field border border-line-strong bg-[linear-gradient(180deg,rgb(var(--bg-3)),rgb(var(--bg-2)))] shadow-[inset_0_1px_0_rgb(255_255_255/.08),0_4px_12px_-4px_rgb(0_0_0/.6)]">
-                <span className={`absolute inset-x-3 -bottom-px h-px bg-gradient-to-r ${LINE[tone]}`} />
+                className="absolute inset-0 overflow-hidden rounded-field border border-line-strong bg-[linear-gradient(180deg,rgb(var(--bg-3)),rgb(var(--bg-2)))] shadow-[inset_0_1px_0_rgb(255_255_255/.08),0_4px_12px_-4px_rgb(0_0_0/.6)]">
+                {o.accent && <span aria-hidden="true" className="absolute inset-0 opacity-80" style={{ background: "radial-gradient(70% 140% at 50% 115%, rgb(var(--acc)/.28), transparent)" }} />}
+                <span className={o.accent ? "absolute inset-x-3 -bottom-px h-px" : `absolute inset-x-3 -bottom-px h-px bg-gradient-to-r ${LINE[tone]}`}
+                  style={o.accent ? { background: "linear-gradient(90deg,transparent,rgb(var(--acc)),transparent)" } : undefined} />
               </motion.span>
             )}
-            {o.icon && <span className="relative inline-flex [&>svg]:h-[1.1em] [&>svg]:w-[1.1em]">{o.icon}</span>}
+            {o.icon && <span className={`relative inline-flex transition-colors duration-hover ease-out [&>svg]:h-[1.1em] [&>svg]:w-[1.1em] ${o.accent ? (on ? "text-[rgb(var(--acc))]" : "group-hover:text-[rgb(var(--acc))]") : ""}`}>{o.icon}</span>}
             <span className="relative truncate">{o.label}</span>
             {o.badge != null && (
-              <span className={`relative rounded-md px-1.5 font-sans text-[11px] font-semibold tracking-normal ${on ? "bg-brand/15 text-brand" : "bg-white/[.06] text-fg-3"}`}>{o.badge}</span>
+              <span className={`relative rounded-md px-1.5 font-sans text-[11px] font-semibold tracking-normal ${on ? (o.accent ? "" : "bg-brand/15 text-brand") : "bg-white/[.06] text-fg-3"}`}
+                style={on && o.accent ? { background: "rgb(var(--acc)/.15)", color: "rgb(var(--acc))" } : undefined}>{o.badge}</span>
             )}
           </button>
         );

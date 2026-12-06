@@ -53,7 +53,7 @@ import { createPortal } from "react-dom";
 import { useLive, usePromo, findPromo, setAdminView } from "./live.js";
 import { track, ledger } from "./metrics.js";
 import { marketPrice } from "./sbc.js";
-import { Wrench } from "lucide-react";
+import { Wrench, Flame, ShieldCheck, Gift, Zap } from "lucide-react";
 import { seasonOf, seasonById, standings, CUP_PRIZES, registerActivityTurnover as addActivity, xpOf } from "./cup.js";
 
 const load = () => { try { return JSON.parse(localStorage.getItem("pp_store_v3")) || null; } catch { return null; } };
@@ -373,11 +373,13 @@ export default function App() {
   const doTopUp = (kind, amount) => { setS(v => ({ ...v, [kind]: v[kind] + amount, history: kind === "coins" ? [{ id: `t${Date.now()}`, t: Date.now(), type: "topup", coins: amount }, ...(v.history || [])].slice(0, 50) : v.history })); setToast({ kind: "topup", currency: kind, gain: amount }); };
   const clubKeys = new Set(s.players.map(cardKey));
   // Short labels on phones; the row scrolls sideways if it still does not fit.
+  // Each pack tab gets its own colour and icon too, so the row reads as a row of
+  // different things waiting (a hot promo, a steady classic pick, a free gift, a flash sale).
   const tabs = [
-    { id: "promo", label: <><span className="sm:hidden">{t("tab.promoShort")}</span><span className="hidden sm:inline">{t("tab.promo")}</span></> },
-    { id: "classic", label: <><span className="sm:hidden">{t("tab.classicShort")}</span><span className="hidden sm:inline">{t("tab.classic")}</span></> },
-    { id: "foryou", label: t("tab.foryou") },
-    { id: "lightning", label: <><span className="sm:hidden">{t("tab.lightningShort")}</span><span className="hidden sm:inline">{t("tab.lightning")}</span></> },
+    { id: "promo", icon: <Flame />, accent: "#f472b6", label: <><span className="sm:hidden">{t("tab.promoShort")}</span><span className="hidden sm:inline">{t("tab.promo")}</span></> },
+    { id: "classic", icon: <ShieldCheck />, accent: "#60a5fa", label: <><span className="sm:hidden">{t("tab.classicShort")}</span><span className="hidden sm:inline">{t("tab.classic")}</span></> },
+    { id: "foryou", icon: <Gift />, accent: "#34d399", label: t("tab.foryou") },
+    { id: "lightning", icon: <Zap />, accent: "#facc15", label: <><span className="sm:hidden">{t("tab.lightningShort")}</span><span className="hidden sm:inline">{t("tab.lightning")}</span></> },
   ];
   const list = PACKS.filter(p => p.tab === tab && !p.hidden);
   const dailyReady = leftFor(byId["daily-free"], buys, storeNow) > 0;
@@ -410,7 +412,7 @@ export default function App() {
                 <div className="relative mx-auto w-fit max-w-full rounded-[18px] p-px [background:linear-gradient(90deg,transparent,rgb(var(--brand)/.55),rgb(168_85_247/.45),transparent)] shadow-[0_18px_50px_-24px_rgb(var(--brand)/.7)]">
                   <div className="max-w-full rounded-[17px] bg-bg-0/90 p-1.5">
                     <Segmented size="lg" label="Pack category" value={tab} onChange={setTab}
-                      options={tabs.map(t => ({ value: t.id, label: t.label, badge: t.id === "foryou" && dailyReady ? "Free" : PACKS.filter(p => p.tab === t.id && !p.hidden).length }))} />
+                      options={tabs.map(t => ({ value: t.id, label: t.label, icon: t.icon, accent: t.accent, badge: t.id === "foryou" && dailyReady ? "Free" : PACKS.filter(p => p.tab === t.id && !p.hidden).length }))} />
                   </div>
                 </div>
                 <p className="text-small text-fg-3">
