@@ -37,7 +37,7 @@ export function Disclaimer() {
   useLang();
   return (
     <div className="border-b border-line bg-bg-1/80">
-      <p className="mx-auto flex max-w-content items-center justify-center gap-2 px-4 py-1.5 text-center text-[12px] leading-snug text-fg-3 sm:px-8">
+      <p className="mx-auto flex h-7 max-w-content items-center justify-center gap-2 px-3 text-center text-[10px] leading-snug text-fg-3 sm:h-auto sm:px-8 sm:py-1.5 sm:text-[12px]">
         <ShieldCheck className="hidden h-3.5 w-3.5 shrink-0 text-fg-3 sm:block" aria-hidden="true" />
         <span className="lg:hidden">{t("disc.short")}</span>
         <span className="hidden lg:inline">{t("disc.long")}</span>

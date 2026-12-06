@@ -12,13 +12,13 @@ import { spring } from "../motion.js";
 // - block: stretch to the container's width, options share it equally
 // Keyboard: arrow keys move and select, Home / End jump to the ends (WAI-ARIA radio group).
 // The indicator is a shared-layout element, so it slides with a transform, never a resize.
-// On phones every size collapses to one compact, strict row (px-2.5 py-1.5, text-xs
-// uppercase) so a control never wraps or grows into something oversized next to the
-// other controls around it; it grows back into its real size from sm: up.
+// On phones every size collapses to one compact, strict row (px-1.5 py-1.5, text-[10px]
+// uppercase, tight tracking) so a control never wraps or grows into something oversized
+// next to the other controls around it; it grows back into its real size from sm: up.
 const SIZE = {
-  sm: "h-7 px-2.5 py-1.5 text-[11px] font-semibold uppercase tracking-wider sm:h-9 sm:px-3 sm:py-0 sm:text-small sm:tracking-normal sm:normal-case",
-  md: "h-7 px-2.5 py-1.5 text-[11px] font-semibold uppercase tracking-wider sm:h-11 sm:px-4 sm:py-0 sm:text-[0.9375rem] sm:tracking-normal sm:normal-case",
-  lg: "h-7 px-2.5 py-1.5 font-sans text-[11px] font-semibold uppercase tracking-wider sm:h-13 sm:px-5 sm:py-0 sm:font-display sm:text-[1.25rem] sm:font-bold sm:tracking-[.03em]",
+  sm: "h-7 px-1.5 py-1.5 text-[10px] font-semibold uppercase tracking-tight sm:h-9 sm:px-3 sm:py-0 sm:text-small sm:tracking-normal sm:normal-case",
+  md: "h-7 px-1.5 py-1.5 text-[10px] font-semibold uppercase tracking-tight sm:h-11 sm:px-4 sm:py-0 sm:text-[0.9375rem] sm:tracking-normal sm:normal-case",
+  lg: "h-7 px-1.5 py-1.5 font-sans text-[10px] font-semibold uppercase tracking-tight sm:h-13 sm:px-5 sm:py-0 sm:font-display sm:text-[1.25rem] sm:font-bold sm:tracking-[.03em]",
 };
 const LINE = {
   brand: "from-transparent via-brand to-transparent",
@@ -51,18 +51,22 @@ export default function Segmented({ options, value, onChange, size = "md", tone 
     refs.current[options.indexOf(next)]?.focus();
   };
 
+  // On phones a non-block control still never overflows the screen: up to 5 options sit
+  // in a strict `grid-flow-col auto-cols-fr` row that divides 100% of the width evenly
+  // (like `block`, but only below sm:). Past 5 options it falls back to the scrollable
+  // row instead, since equal columns would squeeze each one unreadably thin.
+  const tight = !block && options.length <= 5;
   return (
     <div role="radiogroup" aria-label={label}
-      style={!block ? { maskImage: "linear-gradient(90deg, transparent 0, #000 12px, #000 calc(100% - 12px), transparent 100%)", WebkitMaskImage: "linear-gradient(90deg, transparent 0, #000 12px, #000 calc(100% - 12px), transparent 100%)" } : undefined}
-      className={`relative inline-flex gap-1 rounded-[12px] border border-line bg-bg-1/70 p-1 shadow-hairline ${block ? "flex w-full" : "w-fit max-w-full overflow-x-auto no-scrollbar scroll-px-3"} ${className}`}>
+      className={`relative gap-1 rounded-[12px] border border-line bg-bg-1/70 p-1 shadow-hairline ${block ? "flex w-full" : tight ? "grid w-full grid-flow-col auto-cols-fr sm:inline-flex sm:w-fit sm:max-w-full sm:overflow-x-auto sm:no-scrollbar sm:scroll-px-3 sm:[mask-image:linear-gradient(90deg,transparent_0,#000_12px,#000_calc(100%-12px),transparent_100%)] sm:[-webkit-mask-image:linear-gradient(90deg,transparent_0,#000_12px,#000_calc(100%-12px),transparent_100%)]" : "w-fit max-w-full overflow-x-auto no-scrollbar scroll-px-3 [mask-image:linear-gradient(90deg,transparent_0,#000_12px,#000_calc(100%-12px),transparent_100%)] [-webkit-mask-image:linear-gradient(90deg,transparent_0,#000_12px,#000_calc(100%-12px),transparent_100%)]"} ${className}`}>
       {options.map((o, i) => {
         const on = o.value === value;
         return (
           <button key={o.value} ref={el => (refs.current[i] = el)} type="button" role="radio" aria-checked={on}
             tabIndex={on ? 0 : -1} disabled={o.disabled} style={o.accent ? { "--acc": accentRgb(o.accent) } : undefined}
             onClick={() => !on && onChange(o.value)} onKeyDown={e => move(e, i)}
-            className={`pressable group relative inline-flex min-w-0 items-center justify-center gap-2 whitespace-nowrap rounded-field transition-colors duration-hover ease-out
-              ${SIZE[size]} ${block ? "flex-1" : "shrink-0"}
+            className={`pressable group relative inline-flex min-w-0 items-center justify-center gap-1 whitespace-nowrap rounded-field transition-colors duration-hover ease-out sm:gap-2
+              ${SIZE[size]} ${block || tight ? "w-full sm:w-auto" : ""} ${block ? "flex-1" : tight ? "sm:shrink-0" : "shrink-0"}
               ${on ? "text-fg-1" : "text-fg-3 hover:text-fg-2"} ${o.disabled ? "cursor-not-allowed opacity-40" : ""}`}>
             {on && (
               <motion.span layoutId={`seg-${id}`} transition={spring.snappy} aria-hidden="true"
@@ -72,10 +76,15 @@ export default function Segmented({ options, value, onChange, size = "md", tone 
                   style={o.accent ? { background: "linear-gradient(90deg,transparent,rgb(var(--acc)),transparent)" } : undefined} />
               </motion.span>
             )}
-            {o.icon && <span className={`relative inline-flex transition-colors duration-hover ease-out [&>svg]:h-[1.1em] [&>svg]:w-[1.1em] ${o.accent ? (on ? "text-[rgb(var(--acc))]" : "group-hover:text-[rgb(var(--acc))]") : ""}`}>{o.icon}</span>}
-            <span className="relative truncate">{o.label}</span>
+            {o.icon && <span className={`relative inline-flex shrink-0 transition-colors duration-hover ease-out [&>svg]:h-3 [&>svg]:w-3 sm:[&>svg]:h-[1.1em] sm:[&>svg]:w-[1.1em] ${tight ? "max-[389px]:hidden" : ""} ${o.accent ? (on ? "text-[rgb(var(--acc))]" : "group-hover:text-[rgb(var(--acc))]") : ""}`}>{o.icon}</span>}
+            <span className="relative min-w-0 truncate">{o.label}</span>
             {o.badge != null && (
-              <span className={`relative rounded-md px-1.5 font-sans text-[11px] font-semibold tracking-normal ${on ? (o.accent ? "" : "bg-brand/15 text-brand") : "bg-white/[.06] text-fg-3"}`}
+              tight ? (
+                <span className="relative shrink-0 h-1.5 w-1.5 rounded-full bg-brand sm:hidden" aria-label={String(o.badge)} />
+              ) : null
+            )}
+            {o.badge != null && (
+              <span className={`relative shrink-0 rounded-md px-1.5 font-sans text-[11px] font-semibold tracking-normal ${tight ? "hidden sm:inline" : ""} ${on ? (o.accent ? "" : "bg-brand/15 text-brand") : "bg-white/[.06] text-fg-3"}`}
                 style={on && o.accent ? { background: "rgb(var(--acc)/.15)", color: "rgb(var(--acc))" } : undefined}>{o.badge}</span>
             )}
           </button>

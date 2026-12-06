@@ -14,14 +14,14 @@ export default function RouteLoader({ show, flash }) {
   useEffect(() => {
     if (!flash || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     setLive(flash);
-    const t = setTimeout(() => setLive(null), 600);
+    const t = setTimeout(() => setLive(null), 350);
     return () => clearTimeout(t);
   }, [flash]);
   if (!show && !live) return null;
   const quick = !!live && !show;
   return (
     <div key={quick ? `f${live}` : "loop"} role="status" aria-live="polite" aria-label="Loading"
-      className={`${quick ? "route-flash" : "route-loader"} pointer-events-none fixed inset-0 z-[80] grid place-items-center bg-bg-0/50`}>
+      className={`${quick ? "route-flash" : "route-loader"} pointer-events-none fixed inset-0 z-[80] grid place-items-center bg-[#050507]/80 backdrop-blur-md`}>
       <div className="relative grid place-items-center">
         {/* orbit rings */}
         <svg viewBox="0 0 200 200" className="route-ring absolute h-[78px] w-[78px]" aria-hidden="true">

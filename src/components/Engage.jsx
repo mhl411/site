@@ -32,12 +32,12 @@ export function EventBar({ event, now, onActivate, happy = false }) {
   const live = !happy && eventLive(event, now);
   return (
     <div className="relative border-b border-line bg-[linear-gradient(90deg,rgb(var(--gold)/.14),rgb(var(--bg-1)/.95)_35%,rgb(var(--bg-1)/.95)_65%,rgb(var(--emerald)/.12))]">
-      <div className="mx-auto flex min-h-9 max-w-content items-center justify-between gap-3 px-4 py-1 sm:px-8">
+      <div className="mx-auto flex h-7 max-w-content items-center justify-between gap-3 px-3 py-1 sm:h-auto sm:min-h-9 sm:px-8">
         <StatusPills />
         <AnimatePresence initial={false}>
           {live ? (
             <motion.div key="ev" initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.3, ease: ease.out }}
-              className="flex min-w-0 flex-1 items-center justify-center gap-2 text-[12px] sm:gap-3">
+              className="flex min-w-0 flex-1 items-center justify-center gap-1.5 text-[10px] sm:gap-3 sm:text-[12px]">
               <Sparkles className="hidden h-3.5 w-3.5 shrink-0 text-gold sm:block" aria-hidden="true" />
               <span className="min-w-0 truncate text-fg-2">
                 <span className="hidden md:inline">Game event: </span><b className="font-bold uppercase text-gold">+{EVENT_PCT}% bonus coins</b><span className="hidden sm:inline"> on your next Coin Shop order</span>
@@ -54,7 +54,7 @@ export function EventBar({ event, now, onActivate, happy = false }) {
             </motion.div>
           ) : happy ? (
             <motion.div key="happy" initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.3, ease: ease.out }}
-              className="flex min-w-0 flex-1 items-center justify-center gap-2 text-[12px]">
+              className="flex min-w-0 flex-1 items-center justify-center gap-1.5 text-[10px] sm:text-[12px]">
               <Sparkles className="h-3.5 w-3.5 shrink-0 text-gold" aria-hidden="true" />
               <span className="min-w-0 truncate text-fg-2"><b className="font-bold uppercase text-gold">Happy hour</b> · +{EVENT_PCT}% bonus coins on every Coin Shop order</span>
               <span className="shrink-0 rounded-[6px] bg-emerald/15 px-2 py-0.5 font-bold uppercase tracking-wider text-emerald">Live</span>

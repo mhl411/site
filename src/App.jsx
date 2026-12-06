@@ -76,9 +76,10 @@ export default function App() {
   const setView = useCallback(v => {
     if (v !== viewRef.current) { setFlash(f => f + 1); sfx.tap(); }   // brand flash + tick on every section switch
     viewRef.current = v;
+    window.scrollTo({ top: 0, behavior: "instant" });
     startSwitch(() => setViewNow(v));
   }, []);
-  const setTab = useCallback(v => startSwitch(() => setTabNow(v)), []);
+  const setTab = useCallback(v => { window.scrollTo({ top: 0, behavior: "instant" }); startSwitch(() => setTabNow(v)); }, []);
   const [toast, setToast] = useState(null), [opening, setOpening] = useState(null);
   const [pick, setPick] = useState(null), [inspect, setInspect] = useState(null);
   const [oddsPack, setOddsPack] = useState(null), [topUp, setTopUp] = useState(false);
@@ -281,7 +282,8 @@ export default function App() {
   // ---- accounts ----
   const auth = useAuth(), user = auth.user;
   const afterOnboard = useRef(null);
-  const [authAsk, setAuthAsk] = useState(null), [onboard, setOnboard] = useState(false), [dashTab, setDashTab] = useState("squad");
+  const [authAsk, setAuthAsk] = useState(null), [onboard, setOnboard] = useState(false), [dashTab, setDashTabNow] = useState("squad");
+  const setDashTab = useCallback(v => { window.scrollTo({ top: 0, behavior: "instant" }); setDashTabNow(v); }, []);
   const volume = orders.filter(o => o.credited).reduce((a, o) => a + o.total, 0);
   const tier = tierOf(volume, user?.vipTier), personalPct = Math.max(user ? tier.discount : 0, s.vip ? 15 : 0);
   const personalLabel = s.vip && 15 >= tier.discount ? "Cup VIP" : tier.name;
@@ -378,7 +380,7 @@ export default function App() {
   const tabs = [
     { id: "promo", icon: <Flame />, accent: "#f472b6", label: <><span className="sm:hidden">{t("tab.promoShort")}</span><span className="hidden sm:inline">{t("tab.promo")}</span></> },
     { id: "classic", icon: <ShieldCheck />, accent: "#60a5fa", label: <><span className="sm:hidden">{t("tab.classicShort")}</span><span className="hidden sm:inline">{t("tab.classic")}</span></> },
-    { id: "foryou", icon: <Gift />, accent: "#34d399", label: t("tab.foryou") },
+    { id: "foryou", icon: <Gift />, accent: "#34d399", label: <><span className="sm:hidden">{t("tab.foryouShort")}</span><span className="hidden sm:inline">{t("tab.foryou")}</span></> },
     { id: "lightning", icon: <Zap />, accent: "#facc15", label: <><span className="sm:hidden">{t("tab.lightningShort")}</span><span className="hidden sm:inline">{t("tab.lightning")}</span></> },
   ];
   const list = PACKS.filter(p => p.tab === tab && !p.hidden);

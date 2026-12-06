@@ -142,7 +142,7 @@ export default function ArcadeHub({ coins, history = [], players = [], protected
   const [stake, setStake] = useState(25000), [game, setGame] = useState(() => (evoReq ? "evolution" : null));
   const G = GAMES.find(g => g.id === game) || null;
   // opening a game scrolls the page to the top so the game sits in the middle of the screen
-  const openGame = id => { if (active) return; setGame(id); requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: "smooth" })); };
+  const openGame = id => { if (active) return; setGame(id); requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: "instant" })); };
   const [active, setActive] = useState(false), [muted, setMuted] = useMuted();
   // net result of this browser session (stakes out, wins in); drives the jackpot cooldown
   const [sessionNetProfit, setNet] = useState(() => { try { return +sessionStorage.getItem("pp_arcade_session_net") || 0; } catch { return 0; } });
@@ -237,7 +237,7 @@ export default function ArcadeHub({ coins, history = [], players = [], protected
       {/* play mode: the chosen game in the middle, the other games on a slim rail */}
       <div className="grid gap-4 lg:grid-cols-[96px_minmax(0,1fr)]">
         <nav aria-label="Games" className="flex gap-2 overflow-x-auto pb-1 lg:sticky lg:top-24 lg:flex-col lg:self-start lg:overflow-visible lg:pb-0">
-          <button onClick={() => !active && setGame(null)} disabled={active} title={t("ar.allGames")}
+          <button onClick={() => { if (active) return; setGame(null); requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: "instant" })); }} disabled={active} title={t("ar.allGames")}
             className="pressable flex shrink-0 items-center justify-center gap-1.5 rounded-xl border border-white/10 bg-black/30 px-3 py-2 text-[11px] font-semibold text-slate-300 hover:text-white disabled:opacity-40 lg:flex-col lg:px-1 lg:py-2.5">
             <LayoutGrid className="h-4 w-4" />{t("ar.allGames")}
           </button>

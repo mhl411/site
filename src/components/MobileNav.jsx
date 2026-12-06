@@ -17,10 +17,10 @@ function Badge({ n }) {
 function Tab({ on, label, Icon, badge, onClick, accent }) {
   return (
     <button type="button" aria-current={on ? "page" : undefined} onClick={onClick} style={accent ? { "--acc": accentRgb(accent) } : undefined}
-      className={`pressable relative flex min-h-[44px] flex-col items-center justify-center gap-0.5 px-0.5 text-[10px] font-semibold leading-tight transition-colors duration-hover ease-out ${on ? "text-fg-1" : "text-fg-3"}`}>
+      className={`pressable relative flex min-h-[44px] flex-col items-center justify-center gap-1 px-0.5 text-[9px] font-semibold leading-none tracking-tight transition-colors duration-hover ease-out ${on ? "text-fg-1" : "text-fg-3"}`}>
       {on && <motion.span layoutId="mnav-line" transition={spring.snappy} aria-hidden="true" className={`absolute inset-x-3 top-0 h-[2px] rounded-full ${accent ? "bg-[rgb(var(--acc))] shadow-[0_0_12px_rgb(var(--acc)/.8)]" : "bg-brand shadow-[0_0_12px_rgb(var(--brand)/.8)]"}`} />}
-      <span className={`relative inline-flex transition-transform duration-hover ease-out [&>svg]:h-[18px] [&>svg]:w-[18px] ${on ? `-translate-y-px ${accent ? "text-[rgb(var(--acc))]" : "text-brand"}` : ""}`}>
-        <Icon className="h-[18px] w-[18px]" /><Badge n={badge} />
+      <span className={`relative inline-flex transition-transform duration-hover ease-out [&>svg]:h-4 [&>svg]:w-4 ${on ? `-translate-y-px ${accent ? "text-[rgb(var(--acc))]" : "text-brand"}` : ""}`}>
+        <Icon className="h-4 w-4" /><Badge n={badge} />
       </span>
       <span className="relative w-full truncate text-center">{label}</span>
     </button>
@@ -32,7 +32,7 @@ function MobileNav({ view, setView, badges = {} }) {
   const go = id => { if (id !== view) { haptic(6); setView(id); } };
   return (
     <nav aria-label="Main" className="glass fixed inset-x-0 bottom-0 z-[60] border-x-0 border-b-0 pb-[var(--safe-bottom)] md:hidden">
-      <div className="mx-auto grid h-14 max-w-md grid-cols-7">
+      <div className="mx-auto grid h-14 max-w-md grid-cols-7 gap-0.5 px-0.5">
         {NAV.map(({ id, label, short, Icon, accent }) => <Tab key={id} on={view === id} label={short || label} Icon={Icon} accent={accent} badge={badges[id]} onClick={() => go(id)} />)}
       </div>
     </nav>
