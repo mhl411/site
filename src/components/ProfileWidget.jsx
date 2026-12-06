@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { LogIn, ChevronDown, Shield, Gift, History, Settings2, LogOut, BadgeCheck, LayoutDashboard } from "lucide-react";
+import { LogIn, ChevronDown, Shield, Gift, History, Settings2, LogOut, BadgeCheck, LayoutDashboard, Crown, UserPlus } from "lucide-react";
 import ClubCrest from "./ClubCrest.jsx";
 import { GoldCoinIcon } from "./CurrencyIcons.jsx";
 import { tierOf, canClaimDaily, DAILY_BONUS } from "../auth.js";
@@ -25,7 +25,7 @@ function Item({ icon, children, onClick, disabled, danger, hint }) {
 // Signed in: avatar with tier and progress; opens a menu that grows from its top-right
 // corner. The menu closes on outside click, Escape, or after choosing an item, and
 // supports arrow-key navigation between items.
-export default function ProfileWidget({ user, volume, coins, club, onSignIn, onOpen, onDaily, onSignOut, onAdmin }) {
+export default function ProfileWidget({ user, volume, coins, club, bonus = 0, onSignIn, onOpen, onDaily, onSignOut, onAdmin }) {
   const [open, setOpen] = useState(false);
   const ref = useRef(null), menu = useRef(null), trigger = useRef(null);
 
@@ -99,7 +99,7 @@ export default function ProfileWidget({ user, volume, coins, club, onSignIn, onO
               </div>
               <div className="flex items-center justify-between">
                 <span className="text-fg-2">{t.name}</span>
-                <span className="text-small font-semibold" style={{ color: t.color }}>{t.discount}% off orders</span>
+                <span className="text-small font-semibold" style={{ color: t.color }}>{t.cashback ? `${t.discount}% off · ${t.cashback}% cashback` : "Base rate"}</span>
               </div>
               <div className="h-1.5 overflow-hidden rounded-full bg-white/10">
                 <div className="h-full origin-left rounded-full" style={{ transform: `scaleX(${Math.max(0.03, t.progress)})`, background: t.color }} />
@@ -110,6 +110,8 @@ export default function ProfileWidget({ user, volume, coins, club, onSignIn, onO
               {user.role === "admin" && <Item icon={<LayoutDashboard />} onClick={go(onAdmin)} hint="ADMIN">Admin panel</Item>}
               <Item icon={<Shield />} onClick={go(() => onOpen("squad"))} hint={club?.ovr ? `${club.ovr} OVR` : null}>My Club</Item>
               <Item icon={<History />} onClick={go(() => onOpen("history"))}>Club history</Item>
+              <Item icon={<Crown />} onClick={go(() => onOpen("vip"))} hint={bonus ? `+${fmtShort(bonus)}` : null}>VIP & bonus</Item>
+              <Item icon={<UserPlus />} onClick={go(() => onOpen("invite"))}>Invite a friend</Item>
               <Item icon={<Settings2 />} onClick={go(() => onOpen("settings"))}>Club settings</Item>
               <Item icon={<Gift />} onClick={go(onDaily)} disabled={!daily} hint={daily ? `+${fmt(DAILY_BONUS)}` : null}>{daily ? "Daily bonus" : "Daily bonus claimed"}</Item>
               <div className="my-1 h-px bg-line" />

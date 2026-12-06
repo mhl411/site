@@ -30,7 +30,8 @@ export default function SupportDesk({ s, user, onToast }) {
   const shown = useMemo(() => list
     .filter(t => filter === "all" || (filter === "waiting" ? awaiting(t) : t.status === "solved"))
     .filter(t => !q || `${t.id} ${t.nick} ${t.msgs.map(m => m.text).join(" ")}`.toLowerCase().includes(q.toLowerCase()))
-    .sort((a, b) => b.updatedAt - a.updatedAt), [list, filter, q]);
+    // Legend VIP (personal manager) chats that await a reply go first
+    .sort((a, b) => (awaiting(b) && b.vip === "Legend VIP") - (awaiting(a) && a.vip === "Legend VIP") || b.updatedAt - a.updatedAt), [list, filter, q]);
   const t = list.find(x => x.id === sel) || null;
   useEffect(() => { if (!sel && shown[0]) setSel(shown[0].id); }, [shown, sel]);
 
@@ -94,6 +95,7 @@ export default function SupportDesk({ s, user, onToast }) {
                   <span className="flex items-center gap-1.5">
                     <b className="truncate text-[13.5px] text-fg-1">{x.nick}</b>
                     {x.guest && <span className="text-[10px] uppercase text-fg-3">guest</span>}
+                    {x.vip === "Legend VIP" && <span className="rounded bg-gold/15 px-1 text-[10px] font-bold uppercase text-gold">Personal manager</span>}
                     <span className="ml-auto shrink-0 text-[11px] text-fg-3">{time(x.updatedAt)}</span>
                   </span>
                   <span className="mt-0.5 block truncate text-[12.5px] text-fg-3">{lm?.from === "op" ? "You: " : ""}{lm?.text}</span>

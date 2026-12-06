@@ -70,6 +70,8 @@ export function OrderModal({ draft, order, onConfirm, onClose, points }) {
     ...(o.milestoneBonus ? [["500K milestone", `+${fmt(o.milestoneBonus)}`]] : []),
     ...(o.eventBonus ? [["Event bonus", `+${fmt(o.eventBonus)} (+20%)`]] : []),
     ...(o.vipDiscount ? [[o.discountLabel || "VIP discount", `−${fmt(o.vipDiscount)} pts`]] : []),
+    ...(o.bonusOff ? [[`Bonus coins (${fmt(o.bonusUsed)})`, `−${fmt(o.bonusOff)} pts`]] : []),
+    ...(o.cashbackPct ? [[`Cashback ${o.cashbackPct}%`, `+${fmt(Math.round(o.coins * o.cashbackPct / 100))} bonus`]] : []),
     ...(o.promo ? [["Promo " + o.promo, `−${fmt(o.discount)} pts`]] : []),
   ] : [];
   const copy = () => { navigator.clipboard?.writeText(o.id); setCopied(true); setTimeout(() => setCopied(false), 1200); };

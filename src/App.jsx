@@ -43,6 +43,7 @@ import { challengeById, rewardCard } from "./sbc.js";
 import AuthModal from "./components/AuthModal.jsx";
 import ProfileWidget from "./components/ProfileWidget.jsx";
 import ClubHub from "./components/ClubHub.jsx";
+import { REF_PCT } from "./components/Loyalty.jsx";
 import { hubOf, squadOf, squadOvr, addResult, arcadeResult, addSold, spendRecovery, recoveryLeft } from "./club.js";
 import LinkAccounts from "./components/LinkAccounts.jsx";
 import Modal from "./components/Modal.jsx";
@@ -92,15 +93,26 @@ export default function App() {
     const due = orders.filter(o => !o.credited && isDone(o, now));
     if (!due.length) return;
     const ids = new Set(due.map(o => o.id)), gain = due.reduce((a, o) => a + o.total, 0);
-    setS(v => ({ ...v, coins: v.coins + gain, cup: addTurnover(v.cup, gain), orders: (v.orders || []).map(o => (ids.has(o.id) ? { ...o, credited: true } : o)),
+    // cashback of the rank the order was placed with, into the bonus wallet
+    const cb = due.map(o => ({ o, n: Math.round((o.coins || 0) * (o.cashbackPct || 0) / 100) })).filter(x => x.n > 0);
+    const cbSum = cb.reduce((a, x) => a + x.n, 0);
+    // referral: the inviter earns 10% of this friend's order coins (paid at their next sign-in here)
+    if (user?.referredBy) due.forEach(o => auth.referralReward(user.referredBy, Math.round((o.coins || 0) * REF_PCT / 100)));
+    setS(v => ({ ...v, coins: v.coins + gain, bonus: (v.bonus || 0) + cbSum,
+      bonusLog: [...cb.map(x => ({ id: x.o.id + "c", t: Date.now(), kind: "cashback", amount: x.n, ref: x.o.id })), ...(v.bonusLog || [])].slice(0, 40),
+      cup: addTurnover(v.cup, gain), orders: (v.orders || []).map(o => (ids.has(o.id) ? { ...o, credited: true } : o)),
       history: [...due.map(o => ({ id: o.id + "h", t: Date.now(), type: "exchange", coins: o.total, price: o.price, platform: o.platform, mode: o.modeLabel })), ...(v.history || [])].slice(0, 50) }));
     setToast({ kind: "exchange", currency: "coins", gain });
+    if (cbSum) setTimeout(() => setToast({ kind: "topup", currency: "coins", gain: cbSum, label: "Cashback to your bonus balance" }), 2600);
     track("credit", { turnover: gain });
     due.forEach(o => emitActivity({ kind: "order", text: `Your order of ${fmt(o.total)} coins was credited (${o.eta}).` }));
   }, [now]);
   const confirmOrder = note => {
     const d = orderDraft; if (!d || s.points < d.price) return;
-    setS(v => ({ ...v, points: v.points - d.price, orders: [{ ...d, ...(note ? { note } : {}), user: user?.nickname || null, ...(L.autoOrders ? {} : { status: "pending" }), created: Date.now(), credited: false }, ...(v.orders || [])].slice(0, 30) }));
+    const used = Math.min(d.bonusUsed || 0, s.bonus || 0);
+    setS(v => ({ ...v, points: v.points - d.price, bonus: Math.max(0, (v.bonus || 0) - used),
+      bonusLog: used ? [{ id: d.id + "s", t: Date.now(), kind: "spent", amount: used, ref: d.id }, ...(v.bonusLog || [])].slice(0, 40) : v.bonusLog,
+      orders: [{ ...d, ...(note ? { note } : {}), user: user?.nickname || null, rank: tier.name, cashbackPct: user ? tier.cashback || 0 : 0, ...(tier.priority && user ? { priority: true } : {}), ...(L.autoOrders ? {} : { status: "pending" }), created: Date.now(), credited: false }, ...(v.orders || [])].slice(0, 30) }));
     if (d.eventBonus && !L.happyHour) setEvent(e => saveEvent({ ...e, used: true }));
     if (d.promo && findPromo(d.promo)) usePromo(d.promo);
     track("order", { coins: d.total });
@@ -282,6 +294,13 @@ export default function App() {
     setS(v => ({ ...v, coins: Math.max(0, v.coins + n) }));
     setToast({ kind: "topup", currency: "coins", gain: n, label: n > 0 ? "Added by the Z1-FUT team" : "Balance corrected by the Z1-FUT team" });
   }, [user?.grants?.length]);
+  // Referral rewards earned by this account while it was away: into the bonus wallet.
+  useEffect(() => {
+    if (!user?.referral?.pending) return;
+    const n = auth.takeReferralBonus(user.id); if (!n) return;
+    setS(v => ({ ...v, bonus: (v.bonus || 0) + n, bonusLog: [{ id: `r${Date.now()}`, t: Date.now(), kind: "referral", amount: n }, ...(v.bonusLog || [])].slice(0, 40) }));
+    setToast({ kind: "topup", currency: "coins", gain: n, label: "Friends' orders: bonus coins" });
+  }, [user?.id, user?.referral?.pending]);
   // Promo codes from the Admin panel that give coins, Draft tickets or wheel spins (once per browser).
   const redeem = p => {
     if ((s.redeemed || []).includes(p.code)) return { error: "You already used this code." };
@@ -293,7 +312,7 @@ export default function App() {
     return { text };
   };
   const closeOnboard = () => { setOnboard(false); const f = afterOnboard.current; afterOnboard.current = null; if (f) setTimeout(f, 250); };
-  const HUB_TAB = { overview: "squad", orders: "history", referrals: "settings", settings: "settings" };
+  const HUB_TAB = { overview: "squad", orders: "history", referrals: "invite", settings: "settings" };
   const openDash = t => { setDashTab(HUB_TAB[t] || t); setView("club"); window.scrollTo({ top: 0 }); };
   const hub = hubOf(s, user);
   const onHub = patch => setS(v => ({ ...v, hub: { ...hubOf(v, user), ...patch } }));
@@ -328,7 +347,7 @@ export default function App() {
       <Disclaimer />
       <Header top={<EventBar event={event} now={evNow} onActivate={activateEvent} happy={L.happyHour} />} view={view} setView={setView} coins={s.coins} points={s.points} badges={badges}
         onTopUp={() => setTopUp(true)}
-        account={<ProfileWidget user={user} volume={volume} coins={s.coins} club={{ name: hub.name, crest: hub.crest, ovr: hubOvr }} onSignIn={() => setAuthAsk({ reason: null })} onOpen={openDash} onDaily={claimDaily} onSignOut={() => auth.signOut()} onAdmin={() => openAdmin()} />} />
+        account={<ProfileWidget user={user} volume={volume} coins={s.coins} bonus={s.bonus || 0} club={{ name: hub.name, crest: hub.crest, ovr: hubOvr }} onSignIn={() => setAuthAsk({ reason: null })} onOpen={openDash} onDaily={claimDaily} onSignOut={() => auth.signOut()} onAdmin={() => openAdmin()} />} />
 
       {L.maintenance && isAdmin(user) && (
         <div className="relative z-30 border-b border-danger/30 bg-danger/10 px-4 py-2 text-center text-[12.5px] font-semibold text-danger">
@@ -376,7 +395,7 @@ export default function App() {
             </motion.div>
           ) : view === "coins" ? (
             <motion.div key="coins" variants={page} initial="hidden" animate="show" exit="exit">
-              <CoinShop points={s.points} orderCount={orders[0]?.id} discountPct={personalPct} discountLabel={personalLabel} defaultPlatform={user?.gaming.primary || null} codes={s.codes || []} freeSpins={s.freeSpins || 0} eventOn={eventOn} onUseFreeSpin={() => setS(v => ({ ...v, freeSpins: Math.max(0, (v.freeSpins || 0) - 1) }))} onTopUp={() => setTopUp(true)} onRedeem={redeem} onCreateOrder={d => needAuth("Sign in to create an order.", () => setOrderDraft({ ...d, id: newOrderId() }))} />
+              <CoinShop user={user} volume={volume} bonusBalance={s.bonus || 0} cashbackPct={user ? tier.cashback || 0 : 0} onSignIn={() => setAuthAsk({ reason: null })} points={s.points} orderCount={orders[0]?.id} discountPct={personalPct} discountLabel={personalLabel} defaultPlatform={user?.gaming.primary || null} codes={s.codes || []} freeSpins={s.freeSpins || 0} eventOn={eventOn} onUseFreeSpin={() => setS(v => ({ ...v, freeSpins: Math.max(0, (v.freeSpins || 0) - 1) }))} onTopUp={() => setTopUp(true)} onRedeem={redeem} onCreateOrder={d => needAuth("Sign in to create an order.", () => setOrderDraft({ ...d, id: newOrderId() }))} />
               <div className="mt-6"><OrdersPanel orders={orders} onOpen={setViewOrder} onClear={() => setS(v => ({ ...v, orders: (v.orders || []).filter(o => !o.credited) }))} /></div>
               <div className="mt-6"><Faq /></div>
               <div className="mt-6"><CoinInfo history={s.history || []} players={s.players} /></div>
@@ -430,7 +449,7 @@ export default function App() {
               <ClubHub s={s} hub={hub} onHub={onHub} user={user} update={auth.update} tab={dashTab} setTab={setDashTab} orders={orders} volume={volume} now={Date.now()} onInspect={setInspect} onRecover={recover}
                 clubProps={{ owned: s.owned, players: s.players, storage: s.storage || [], protectedIds: s.protected || [], onProtect: toggleProtect, onOpen: open, onSell: sell, onStorageToClub: storageToClub, onSellStorage: sellStorage, onInspect: setInspect }}
                 onRepeat={user ? (o => setOrderDraft({ platform: o.platform, platformId: o.platformId, mode: o.mode, modeLabel: o.modeLabel, eta: o.eta, coins: o.coins, bonus: o.bonus, bonusPct: o.bonusPct, total: o.total - (o.wheelBonus || 0) - (o.eventBonus || 0), eventBonus: 0, promo: null, discount: 0, vipDiscount: o.vipDiscount, discountLabel: o.discountLabel, base: o.base, price: o.base - (o.vipDiscount || 0), wheelBonus: 0, id: newOrderId() })) : null}
-                onReferralDemo={() => { auth.update(u => ({ ...u, referral: { ...u.referral, invited: u.referral.invited + 1, earned: u.referral.earned + 100000 } })); setS(v => ({ ...v, coins: v.coins + 100000 })); setToast({ kind: "topup", currency: "coins", gain: 100000, label: "Referral bonus" }); }}
+                onReferralDemo={() => { const n = 1000000 * REF_PCT / 100; auth.update(u => ({ ...u, referral: { ...u.referral, invited: u.referral.invited + 1, earned: u.referral.earned + n } })); setS(v => ({ ...v, bonus: (v.bonus || 0) + n, bonusLog: [{ id: `r${Date.now()}`, t: Date.now(), kind: "referral", amount: n, ref: "demo" }, ...(v.bonusLog || [])].slice(0, 40) })); setToast({ kind: "topup", currency: "coins", gain: n, label: "Referral bonus" }); }}
                 onSignIn={() => setAuthAsk({ reason: null })} onSignOut={() => { auth.signOut(); setDashTab("squad"); }} />
             </motion.div>
           )}

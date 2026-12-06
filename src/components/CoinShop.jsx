@@ -12,6 +12,7 @@ import { WheelModal } from "./BonusWheel.jsx";
 import { t, useLang } from "../i18n.js";
 import { MilestoneHint } from "./Engage.jsx";
 import { EVENT_PCT } from "../engage.js";
+import { VipProgress, BONUS_SPEND_MAX } from "./Loyalty.jsx";
 import { live, findPromo, BASE_PROMOS } from "../live.js";
 
 // Coin Shop: exchange demo points for demo coins inside the simulator. No real money anywhere:
@@ -105,7 +106,8 @@ const radioKeys = (items, value, set) => (e, i) => {
 
 // Coin Shop page: steps on the left, a sticky order summary on the right (desktop), a fixed
 // total bar above the bottom navigation (phones and tablets).
-export default function CoinShop({ points, onCreateOrder, onTopUp, orderCount = 0, discountPct = 0, discountLabel = "VIP", defaultPlatform = null, codes = [], freeSpins = 0, onUseFreeSpin, eventOn = false, onRedeem }) {
+export default function CoinShop({ points, onCreateOrder, onTopUp, orderCount = 0, discountPct = 0, discountLabel = "VIP", defaultPlatform = null, codes = [], freeSpins = 0, onUseFreeSpin, eventOn = false, onRedeem, user = null, volume = 0, bonusBalance = 0, cashbackPct = 0, onSignIn }) {
+  const [useBonus, setUseBonus] = useState(false);
   const [wheel, setWheel] = useState(null), [spinUsed, setSpinUsed] = useState(false), [wheelBonus, setWheelBonus] = useState(0);
   const [platform, setPlatform] = useState(defaultPlatform || "ps"), [mode, setMode] = useState("instant"), [k, setK] = useState(1000);
   const [text, setText] = useState(fmt(1000 * 1000)), [promo, setPromo] = useState(""), [applied, setApplied] = useState(null), [promoErr, setPromoErr] = useState(false), [redeemed, setRedeemed] = useState("");
@@ -125,7 +127,11 @@ export default function CoinShop({ points, onCreateOrder, onTopUp, orderCount = 
   const base = Math.ceil((P.rate * k) / 100);
   const vipDisc = discountPct ? Math.round(base * discountPct / 100) : 0;
   const disc = applied ? Math.round((base - vipDisc) * promoPct(applied) / 100) : 0;
-  const price = base - vipDisc - disc;
+  // bonus wallet: up to 30% of the order's coins, valued at this order's points-per-coin rate
+  const bonusUsed = useBonus ? Math.min(bonusBalance, Math.floor(k * 1000 * BONUS_SPEND_MAX)) : 0;
+  const bonusOff = Math.min(base - vipDisc - disc, Math.round(bonusUsed * base / (k * 1000)));
+  const price = base - vipDisc - disc - bonusOff;
+  const cashback = Math.round(k * 1000 * cashbackPct / 100);
   const bonusPct = volumeBonus(k) + M.extra, bonus = Math.round(k * 1000 * bonusPct / 100);
   const milestoneBonus = k >= 500 ? 50000 : 0, eventBonus = eventOn ? Math.round(k * 1000 * EVENT_PCT / 100) : 0;
   const total = k * 1000 + bonus + wheelBonus + milestoneBonus + eventBonus;
@@ -145,7 +151,8 @@ export default function CoinShop({ points, onCreateOrder, onTopUp, orderCount = 
   };
   const buy = () => {
     if (!enough) return onTopUp();
-    onCreateOrder({ platform: P.label, platformId: P.id, mode: M.id, modeLabel: M.label, eta: M.eta, coins: k * 1000, bonus, bonusPct, total, promo: applied, discount: disc, vipDiscount: vipDisc, discountLabel, base, price, wheelBonus, milestoneBonus, eventBonus });
+    onCreateOrder({ platform: P.label, platformId: P.id, mode: M.id, modeLabel: M.label, eta: M.eta, coins: k * 1000, bonus, bonusPct, total, promo: applied, discount: disc, vipDiscount: vipDisc, discountLabel, base, price, wheelBonus, milestoneBonus, eventBonus, bonusUsed: bonusOff ? bonusUsed : 0, bonusOff });
+    setUseBonus(false);
   };
   const platKeys = radioKeys(PL, platform, setPlatform), modeKeys = radioKeys(MODES, mode, setMode);
   const wheelReady = unlocked && !spinUsed;
@@ -307,6 +314,8 @@ export default function CoinShop({ points, onCreateOrder, onTopUp, orderCount = 
                 )}
               </dl>
 
+              <div className="mt-4"><VipProgress user={user} volume={volume} adding={k * 1000} onSignIn={onSignIn} /></div>
+
               <WheelBar k={k} unlocked={unlocked} used={spinUsed} free={freeSpins} onFree={() => setWheel("free")} onSpin={() => setWheel("real")} onDemo={() => setWheel("demo")} />
 
               <div className="my-4 h-px bg-line" />
@@ -327,10 +336,23 @@ export default function CoinShop({ points, onCreateOrder, onTopUp, orderCount = 
                 {vipDisc > 0 && <div className="flex justify-between gap-3 text-gold"><span>{discountLabel}</span><span className="num">−{fmt(vipDisc)} pts ({discountPct}%)</span></div>}
                 {(applied || vipDisc > 0) && <div className="flex justify-between gap-3 text-fg-3"><span>{t("cs.price")}</span><span className="num line-through">{fmt(base)} pts</span></div>}
                 {applied && <div className="flex justify-between gap-3 text-emerald"><span>Promo {applied}</span><span className="num">−{fmt(disc)} pts</span></div>}
+                {user && (
+                  <label className={`flex cursor-pointer items-center gap-3 rounded-[12px] border p-2.5 transition-colors ${useBonus ? "border-emerald/50 bg-emerald/[.07]" : "border-line hover:border-line-strong"} ${bonusBalance ? "" : "cursor-not-allowed opacity-60"}`}>
+                    <input type="checkbox" className="peer sr-only" checked={useBonus} disabled={!bonusBalance} onChange={e => setUseBonus(e.target.checked)} />
+                    <span aria-hidden="true" className={`relative h-6 w-10 shrink-0 rounded-full transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-brand ${useBonus ? "bg-emerald" : "bg-white/15"}`}><span className={`absolute top-1 h-4 w-4 rounded-full bg-white transition-[left] ${useBonus ? "left-5" : "left-1"}`} /></span>
+                    <span className="min-w-0 flex-1 leading-tight">
+                      <span className="block text-[13px] font-semibold text-fg-1">Use bonus coins (up to 30% of the volume)</span>
+                      <span className="block text-[11.5px] text-fg-3">{bonusBalance ? `Bonus balance: ${fmt(bonusBalance)}` : "No bonus coins yet: cashback arrives after your orders."}</span>
+                    </span>
+                    {bonusOff > 0 && <span className="num shrink-0 font-semibold text-emerald">−{fmt(bonusOff)} pts</span>}
+                  </label>
+                )}
+                {bonusOff > 0 && <div className="flex justify-between gap-3 text-[12px] text-fg-3"><span>{`Bonus coins used: ${fmt(bonusUsed)}`}</span><span className="num">{`max ${fmt(Math.floor(k * 1000 * BONUS_SPEND_MAX))}`}</span></div>}
                 <div className="flex items-end justify-between gap-3">
                   <span className="text-fg-3">{t("cs.total")}</span>
                   <span className="flex items-center gap-2 font-display text-[2.25rem] font-black leading-none text-fg-1"><PointsIcon className="h-7 w-7" /><Num v={fmt(price)} /></span>
                 </div>
+                {cashback > 0 && <div className="flex justify-between gap-3 text-[12px] text-emerald"><span>{`Cashback ${cashbackPct}% after credit`}</span><span className="num">+{fmt(cashback)} bonus</span></div>}
                 <div className="flex justify-between gap-3 text-[12px] text-fg-3">
                   <span className="flex items-center gap-1"><Clock className="h-3.5 w-3.5" />{t("cs.delivery")} <span>{M.eta}</span></span>
                   <span className="num">{t("cs.balance", { n: fmt(points) })}</span>

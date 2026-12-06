@@ -204,6 +204,10 @@ export const backend = {
   },
   // Coins for one account: added to the wallet the next time that account is signed in here.
   adminGrant(id, coins, note = "") { this.adminPatch(id, u => ({ ...u, grants: [...(u.grants || []), { id: Math.random().toString(36).slice(2, 9), coins, note, at: Date.now() }] })); },
+  // Referral: the inviter earns 10% of each credited order of a friend as bonus coins, paid
+  // into their bonus wallet the next time they are signed in on this browser.
+  referralReward(inviterId, coins) { if (coins > 0) this.adminPatch(inviterId, u => ({ ...u, referral: { ...u.referral, earned: (u.referral?.earned || 0) + coins, pending: (u.referral?.pending || 0) + coins } })); },
+  takeReferralBonus(id) { const db = read(), u = db.users[id], n = u?.referral?.pending || 0; if (!n) return 0; db.users[id] = { ...u, referral: { ...u.referral, pending: 0 } }; write(db); return n; },
   takeGrants(id) { const db = read(), u = db.users[id]; if (!u?.grants?.length) return []; const g = u.grants; db.users[id] = { ...u, grants: [] }; write(db); return g; },
   // New temporary password, shown once to the admin; the user changes it after signing in.
   async adminResetPassword(id) {
@@ -234,11 +238,15 @@ export function useAuth() {
   return { user, ...backend };
 }
 
-// ---- VIP tiers from completed order volume (coins) ----
+// ---- VIP ranks from completed order volume (coins) ----
+// discount: % off every Coin Shop price · cashback: % of the order's coins paid to the bonus
+// wallet when the order is credited · priority: orders go to the top of the admin queue ·
+// manager: support chats go to the top of the Support Desk, marked "Personal manager".
 export const TIERS = [
-  { id: "bronze", name: "Bronze VIP", from: 0, discount: 2, color: "#fb923c" },
-  { id: "silver", name: "Silver VIP", from: 5e6, discount: 5, color: "#e2e8f0" },
-  { id: "gold", name: "Gold VIP", from: 20e6, discount: 8, color: "#fcd34d" },
+  { id: "starter", name: "Starter", from: 0, discount: 0, cashback: 0, color: "#94a3b8" },
+  { id: "pro", name: "Pro", from: 1e6, discount: 3, cashback: 3, color: "#22d3ee" },
+  { id: "elite", name: "Elite", from: 5e6, discount: 6, cashback: 5, priority: true, color: "#a855f7" },
+  { id: "legend", name: "Legend VIP", from: 15e6, discount: 10, cashback: 8, priority: true, manager: true, color: "#fcd34d" },
 ];
 export function tierOf(volume, override) {
   if (override && override !== "auto") { const i = TIERS.findIndex(t => t.id === override); if (i >= 0) return { ...TIERS[i], next: null, progress: 1, toNext: 0, manual: true }; }

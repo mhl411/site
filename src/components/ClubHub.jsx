@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Pencil, Check, X, Wand2, Users, LayoutGrid, History, Settings2, Coins, Gauge, Swords, Lock, RotateCcw, Copy, LogOut, LogIn, UserPlus, Shirt, Lightbulb, Undo2, ListOrdered, Eraser, Package } from "lucide-react";
+import { Pencil, Check, X, Wand2, Users, LayoutGrid, History, Settings2, Coins, Gauge, Swords, Lock, RotateCcw, Copy, LogOut, LogIn, UserPlus, Shirt, Lightbulb, Undo2, ListOrdered, Eraser, Package, Crown } from "lucide-react";
 import ClubCrest, { Kit } from "./ClubCrest.jsx";
+import { VipPanel, BonusWallet, ReferralPanel, RankBadge } from "./Loyalty.jsx";
 import Pitch from "./Pitch.jsx";
 import PlayerCard from "./PlayerCard.jsx";
 import Modal from "./Modal.jsx";
@@ -25,6 +26,8 @@ const TABS = [
   { id: "squad", label: "Squad", icon: Users },
   { id: "players", label: "Club players", icon: LayoutGrid },
   { id: "history", label: "Club history", icon: History },
+  { id: "vip", label: "VIP & bonus", icon: Crown },
+  { id: "invite", label: "Invite a friend", icon: UserPlus },
   { id: "settings", label: "Club settings", icon: Settings2 },
 ];
 
@@ -76,6 +79,13 @@ export default function ClubHub(props) {
           {tab === "squad" && <SquadTab {...props} lineup={lineup} bench={bench} ovr={ovr} />}
           {tab === "players" && <PlayersTab {...props} />}
           {tab === "history" && <HistoryTab {...props} />}
+          {tab === "vip" && (
+            <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_380px]">
+              <VipPanel user={props.user} volume={props.volume} onSignIn={props.onSignIn} />
+              <BonusWallet bonus={s.bonus || 0} log={s.bonusLog || []} />
+            </div>
+          )}
+          {tab === "invite" && <ReferralPanel user={props.user} onSignIn={props.onSignIn} onDemo={props.onReferralDemo} />}
           {tab === "settings" && <SettingsTab {...props} />}
         </motion.div>
       </AnimatePresence>
@@ -491,7 +501,7 @@ function HistoryTab({ s, orders, now, onRepeat, volume, user }) {
           <BigStat icon={Coins} label="Coins credited" tone="text-gold" value={fmtShort(credited)} />
           <BigStat icon={ListOrdered} label="Orders" tone="text-fg-1" value={orders.length} />
           <div className="col-span-2 rounded-[14px] border border-line bg-bg-1/80 p-3">
-            <div className="flex items-center justify-between text-[12px]"><span className="font-bold uppercase" style={{ color: t.color }}>{t.name}</span><span className="text-fg-3">{t.discount}% off orders</span></div>
+            <div className="flex items-center justify-between text-[12px]"><RankBadge tier={t} /><span className="text-fg-3">{`Bonus balance: ${fmt(s.bonus || 0)}`}</span></div>
             <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-white/10"><div className="h-full origin-left rounded-full" style={{ transform: `scaleX(${Math.max(0.03, t.progress)})`, background: t.color }} /></div>
             <div className="mt-1 text-[11.5px] text-fg-3">{t.next ? `${fmt(t.toNext)} more coins in completed orders to ${t.next.name}` : "Top tier reached"}</div>
           </div>
@@ -540,22 +550,7 @@ function SettingsTab({ hub, onHub, user, update, onSignIn, onSignOut, onReferral
             ))}
           </div>
         </section>
-        {user ? (
-          <section className={box}>
-            <H>Club referral code</H>
-            <div className="flex gap-2">
-              <input readOnly value={link} aria-label="Referral link" onFocus={e => e.target.select()} className="h-10 min-w-0 flex-1 rounded-[10px] border border-line bg-bg-0/60 px-3 font-mono text-[12px] text-fg-2" />
-              <Button size="md" onClick={copy} icon={copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}>{copied ? "Copied" : "Copy"}</Button>
-            </div>
-            <div className="mt-2 flex flex-wrap items-center gap-3 text-[12.5px] text-fg-3">
-              <span>Code: <b className="font-mono text-fg-1">{user.referral.code}</b></span>
-              <span><UserPlus className="mr-1 inline h-3.5 w-3.5" />{fmt(user.referral.invited)} invited</span>
-              <span className="text-gold">+{fmt(user.referral.earned)} earned</span>
-            </div>
-            <p className="mt-2 text-[12px] text-fg-3">A friend who signs up with your link brings you 10% of each of their orders as bonus coins.</p>
-            <button type="button" onClick={onReferralDemo} className="mt-3 w-full rounded-[10px] border border-dashed border-line-strong py-2 text-[12px] font-semibold text-fg-3 hover:bg-white/5">Simulate a friend's 1M order (demo)</button>
-          </section>
-        ) : (
+        {!user && (
           <section className={`${box} text-center`}>
             <p className="text-small text-fg-2">Sign in to link your gaming tag, get a club referral code and secure your account. Your crest, kit and squad are kept in this browser either way.</p>
             <Button className="mt-4" icon={<LogIn className="h-4 w-4" />} onClick={onSignIn}>Sign in</Button>
@@ -569,18 +564,6 @@ function SettingsTab({ hub, onHub, user, update, onSignIn, onSignOut, onReferral
             <H>Account security</H>
             <SecurityPanel user={user} update={update} />
             <button type="button" onClick={onSignOut} className="mt-4 flex items-center gap-2 rounded-[10px] border border-danger/30 px-4 py-2 text-[13.5px] font-semibold text-danger hover:bg-danger/10"><LogOut className="h-4 w-4" />Sign out</button>
-          </section>
-          <section className={`${box} lg:col-span-2`}>
-            <H>VIP levels</H>
-            <div className="grid gap-3 sm:grid-cols-3">
-              {TIERS.map(x => (
-                <div key={x.id} className="rounded-[12px] border border-line p-3">
-                  <div className="font-display text-[1.1rem] font-bold uppercase" style={{ color: x.color }}>{x.name}</div>
-                  <div className="text-[13px] text-fg-2">{x.discount}% off every order</div>
-                  <div className="text-[11.5px] text-fg-3">from {fmt(x.from)} coins ordered</div>
-                </div>
-              ))}
-            </div>
           </section>
         </>
       )}

@@ -104,12 +104,15 @@ function IncomingCode({ msg, onPaste, onClose }) {
   );
 }
 
+// A referral link (?ref=CODE) fills the friend's code on sign-up.
+const urlRef = () => { try { return (new URLSearchParams(location.search).get("ref") || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 12); } catch { return ""; } };
+
 export default function AuthModal({ open, reason, onClose, onAuthed, mode }) {
   const [screen, setScreen] = useState("signup"); // signin | signup | code | forgot | newpw | done
   const [busy, setBusy] = useState(null), [err, setErr] = useState("");
   // sign-up
   const [nick, setNick] = useState(""), [contact, setContact] = useState(""), [pw, setPw] = useState(""), [pw2, setPw2] = useState(""), [show, setShow] = useState(false);
-  const [refOpen, setRefOpen] = useState(false), [ref, setRef] = useState(""), [agree, setAgree] = useState(false);
+  const [refOpen, setRefOpen] = useState(() => !!urlRef()), [ref, setRef] = useState(urlRef), [agree, setAgree] = useState(false);
   // sign-in / reset
   const [ident, setIdent] = useState(""), [lpw, setLpw] = useState(""), [remember, setRemember] = useState(true);
   // code step

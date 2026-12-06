@@ -224,11 +224,17 @@ function OrdersSection({ L, save, s, setS, onToast }) {
   useTick(1000);
   const orders = s.orders || [];
   const [q, setQ] = useState("");
-  const list = orders.filter(o => !q || `${o.id} ${o.user || ""} ${o.platform}`.toLowerCase().includes(q.toLowerCase()));
+  // Elite / Legend VIP orders (priority queue) come first while they are still open.
+  const open = o => !o.credited && statusOf(o) !== "cancelled" && statusOf(o) !== "completed";
+  const list = orders.filter(o => !q || `${o.id} ${o.user || ""} ${o.platform}`.toLowerCase().includes(q.toLowerCase()))
+    .map((o, i) => ({ o, i })).sort((a, b) => (open(b.o) && b.o.priority) - (open(a.o) && a.o.priority) || a.i - b.i).map(x => x.o);
   const setStatus = (id, status) => setS(v => {
     const o = (v.orders || []).find(x => x.id === id); if (!o || o.credited) return v;
     const refund = status === "cancelled" && !o.refunded ? o.price || 0 : 0;
-    return { ...v, points: v.points + refund, orders: v.orders.map(x => (x.id === id ? { ...x, status, ...(refund ? { refunded: true } : {}) } : x)) };
+    const back = refund && o.bonusUsed ? o.bonusUsed : 0;
+    return { ...v, points: v.points + refund, bonus: (v.bonus || 0) + back,
+      bonusLog: back ? [{ id: id + "b", t: Date.now(), kind: "refund", amount: back, ref: id }, ...(v.bonusLog || [])].slice(0, 40) : v.bonusLog,
+      orders: v.orders.map(x => (x.id === id ? { ...x, status, ...(refund ? { refunded: true } : {}) } : x)) };
   });
   return (
     <div className="space-y-5">
@@ -240,7 +246,7 @@ function OrdersSection({ L, save, s, setS, onToast }) {
             return (
               <tr key={o.id}>
                 <td className="num font-mono text-[12.5px] font-semibold">{o.id}</td>
-                <td>{o.user ? <b className="text-fg-1">{o.user}</b> : <span className="text-fg-3">guest</span>}</td>
+                <td>{o.user ? <b className="text-fg-1">{o.user}</b> : <span className="text-fg-3">guest</span>}{o.rank && o.rank !== "Starter" && <div className="mt-0.5 flex items-center gap-1"><Pill tone={o.priority ? "gold" : "info"}>{o.priority ? `${o.rank} · priority` : o.rank}</Pill></div>}</td>
                 <td className="text-fg-2">{o.platform}</td>
                 <td className="num font-semibold text-gold">{fmt(o.total)}</td>
                 <td className="text-fg-2">{o.modeLabel}</td>

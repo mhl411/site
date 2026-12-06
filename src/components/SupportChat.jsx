@@ -83,7 +83,7 @@ export default function SupportChat({ raised = false, user = null, vip = null, l
               </span>
               <div className="min-w-0 leading-tight">
                 <div className="text-[14px] font-semibold text-fg-1">Support <span className="text-fg-3">•</span> <span className={online ? "text-brand" : "text-fg-3"}>{online ? "Operator online" : "Operator away"}</span></div>
-                <div className="truncate text-[12px] text-fg-3">{avg ? <>Average reply time: <span className="num">{avg}</span> min</> : "Replies appear in this window"}</div>
+                <div className="truncate text-[12px] text-fg-3">{vip === "Legend VIP" ? <span className="font-semibold text-gold">Legend VIP · your chats go to the top of the queue</span> : avg ? <>Average reply time: <span className="num">{avg}</span> min</> : "Replies appear in this window"}</div>
               </div>
               <button type="button" onClick={() => setOpen(false)} aria-label="Close chat"
                 className="pressable ml-auto grid h-9 w-9 shrink-0 place-items-center rounded-field text-fg-3 transition-colors duration-hover ease-out hover:bg-white/[.07] hover:text-fg-1"><X className="h-4 w-4" /></button>
