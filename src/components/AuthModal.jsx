@@ -3,7 +3,7 @@ import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { Send, Gamepad2, Globe, Mail, Lock, User, Gift, Loader2, ShieldCheck, Check, Eye, EyeOff, AtSign, Ticket, ChevronDown, ArrowLeft, BadgeCheck, KeyRound, RotateCcw, Pencil, X, ClipboardPaste } from "lucide-react";
 import Modal from "./Modal.jsx";
-import { backend, strengthLevel, WELCOME_BONUS, NICK_RE, contactKind, nicknameTaken, onCodeSent, RESEND_S } from "../auth.js";
+import { backend, strengthLevel, WELCOME_BONUS, NICK_RE, EMAIL_RE, contactKind, nicknameTaken, nicknameTakenRemote, REMOTE, onCodeSent, RESEND_S } from "../auth.js";
 import { fmt } from "../data.js";
 
 // Sign in / register for Z1's own portal accounts, with a 6-digit confirmation code.
@@ -125,7 +125,14 @@ export default function AuthModal({ open, reason, onClose, onAuthed, mode }) {
   useEffect(() => onCodeSent(m => { setMsg({ ...m, at: Date.now() }); }), []);
   useEffect(() => { if (screen !== "code") return; const t = setInterval(() => setLeft(Math.max(0, Math.ceil(((ch?.sentAt || 0) + RESEND_S * 1000 - Date.now()) / 1000))), 250); return () => clearInterval(t); }, [screen, ch?.sentAt]);
 
-  const nickOk = NICK_RE.test(nick), taken = nickOk && nicknameTaken(nick), kind = contactKind(contact);
+  const [takenRemote, setTakenRemote] = useState(false);
+  const nickOk = NICK_RE.test(nick), kind = REMOTE ? (EMAIL_RE.test(contact.trim()) ? "email" : null) : contactKind(contact);
+  const taken = nickOk && (REMOTE ? takenRemote : nicknameTaken(nick));
+  useEffect(() => {
+    if (!REMOTE || !nickOk) { setTakenRemote(false); return; }
+    let alive = true; const t = setTimeout(() => { nicknameTakenRemote(nick).then(r => alive && setTakenRemote(r)); }, 350);
+    return () => { alive = false; clearTimeout(t); };
+  }, [nick, nickOk]);
   const lvl = strengthLevel(pw), match = pw2.length > 0 && pw === pw2;
   const signupOk = nickOk && !taken && kind && lvl && lvl !== "weak" && match && agree;
 
@@ -140,13 +147,13 @@ export default function AuthModal({ open, reason, onClose, onAuthed, mode }) {
     if (c.length !== 6 || busy) return;
     setBusy("code"); setCodeErr("");
     try {
-      const r = await backend.verifyCode(ch.challengeId, c, { remember });
+      const r = await backend.verifyCode(ch.challengeId, c, { remember, purpose: ch.purpose, nickname: ch.pendingNick });
       if (r.resetToken) { setResetToken(r.resetToken); setPw(""); setPw2(""); setScreen("newpw"); }
       else finish(r, r.isNew ? "Account verified" : "Signed in");
     } catch (e2) { setCodeErr(e2.message); setCode(""); } finally { setBusy(null); }
   };
   useEffect(() => { if (screen === "code" && code.length === 6) submitCode(code); }, [code]);
-  const resend = () => act("resend", async () => { const r = await backend.resendCode(ch.challengeId); setCh({ ...r, purpose: ch.purpose, sentAt: Date.now(), userId: ch.userId }); setCode(""); setCodeErr(""); });
+  const resend = () => act("resend", async () => { const r = await backend.resendCode(ch.challengeId, ch.purpose); setCh({ ...r, purpose: ch.purpose, sentAt: Date.now(), userId: ch.userId, pendingNick: ch.pendingNick }); setCode(""); setCodeErr(""); });
   const saveContact = () => act("contact", async () => { const r = await backend.changeContact(ch.userId, newContact); setCh({ ...r, purpose: "verify", sentAt: Date.now(), userId: ch.userId }); setContact(newContact); setEditing(false); setCode(""); });
   const setNew = e => { e.preventDefault(); if (!lvl || lvl === "weak" || !match || busy) return; act("newpw", async () => finish(await backend.finishReset(resetToken, pw), "Password changed")); };
 
@@ -181,8 +188,8 @@ export default function AuthModal({ open, reason, onClose, onAuthed, mode }) {
                   <input value={nick} onChange={e => setNick(e.target.value)} maxLength={16} placeholder="e.g. RabonaKing" className={inputCls} autoComplete="off" spellCheck={false} />
                   {nickOk && (taken ? <X className="h-4 w-4 text-rose-400" /> : <Check className="h-4 w-4 text-neon-mint" />)}
                 </Field>
-                <Field icon={kind === "telegram" ? AtSign : Mail} label="Email or Telegram" hint={kind === "telegram" ? "The code comes from @Z1Bot (simulated)" : kind === "email" ? "The code comes by email (simulated)" : "you@example.com or @username"} error={contact && !kind && contact.length > 3 ? "Enter an email or a Telegram @username" : ""}>
-                  <input value={contact} onChange={e => setContact(e.target.value)} placeholder="you@example.com or @username" className={inputCls} autoComplete="off" spellCheck={false} />
+                <Field icon={kind === "telegram" ? AtSign : Mail} label={REMOTE ? "Email" : "Email or Telegram"} hint={REMOTE ? "A real confirmation code is emailed to you" : kind === "telegram" ? "The code comes from @Z1Bot (simulated)" : kind === "email" ? "The code comes by email (simulated)" : "you@example.com or @username"} error={contact && !kind && contact.length > 3 ? (REMOTE ? "Enter a valid email address" : "Enter an email or a Telegram @username") : ""}>
+                  <input value={contact} onChange={e => setContact(e.target.value)} placeholder={REMOTE ? "you@example.com" : "you@example.com or @username"} className={inputCls} autoComplete="off" spellCheck={false} />
                 </Field>
                 <Field icon={Lock} label="Password (for Z1 only)">
                   <PasswordInput value={pw} onChange={setPw} placeholder="At least 8 characters" autoComplete="new-password" show={show} setShow={setShow} />
@@ -215,8 +222,8 @@ export default function AuthModal({ open, reason, onClose, onAuthed, mode }) {
 
             {screen === "signin" && (
               <motion.form key="signin" {...slide} onSubmit={signIn} className="mt-4 space-y-3">
-                <Field icon={User} label="Nickname, email or @Telegram">
-                  <input value={ident} onChange={e => setIdent(e.target.value)} placeholder="RabonaKing or you@example.com" className={inputCls} autoComplete="off" spellCheck={false} />
+                <Field icon={User} label={REMOTE ? "Email" : "Nickname, email or @Telegram"}>
+                  <input value={ident} onChange={e => setIdent(e.target.value)} placeholder={REMOTE ? "you@example.com" : "RabonaKing or you@example.com"} className={inputCls} autoComplete="off" spellCheck={false} />
                 </Field>
                 <Field icon={Lock} label="Password" right={<button type="button" onClick={() => { setScreen("forgot"); setErr(""); }} className="font-semibold text-neon-mint hover:underline">Forgot password?</button>}>
                   <PasswordInput value={lpw} onChange={setLpw} placeholder="Your Z1 password" autoComplete="current-password" show={show} setShow={setShow} />
@@ -232,7 +239,7 @@ export default function AuthModal({ open, reason, onClose, onAuthed, mode }) {
             {screen === "forgot" && (
               <motion.form key="forgot" {...slide} onSubmit={forgot} className="mt-4 space-y-3">
                 <p className="text-sm text-slate-400">Enter your nickname, email or Telegram. We'll send a 6-digit code to the contact on your account.</p>
-                <Field icon={User} label="Nickname, email or @Telegram"><input value={ident} onChange={e => setIdent(e.target.value)} className={inputCls} autoComplete="off" spellCheck={false} /></Field>
+                <Field icon={User} label={REMOTE ? "Email" : "Nickname, email or @Telegram"}><input value={ident} onChange={e => setIdent(e.target.value)} placeholder={REMOTE ? "you@example.com" : ""} className={inputCls} autoComplete="off" spellCheck={false} /></Field>
                 {err && <p className="rounded-lg bg-rose-500/10 px-3 py-2 text-sm text-rose-300">{err}</p>}
                 <button disabled={!ident || !!busy} className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-neon-mint font-display text-lg font-bold uppercase tracking-wider text-black disabled:opacity-40">{busy === "forgot" ? <Loader2 className="h-5 w-5 animate-spin" /> : "Send code"}</button>
                 <button type="button" onClick={() => { setScreen("signin"); setErr(""); }} className="mx-auto flex items-center gap-1 text-sm text-slate-400 hover:text-white"><ArrowLeft className="h-4 w-4" />Back to sign in</button>
@@ -250,9 +257,9 @@ export default function AuthModal({ open, reason, onClose, onAuthed, mode }) {
                 <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
                   {left > 0 ? <span className="text-slate-500">Resend code in <b className="num text-slate-300">{left}</b> s</span>
                     : <button onClick={resend} disabled={!!busy} className="flex items-center gap-1.5 font-semibold text-neon-mint hover:underline"><RotateCcw className="h-4 w-4" />Resend code</button>}
-                  {ch.purpose === "verify"
+                  {ch.purpose === "verify" && !REMOTE
                     ? <button onClick={() => { setEditing(v => !v); setNewContact(contact); setErr(""); }} className="flex items-center gap-1.5 text-slate-400 hover:text-white"><Pencil className="h-4 w-4" />Change email/Telegram</button>
-                    : <button onClick={() => { setScreen("signin"); setErr(""); }} className="flex items-center gap-1 text-slate-400 hover:text-white"><ArrowLeft className="h-4 w-4" />Back</button>}
+                    : ch.purpose !== "verify" ? <button onClick={() => { setScreen("signin"); setErr(""); }} className="flex items-center gap-1 text-slate-400 hover:text-white"><ArrowLeft className="h-4 w-4" />Back</button> : <span />}
                 </div>
                 <AnimatePresence initial={false}>
                   {editing && (
@@ -265,7 +272,7 @@ export default function AuthModal({ open, reason, onClose, onAuthed, mode }) {
                   )}
                 </AnimatePresence>
                 {err && <p className="rounded-lg bg-rose-500/10 px-3 py-2 text-sm text-rose-300">{err}</p>}
-                <p className="text-center text-[11px] text-slate-500">Demo: the code arrives as a simulated message at the top of the screen.</p>
+                <p className="text-center text-[11px] text-slate-500">{REMOTE ? "Check your inbox (and spam folder) for the email with this code." : "Demo: the code arrives as a simulated message at the top of the screen."}</p>
               </motion.div>
             )}
 

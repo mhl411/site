@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { BadgeCheck, KeyRound, Mail, Send, Loader2, Eye, EyeOff, ShieldCheck, CalendarDays } from "lucide-react";
-import { backend, strengthLevel, maskContact } from "../auth.js";
+import { backend, strengthLevel, maskContact, REMOTE } from "../auth.js";
 import { getLang } from "../i18n.js";
 
 
@@ -19,7 +19,7 @@ export function SecurityPanel({ user, update }) {
   const eOk = (!user.passwordHash || eCur) && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(eNew.trim());
   const saveEmail = async e => {
     e.preventDefault(); if (!eOk || eBusy) return; setEBusy(true); setEMsg(null);
-    try { await backend.changeEmail(eCur, eNew); setEMsg({ ok: true, text: "Email changed." }); setECur(""); setENew(""); setEOpen(false); }
+    try { const r = await backend.changeEmail(eCur, eNew); setEMsg({ ok: true, text: r?.pending ? "Check the new address: click the confirmation link we just sent there to finish." : "Email changed." }); setECur(""); setENew(""); setEOpen(false); }
     catch (err) { setEMsg({ ok: false, text: err.message }); } finally { setEBusy(false); }
   };
   const tg = user.contact === "telegram" && user.telegram;
@@ -79,13 +79,15 @@ export function SecurityPanel({ user, update }) {
         </div>
       )}
 
-      <div className="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/[.03] p-4">
-        <ShieldCheck className={`h-6 w-6 ${user.twoFA ? "text-neon-mint" : "text-slate-500"}`} />
-        <div className="flex-1"><div className="font-semibold">Two-step sign-in (2FA)</div><div className="text-xs text-slate-400">{user.twoFA ? `On: every sign-in asks for a 6-digit code sent to ${maskContact(user) || "your contact"}.` : "Off. Turn it on to ask for a code at every sign-in."}</div></div>
-        <button role="switch" aria-checked={!!user.twoFA} aria-label="Two-step sign-in" disabled={!user.passwordHash} onClick={() => update({ twoFA: !user.twoFA })} className={`relative h-7 w-12 shrink-0 rounded-full transition disabled:opacity-40 ${user.twoFA ? "bg-neon-mint" : "bg-white/15"}`}>
-          <motion.span layout className={`absolute top-1 h-5 w-5 rounded-full bg-white ${user.twoFA ? "right-1" : "left-1"}`} />
-        </button>
-      </div>
+      {!REMOTE && (
+        <div className="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/[.03] p-4">
+          <ShieldCheck className={`h-6 w-6 ${user.twoFA ? "text-neon-mint" : "text-slate-500"}`} />
+          <div className="flex-1"><div className="font-semibold">Two-step sign-in (2FA)</div><div className="text-xs text-slate-400">{user.twoFA ? `On: every sign-in asks for a 6-digit code sent to ${maskContact(user) || "your contact"}.` : "Off. Turn it on to ask for a code at every sign-in."}</div></div>
+          <button role="switch" aria-checked={!!user.twoFA} aria-label="Two-step sign-in" disabled={!user.passwordHash} onClick={() => update({ twoFA: !user.twoFA })} className={`relative h-7 w-12 shrink-0 rounded-full transition disabled:opacity-40 ${user.twoFA ? "bg-neon-mint" : "bg-white/15"}`}>
+            <motion.span layout className={`absolute top-1 h-5 w-5 rounded-full bg-white ${user.twoFA ? "right-1" : "left-1"}`} />
+          </button>
+        </div>
+      )}
       {!user.passwordHash && <p className="text-[11px] text-slate-500">Password and 2FA are for accounts registered with email or Telegram on the portal.</p>}
     </div>
   );

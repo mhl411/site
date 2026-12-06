@@ -14,6 +14,67 @@
 // }
 // Challenge = { id, purpose: "verify" | "login" | "reset", userId, codeHash, expires, sentAt, tries, to }
 import { useEffect, useState } from "react";
+import { SUPPORT_SUPABASE } from "./config.js";
+
+// ---- Supabase (REMOTE): when config.js's SUPPORT_SUPABASE is filled, sign-up/sign-in/reset and
+// password/email changes go through real Supabase Auth, and each account gets one row in
+// public.profiles (see supabase/profiles.sql) — a real, server-side registration record. The
+// richer gameplay fields on a Profile below are still cached in this browser's "portal_users_db"
+// (keyed by the Supabase user id) and mirrored to profiles on update(); the demo coin/points
+// wallet, club and orders stay per-browser for now (a separate, bigger step). Admin's user list
+// (ban / grant coins / reset password) still only manages the local demo roster: a service-role
+// key can't safely live in a browser, so that needs its own server piece if you want it later.
+const SB_URL = (SUPPORT_SUPABASE.url || "").replace(/\/$/, ""), SB_KEY = SUPPORT_SUPABASE.anonKey || "";
+export const REMOTE = !!(SB_URL && SB_KEY);
+const SESSION_KEY = "app_current_session";
+const readSb = () => { try { return JSON.parse(localStorage.getItem(SESSION_KEY)); } catch { return null; } };
+const writeSb = s => { try { s ? localStorage.setItem(SESSION_KEY, JSON.stringify(s)) : localStorage.removeItem(SESSION_KEY); } catch {} };
+async function sbAuth(path, body, token) {
+  const r = await fetch(`${SB_URL}/auth/v1${path}`, { method: "POST", headers: { "Content-Type": "application/json", apikey: SB_KEY, ...(token ? { Authorization: `Bearer ${token}` } : {}) }, body: JSON.stringify(body || {}) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error_description || j.msg || j.error || j.message || "Request failed.");
+  return j;
+}
+async function sbAuthUser(token, body) {
+  const r = await fetch(`${SB_URL}/auth/v1/user`, { method: "PUT", headers: { "Content-Type": "application/json", apikey: SB_KEY, Authorization: `Bearer ${token}` }, body: JSON.stringify(body) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error_description || j.msg || "Request failed.");
+  return j;
+}
+async function sbRest(path, { method = "GET", body, token } = {}) {
+  const r = await fetch(`${SB_URL}/rest/v1${path}`, { method, headers: { "Content-Type": "application/json", apikey: SB_KEY, Authorization: `Bearer ${token || SB_KEY}`, Prefer: "return=representation" }, body: body ? JSON.stringify(body) : undefined });
+  const j = await r.json().catch(() => null);
+  if (!r.ok) throw new Error((j && (j.message || j.msg)) || "Request failed.");
+  return j;
+}
+const toSession = j => ({ access_token: j.access_token, refresh_token: j.refresh_token, expires_at: Date.now() + (j.expires_in || 3600) * 1000, id: j.user?.id, email: j.user?.email });
+async function freshToken() {
+  const s = readSb(); if (!s) return null;
+  if (s.expires_at - Date.now() > 20000) return s;
+  try { const j = await sbAuth("/token?grant_type=refresh_token", { refresh_token: s.refresh_token }); const ns = toSession(j); writeSb(ns); return ns; }
+  catch { writeSb(null); return null; }
+}
+// Anon-callable RPC (see supabase/profiles.sql): true/false only, exposes nothing else.
+export async function nicknameTakenRemote(nick) {
+  try { const r = await fetch(`${SB_URL}/rest/v1/rpc/nickname_taken`, { method: "POST", headers: { "Content-Type": "application/json", apikey: SB_KEY, Authorization: `Bearer ${SB_KEY}` }, body: JSON.stringify({ p_nick: nick }) });
+    return r.ok ? await r.json() : false; } catch { return false; }
+}
+// Fetch (or, the first time, create) this Supabase user's public.profiles row, and merge it into
+// the cached local Profile so every existing screen keeps reading the same shape as before.
+async function hydrateProfile(sess, wantNickname) {
+  const db = read();
+  let remote = null;
+  try { const rows = await sbRest(`/profiles?id=eq.${sess.id}&select=*`, { token: sess.access_token }); remote = rows && rows[0]; } catch {}
+  if (!remote && wantNickname) {
+    try { const created = await sbRest(`/profiles`, { method: "POST", token: sess.access_token, body: { id: sess.id, nickname: wantNickname } }); remote = Array.isArray(created) ? created[0] : created; }
+    catch (e) { throw new Error(/nickname|duplicate/i.test(e.message) ? "This nickname is already taken." : e.message); }
+  }
+  let u = db.users[sess.id] || newProfile({ nickname: remote?.nickname || wantNickname || sess.email.split("@")[0], email: sess.email, contact: "email", provider: "email", passwordHash: "remote", salt: "", verified: true });
+  u = { ...u, id: sess.id, email: sess.email, verified: true, verifiedAt: u.verifiedAt || Date.now(), passwordHash: "remote" };
+  if (remote) u = { ...u, nickname: remote.nickname, avatar: remote.avatar ?? u.avatar, gaming: remote.gaming || u.gaming, telegramBot: remote.telegram_bot || u.telegramBot, referral: remote.referral || u.referral, dailyAt: remote.daily_at ?? u.dailyAt, onboarded: !!remote.onboarded, twoFA: !!remote.two_fa, role: remote.role || u.role, banned: !!remote.banned };
+  db.users[u.id] = u; write(db);
+  return u;
+}
 
 const KEY = "portal_users_db", OLD_KEY = "pp_auth_v1", ALIVE = "portal_session_alive";
 const empty = () => ({ version: 2, session: null, users: {}, challenges: {} });
@@ -114,6 +175,14 @@ export const backend = {
   },
   // Step 1 of sign-up: create the account (unverified) and send a code.
   async startSignUp({ nickname, contact, password, referral }) {
+    if (REMOTE) {
+      if (!NICK_RE.test(nickname)) throw new Error("Nickname: 3–16 letters, digits, _ . -");
+      const email = contact.trim();
+      if (!EMAIL_RE.test(email)) throw new Error("Enter a valid email address.");
+      if (await nicknameTakenRemote(nickname)) throw new Error("This nickname is already taken.");
+      await sbAuth("/signup", { email, password, data: { nickname } });
+      return { userId: email, challengeId: email, to: email, channel: "email", purpose: "verify", pendingNick: nickname };
+    }
     await wait(600);
     const db = read(), kind = contactKind(contact), c = contact.trim();
     if (!NICK_RE.test(nickname)) throw new Error("Nickname: 3–16 letters, digits, _ . -");
@@ -138,13 +207,26 @@ export const backend = {
     db.users[userId] = { ...u, email: kind === "email" ? c : "", telegram: kind === "telegram" ? c : "", contact: kind };
     return sendCode(db, "verify", db.users[userId]);
   },
-  async resendCode(challengeId) {
+  async resendCode(challengeId, purpose = "verify") {
+    if (REMOTE) {
+      if (purpose === "reset") await sbAuth("/recover", { email: challengeId });
+      else await sbAuth("/resend", { type: "signup", email: challengeId });
+      return { challengeId, to: challengeId, channel: "email", purpose };
+    }
     const db = read(), ch = db.challenges[challengeId]; if (!ch) throw new Error("The code expired. Start again.");
     if (Date.now() - ch.sentAt < RESEND_S * 1000) throw new Error("Please wait before asking for a new code.");
     return sendCode(db, ch.purpose, db.users[ch.userId]);
   },
   // Check a code. verify -> account verified + signed in (isNew); login -> signed in; reset -> returns a reset token.
-  async verifyCode(challengeId, code, { remember = true } = {}) {
+  async verifyCode(challengeId, code, { remember = true, purpose, nickname } = {}) {
+    if (REMOTE) {
+      if (purpose === "reset") { const j = await sbAuth("/verify", { type: "recovery", email: challengeId, token: code }); writeSb(toSession(j)); return { resetToken: "remote" }; }
+      const j = await sbAuth("/verify", { type: "signup", email: challengeId, token: code });
+      const sess = toSession(j); writeSb(sess);
+      const u = await hydrateProfile(sess, nickname);
+      const db = read(); startSession(db, u, remember); write(db);
+      return { user: u, isNew: true };
+    }
     await wait(450);
     const db = read(), ch = db.challenges[challengeId];
     if (!ch || ch.expires < Date.now()) throw new Error("The code expired. Ask for a new one.");
@@ -163,6 +245,21 @@ export const backend = {
   },
   // Sign in with nickname / email / @telegram + password. Unverified accounts and 2FA get a code first.
   async signIn({ ident, password, remember = true }) {
+    if (REMOTE) {
+      const email = ident.trim();
+      if (!EMAIL_RE.test(email)) throw new Error("Sign in with your email.");
+      let j;
+      try { j = await sbAuth("/token?grant_type=password", { email, password }); }
+      catch (e) {
+        if (/confirm/i.test(e.message)) { await sbAuth("/resend", { type: "signup", email }).catch(() => {}); return { needCode: true, challengeId: email, to: email, channel: "email", purpose: "verify" }; }
+        throw new Error("Wrong email or password.");
+      }
+      const sess = toSession(j); writeSb(sess);
+      const u = await hydrateProfile(sess);
+      if (u.banned) { writeSb(null); throw new Error("This account is blocked. Contact support."); }
+      const db = read(); startSession(db, u, remember); write(db);
+      return { user: u, isNew: false };
+    }
     await wait(550);
     const db = read(), user = findUser(db, ident);
     if (!user || !user.passwordHash || user.passwordHash !== await hashPw(password, user.salt)) throw new Error("Wrong nickname/email or password.");
@@ -173,12 +270,25 @@ export const backend = {
     return { user, isNew: false };
   },
   async startReset(ident) {
+    if (REMOTE) {
+      const email = ident.trim();
+      if (!EMAIL_RE.test(email)) throw new Error("Enter the email on your account.");
+      await sbAuth("/recover", { email });
+      return { challengeId: email, to: email, channel: "email", purpose: "reset" };
+    }
     await wait(500);
     const db = read(), user = findUser(db, ident);
     if (!user || !user.passwordHash) throw new Error("No account with this nickname, email or Telegram.");
     return sendCode(db, "reset", user);
   },
   async finishReset(token, password) {
+    if (REMOTE) {
+      const sess = readSb(); if (!sess) throw new Error("The reset link expired. Start again.");
+      await sbAuthUser(sess.access_token, { password });
+      const u = await hydrateProfile(sess);
+      const db = read(); startSession(db, u, true); write(db);
+      return { user: u, isNew: false };
+    }
     const db = read(), t = db.challenges[token];
     if (!t || t.purpose !== "reset-ok" || t.expires < Date.now()) throw new Error("The reset link expired. Start again.");
     const u = db.users[t.userId], salt = newSalt();
@@ -187,6 +297,12 @@ export const backend = {
     return { user: db.users[u.id], isNew: false };
   },
   async changePassword(current, next) {
+    if (REMOTE) {
+      const sess = await freshToken(); if (!sess) throw new Error("Sign in first.");
+      try { await sbAuth("/token?grant_type=password", { email: sess.email, password: current }); } catch { throw new Error("The current password is wrong."); }
+      await sbAuthUser(sess.access_token, { password: next });
+      return;
+    }
     await wait(400);
     const db = read(), u = db.session && db.users[db.session.userId]; if (!u) throw new Error("Sign in first.");
     if (u.passwordHash && u.passwordHash !== await hashPw(current, u.salt)) throw new Error("The current password is wrong.");
@@ -194,6 +310,13 @@ export const backend = {
   },
   // Change the email of an already signed-in, verified account (demo: no new confirmation code; a real backend would send one).
   async changeEmail(current, next) {
+    if (REMOTE) {
+      const sess = await freshToken(); if (!sess) throw new Error("Sign in first.");
+      try { await sbAuth("/token?grant_type=password", { email: sess.email, password: current }); } catch { throw new Error("The current password is wrong."); }
+      const c = next.trim(); if (!EMAIL_RE.test(c)) throw new Error("Enter a valid email address.");
+      await sbAuthUser(sess.access_token, { email: c });
+      return { pending: true }; // Supabase swaps the address over once the confirmation link is clicked
+    }
     await wait(400);
     const db = read(), u = db.session && db.users[db.session.userId]; if (!u) throw new Error("Sign in first.");
     if (u.passwordHash && u.passwordHash !== await hashPw(current, u.salt)) throw new Error("The current password is wrong.");
@@ -203,7 +326,10 @@ export const backend = {
     db.users[u.id] = { ...u, email: c, contact: "email" }; write(db);
     return db.users[u.id];
   },
-  signOut() { const db = read(); db.session = null; write(db); },
+  signOut() {
+    if (REMOTE) { const s = readSb(); writeSb(null); if (s) fetch(`${SB_URL}/auth/v1/logout`, { method: "POST", headers: { apikey: SB_KEY, Authorization: `Bearer ${s.access_token}` } }).catch(() => {}); }
+    const db = read(); db.session = null; write(db);
+  },
 
   // ---- Admin panel (demo: the role lives in this browser; a real backend checks it on the server) ----
   listUsers() { return Object.values(read().users).sort((a, b) => b.createdAt - a.createdAt); },
@@ -229,7 +355,12 @@ export const backend = {
   },
   update(patch) {
     const db = read(), id = db.session?.userId; if (!id) return;
-    const u = db.users[id]; db.users[id] = typeof patch === "function" ? patch(u) : { ...u, ...patch }; write(db);
+    const u = db.users[id], nu = typeof patch === "function" ? patch(u) : { ...u, ...patch };
+    db.users[id] = nu; write(db);
+    if (REMOTE) {
+      const s = readSb();
+      if (s && s.id === id) sbRest(`/profiles?id=eq.${id}`, { method: "PATCH", token: s.access_token, body: { nickname: nu.nickname, avatar: nu.avatar, gaming: nu.gaming, telegram_bot: nu.telegramBot, referral: nu.referral, daily_at: nu.dailyAt, onboarded: nu.onboarded, two_fa: nu.twoFA } }).catch(() => {});
+    }
   },
 };
 
@@ -245,6 +376,8 @@ export const isAdmin = u => u?.role === "admin";
 export function useAuth() {
   const [db, setDb] = useState(read);
   useEffect(() => { const f = () => setDb(read()); subs.add(f); const st = e => e.key === KEY && f(); window.addEventListener("storage", st); return () => { subs.delete(f); window.removeEventListener("storage", st); }; }, []);
+  // Keep the Supabase session's access token from expiring under a signed-in tab.
+  useEffect(() => { if (!REMOTE) return; freshToken(); const t = setInterval(freshToken, 5 * 6e4); return () => clearInterval(t); }, []);
   const user = db.session ? db.users[db.session.userId] || null : null;
   return { user, ...backend };
 }
