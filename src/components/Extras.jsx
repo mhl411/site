@@ -10,8 +10,8 @@ import { useScrollState, useMedia } from "../ui/hooks.js";
 export const FAQ = [
   { q: "What is Z1-FUT?", a: "A free, fan-made pack opening simulator with its own ratings. It is not affiliated with EA or any game publisher.", k: ["what", "z1-fut", "z1", "about"] },
   { q: "Is any real money involved?", a: "No. Coins and points are demo currency. You can't buy them, sell them or cash them out, and you can top up points for free at any time.", k: ["money", "pay", "real", "price", "cost", "card"] },
-  { q: "How long does a Coin Shop order take?", a: "Instant credit completes in about 2 seconds and Boosted delivery in about 5. You can follow every stage in My orders.", k: ["long", "time", "order", "delivery", "wait", "status"] },
-  { q: "How do promo codes and bonuses work?", a: "START takes 5% off the points price. Volume bonuses add 2% from 500K, 5% from 1M, 7% from 2M and 10% from 5M, plus 3% in Boosted mode.", k: ["promo", "code", "bonus", "discount", "start"] },
+  { q: "How long does a Coin Shop order take?", a: "A Safe Trade order completes in about 2 seconds. You can follow every stage in My orders.", k: ["long", "time", "order", "delivery", "wait", "status"] },
+  { q: "How do promo codes and bonuses work?", a: "START takes 5% off the points price. Volume bonuses add 2% from 500K, 5% from 1M, 7% from 2M and 10% from 5M.", k: ["promo", "code", "bonus", "discount", "start"] },
   { q: "How are pack odds calculated?", a: "Each pack has a fixed table of chances per item slot. The Pack probabilities button in the store shows exactly those numbers.", k: ["odds", "chance", "probab", "pack"] },
   { q: "What happens to duplicates?", a: "They're marked in My club. Use Quick sell duplicates to turn them into coins in one click.", k: ["duplicate", "sell", "club"] },
   { q: "Where is my progress saved?", a: "In this browser only. Clearing site data resets your wallet, club and order history.", k: ["save", "data", "progress", "reset", "account", "login", "password"] },

@@ -31,7 +31,7 @@ const ago = t => {
 };
 
 export default function CoinInfo({ history, players }) {
-  const [tab, setTab] = useState("instant"), [, tick] = useState(0);
+  const tab = "instant", [, tick] = useState(0);
   // Refresh the "x min ago" labels.
   useEffect(() => { const i = setInterval(() => tick(x => x + 1), 15000); return () => clearInterval(i); }, []);
   const ex = history.filter(h => h.type === "exchange"), packs = history.filter(h => h.type === "pack");
@@ -107,8 +107,6 @@ export default function CoinInfo({ history, players }) {
       <Card as="section" tone={1} pad="lg" aria-labelledby="how-title">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <h2 id="how-title" className="font-display text-display-l uppercase text-fg-1">How it works</h2>
-          <Segmented size="md" tone="gold" label="Delivery mode" value={tab} onChange={setTab}
-            options={[{ value: "instant", label: "Instant credit", icon: <Zap /> }, { value: "boost", label: "Boosted delivery", icon: <Sparkles /> }]} />
         </div>
         <AnimatePresence mode="wait" initial={false}>
           <motion.ol key={tab} className="relative mt-6 grid gap-4 md:grid-cols-3" initial="hide" animate="show" exit="hide"

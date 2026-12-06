@@ -23,8 +23,7 @@ const PLATFORMS = [
   { id: "pc", label: "PC", icon: Monitor, rate: 118 },
 ];
 const MODES = [
-  { id: "instant", get label() { return t("cs.instant"); }, get badge() { return t("cs.fast"); }, get desc() { return t("cs.instantDesc"); }, icon: Zap, eta: "~2 sec", extra: 0 },
-  { id: "boost", get label() { return t("cs.boost"); }, badge: "+3%", get desc() { return t("cs.boostDesc"); }, icon: Sparkles, eta: "~5 sec", extra: 3 },
+  { id: "instant", label: "Safe Trade", get badge() { return t("cs.fast"); }, get desc() { return t("cs.instantDesc"); }, icon: Zap, eta: "~2 sec", extra: 0 },
 ];
 const PRESETS = [
   { k: 100, level: 1 },
@@ -214,7 +213,7 @@ export default function CoinShop({ points, onCreateOrder, onTopUp, orderCount = 
           </Step>
 
           <Step n={2} title={t("cs.delivery")}>
-            <div role="radiogroup" aria-label={t("cs.delivery")} className="grid gap-3 sm:grid-cols-2">
+            <div role="radiogroup" aria-label={t("cs.delivery")} className="grid gap-3">
               {MODES.map((m, i) => (
                 <Option key={m.id} tone="emerald" on={m.id === mode} tabIndex={m.id === mode ? 0 : -1} onSelect={() => setMode(m.id)} onKeyDown={e => modeKeys(e, i)}
                   icon={m.icon} title={m.label} badge={m.badge} desc={m.desc} />
