@@ -1,6 +1,6 @@
 import { memo, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
-import { Gamepad2, ShieldCheck, Plus, Trophy, Puzzle, Swords, Volume2, VolumeX } from "lucide-react";
+import { Gamepad2, ShieldCheck, Plus, Trophy, Puzzle, Swords, Volume2, VolumeX, Gift } from "lucide-react";
 import { sfx, useMuted } from "../sfx.js";
 import { CoinIcon, PointsIcon, ClubIcon, StoreIcon } from "./Icons.jsx";
 import LogoMark from "./LogoMark.jsx";
@@ -146,7 +146,20 @@ function SoundToggle() {
 //   changes, so the transition costs nothing.
 // - 768 px and up: logo, centred navigation (labels from xl), sound, balance, account.
 // - Phones: logo, sound, balance, account; navigation moves to the bottom bar (MobileNav).
-function Header({ view, setView, coins, points, badges, onTopUp, account, top = null }) {
+// Guest-only CTA next to the (always-zero) balance: the only way to get playable coins is to
+// register, so this is pulsed to draw the eye rather than left as a quiet sign-in link.
+function ClaimBonusButton({ onClick }) {
+  return (
+    <button type="button" onClick={onClick}
+      className="pressable relative hidden shrink-0 items-center gap-1.5 whitespace-nowrap rounded-[8px] bg-neon-mint px-2.5 text-[11.5px] font-bold uppercase tracking-wide text-black shadow-glow-brand sm:flex sm:h-9 sm:rounded-[10px] sm:px-3 sm:text-[12.5px]">
+      <span aria-hidden="true" className="ping-ring absolute inset-0 rounded-[8px] bg-neon-mint sm:rounded-[10px]" />
+      <Gift className="relative h-3.5 w-3.5 sm:h-4 sm:w-4" />
+      <span className="relative">Claim 50,000 coins</span>
+    </button>
+  );
+}
+
+function Header({ view, setView, coins, points, badges, onTopUp, account, top = null, user, onClaimBonus }) {
   const { scrolled } = useScrollState(24);
   useLang(); // nav labels follow the interface language
   return (
@@ -160,6 +173,7 @@ function Header({ view, setView, coins, points, badges, onTopUp, account, top = 
         <div className="flex items-center gap-1.5 sm:gap-3">
           <LangSwitcher />
           <div className="hidden md:block"><SoundToggle /></div>
+          {!user && <ClaimBonusButton onClick={onClaimBonus} />}
           <Balance coins={coins} points={points} onTopUp={onTopUp} />
           {account}
         </div>

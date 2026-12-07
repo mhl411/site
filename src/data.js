@@ -162,7 +162,9 @@ export const PACKS = [
 export const packById = Object.fromEntries(PACKS.map(p => [p.id, p]));
 // Open this many packs to earn a Milestone 84+ Pack.
 export const MILESTONE_GOAL = 5;
-export const START = { coins: 250000, points: 2400 };
+// Guests start at zero: playable coins only exist after creating an account (see onAuthed's
+// welcome-bonus credit in App.jsx) — no free demo balance for an unregistered visitor.
+export const START = { coins: 0, points: 0 };
 export const fmt = n => Math.round(n).toLocaleString("en-US");
 // Compact amounts for tight spaces (phone header): 950 -> "950", 24,000 -> "24K", 1,250,000 -> "1.25M".
 // Compact amount with at most 3 significant digits, so it never widens the phone header:

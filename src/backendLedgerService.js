@@ -20,7 +20,7 @@
 // (and whatever bonus balance is still sitting there) converts to mainBalance, and future wins
 // go straight to mainBalance from then on.
 
-export const TX_TYPES = ["DEPOSIT", "BONUS", "GAME_BET", "GAME_WIN", "WITHDRAW_HOLD", "ADMIN_ADJUST"];
+export const TX_TYPES = ["DEPOSIT", "BONUS", "WELCOME_BONUS", "GAME_BET", "GAME_WIN", "WITHDRAW_HOLD", "ADMIN_ADJUST"];
 const LEDGER_CAP = 500;
 
 const txId = () => `tx_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
@@ -57,14 +57,14 @@ export function deposit(w, userId, amount, { type = "DEPOSIT" } = {}) {
 
 // Into bonusBalance, with a fresh (or extended) wager target: the registration welcome bonus and
 // promo-code / Bonus Wheel coin prizes.
-export function creditBonus(w, userId, amount, wagerMultiplier = 3) {
+export function creditBonus(w, userId, amount, wagerMultiplier = 3, type = "BONUS") {
   assertPositive(amount);
   const bonusBalance = w.bonusBalance + amount;
   const target = (w.wager?.target || 0) + amount * wagerMultiplier;
   return {
     ...w, bonusBalance,
     wager: { target, progress: w.wager?.progress || 0 },
-    ledger: pushTx(w.ledger, { userId, type: "BONUS", wallet: "bonus", amount, balanceAfter: bonusBalance }),
+    ledger: pushTx(w.ledger, { userId, type, wallet: "bonus", amount, balanceAfter: bonusBalance }),
   };
 }
 

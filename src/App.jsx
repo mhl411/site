@@ -42,6 +42,7 @@ import WeeklyStars from "./components/WeeklyStars.jsx";
 import { DRAFT_COST, REWARDS as DRAFT_REWARDS } from "./draft.js";
 import { challengeById, rewardCard } from "./sbc.js";
 import AuthModal from "./components/AuthModal.jsx";
+import GateModal from "./components/GateModal.jsx";
 import ProfileWidget from "./components/ProfileWidget.jsx";
 import ClubHub from "./components/ClubHub.jsx";
 import CoinCenter from "./components/CoinCenter.jsx";
@@ -75,7 +76,7 @@ const fromWallet = w => ({ mainBalance: w.mainBalance, bonusBalance: w.bonusBala
 const creditMain = (v, uid, amount, type) => amount > 0 ? { ...v, ...fromWallet(bls.deposit(toWallet(v), uid, amount, { type })) } : v;
 // Credits coins into the locked bonus wallet with a fresh wager target: the registration welcome
 // bonus and promo-code / Bonus Wheel coin prizes.
-const creditBonus = (v, uid, amount, mult) => amount > 0 ? { ...v, ...fromWallet(bls.creditBonus(toWallet(v), uid, amount, mult)) } : v;
+const creditBonus = (v, uid, amount, mult, type) => amount > 0 ? { ...v, ...fromWallet(bls.creditBonus(toWallet(v), uid, amount, mult, type)) } : v;
 // Bonus-first stake for any on-site spend: packs, Arcade/Upgrader bets, SBC market buys, Draft
 // entries, quick-sell recovery buybacks.
 const debitPlay = (v, uid, amount) => { const w = bls.placeBet(toWallet(v), uid, amount); return { ...v, ...fromWallet(w), _betSplit: w.lastBetSplit }; };
@@ -191,6 +192,7 @@ export default function App() {
   // finishes, so a reload in the middle of the walkout keeps the pack in the club.
   // A pack bought right after its preview delivers exactly the previewed players.
   const buy = (pack, currency, fromPreviewScreen = false) => {
+    if (!user) { requireAccount(() => buy(pack, currency, fromPreviewScreen)); return; }
     const t = Date.now();
     const price = currency === "free" ? 0 : currency === "coins" ? pack.coins : pack.points;
     if ((opening && !fromPreviewScreen) || (currency !== "free" && s[currency] < price)) return;
@@ -200,7 +202,7 @@ export default function App() {
     const uid = t + Math.random();
     setS(v => ({
       ...v,
-      ...(currency === "free" ? {} : { [currency]: v[currency] - price }),
+      ...(currency === "coins" ? debitPlay(v, user?.id || "guest", price) : currency === "points" ? { points: v.points - price } : {}),
       ...(currency === "coins" ? { cup: addActivity(v.cup, price, "packs") } : {}),
       buys: recordBuy(pack, v.buys || {}, t),
       previews: fromPreview ? { ...(v.previews || {}), [pack.id]: { ...pv, bought: true } } : v.previews,
@@ -281,6 +283,7 @@ export default function App() {
   const sbcDraft = (id, d) => setS(v => ({ ...v, sbcDraft: { ...(v.sbcDraft || {}), [id]: d } }));
   const sbcBuy = cards => {
     const cost = cards.reduce((a, c) => a + c.price, 0);
+    if (!user) { requireAccount(() => {}); return false; }
     if (s.coins < cost) { setTopUp(true); return false; }
     const fresh = cards.map(({ price, ...p }) => p);
     setS(v => ({ ...debitPlay(v, user?.id || "guest", cost), cup: addActivity(v.cup, cost, "packs"), players: [...fresh, ...v.players] }));
@@ -339,14 +342,20 @@ export default function App() {
   const tier = tierOf(volume, user?.vipTier), personalPct = Math.max(user ? tier.discount : 0, s.vip ? 15 : 0);
   const personalLabel = s.vip && 15 >= tier.discount ? "Cup VIP" : tier.name;
   const needAuth = (reason, then) => { if (user) return then(); setAuthAsk({ reason, then }); };
+  // Paid actions (pack opens, Arcade/Upgrader stakes, Draft entry, Coin Shop top-up/exchange)
+  // are gated on having an account at all, not on reason text — a guest's wallet is always
+  // empty, so the only path forward is the gate modal's "create an account" CTA.
+  const [gateAsk, setGateAsk] = useState(null);
+  const requireAccount = then => { if (user) return then(); setGateAsk({ then }); };
   const onAuthed = ({ isNew, user: u }, skipOnboard) => {
-    if (isNew) {
+    if (isNew && !u.welcomeBonusClaimed) {
       const wb = L.welcomeBonus || { amount: WELCOME_BONUS, wallet: "bonus" };
-      setS(v => (wb.wallet === "main" ? creditMain(v, u?.id || "guest", wb.amount, "DEPOSIT") : creditBonus(v, u?.id || "guest", wb.amount, L.wagerMultiplier)));
-      setToast({ kind: "topup", currency: "coins", gain: wb.amount, label: wb.wallet === "main" ? "Welcome bonus" : "Welcome bonus (bonus balance)" });
+      setS(v => (wb.wallet === "main" ? creditMain(v, u?.id || "guest", wb.amount, "DEPOSIT") : creditBonus(v, u?.id || "guest", wb.amount, L.wagerMultiplier, "WELCOME_BONUS")));
+      setToast({ kind: "topup", currency: "coins", gain: wb.amount, label: `Welcome bonus credited to your ${wb.wallet === "main" ? "balance" : "bonus balance"} — good luck in packs and games!` });
+      auth.update(cu => ({ ...cu, welcomeBonusClaimed: true }));
       if (!skipOnboard) setOnboard(true);
     }
-    const then = authAsk?.then; setAuthAsk(null);
+    const then = authAsk?.then || gateAsk?.then; setAuthAsk(null); setGateAsk(null);
     if (then) { if (isNew) afterOnboard.current = then; else setTimeout(then, 50); }
   };
   const [pendingConfirm, setPendingConfirm] = useState(() => pendingEmailLink());
@@ -448,14 +457,15 @@ export default function App() {
   // to claim, the free daily pack.
   const badges = { club: s.owned.length, draft: s.draft?.phase === "done" ? 1 : 0, store: dailyReady ? 1 : 0 };
   const rewards = s.owned.filter(o => o.id === "milestone").length;
-  const packProps = { coins: s.coins, points: s.points, buys, previews, now: storeNow, onBuy: buy, onOdds: setOddsPack, onTopUp: () => setTopUp(true), onPreview: previewPack };
+  const packProps = { coins: s.coins, points: s.points, buys, previews, now: storeNow, onBuy: buy, onOdds: setOddsPack, onTopUp: () => requireAccount(() => setTopUp(true)), onPreview: previewPack };
 
   return (
     <div className="relative min-h-dvh" style={{ paddingBottom: "var(--bottom-nav)" }}>
       <Background view={view} />
       <Disclaimer />
-      <Header top={<EventBar event={event} now={evNow} onActivate={activateEvent} happy={L.happyHour} />} view={view} setView={setView} coins={s.coins} points={s.points} badges={badges}
-        onTopUp={() => setTopUp(true)}
+      <Header top={<EventBar event={event} now={evNow} onActivate={activateEvent} happy={L.happyHour} />} view={view} setView={setView} coins={s.coins} points={s.points} badges={badges} user={user}
+        onTopUp={() => requireAccount(() => setTopUp(true))}
+        onClaimBonus={() => setAuthAsk({ reason: null })}
         account={<ProfileWidget user={user} volume={volume} coins={s.coins} bonus={s.bonus || 0} club={{ name: hub.name, crest: hub.crest, ovr: hubOvr }} onSignIn={() => setAuthAsk({ reason: null })} onOpen={openDash} onDaily={claimDaily} onSignOut={() => auth.signOut()} onAdmin={() => openAdmin()} />} />
 
       {L.maintenance && isAdmin(user) && (
@@ -487,7 +497,7 @@ export default function App() {
                     <motion.div initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} transition={tr.enter} role="status"
                       className="flex flex-col gap-3 rounded-card border border-gold/25 bg-gold/[.06] px-4 py-3 shadow-hairline sm:flex-row sm:items-center sm:justify-between sm:px-5">
                       <span className="flex items-start gap-3 text-small text-[rgb(254_243_199)] sm:items-center"><CoinIcon className="h-6 w-6 shrink-0" />Running low on coins. Top up your demo balance for free, or sell duplicates in your club.</span>
-                      <Button variant="gold" size="md" className="shrink-0" onClick={() => setTopUp(true)}>Top up balance</Button>
+                      <Button variant="gold" size="md" className="shrink-0" onClick={() => requireAccount(() => setTopUp(true))}>Top up balance</Button>
                     </motion.div>
                   )}
                   {tab === "promo" && <StoreCarousel packs={list} {...packProps} />}
@@ -507,7 +517,7 @@ export default function App() {
               <CoinCenter tab={coinTab} setTab={setCoinTab} orders={orders} coins={s.coins} points={s.points} onDemoTopUp={onDemoTopUp} onOpen={setViewOrder}
                 onRepeat={user ? repeatOrder : null} onClear={() => setS(v => ({ ...v, orders: (v.orders || []).filter(o => !o.credited && o.status !== "cancelled") }))}
                 below={<><Faq /><CoinInfo history={s.history || []} players={s.players} /></>}>
-                <CoinShop user={user} volume={volume} coins={s.coins} bonusBalance={s.bonus || 0} cashbackPct={user ? tier.cashback || 0 : 0} onSignIn={() => setAuthAsk({ reason: null })} points={s.points} orderCount={orders[0]?.id} discountPct={personalPct} discountLabel={personalLabel} defaultPlatform={user?.gaming.primary || null} codes={s.codes || []} freeSpins={s.freeSpins || 0} eventOn={eventOn} onUseFreeSpin={() => setS(v => ({ ...v, freeSpins: Math.max(0, (v.freeSpins || 0) - 1) }))} onTopUp={() => setTopUp(true)} onRedeem={redeem} onCreateOrder={d => needAuth("Sign in to create an order.", () => setOrderDraft({ ...d, id: newOrderId() }))} />
+                <CoinShop user={user} volume={volume} coins={s.coins} bonusBalance={s.bonus || 0} cashbackPct={user ? tier.cashback || 0 : 0} onSignIn={() => setAuthAsk({ reason: null })} points={s.points} orderCount={orders[0]?.id} discountPct={personalPct} discountLabel={personalLabel} defaultPlatform={user?.gaming.primary || null} codes={s.codes || []} freeSpins={s.freeSpins || 0} eventOn={eventOn} onUseFreeSpin={() => setS(v => ({ ...v, freeSpins: Math.max(0, (v.freeSpins || 0) - 1) }))} onTopUp={() => requireAccount(() => setTopUp(true))} onRedeem={redeem} onCreateOrder={d => requireAccount(() => setOrderDraft({ ...d, id: newOrderId() }))} />
               </CoinCenter>
             </motion.div>
           ) : view === "arcade" ? (
@@ -522,7 +532,8 @@ export default function App() {
                 onGiveCard={c => { setS(v => ({ ...v, players: [c, ...v.players] })); emitActivity({ kind: "pack", text: c.upgraded ? `Card Upgrader: ${c.first} ${c.name} (${RARITY[c.tier].label} ${c.rating}) joined your club.` : `Evolution Rush: ${c.first} ${c.name} evolved to ${RARITY[c.tier].label} ${c.rating} and joined your club.` }); }}
                 onSpend={n => setS(v => debitPlay(v, user?.id || "guest", n))}
                 onWin={n => setS(v => creditPlay(v, user?.id || "guest", n, v._betSplit))}
-                onAddDemo={() => doTopUp("coins", 500000)}
+                onAddDemo={() => requireAccount(() => doTopUp("coins", 500000))}
+                onLocked={() => requireAccount(() => {})}
                 onRecord={e => { settle(e.stake, e.payout); track("arcade", { turnover: e.stake, margin: e.stake - e.payout }); ledger(`stake.${e.game}`, e.stake); ledger(`paid.${e.game}`, e.payout); if (e.payout > e.stake) emitActivity({ kind: "arcade", text: `You won x${+(e.payout / e.stake).toFixed(2)} in ${ARCADE_NAMES[e.game] || "the Arcade"} (+${fmt(e.payout)} coins).` }); setS(v => {
                   const st = v.arcadeStats || { rounds: 0, wins: 0 };
                   return { ...v, record: addResult(v, arcadeResult(e.stake, e.payout)), arcade: [e, ...(v.arcade || [])].slice(0, 20), cup: addActivity(v.cup, e.stake, "arcade"), arcadeStats: { rounds: st.rounds + 1, wins: st.wins + (e.payout > e.stake ? 1 : 0) } };
@@ -532,14 +543,14 @@ export default function App() {
           ) : view === "sbc" ? (
             <motion.div key="sbc" variants={page} initial="hidden" animate="show" exit="exit">
               <SquadChallenges players={s.players} storage={s.storage || []} protectedIds={s.protected || []} coins={s.coins} done={s.sbcDone || {}} drafts={s.sbcDraft || {}} badges={s.badges || []} xiUids={inSquad(hub)}
-                onDraft={sbcDraft} onBuyCards={sbcBuy} onSubmit={sbcSubmit} onTopUp={() => setTopUp(true)} openReq={sbcReq} />
+                onDraft={sbcDraft} onBuyCards={sbcBuy} onSubmit={sbcSubmit} onTopUp={() => requireAccount(() => setTopUp(true))} openReq={sbcReq} />
             </motion.div>
           ) : view === "draft" ? (
             <motion.div key="draft" variants={page} initial="hidden" animate="show" exit="exit">
               <DraftMode coins={s.coins} tokens={s.draftTokens ?? 1} trophies={s.draftTrophies || 0} draft={s.draft || null}
                 onSave={d => setS(v => ({ ...v, draft: d }))}
                 onMatch={r => setS(v => ({ ...v, record: addResult(v, r.pens ? "d" : r.win ? "w" : "l") }))}
-                onPay={kind => { track("draft", kind === "token" ? {} : { turnover: DRAFT_COST, margin: DRAFT_COST }); if (kind !== "token") ledger("draft.entry", DRAFT_COST); setS(v => { if (kind === "token") return { ...v, draftTokens: Math.max(0, (v.draftTokens ?? 1) - 1), _draftBetSplit: null }; const paid = debitPlay(v, user?.id || "guest", DRAFT_COST); return { ...paid, _draftBetSplit: paid._betSplit, cup: addActivity(v.cup, DRAFT_COST, "draft") }; }); }}
+                onPay={kind => { if (!user) { requireAccount(() => {}); return; } track("draft", kind === "token" ? {} : { turnover: DRAFT_COST, margin: DRAFT_COST }); if (kind !== "token") ledger("draft.entry", DRAFT_COST); setS(v => { if (kind === "token") return { ...v, draftTokens: Math.max(0, (v.draftTokens ?? 1) - 1), _draftBetSplit: null }; const paid = debitPlay(v, user?.id || "guest", DRAFT_COST); return { ...paid, _draftBetSplit: paid._betSplit, cup: addActivity(v.cup, DRAFT_COST, "draft") }; }); }}
                 onClaim={wins => {
                   const r = DRAFT_REWARDS[wins], t = Date.now(); ledger("draft.reward", r.coins);
                   setS(v => ({ ...(r.coins > 0 ? creditPlay(v, user?.id || "guest", r.coins, v._draftBetSplit) : v), draft: null, draftTrophies: (v.draftTrophies || 0) + (r.trophy ? 1 : 0),
@@ -547,7 +558,7 @@ export default function App() {
                   setToast({ kind: "topup", currency: "coins", gain: r.coins, label: `Draft rewards · ${r.label} added to your club` });
                   emitActivity({ kind: "arcade", text: wins === 4 ? "You won the Football Draft! Trophy added to your profile." : `Football Draft finished with ${wins} win${wins === 1 ? "" : "s"}.` });
                 }}
-                onTopUp={() => setTopUp(true)} />
+                onTopUp={() => requireAccount(() => setTopUp(true))} />
             </motion.div>
           ) : view === "race" ? (
             <motion.div key="race" variants={page} initial="hidden" animate="show" exit="exit">
@@ -598,7 +609,7 @@ export default function App() {
       </Toast>
 
       <AnimatePresence>{opening && <PackOpening key={opening.uid} pack={opening.pack} players={opening.players} clubKeys={clubKeys} onFinish={finish}
-        preview={opening.preview ? { coins: s.coins, points: s.points, onBuy: previewBuy, onClose: () => setOpening(null), onTopUp: () => { setOpening(null); setTopUp(true); } } : null} />}</AnimatePresence>
+        preview={opening.preview ? { coins: s.coins, points: s.points, onBuy: previewBuy, onClose: () => setOpening(null), onTopUp: () => requireAccount(() => { setOpening(null); setTopUp(true); }) } : null} />}</AnimatePresence>
 
       <SupportChat raised={view === "coins"} user={user} vip={user ? tier.name : null} lastOrder={orders[0]?.id || null}
         snap={{ coins: s.coins || 0, orders: orders.slice(0, 5).map(o => ({ id: o.id, total: o.total, status: statusOf(o) })) }}
@@ -609,6 +620,7 @@ export default function App() {
         onClose={() => { setOrderDraft(null); setViewOrder(null); }} />
       <OddsModal pack={oddsPack} onClose={() => setOddsPack(null)} />
       <AuthModal open={!!authAsk && (!user || authAsk?.newpw)} reason={authAsk?.reason} mode={authAsk?.newpw ? "newpw" : authAsk?.admin ? "signin" : undefined} onClose={() => setAuthAsk(null)} onAuthed={onAuthed} />
+      <GateModal open={!!gateAsk && !user} onClose={() => setGateAsk(null)} onCreate={() => { const then = gateAsk?.then; setGateAsk(null); setAuthAsk({ reason: null, then }); }} />
       {pendingConfirm && createPortal(
         <div className="fixed inset-0 z-[999] grid place-items-center bg-black/80 p-4">
           <div className="w-full max-w-sm space-y-4 rounded-2xl border border-white/10 bg-ink-950 p-6 text-center">

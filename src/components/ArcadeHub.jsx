@@ -151,19 +151,19 @@ function PenaltyPanel({ stake, coins, onSpend, onWin, onRecord, onAddDemo, onBus
   );
 }
 
-export default function ArcadeHub({ coins, history = [], players = [], protectedIds = [], excludeUids, onTakeCard, onGiveCard, onSpend, onWin, onAddDemo, onRecord, onRace, evoReq }) {
+export default function ArcadeHub({ coins, history = [], players = [], protectedIds = [], excludeUids, onTakeCard, onGiveCard, onSpend, onWin, onAddDemo, onRecord, onRace, evoReq, onLocked }) {
   const [stake, setStake] = useState(25000), [game, setGame] = useState(() => (evoReq ? "evolution" : null));
   const G = GAMES.find(g => g.id === game) || null;
+  // Prize pool: a stake is offered only if its top win keeps the pool above the reserve (shown before the round)
+  const bank = useBank(), { user } = useAuth();
   // opening a game scrolls the page to the top so the game sits in the middle of the screen
-  const openGame = id => { if (active) return; setGame(id); requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: "instant" })); };
+  const openGame = id => { if (active) return; if (!user) { onLocked?.(); return; } setGame(id); requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: "instant" })); };
   const [active, setActive] = useState(false), [muted, setMuted] = useMuted();
   // net result of this browser session (stakes out, wins in); drives the jackpot cooldown
   const [sessionNetProfit, setNet] = useState(() => { try { return +sessionStorage.getItem("pp_arcade_session_net") || 0; } catch { return 0; } });
   const bump = d => setNet(n => { const v = n + d; try { sessionStorage.setItem("pp_arcade_session_net", String(v)); } catch {} return v; });
   const factor = jackpotFactor(sessionNetProfit);
   const spend = v => { onSpend(v); bump(-v); }, win = v => { onWin(v); bump(v); };
-  // Prize pool: a stake is offered only if its top win keeps the pool above the reserve (shown before the round)
-  const bank = useBank(), { user } = useAuth();
   // visitors play exactly as before; the bank guard runs only in the admin's test mode
   const guard = false; // no stake limits or caps in play; the bank only keeps the books
   const limited = guard && game && game !== "evolution";
