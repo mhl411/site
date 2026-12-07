@@ -1,5 +1,7 @@
 // Simulated order pipeline for the Coin Shop. Status is derived from the time since creation,
 // so orders keep progressing across reloads. Nothing leaves the browser.
+import { SUPPORT_SUPABASE } from "./config.js";
+
 export const STAGES = [
   { id: "created", label: "Order created", note: "Points reserved from your wallet" },
   { id: "processing", label: "Processing", note: "Checking the order details" },
@@ -33,14 +35,26 @@ export const ISSUE_TEMPLATES = [
   "По этому аккаунту уже обрабатывается другая заявка — попробуйте чуть позже.",
 ];
 
-// Stand-in for a server-side mailer: logs to the console and resolves after a short delay, so the
-// UI can show a real "sending…" state. Swap the body for a real SMTP/Resend/SendGrid call later —
-// the signature is the contract the rest of the admin UI relies on.
+// Calls the Supabase Edge Function (supabase/functions/send-order-issue-email) that actually
+// emails the player via Resend — the same project and verified sending domain already used for
+// this site's auth emails. Falls back to a local console-only stub (same shape, always resolves
+// ok) when there's no email on file, the function isn't deployed yet, or the request fails for
+// any reason (sandboxed preview, offline, CORS) — the admin UI never breaks on this call.
 export function sendOrderIssueEmail({ userEmail, orderId, errorMessage }) {
-  return new Promise(resolve => {
+  const stub = () => {
     console.info(`[email stub] Order issue notice → ${userEmail || "(no email on file)"} — ${orderId}: ${errorMessage}`);
-    setTimeout(() => resolve({ ok: true, to: userEmail || null }), 450);
-  });
+    return { ok: true, to: userEmail || null, sent: false };
+  };
+  if (!userEmail || !SUPPORT_SUPABASE.url || !SUPPORT_SUPABASE.anonKey) return Promise.resolve(stub());
+  return fetch(`${SUPPORT_SUPABASE.url}/functions/v1/send-order-issue-email`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", apikey: SUPPORT_SUPABASE.anonKey, Authorization: `Bearer ${SUPPORT_SUPABASE.anonKey}` },
+    body: JSON.stringify({ userEmail, orderId, errorMessage }),
+  }).then(async r => {
+    const data = await r.json().catch(() => null);
+    if (!r.ok || !data?.ok) { console.warn("[email] send-order-issue-email failed, falling back to the local stub:", data?.error || r.status); return stub(); }
+    return { ok: true, to: userEmail, sent: true };
+  }).catch(e => { console.warn("[email] send-order-issue-email unreachable, falling back to the local stub:", e.message); return stub(); });
 }
 export const statusOf = (o, now = Date.now()) => o.status || ["pending", "processing", "processing", "completed"][stageIndex(o, now)];
 export const stageIndex = (o, now = Date.now()) => {

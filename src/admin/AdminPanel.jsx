@@ -312,12 +312,12 @@ function OrdersSection({ L, save, s, setS, onToast }) {
         </Table>
       </Panel>
       <IssueModal order={issueFor} onClose={() => setIssueFor(null)}
-        onSubmit={(status, message) => {
+        onSubmit={async (status, message) => {
           const email = backend.listUsers().find(u => u.id === issueFor.userId || u.nickname === issueFor.user)?.email;
-          setStatus(issueFor.id, status, { message, at: Date.now(), seen: false, resolved: false, emailSent: true });
+          const r = await sendOrderIssueEmail({ userEmail: email, orderId: issueFor.id, errorMessage: message });
+          setStatus(issueFor.id, status, { message, at: Date.now(), seen: false, resolved: false, emailSent: !!r.sent });
           logAdminAction(`Заказ ${issueFor.id} → ${status === "cancelled" ? "Отклонён" : "Требует правок"}: ${message.slice(0, 80)}`);
-          onToast?.(`Уведомление доставлено в аккаунт игрока${email ? ` и продублировано на ${email}` : " (у этого аккаунта нет email)"}`);
-          return sendOrderIssueEmail({ userEmail: email, orderId: issueFor.id, errorMessage: message });
+          onToast?.(r.sent ? `Уведомление доставлено в аккаунт игрока и отправлено на ${email}` : `Уведомление доставлено в аккаунт игрока${email ? ` (письмо на ${email} не отправлено — проверьте Edge Function)` : " (у этого аккаунта нет email)"}`);
         }} />
 
       <div className="grid gap-5 xl:grid-cols-2">
