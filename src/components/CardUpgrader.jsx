@@ -63,6 +63,23 @@ function Reactor({ chance, mult, rollMode, ready, outcome, rotTarget, rotDuratio
   const d = ready ? arcPath(150, 150, 118, start, end) : null;
   const gOrigin = { transformOrigin: "150px 150px", transformBox: "view-box" };
   const transition = { duration: rotDuration, ease: SPIN_EASE };
+  const lowOdds = chance < 0.15;
+
+  // Remember the last round's numbers so the dial can show them again once the WON/LOST flash
+  // ends, even though the target (and so `ready`) is already cleared by then.
+  const lastRef = useRef({ pct, mult });
+  if (ready) lastRef.current = { pct, mult };
+  const shownPct = ready ? pct : lastRef.current.pct;
+  const shownMult = ready ? mult : lastRef.current.mult;
+
+  // WON/LOST only flashes for 2s, then the dial goes back to showing the percentage/multiplier.
+  const [flashing, setFlashing] = useState(false);
+  useEffect(() => {
+    if (!outcome) { setFlashing(false); return undefined; }
+    setFlashing(true);
+    const t = setTimeout(() => setFlashing(false), 2000);
+    return () => clearTimeout(t);
+  }, [outcome]);
 
   return (
     <div className="relative mx-auto grid h-[260px] w-[260px] place-items-center sm:h-[300px] sm:w-[300px]">
@@ -72,13 +89,15 @@ function Reactor({ chance, mult, rollMode, ready, outcome, rotTarget, rotDuratio
           <radialGradient id="cuBezel" cx="50%" cy="38%" r="65%">
             <stop offset="0" stopColor="#30333d" /><stop offset=".55" stopColor="#15171d" /><stop offset="1" stopColor="#07080b" />
           </radialGradient>
-          <linearGradient id="cuArc" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stopColor="#10B981" /><stop offset="1" stopColor="#F59E0B" /></linearGradient>
           <radialGradient id="cuCore" cx="50%" cy="46%" r="60%"><stop offset="0" stopColor="#1b2030" /><stop offset="1" stopColor="#05060a" /></radialGradient>
           <filter id="cuGlow" x="-60%" y="-60%" width="220%" height="220%">
             <feGaussianBlur stdDeviation="4.2" result="b" /><feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge>
           </filter>
           <filter id="cuGlowSoft" x="-80%" y="-80%" width="260%" height="260%">
             <feGaussianBlur stdDeviation="2.4" result="b" /><feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge>
+          </filter>
+          <filter id="cuGlowWhite" x="-100%" y="-100%" width="300%" height="300%">
+            <feDropShadow dx="0" dy="0" stdDeviation="4" floodColor="#ffffff" floodOpacity="0.95" />
           </filter>
         </defs>
 
@@ -87,46 +106,44 @@ function Reactor({ chance, mult, rollMode, ready, outcome, rotTarget, rotDuratio
         <circle cx="150" cy="150" r="144" fill="none" stroke="#000" strokeOpacity=".5" strokeWidth="1.5" />
         <circle cx="150" cy="150" r="136" fill="none" stroke="#fff" strokeOpacity=".06" strokeWidth="1" />
 
-        {/* 36 radar ticks, 12 pulsing mini-indicators */}
+        {/* 36 radar ticks, 12 pulsing mini-indicators, outside the progress track */}
         {Array.from({ length: 36 }, (_, i) => {
           const deg = i * 10, big = i % 3 === 0;
-          const [x1, y1] = polar(150, 150, big ? 112 : 118, deg), [x2, y2] = polar(150, 150, 128, deg);
+          const [x1, y1] = polar(150, 150, big ? 134 : 138, deg), [x2, y2] = polar(150, 150, 142, deg);
           return <line key={i} x1={x1} y1={y1} x2={x2} y2={y2} stroke={big ? "#F59E0B" : "#4b5160"} strokeOpacity={big ? 0.85 : 0.5} strokeWidth={big ? 2 : 1} />;
-        })}
-        {Array.from({ length: 12 }, (_, i) => {
-          const deg = i * 30, [x, y] = polar(150, 150, 128, deg);
-          return <circle key={i} cx={x} cy={y} r="2.3" fill="#F59E0B" opacity=".9" className="animate-pulse" style={{ animationDelay: `${i * 0.12}s`, animationDuration: "2.4s" }} />;
         })}
 
         {/* pitch geometry inside the drum */}
-        <circle cx="150" cy="150" r="104" fill="url(#cuCore)" />
+        <circle cx="150" cy="150" r="100" fill="url(#cuCore)" />
         <circle cx="150" cy="150" r="66" fill="none" stroke="#fff" strokeOpacity=".09" strokeWidth="1.5" />
         <circle cx="150" cy="150" r="1.8" fill="#fff" opacity=".2" />
         {[0, 120, 240].map(rot0 => <polygon key={rot0} points={pentagon(150, 150, 42, rot0)} fill="none" stroke="#10B981" strokeOpacity=".16" strokeWidth="1" />)}
 
-        {/* glowing success arc + travelling light pulse */}
+        {/* progress track: dark inactive ring, with the win-zone arc drawn bright over it */}
+        <circle cx="150" cy="150" r="118" fill="none" stroke="#1E293B" strokeWidth="18" />
         {d && (<>
-          <path id="cuArcPath" d={d} fill="none" stroke="url(#cuArc)" strokeWidth="9" strokeLinecap="round" filter="url(#cuGlow)" opacity=".95" />
+          <path id="cuArcPath" d={d} fill="none" stroke={lowOdds ? "#F59E0B" : "#10B981"} strokeWidth="18" strokeLinecap="round" filter="url(#cuGlow)" />
           <circle r="4.2" fill="#fff" filter="url(#cuGlowSoft)">
             <animateMotion dur="2.1s" repeatCount="indefinite"><mpath href="#cuArcPath" /></animateMotion>
           </circle>
         </>)}
 
-        {/* orbital ticker marker — a compact triangle that rides the rim, CSGORoll/Key-Drop style,
-            no needle/spoke from the centre. One rotating group pivoting exactly on the drum's centre. */}
+        {/* outer-rail pointer: a bold neon-white triangle riding just outside the progress track,
+            tip pointing straight in toward the centre so it reads exactly where it lands on the
+            arc. One rotating group pivoting exactly on the drum's centre. */}
         <motion.g style={gOrigin} animate={{ rotate: rotTarget }} transition={transition} onUpdate={onUpdate} onAnimationComplete={onComplete}>
-          <polygon points="143,16 157,16 150,30" fill="#fff8e1" stroke="#F59E0B" strokeWidth="1.5" filter="url(#cuGlow)" />
+          <polygon points="139.7,2.4 160.3,2.4 150,28" fill="#ffffff" filter="url(#cuGlowWhite)" />
         </motion.g>
       </svg>
 
-      {/* fixed, never-rotating glass readout: always legible, win chance + multiplier */}
+      {/* fixed, never-rotating glass readout: chance + multiplier, with a brief WON/LOST flash */}
       <div className="relative z-20 grid h-28 w-28 place-items-center rounded-full border border-white/10 bg-black/65 text-center shadow-[0_0_30px_rgba(0,0,0,.65)] backdrop-blur-sm sm:h-32 sm:w-32">
         <div>
-          <div className="font-display text-3xl font-black italic leading-none text-white sm:text-4xl" style={{ color: outcome ? (outcome === "success" ? "#19f5a6" : "#f43f5e") : undefined, textShadow: outcome ? "0 0 22px currentColor" : "0 0 18px rgba(16,185,129,.35)" }}>
-            {outcome === "success" ? "WON" : outcome === "fail" ? "LOST" : ready ? `${pct.toFixed(2)}%` : "—"}
+          <div className="font-display text-3xl font-black italic leading-none text-white sm:text-4xl" style={{ color: flashing ? (outcome === "success" ? "#19f5a6" : "#f43f5e") : undefined, textShadow: flashing ? "0 0 22px currentColor" : "0 0 18px rgba(16,185,129,.35)" }}>
+            {flashing ? (outcome === "success" ? "WON" : "LOST") : (ready || lastRef.current.mult) ? `${shownPct.toFixed(2)}%` : "—"}
           </div>
-          {!outcome && <div className="mt-0.5 text-[9px] font-semibold uppercase tracking-[.2em] text-slate-400">chance</div>}
-          <div className="mt-1 text-xs font-bold text-amber-200">x{mult ? mult.toFixed(2) : "—"}</div>
+          {!flashing && <div className="mt-0.5 text-[9px] font-semibold uppercase tracking-[.2em] text-slate-400">chance</div>}
+          <div className="mt-1 text-xs font-bold text-amber-200">x{shownMult ? shownMult.toFixed(2) : "—"}</div>
         </div>
       </div>
     </div>
