@@ -2,7 +2,7 @@
 // EA-FC-style "Football Reactor" for it. Honest outcome-first round: the chance shown is the
 // exact chance resolveGameRound uses, and the needle's stop angle is decided before it spins.
 import { useEffect, useMemo, useRef, useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, animate as fmAnimate } from "framer-motion";
 import { Wand2, Coins, Shirt, Search, X, ArrowLeftRight, Sparkles, ShieldQuestion, Check } from "lucide-react";
 import PlayerCard from "./PlayerCard.jsx";
 import { PlayButton, TopUpButton } from "./ArcadeButton.jsx";
@@ -61,9 +61,28 @@ function Reactor({ chance, mult, rollMode, ready, outcome, rotTarget, rotDuratio
   const start = rollMode === "under" ? 0 : 360 - arcDeg;
   const end = rollMode === "under" ? arcDeg : 360;
   const d = ready ? arcPath(150, 150, 108, start, end) : null;
-  const gOrigin = { transformOrigin: "150px 150px", transformBox: "view-box" };
-  const transition = { duration: rotDuration, ease: SPIN_EASE };
   const lowOdds = chance < 0.15;
+
+  // Drive the pointer's rotation by writing the SVG `transform` attribute directly instead of a
+  // CSS transform: Framer Motion's CSS path computes transform-origin from the rotating element's
+  // own bounding box, which for an off-centre triangle pivots it around its own middle (spinning
+  // in place) instead of around the drum's centre. The SVG attribute's `rotate(angle cx cy)` form
+  // takes an explicit pivot point, so it's immune to that. fmAnimate still drives the tween/easing;
+  // we just apply its output ourselves.
+  const pointerRef = useRef(null);
+  useEffect(() => {
+    const controls = fmAnimate(0, rotTarget, {
+      duration: rotDuration,
+      ease: SPIN_EASE,
+      onUpdate: v => {
+        if (pointerRef.current) pointerRef.current.setAttribute("transform", `rotate(${v} 150 150)`);
+        onUpdate?.({ rotate: v });
+      },
+      onComplete: () => onComplete?.(),
+    });
+    return () => controls.stop();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [rotTarget, rotDuration]);
 
   // Remember the last round's numbers so the dial can show them again once the WON/LOST flash
   // ends, even though the target (and so `ready`) is already cleared by then.
@@ -131,9 +150,9 @@ function Reactor({ chance, mult, rollMode, ready, outcome, rotTarget, rotDuratio
         {/* outer-rail pointer: a bold neon-white triangle riding just outside the progress track,
             tip pointing straight in toward the centre so it reads exactly where it lands on the
             arc. One rotating group pivoting exactly on the drum's centre. */}
-        <motion.g style={gOrigin} animate={{ rotate: rotTarget }} transition={transition} onUpdate={onUpdate} onAnimationComplete={onComplete}>
+        <g ref={pointerRef}>
           <polygon points="139.6,18.4 160.4,18.4 150,37" fill="#ffffff" filter="url(#cuGlowWhite)" />
-        </motion.g>
+        </g>
       </svg>
 
       {/* fixed, never-rotating glass readout: chance + multiplier, with a brief WON/LOST flash */}
