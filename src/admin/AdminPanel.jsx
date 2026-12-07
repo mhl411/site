@@ -258,13 +258,16 @@ function OrdersSection({ L, save, s, setS, onToast }) {
     .map((o, i) => ({ o, i })).sort((a, b) => (open(b.o) && b.o.priority) - (open(a.o) && a.o.priority) || a.i - b.i).map(x => x.o);
   // One place for every status change: applies the refund that "Rejected" always carries, and
   // (when `issue` is given) attaches the operator's message for the player's order history.
+  // Orders are global/account-independent (src/orders.js), so a refund can't just land on "the"
+  // wallet the way a single shared store used to allow — it's queued on the order's own account
+  // via backend.refundOrder and applied the next time that account is signed in on the site
+  // (same "queued grant" pattern already used for admin coin adjustments and race prizes).
   const setStatus = (id, status, issue = null) => setS(v => {
     const o = (v.orders || []).find(x => x.id === id); if (!o || o.credited) return v;
     const refund = status === "cancelled" && !o.refunded ? o.price || 0 : 0;
     const back = refund && o.bonusUsed ? o.bonusUsed : 0;
-    return { ...v, points: v.points + refund, bonus: (v.bonus || 0) + back,
-      bonusLog: back ? [{ id: id + "b", t: Date.now(), kind: "refund", amount: back, ref: id }, ...(v.bonusLog || [])].slice(0, 40) : v.bonusLog,
-      orders: v.orders.map(x => (x.id === id ? { ...x, status, ...(refund ? { refunded: true } : {}), ...(issue ? { issue } : {}) } : x)) };
+    if (refund && o.userId) backend.refundOrder(o.userId, { points: refund, bonusBack: back, note: `Order ${id} cancelled` });
+    return { ...v, orders: v.orders.map(x => (x.id === id ? { ...x, status, ...(refund ? { refunded: true } : {}), ...(issue ? { issue } : {}) } : x)) };
   });
   const quickSet = (o, status, label) => { setStatus(o.id, status); onToast?.(`${o.id}: ${label}`); logAdminAction(`Заказ ${o.id} → ${label}`); };
   return (

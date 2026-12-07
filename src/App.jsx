@@ -22,7 +22,7 @@ import PackCard from "./components/PackCard.jsx";
 import CoinShop from "./components/CoinShop.jsx";
 import CoinInfo from "./components/CoinInfo.jsx";
 import { OrderModal, useNow } from "./components/Orders.jsx";
-import { newOrderId, isDone, statusOf } from "./orders.js";
+import { newOrderId, isDone, statusOf, GLOBAL_ORDERS_KEY, loadOrders, saveOrders } from "./orders.js";
 import { Faq } from "./components/Extras.jsx";
 import SupportChat from "./components/SupportChat.jsx";
 import PackOpening from "./opening/PackOpening.jsx";
@@ -61,7 +61,24 @@ import { seasonOf, seasonById, standings, CUP_PRIZES, registerActivityTurnover a
 import { logUserAction, getUserLog } from "./activityLog.js";
 import { logDraftRun } from "./draftHistory.js";
 
+// Legacy, pre-accounts-isolation shared key: every visitor's club/wallet state used to live in
+// this one unscoped slot. Read only once, as a one-time seed for whichever scope (guest or a
+// freshly-signed-in account) has no store of its own yet — see `loadScope`/`scopeKey` below.
 const load = () => { try { return JSON.parse(localStorage.getItem("pp_store_v3")) || null; } catch { return null; } };
+// Each account's club/cards/balance/progress is isolated under its own key, so switching
+// accounts (or signing out to guest) in the same browser never shows another account's data.
+// Orders are NOT part of this blob — they live in their own global key (src/orders.js) so the
+// Admin panel always sees every order from every account regardless of who is currently signed
+// in on this browser.
+const scopeKey = uid => `pp_store_v3::${uid || "guest"}`;
+const loadScope = uid => { try { return JSON.parse(localStorage.getItem(scopeKey(uid))) || null; } catch { return null; } };
+const migrateShape = raw => {
+  if (!raw) return null;
+  const { orders: _drop, ...partial } = raw; // orders used to live inside this blob; now global-only
+  const rest = { coins: START.coins, points: START.points, owned: [], players: [], ...partial }; // baseline fields every screen assumes exist
+  if (rest.mainBalance === undefined) { const w = bls.migrateWallet(rest.coins ?? START.coins); return { ...rest, ...w, coins: w.mainBalance + w.bonusBalance }; }
+  return rest;
+};
 
 const ARCADE_NAMES = { penalty: "Penalty Shootout", crossbar: "Crossbar Challenge", plinko: "Pitch Plinko", evolution: "Evolution Rush", upgrade: "Card Upgrader Lab" };
 
@@ -93,17 +110,63 @@ const withdrawMain = (v, uid, amount) => { const w = bls.withdrawMain(toWallet(v
 
 export default function App() {
   const L = useLive();
+  // Declared this early (not down with the rest of the accounts code) so that `s`'s own
+  // initializer below can safely read `user` on the very first render — reading it before its
+  // declaration would be a TDZ crash, not just a logic bug.
+  const auth = useAuth(), user = auth.user;
   const { t } = useLang(); // interface language; the whole site re-renders on change   // LiveOps config from the Admin panel; re-renders the site on every change
-  const [s, setS] = useState(() => {
-    const loaded = load() || { coins: START.coins, points: START.points, owned: [], players: [] };
-    // one-time shape migration: an existing balance is already the player's own money, so it
-    // becomes mainBalance as-is — no retroactive, non-withdrawable "bonus" is invented for it.
-    if (loaded.mainBalance === undefined) {
-      const w = bls.migrateWallet(loaded.coins ?? START.coins);
-      return { ...loaded, ...w, coins: w.mainBalance + w.bonusBalance };
-    }
-    return loaded;
+  const [scope, setScope] = useState(() => user?.id || "guest");
+  // Captured once, synchronously, during the very first render — before any effect (including
+  // the save effect just below) can write anything — so it truthfully answers "did this account
+  // already have a store before this page load", independent of effect ordering.
+  const freshAtEntry = useRef(!loadScope(scope));
+  const [s, setS] = useState(() => migrateShape(loadScope(scope)) || migrateShape(load()) || { coins: START.coins, points: START.points, owned: [], players: [] });
+  // Every open tab of the SAME account mirrors its saves live; switching accounts (or to/from
+  // guest) swaps the whole state to that scope's own saved data (or a clean slate), so no
+  // account's club/cards/balance ever leaks into another's view.
+  useEffect(() => { try { localStorage.setItem(scopeKey(scope), JSON.stringify(s)); } catch {} }, [s, scope]);
+  useEffect(() => {
+    const key = scopeKey(scope);
+    const on = e => { if (e.key === key && e.newValue) { try { setS(JSON.parse(e.newValue)); } catch {} } };
+    window.addEventListener("storage", on); return () => window.removeEventListener("storage", on);
+  }, [scope]);
+  // Credits the welcome bonus exactly once for a brand-new account's own, never-before-seen
+  // scope — whether that account was already signed in when the page loaded (this effect, via
+  // `freshAtEntry`) or signs in partway through the session (the scope-switch effect below).
+  const grantWelcomeBonus = uid => {
+    const wb = L.welcomeBonus || { amount: WELCOME_BONUS, wallet: "bonus" };
+    setS(v => (wb.wallet === "main" ? creditMain(v, uid, wb.amount, "DEPOSIT") : creditBonus(v, uid, wb.amount, L.wagerMultiplier, "WELCOME_BONUS")));
+    auth.update(cu => ({ ...cu, welcomeBonusClaimed: true }));
+    setToast({ kind: "topup", currency: "coins", gain: wb.amount, label: `Welcome bonus credited to your ${wb.wallet === "main" ? "balance" : "bonus balance"} — good luck in packs and games!` });
+  };
+  useEffect(() => {
+    if (freshAtEntry.current && user && !user.welcomeBonusClaimed) grantWelcomeBonus(user.id);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    const next = user?.id || "guest";
+    if (next === scope) return;
+    const own = loadScope(next);
+    setS(migrateShape(own) || { coins: START.coins, points: START.points, owned: [], players: [] });
+    setScope(next);
+    // A brand-new account's very first scope load: no later "isNew" signal is trustworthy here
+    // (this effect, not the sign-in handler, is what actually owns the switch to this scope), so
+    // the welcome bonus is credited right here, gated on the account's own claimed flag.
+    if (!own && user && !user.welcomeBonusClaimed) grantWelcomeBonus(user.id);
+  }, [user?.id]);
+  // Orders are global (every account's, visible as such to the Admin panel), never part of the
+  // per-account blob above, and never cleared by a sign-out/sign-in — see src/orders.js.
+  const [allOrders, setAllOrders] = useState(() => {
+    const g = loadOrders();
+    if (g.length) return g;
+    const legacy = load()?.orders || [];
+    if (legacy.length) saveOrders(legacy);
+    return legacy;
   });
+  useEffect(() => { saveOrders(allOrders); }, [allOrders]);
+  useEffect(() => {
+    const on = e => { if (e.key === GLOBAL_ORDERS_KEY && e.newValue) { try { setAllOrders(JSON.parse(e.newValue)); } catch {} } };
+    window.addEventListener("storage", on); return () => window.removeEventListener("storage", on);
+  }, []);
   // tab switches run as transitions: the old screen stays interactive and, if the new one takes
   // a moment to render, the Z1 loader shows (see RouteLoader)
   // player data: cached real players right away, then a background fetch; local DB on any failure
@@ -128,7 +191,9 @@ export default function App() {
   const [oddsPack, setOddsPack] = useState(null), [topUp, setTopUp] = useState(false);
   const [perf, setPerf] = useState(getPerfSetting);
   const [orderDraft, setOrderDraft] = useState(null), [viewOrder, setViewOrder] = useState(null);
-  const orders = s.orders || [];
+  // This account's own orders only — never another account's, even though all_orders_db holds
+  // everyone's (the Admin panel reads that full list directly; see src/admin/main.jsx).
+  const orders = user ? allOrders.filter(o => o.userId === user.id) : [];
   const [event, setEvent] = useState(() => loadEvent());
   const evNow = useClock(eventLive(event, Date.now()));
   const eventOn = (event.activated && eventLive(event, evNow)) || L.happyHour;
@@ -148,8 +213,9 @@ export default function App() {
     if (user?.referredBy) bought.forEach(o => auth.referralReward(user.referredBy, Math.round((o.coins || 0) * REF_PCT / 100)));
     setS(v => ({ ...(gain > 0 ? creditMain(v, user?.id || "guest", gain, "DEPOSIT") : v), bonus: (v.bonus || 0) + cbSum,
       bonusLog: [...cb.map(x => ({ id: x.o.id + "c", t: Date.now(), kind: "cashback", amount: x.n, ref: x.o.id })), ...(v.bonusLog || [])].slice(0, 40),
-      cup: addActivity(v.cup, all, "shop"), orders: (v.orders || []).map(o => (ids.has(o.id) ? { ...o, credited: true } : o)),
+      cup: addActivity(v.cup, all, "shop"),
       history: [...due.map(o => ({ id: o.id + "h", t: Date.now(), type: "exchange", coins: o.total, price: o.price, platform: o.platform, mode: o.modeLabel })), ...(v.history || [])].slice(0, 50) }));
+    setAllOrders(v => v.map(o => (ids.has(o.id) ? { ...o, credited: true } : o)));
     if (gain) setToast({ kind: "exchange", currency: "coins", gain });
     else if (toGame) setToast({ kind: "topup", currency: "coins", gain: toGame, label: "Order recorded for the game account" });
     if (cbSum) setTimeout(() => setToast({ kind: "topup", currency: "coins", gain: cbSum, label: "Cashback to your bonus balance" }), 2600);
@@ -164,21 +230,14 @@ export default function App() {
     if (fromBalance ? (s.mainBalance ?? s.coins) < d.coins : s.points < d.price) return;
     const used = Math.min(d.bonusUsed || 0, s.bonus || 0);
     setS(v => ({ ...(fromBalance ? withdrawMain(v, user?.id || "guest", d.coins) : v), ...(fromBalance ? {} : { points: v.points - d.price }), bonus: Math.max(0, (v.bonus || 0) - used),
-      bonusLog: used ? [{ id: d.id + "s", t: Date.now(), kind: "spent", amount: used, ref: d.id }, ...(v.bonusLog || [])].slice(0, 40) : v.bonusLog,
-      orders: [{ ...d, ...(note ? { note } : {}), dest: fromBalance ? "game" : (opt.dest === "game" ? "game" : "balance"), fromBalance, ...((fromBalance || opt.dest === "game") ? { gameId: opt.gameId, gameEmail: opt.gameEmail } : {}), user: user?.nickname || null, userId: user?.id || null, rank: tier.name, cashbackPct: user ? tier.cashback || 0 : 0, ...(tier.priority && user ? { priority: true } : {}), ...(L.autoOrders ? {} : { status: "pending" }), created: Date.now(), credited: false }, ...(v.orders || [])].slice(0, 30) }));
+      bonusLog: used ? [{ id: d.id + "s", t: Date.now(), kind: "spent", amount: used, ref: d.id }, ...(v.bonusLog || [])].slice(0, 40) : v.bonusLog }));
+    setAllOrders(v => [{ ...d, ...(note ? { note } : {}), dest: fromBalance ? "game" : (opt.dest === "game" ? "game" : "balance"), fromBalance, ...((fromBalance || opt.dest === "game") ? { gameId: opt.gameId, gameEmail: opt.gameEmail } : {}), user: user?.nickname || null, userId: user?.id || null, rank: tier.name, cashbackPct: user ? tier.cashback || 0 : 0, ...(tier.priority && user ? { priority: true } : {}), ...(L.autoOrders ? {} : { status: "pending" }), created: Date.now(), credited: false }, ...v].slice(0, 300));
     if (d.eventBonus && !L.happyHour) setEvent(e => saveEvent({ ...e, used: true }));
     if (d.promo && findPromo(d.promo)) usePromo(d.promo);
     track("order", { coins: d.total });
     logUserAction(user?.id, "orders", `Created an order: ${fmt(d.total)} coins`, { platform: d.platform, dest: fromBalance ? "game" : (opt.dest === "game" ? "game" : "balance") });
     setOrderDraft(null); setViewOrder(d.id);
   };
-  useEffect(() => { try { localStorage.setItem("pp_store_v3", JSON.stringify(s)); } catch {} }, [s]);
-  // Other open tabs of the site: take their saved state as soon as it changes, so coins,
-  // cards, challenge progress and Draft titles match everywhere without a reload.
-  useEffect(() => {
-    const on = e => { if (e.key === "pp_store_v3" && e.newValue) { try { setS(JSON.parse(e.newValue)); } catch {} } };
-    window.addEventListener("storage", on); return () => window.removeEventListener("storage", on);
-  }, []);
   // Sounds: a pack starts opening.
   useEffect(() => { if (opening) sfx.packOpen(); }, [opening?.uid]);
   const closeToast = useCallback(() => setToast(null), []);
@@ -333,12 +392,11 @@ export default function App() {
     check(); const i = setInterval(check, 60000); return () => clearInterval(i);
   }, [s.cup?.season]);
   // ---- accounts ----
-  const auth = useAuth(), user = auth.user;
   // Orders this account owns with an operator message the player hasn't opened yet (header bell).
   const myIssues = user ? orders.filter(o => o.userId === user.id && o.issue && !o.issue.seen) : [];
-  const ackIssues = () => { if (!myIssues.length) return; setS(v => ({ ...v, orders: (v.orders || []).map(o => (o.issue && !o.issue.seen && o.userId === user.id ? { ...o, issue: { ...o.issue, seen: true } } : o)) })); };
+  const ackIssues = () => { if (!myIssues.length) return; setAllOrders(v => v.map(o => (o.issue && !o.issue.seen && o.userId === user.id ? { ...o, issue: { ...o.issue, seen: true } } : o))); };
   // Player fixes/resends a flagged order: it goes back to the New queue as a fresh pending order.
-  const resubmitOrder = id => { setS(v => ({ ...v, orders: (v.orders || []).map(o => (o.id === id ? { ...o, status: "pending", issue: { ...o.issue, resolved: true } } : o)) })); setToast({ kind: "topup", currency: "coins", gain: 0, label: "Order resent — the Z1 team will take another look" }); logUserAction(user?.id, "orders", `Resent order after a fix: ${id}`, {}); };
+  const resubmitOrder = id => { setAllOrders(v => v.map(o => (o.id === id ? { ...o, status: "pending", issue: { ...o.issue, resolved: true } } : o))); setToast({ kind: "topup", currency: "coins", gain: 0, label: "Order resent — the Z1 team will take another look" }); logUserAction(user?.id, "orders", `Resent order after a fix: ${id}`, {}); };
   // Guests see a zero balance everywhere it's merely displayed (the wallet itself still lives in
   // this browser's storage, unchanged, so signing back into the same account restores it).
   const viewCoins = user ? s.coins : 0, viewPoints = user ? s.points : 0;
@@ -374,13 +432,10 @@ export default function App() {
   const [gateAsk, setGateAsk] = useState(null);
   const requireAccount = then => { if (user) return then(); setGateAsk({ then }); };
   const onAuthed = ({ isNew, user: u }, skipOnboard) => {
-    if (isNew && !u.welcomeBonusClaimed) {
-      const wb = L.welcomeBonus || { amount: WELCOME_BONUS, wallet: "bonus" };
-      setS(v => (wb.wallet === "main" ? creditMain(v, u?.id || "guest", wb.amount, "DEPOSIT") : creditBonus(v, u?.id || "guest", wb.amount, L.wagerMultiplier, "WELCOME_BONUS")));
-      setToast({ kind: "topup", currency: "coins", gain: wb.amount, label: `Welcome bonus credited to your ${wb.wallet === "main" ? "balance" : "bonus balance"} — good luck in packs and games!` });
-      auth.update(cu => ({ ...cu, welcomeBonusClaimed: true }));
-      if (!skipOnboard) setOnboard(true);
-    }
+    // The welcome bonus itself is credited by the scope-switch effect above (it owns moving `s`
+    // to this account's own store in the first place, which must happen before any credit lands
+    // on it) — this only drives the onboarding modal once sign-in is confirmed.
+    if (isNew && !u.welcomeBonusClaimed && !skipOnboard) setOnboard(true);
     const then = authAsk?.then || gateAsk?.then; setAuthAsk(null); setGateAsk(null);
     if (then) { if (isNew) afterOnboard.current = then; else setTimeout(then, 50); }
   };
@@ -408,14 +463,24 @@ export default function App() {
   useEffect(() => { setAdminView(isAdmin(user)); }, [user?.id, user?.role]);
   // The Admin panel is its own page (admin.html), opened in a new tab; nothing on the site links to it.
   const openAdmin = () => { window.open("admin.html", "_blank", "noopener"); };
-  // Coins granted by an admin to this account: credited while it is signed in here.
+  // Coins (or, for a cancelled order, points/bonus) granted by an admin to this account:
+  // applied while it is signed in here.
   useEffect(() => {
     if (!user?.grants?.length) return;
-    const g = auth.takeGrants(user.id), n = g.reduce((a, x) => a + x.coins, 0);
-    if (!n) return;
-    setS(v => g.reduce((acc, x) => (x.kind === "tournament" ? creditMain(acc, user.id, x.coins, "TOURNAMENT_PRIZE") : adminAdjustWallet(acc, user.id, x.coins, x.wallet || "main")), v));
-    const tournament = g.some(x => x.kind === "tournament");
-    setToast({ kind: "topup", currency: "coins", gain: n, label: tournament ? "Turnover Race prize credited!" : n > 0 ? "Added by the Z1 team" : "Balance corrected by the Z1 team" });
+    const g = auth.takeGrants(user.id);
+    const coinsN = g.reduce((a, x) => a + (x.coins || 0), 0);
+    const pointsN = g.reduce((a, x) => a + (x.points || 0), 0);
+    const bonusBackN = g.reduce((a, x) => a + (x.bonusBack || 0), 0);
+    if (!coinsN && !pointsN && !bonusBackN) return;
+    setS(v => {
+      let acc = g.reduce((acc, x) => (x.coins ? (x.kind === "tournament" ? creditMain(acc, user.id, x.coins, "TOURNAMENT_PRIZE") : adminAdjustWallet(acc, user.id, x.coins, x.wallet || "main")) : acc), v);
+      if (pointsN) acc = { ...acc, points: (acc.points || 0) + pointsN };
+      if (bonusBackN) acc = { ...acc, bonus: (acc.bonus || 0) + bonusBackN, bonusLog: [{ id: `rf${Date.now()}`, t: Date.now(), kind: "refund", amount: bonusBackN }, ...(acc.bonusLog || [])].slice(0, 40) };
+      return acc;
+    });
+    const refund = g.some(x => x.kind === "order_refund"), tournament = g.some(x => x.kind === "tournament");
+    setToast({ kind: "topup", currency: coinsN ? "coins" : "points", gain: coinsN || pointsN || bonusBackN,
+      label: refund ? "An order was cancelled — refunded to your balance" : tournament ? "Turnover Race prize credited!" : coinsN > 0 ? "Added by the Z1 team" : "Balance corrected by the Z1 team" });
   }, [user?.grants?.length]);
   // Referral rewards earned by this account while it was away: into the bonus wallet.
   useEffect(() => {
@@ -544,7 +609,7 @@ export default function App() {
           ) : view === "coins" ? (
             <motion.div key="coins" variants={page} initial="hidden" animate="show" exit="exit">
               <CoinCenter tab={coinTab} setTab={setCoinTab} orders={orders} coins={viewCoins} points={viewPoints} onDemoTopUp={onDemoTopUp} onOpen={setViewOrder}
-                onRepeat={user ? repeatOrder : null} onClear={() => setS(v => ({ ...v, orders: (v.orders || []).filter(o => !o.credited && o.status !== "cancelled") }))}
+                onRepeat={user ? repeatOrder : null} onClear={() => setAllOrders(v => v.filter(o => o.userId !== user?.id || (!o.credited && o.status !== "cancelled")))}
                 below={<><Faq /><CoinInfo history={s.history || []} players={s.players} /></>}>
                 <CoinShop user={user} volume={volume} coins={viewCoins} bonusBalance={user ? s.bonus || 0 : 0} cashbackPct={user ? tier.cashback || 0 : 0} onSignIn={() => setAuthAsk({ reason: null })} points={viewPoints} orderCount={orders[0]?.id} discountPct={personalPct} discountLabel={personalLabel} defaultPlatform={user?.gaming.primary || null} codes={s.codes || []} freeSpins={s.freeSpins || 0} eventOn={eventOn} onUseFreeSpin={() => setS(v => ({ ...v, freeSpins: Math.max(0, (v.freeSpins || 0) - 1) }))} onTopUp={() => requireAccount(() => setTopUp(true))} onRedeem={redeem} onCreateOrder={d => requireAccount(() => setOrderDraft({ ...d, id: newOrderId() }))} />
               </CoinCenter>

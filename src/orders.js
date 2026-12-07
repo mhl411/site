@@ -25,6 +25,15 @@ export const ADMIN_STATUS = [
 export const isCancelled = o => o.status === "cancelled";
 export const hasIssue = o => o.status === "error" && !!o.issue;
 
+// Orders live in their own, account-independent localStorage key — never inside a per-user
+// wallet blob — so the Admin panel always sees every order from every account, and a player's
+// own order history survives signing out/in or switching accounts in the same browser. Each
+// order carries its own `userId`; callers filter this list by that field for a single player's
+// view (see src/App.jsx's `orders`) and pass it through unfiltered for the Admin panel.
+export const GLOBAL_ORDERS_KEY = "global_orders_db";
+export const loadOrders = () => { try { return JSON.parse(localStorage.getItem(GLOBAL_ORDERS_KEY)) || []; } catch { return []; } };
+export const saveOrders = list => { try { localStorage.setItem(GLOBAL_ORDERS_KEY, JSON.stringify(list)); } catch {} };
+
 // Quick reasons the admin can pick for an order issue, worded around this site's own order
 // (points → coins, no external account/marketplace involved) rather than any lot/gamertag flow.
 // The admin console is Russian-only, so these are written in Russian directly.

@@ -8,6 +8,7 @@ import { initPerfMode } from "../motion.js";
 import { initLive } from "../live.js";
 import { ensureAdmin, useAuth, isAdmin, backend, signInAdminLocal } from "../auth.js";
 import { setPageLang } from "../domI18n.js";
+import { GLOBAL_ORDERS_KEY, loadOrders, saveOrders } from "../orders.js";
 import AdminPanel from "./AdminPanel.jsx";
 import LogoMark from "../components/LogoMark.jsx";
 import "../index.css";
@@ -20,17 +21,24 @@ ensureAdmin();
 document.documentElement.lang = "ru";
 setPageLang("ru");
 
-const KEY = "pp_store_v3";
-const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } };
 const SITE = "./";
 
 function AdminApp() {
   const { user } = useAuth();
-  const [s, setRaw] = useState(load);
+  // Orders are global and account-independent (src/orders.js's global_orders_db) — never the
+  // per-account `pp_store_v3::<uid>` wallet store the site itself now uses, so the Admin panel
+  // always sees every order from every account regardless of who (if anyone) is signed in on
+  // the site's own tabs, and signing in/out of an account here never touches this list.
+  const [orders, setOrdersRaw] = useState(loadOrders);
   const [note, setNote] = useState(null);
-  // the site's own state (orders, points): read it, write it back, follow changes from site tabs
-  const setS = f => setRaw(v => { const n = typeof f === "function" ? f(v) : f; try { localStorage.setItem(KEY, JSON.stringify(n)); } catch {} return n; });
-  useEffect(() => { const on = e => { if (e.key === KEY && e.newValue) { try { setRaw(JSON.parse(e.newValue)); } catch {} } }; window.addEventListener("storage", on); return () => window.removeEventListener("storage", on); }, []);
+  const s = { orders };
+  const setS = f => setOrdersRaw(v => {
+    const n = typeof f === "function" ? f({ orders: v }) : f;
+    const list = n.orders || [];
+    saveOrders(list);
+    return list;
+  });
+  useEffect(() => { const on = e => { if (e.key === GLOBAL_ORDERS_KEY && e.newValue) { try { setOrdersRaw(JSON.parse(e.newValue)); } catch {} } }; window.addEventListener("storage", on); return () => window.removeEventListener("storage", on); }, []);
   useEffect(() => { if (!note) return undefined; const t = setTimeout(() => setNote(null), 2600); return () => clearTimeout(t); }, [note]);
 
   if (!isAdmin(user)) return <Login user={user} />;

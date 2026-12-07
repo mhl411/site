@@ -423,6 +423,16 @@ export const backend = {
   // kind: null for an ordinary balance correction, or "tournament" for a Turnover Race prize
   // (credited with the TOURNAMENT_PRIZE ledger type instead of ADMIN_ADJUST).
   adminGrant(id, coins, note = "", wallet = "main", kind = null) { this.adminPatch(id, u => ({ ...u, grants: [...(u.grants || []), { id: Math.random().toString(36).slice(2, 9), coins, wallet, note, kind, at: Date.now() }] })); },
+  // An order cancellation's refund: points (what the order was paid in) and, if part of the
+  // order's price was covered by locked bonus coins, that amount back into the bonus wallet.
+  // Queued the same way as adminGrant — orders are global/account-independent now (see
+  // src/orders.js), so this can't just add to "the current wallet" the way the old single-blob
+  // architecture did; it has to reach the specific account the order belongs to, whenever that
+  // account is next signed in here.
+  refundOrder(id, { points = 0, bonusBack = 0, note = "" } = {}) {
+    if (!id || (!points && !bonusBack)) return;
+    this.adminPatch(id, u => ({ ...u, grants: [...(u.grants || []), { id: Math.random().toString(36).slice(2, 9), coins: 0, points, bonusBack, wallet: "main", note, kind: "order_refund", at: Date.now() }] }));
+  },
   // One-click Turnover Race payout: queues the grant AND stamps the account so the Admin panel's
   // prize list can show a permanent "Prize given ✓" for this season, regardless of whether the
   // account ever signs back in to actually collect the coins.
