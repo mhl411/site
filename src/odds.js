@@ -19,8 +19,13 @@ export const weekEndsAt = (t = Date.now()) => MONDAY0 + (weekIndex(t) + 1) * WEE
 let PINNED = null;
 export function weeklyFeatured(t = Date.now()) {
   if (PINNED?.length) { const pinned = PINNED.map(id => DB.find(p => p.pid === id)).filter(Boolean); if (pinned.length) return pinned.sort((a, b) => b.rating - a.rating); }
-  const source = POOL !== DB ? POOL : DB;
-  const stars = source.filter(p => p.tier === "star"), w = weekIndex(t), out = [];
+  const live = POOL !== DB ? POOL : null;
+  const source = live || DB;
+  let stars = source.filter(p => p.tier === "star");
+  // Once real players have loaded, never drop back to the fictional database, even if
+  // (briefly, before the full roster is in) no real player has exactly the "star" tier.
+  if (live && !stars.length) stars = [...live].sort((a, b) => b.rating - a.rating).slice(0, 8);
+  const w = weekIndex(t), out = [];
   // stable per-week shuffle: order by a hash of (pid, week)
   const h = str => { let x = 2166136261 ^ w; for (let i = 0; i < str.length; i++) x = Math.imul(x ^ str.charCodeAt(i), 16777619); return x >>> 0; };
   out.push(...[...stars].sort((a, b) => h(a.pid) - h(b.pid)).slice(0, 4));
@@ -101,15 +106,19 @@ export function bestOfPack(id) {
   if (bestCache.has(id)) return bestCache.get(id);
   const slots = SLOTS[id], cats = new Set();
   slots?.forEach(s => Object.keys(s).forEach(k => cats.add(k)));
+  const live = livePool();
   let best = null;
   for (const k of cats) {
     const c = CATEGORIES[k];
     if (!c?.pool) continue;
-    const real = poolNow().filter(c.pool), src = real.length ? real : DB.filter(c.pool);
+    // Once real players have loaded, never fall back to the fictional database — if this exact
+    // category has no real match, a lower-ranked real card still beats an invented one.
+    const src = live ? poolNow().filter(c.pool) : DB.filter(c.pool);
     for (const p of src) {
       if (!best || RANK[p.tier] > RANK[best.tier] || (RANK[p.tier] === RANK[best.tier] && p.rating > best.rating)) best = p;
     }
   }
+  if (!best && live) best = [...poolNow()].sort((a, b) => RANK[b.tier] - RANK[a.tier] || b.rating - a.rating)[0] || null;
   bestCache.set(id, best);
   return best;
 }
@@ -117,14 +126,21 @@ export function bestOfPack(id) {
 const uid = () => `${Date.now().toString(36)}${(u++).toString(36)}${Math.floor(Math.random() * 1e6).toString(36)}`;
 export function openPack(id) {
   const picked = new Set();
+  const live = livePool();
   const out = SLOTS[id].map(slot => {
     const c = CATEGORIES[weighted(slot)];
-    // Real players first, the local fictional database next, and only if neither has a match
-    // for this slot (silver/bronze tiers, mostly, before more real players load) a freshly
-    // generated fictional filler — so a real or offline site never shows an empty slot.
-    const real = c.pool ? poolNow().filter(c.pool) : [];
-    const local = real.length ? real : (c.pool ? DB.filter(c.pool) : []);
-    const pool = local.length ? local : (c.make ? [c.make()] : local);
+    let pool;
+    if (live) {
+      // Real players have loaded: never invent a fictional card again, even if this exact
+      // category has no match — fall back to any other real player before that.
+      const real = c.pool ? poolNow().filter(c.pool) : [];
+      pool = real.length ? real : poolNow();
+    } else {
+      // Nothing real has loaded yet (first seconds on the site, or a genuinely offline visit):
+      // the local fictional database fills in so a pack is never empty.
+      const localMatches = c.pool ? DB.filter(c.pool) : [];
+      pool = localMatches.length ? localMatches : (c.make ? [c.make()] : DB);
+    }
     if (!pool.length) return { ...c.make(), uid: uid() };
     const fresh = pool.filter(p => !picked.has(p.pid));
     const p = (fresh.length ? fresh : pool)[Math.floor(Math.random() * (fresh.length ? fresh : pool).length)];

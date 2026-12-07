@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { motion, AnimatePresence, useMotionTemplate } from "framer-motion";
 import PlayerCard from "../components/PlayerCard.jsx";
 import { Flag, Crest } from "../components/Emblems.jsx";
@@ -102,6 +102,7 @@ const shieldPath = (w, h) => {
 
 // The black monolith card and its contents.
 function ObsidianCard({ p, glow, w, start, sm }) {
+  const gid = useId().replace(/:/g, "");
   const h = Math.round(w * 1.42), path = shieldPath(w, h);
   const { rx, ry, gx, gy, handlers } = useTilt({ baseY: 0, baseX: 0, max: 9 });
   const [hover, setHover] = useState(false);
@@ -118,13 +119,17 @@ function ObsidianCard({ p, glow, w, start, sm }) {
         <div aria-hidden="true" className="absolute -inset-[18%] rounded-full" style={{ background: `radial-gradient(closest-side, ${glow}26, transparent 70%)` }} />
         <svg viewBox={`0 0 ${w} ${h}`} className="absolute inset-0 h-full w-full overflow-visible" aria-hidden="true">
           <defs>
-            <linearGradient id="obs-face" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#141418" /><stop offset=".45" stopColor="#0A0A0C" /><stop offset="1" stopColor="#060608" /></linearGradient>
+            <linearGradient id={`obs-face-${gid}`} x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stopColor={glow} stopOpacity=".9" /><stop offset=".35" stopColor={glow} stopOpacity=".5" />
+              <stop offset=".7" stopColor="#1a1408" /><stop offset="1" stopColor="#0a0804" />
+            </linearGradient>
             {sm && <filter id="obs-edge" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="3.2" /></filter>}
           </defs>
           {/* SVG blur filters are a known iOS Safari crash/perf risk (forces software rendering);
               phones get a plain, unfiltered wider stroke instead of the blurred glow edge. */}
           <path d={path} fill="none" stroke={glow} strokeWidth={sm ? 3 : 1.5} opacity={sm ? ".55" : ".7"} filter={sm ? "url(#obs-edge)" : undefined} />
-          <path d={path} fill="url(#obs-face)" />
+          <path d={path} fill={`url(#obs-face-${gid})`} />
+          <path d={path} fill="#000" opacity=".28" />
           <path d={path} fill="none" stroke={glow} strokeWidth="1" />
           <path d={`M${w * 0.08} 1 H${w * 0.92}`} stroke="#fff" strokeOpacity=".22" strokeWidth="1" />
         </svg>
