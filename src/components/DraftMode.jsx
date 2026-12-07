@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Swords, Crown, Trophy, Ticket, Play, Flag, Goal, Shield, ChevronRight, X, Zap, Users, Star } from "lucide-react";
+import { Swords, Crown, Trophy, Ticket, Play, Flag, Goal, Shield, ChevronRight, X, Zap, Users, Star, Dices } from "lucide-react";
 import Pitch from "./Pitch.jsx";
 import DraftMatch from "./DraftMatch.jsx";
 import PlayerCard from "./PlayerCard.jsx";
@@ -68,6 +68,26 @@ export default function DraftMode({ coins, tokens = 0, trophies = 0, draft, onSa
     else onSave({ ...d, squad: { ...d.squad, [id]: p }, offers });
   };
   const toBracket = () => onSave({ ...d, phase: "bracket", opps: ROUNDS.map((_, i) => opponentName(i)), ovr: st.ovr, chem: st.chem });
+  // Fills every still-empty XI slot and sub with a random pick from that slot's own 5-card
+  // fan — never touches a slot the user already filled. Each slot's exclusion set grows as
+  // it goes (same dedup rule as a manual pick), so the finished squad never repeats a player.
+  const autoFillSquad = () => {
+    const squad = { ...d.squad }, bench = { ...(d.bench || {}) };
+    for (const s of FORMATIONS[d.formation].slots) {
+      if (squad[s.id]) continue;
+      const exclude = draftedPids({ squad, bench });
+      const offers = slotChoices(d.formation, s.id, exclude);
+      squad[s.id] = offers[Math.floor(Math.random() * offers.length)];
+    }
+    for (const id of BENCH) {
+      if (bench[id]) continue;
+      const exclude = draftedPids({ squad, bench });
+      const offers = benchChoices(exclude);
+      bench[id] = offers[Math.floor(Math.random() * offers.length)];
+    }
+    setPicker(null); setDupeWarn(null);
+    onSave({ ...d, squad, bench, offers: {} });
+  };
 
   if (!d) return <Entry coins={coins} tokens={tokens} trophies={trophies} onStart={start} />;
   return (
@@ -79,9 +99,12 @@ export default function DraftMode({ coins, tokens = 0, trophies = 0, draft, onSa
         <div className="grid gap-4 xl:grid-cols-[210px_minmax(0,640px)_210px] xl:justify-center">
           <div className="order-2 xl:order-1"><SquadPanel st={st} d={d} onPlay={toBracket} /></div>
           <div className="order-1 min-w-0 xl:order-2">
-            <div className="mb-2 flex items-center justify-between gap-2 text-[12px] text-fg-3">
+            <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-[12px] text-fg-3">
               <span className="font-display text-[1rem] font-bold uppercase tracking-wider text-fg-2">{d.formation}</span>
-              <span>Tap an empty slot to see 5 cards</span>
+              <span className="hidden sm:inline">Tap an empty slot to see 5 cards</span>
+              {(FORMATIONS[d.formation].slots.some(s => !d.squad[s.id]) || BENCH.some(id => !d.bench?.[id])) && (
+                <Button size="sm" variant="ghost" icon={<Dices />} onClick={autoFillSquad}>Auto-fill squad</Button>
+              )}
             </div>
             <Pitch formation={d.formation} squad={d.squad} per={st.per} onSlot={openSlot} active={picker} />
           </div>
