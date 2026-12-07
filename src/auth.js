@@ -419,7 +419,14 @@ export const backend = {
     write(db);
   },
   // Coins for one account: added to the wallet the next time that account is signed in here.
-  adminGrant(id, coins, note = "") { this.adminPatch(id, u => ({ ...u, grants: [...(u.grants || []), { id: Math.random().toString(36).slice(2, 9), coins, note, at: Date.now() }] })); },
+  // wallet: "main" (withdrawable, the default) or "bonus" (site-only, per the ledger rules).
+  adminGrant(id, coins, note = "", wallet = "main") { this.adminPatch(id, u => ({ ...u, grants: [...(u.grants || []), { id: Math.random().toString(36).slice(2, 9), coins, wallet, note, at: Date.now() }] })); },
+  // The signed-in browser pushes its own wallet numbers here after every change, purely so the
+  // admin panel has something to show for that account — this demo has no real server wallet,
+  // so it is always a "last synced" snapshot, never a live balance the admin can trust blindly.
+  syncWallet(id, { mainBalance, bonusBalance, ledgerTail }) {
+    this.adminPatch(id, u => ({ ...u, wallet: { mainBalance, bonusBalance, ledgerTail, syncedAt: Date.now() } }));
+  },
   // Referral: the inviter earns 10% of each credited order of a friend as bonus coins, paid
   // into their bonus wallet the next time they are signed in on this browser.
   referralReward(inviterId, coins) { if (coins > 0) this.adminPatch(inviterId, u => ({ ...u, referral: { ...u.referral, earned: (u.referral?.earned || 0) + coins, pending: (u.referral?.pending || 0) + coins } })); },

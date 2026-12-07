@@ -1,7 +1,7 @@
 // Admin panel sections 4–7: packs & store, cards & SBC, promo codes, users.
 import { useMemo, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Package, Plus, Star, RotateCcw, Trash2, UserPlus, Puzzle, TicketPercent, Shuffle, Users, Search, KeyRound, Ban, Crown, Coins, Check, Copy, X, Eye, EyeOff, Target, Sparkles } from "lucide-react";
+import { Package, Plus, Star, RotateCcw, Trash2, UserPlus, Puzzle, TicketPercent, Shuffle, Users, Search, KeyRound, Ban, Crown, Coins, Check, Copy, X, Eye, EyeOff, Target, Sparkles, History, Wallet, Gift } from "lucide-react";
 import { PACKS } from "../data.js";
 import DB from "../db/players.json";
 import { packOdds, fmtPct, categoryInfo, DROP_BUCKETS, weeklyFeatured, packEV } from "../odds.js";
@@ -441,23 +441,26 @@ export function PromosSection({ L, save }) {
 }
 
 // ---------------------------------------------------------------- 7. users & balances
+const TX_LABEL = { DEPOSIT: "Deposit", BONUS: "Bonus", GAME_BET: "Bet", GAME_WIN: "Win", WITHDRAW_HOLD: "Withdrawal", ADMIN_ADJUST: "Admin" };
+
 export function UsersSection({ user: me, s, onToast }) {
   const [tick, setTick] = useState(0), refresh = () => setTick(t => t + 1);
-  const [q, setQ] = useState(""), [amount, setAmount] = useState({}), [tmp, setTmp] = useState(null);
+  const [q, setQ] = useState(""), [amount, setAmount] = useState({}), [tmp, setTmp] = useState(null), [ledgerUser, setLedgerUser] = useState(null);
   const users = useMemo(() => backend.listUsers(), [tick]);
   const list = users.filter(u => !q || `${u.nickname} ${u.email} ${u.telegram}`.toLowerCase().includes(q.toLowerCase()));
-  const grant = (u, sign) => {
+  const grant = (u, sign, wallet) => {
     const n = Math.abs(+amount[u.id] || 0); if (!n) return;
-    backend.adminGrant(u.id, sign * n, "admin"); setAmount(a => ({ ...a, [u.id]: "" })); refresh();
-    onToast?.(`${sign > 0 ? "+" : "−"}${fmt(n)} coins for ${u.nickname}${u.id === me?.id ? "" : " (credited at their next sign-in here)"}`);
+    backend.adminGrant(u.id, sign * n, "admin", wallet); setAmount(a => ({ ...a, [u.id]: "" })); refresh();
+    onToast?.(`${sign > 0 ? "+" : "−"}${fmt(n)} coins (${wallet === "bonus" ? "bonus" : "main"} balance) for ${u.nickname}${u.id === me?.id ? "" : " (credited at their next sign-in here)"}`);
   };
   return (
     <div className="space-y-5">
-      <Panel title="Portal accounts" icon={Users} desc="Accounts registered on the portal in this browser. Coins go to that account's wallet: at once for the signed-in account, otherwise at its next sign-in."
+      <Panel title="Portal accounts" icon={Users} desc="Accounts registered on the portal in this browser. Main/Bonus balances are a last-synced snapshot from that account's own browser — this demo has no real server wallet to read live. Coins credited here go to that account's wallet: at once for the signed-in account, otherwise at its next sign-in."
         right={<div className="relative w-full sm:w-72"><Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-fg-3" /><Text value={q} onChange={e => setQ(e.target.value)} placeholder="Search nickname, email or Telegram" className="pl-9" /></div>}>
-        <Table head={["User", "Contact", "Registered", "VIP", "Status", "Coins ±", "Actions"]} min={1040} empty={list.length ? null : "No accounts found."}>
+        <Table head={["User", "Contact", "Registered", "VIP", "Status", "Main balance", "Bonus balance", "Amount", "Actions"]} min={1320} empty={list.length ? null : "No accounts found."}>
           {list.map(u => {
             const pending = (u.grants || []).reduce((a, g) => a + g.coins, 0), self = u.id === me?.id;
+            const w = u.wallet || {};
             return (
               <tr key={u.id} className={u.banned ? "opacity-60" : ""}>
                 <td>
@@ -472,16 +475,19 @@ export function UsersSection({ user: me, s, onToast }) {
                 <td><Select value={u.vipTier || "auto"} className="h-8 w-[150px] text-[12.5px]" onChange={e => { backend.adminPatch(u.id, { vipTier: e.target.value }); refresh(); }}>
                   <option value="auto">Auto</option>{TIERS.map(t => <option key={t.id} value={t.id}>{t.name}</option>)}</Select></td>
                 <td>{u.banned ? <Pill tone="danger">Banned</Pill> : <Pill tone="emerald">Active</Pill>}{pending !== 0 && <div className="mt-1 text-[11px] text-gold">Pending {pending > 0 ? "+" : ""}{fmtK(pending)}</div>}</td>
-                <td>
-                  <div className="flex items-center gap-1.5">
-                    <Num value={amount[u.id] ?? ""} placeholder="100000" min={0} step={10000} className="h-8 w-28 text-[12.5px]" onChange={v => setAmount(a => ({ ...a, [u.id]: v }))} />
-                    <Btn size="sm" tone="emerald" onClick={() => grant(u, 1)} aria-label="Add coins">+</Btn>
-                    <Btn size="sm" tone="danger" onClick={() => grant(u, -1)} aria-label="Remove coins">−</Btn>
-                  </div>
-                </td>
+                <td className="whitespace-nowrap"><b className="text-fg-1">{w.mainBalance != null ? fmtK(w.mainBalance) : "—"}</b><div className="text-[10px] text-fg-3">withdrawable</div></td>
+                <td className="whitespace-nowrap"><b className="text-gold">{w.bonusBalance != null ? fmtK(w.bonusBalance) : "—"}</b><div className="text-[10px] text-fg-3">site-only</div></td>
+                <td><Num value={amount[u.id] ?? ""} placeholder="100000" min={0} step={10000} className="h-8 w-28 text-[12.5px]" onChange={v => setAmount(a => ({ ...a, [u.id]: v }))} /></td>
                 <td className="whitespace-nowrap">
-                  <Btn size="sm" icon={KeyRound} disabled={!u.passwordHash} onClick={async () => { const pw = await backend.adminResetPassword(u.id); setTmp({ nick: u.nickname, pw }); refresh(); }}>Reset password</Btn>
-                  <Btn size="sm" tone={u.banned ? "emerald" : "danger"} icon={Ban} className="ml-1.5" disabled={u.role === "admin"} onClick={() => { backend.adminPatch(u.id, { banned: !u.banned }); refresh(); }}>{u.banned ? "Unban" : "Ban"}</Btn>
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <Btn size="sm" tone="emerald" icon={Wallet} onClick={() => grant(u, 1, "main")}>+ Main</Btn>
+                    <Btn size="sm" tone="danger" onClick={() => grant(u, -1, "main")} aria-label="Remove from main">−</Btn>
+                    <Btn size="sm" tone="gold" icon={Gift} onClick={() => grant(u, 1, "bonus")}>+ Bonus</Btn>
+                    <Btn size="sm" tone="danger" onClick={() => grant(u, -1, "bonus")} aria-label="Remove from bonus">−</Btn>
+                    <Btn size="sm" icon={History} onClick={() => setLedgerUser(u)}>Ledger</Btn>
+                    <Btn size="sm" icon={KeyRound} disabled={!u.passwordHash} onClick={async () => { const pw = await backend.adminResetPassword(u.id); setTmp({ nick: u.nickname, pw }); refresh(); }}>Reset password</Btn>
+                    <Btn size="sm" tone={u.banned ? "emerald" : "danger"} icon={Ban} disabled={u.role === "admin"} onClick={() => { backend.adminPatch(u.id, { banned: !u.banned }); refresh(); }}>{u.banned ? "Unban" : "Ban"}</Btn>
+                  </div>
                 </td>
               </tr>
             );
@@ -495,6 +501,33 @@ export function UsersSection({ user: me, s, onToast }) {
             <Btn size="sm" icon={Copy} onClick={() => navigator.clipboard?.writeText(tmp.pw)}>Copy</Btn></div>
           <div className="flex justify-end"><Btn tone="brand" onClick={() => setTmp(null)}>Done</Btn></div>
         </div>}
+      </Dialog>
+      <Dialog open={!!ledgerUser} onClose={() => setLedgerUser(null)} title={ledgerUser ? `Transaction ledger · ${ledgerUser.nickname}` : "Transaction ledger"} width={640}>
+        {ledgerUser && (() => {
+          const tail = ledgerUser.wallet?.ledgerTail || [];
+          return (
+            <div className="space-y-3">
+              <p className="text-[12.5px] text-fg-3">Last {tail.length} transactions this account's own browser has synced (most recent first). Immutable: nothing here can be edited, only appended to by new activity.</p>
+              {tail.length === 0 ? <div className="rounded-[12px] border border-line-strong bg-bg-0 px-4 py-6 text-center text-[13px] text-fg-3">No synced transactions yet.</div> : (
+                <div className="max-h-[420px] space-y-1.5 overflow-y-auto pr-1">
+                  {tail.map(tx => (
+                    <div key={tx.id} className="flex items-center justify-between gap-3 rounded-[10px] border border-line-strong bg-bg-0 px-3 py-2 text-[12.5px]">
+                      <div className="flex items-center gap-2">
+                        <Pill tone={tx.wallet === "bonus" ? "gold" : "brand"}>{tx.wallet === "bonus" ? "Bonus" : "Main"}</Pill>
+                        <span className="text-fg-2">{TX_LABEL[tx.type] || tx.type}</span>
+                      </div>
+                      <div className="flex items-center gap-3">
+                        <span className={tx.amount >= 0 ? "text-emerald-400" : "text-rose-400"}>{tx.amount >= 0 ? "+" : ""}{fmt(tx.amount)}</span>
+                        <span className="text-fg-3">bal. {fmt(tx.balanceAfter)}</span>
+                        <span className="w-[72px] text-right text-[10.5px] text-fg-3">{new Date(tx.timestamp).toLocaleTimeString()}</span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          );
+        })()}
       </Dialog>
     </div>
   );

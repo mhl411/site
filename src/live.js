@@ -26,6 +26,11 @@ export const DEFAULTS = {
   wheelMin: 1000,            // order size in K that unlocks a wheel spin
   rtp: { penalty: 90, crossbar: 90, plinko: 90.2, evolution: 90 },
   antiDrain: { from: 500000, cut: 5 },
+  // Strict ledger / wallet-split rules (backendLedgerService.js): the registration bonus's
+  // amount and which wallet it lands in, and how much turnover on bonus money is required
+  // before a win converts to the withdrawable main balance.
+  welcomeBonus: { amount: 50000, wallet: "bonus" },
+  wagerMultiplier: 3,
   wheel: null,               // [{ label, sub, coins, pct, weight }] x8, null = built-in sectors
   packs: {},                 // { [packId]: { coins, points, blurb, perAccount,
                               //   dropRates: { silver, gold, rareGold, topStars, special, icon } | null,
@@ -44,7 +49,7 @@ let cfg = null;
 const subs = new Set();
 const clone = v => JSON.parse(JSON.stringify(v));
 function read() {
-  try { const v = JSON.parse(localStorage.getItem(KEY)); return v ? { ...clone(DEFAULTS), ...v, rtp: { ...DEFAULTS.rtp, ...(v.rtp || {}) }, rates: { ...DEFAULT_RATES, ...(v.rates || {}) }, antiDrain: { ...DEFAULTS.antiDrain, ...(v.antiDrain || {}) } } : clone(DEFAULTS); }
+  try { const v = JSON.parse(localStorage.getItem(KEY)); return v ? { ...clone(DEFAULTS), ...v, rtp: { ...DEFAULTS.rtp, ...(v.rtp || {}) }, rates: { ...DEFAULT_RATES, ...(v.rates || {}) }, antiDrain: { ...DEFAULTS.antiDrain, ...(v.antiDrain || {}) }, welcomeBonus: { ...DEFAULTS.welcomeBonus, ...(v.welcomeBonus || {}) } } : clone(DEFAULTS); }
   catch { return clone(DEFAULTS); }
 }
 export const live = () => cfg || (cfg = read());

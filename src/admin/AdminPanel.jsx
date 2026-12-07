@@ -6,7 +6,7 @@ import { useEffect, useMemo, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   LayoutDashboard, ClipboardList, SlidersHorizontal, Package, UserPlus, TicketPercent, Users, ArrowLeft, Sparkles, Wrench, BellRing,
-  Coins, TrendingUp, MonitorSmartphone, Receipt, RotateCcw, Gamepad2, Monitor, Gamepad, Disc3, ShieldAlert, Zap, Radio, Menu, X, PiggyBank, AlertTriangle, Plus, Headset, Target,
+  Coins, TrendingUp, MonitorSmartphone, Receipt, RotateCcw, Gamepad2, Monitor, Gamepad, Disc3, ShieldAlert, Zap, Radio, Menu, X, PiggyBank, AlertTriangle, Plus, Headset, Target, Wallet,
 } from "lucide-react";
 import SupportDesk, { waitingCount } from "./SupportDesk.jsx";
 import { useTickets, useOperatorHeartbeat } from "../support.js";
@@ -456,6 +456,22 @@ function EconomySection({ L, save }) {
           ))}
         </div>
         <p className="mt-3 text-[11.5px] text-fg-3">Penalty: scoring chance per zone. Crossbar: the zones keep their size on screen; the runner's speed in each zone changes how much of every sweep it spends there. Plinko: pocket chances (its lowest pocket pays x0.2, so it starts at 20%; now {(PLINKO_RTP * 100).toFixed(1)}%). Evolution Rush: how long rounds run.</p>
+      </Panel>
+
+      <Panel title="Wallet & wagering" icon={Wallet} desc="Controls the demo-economy welcome bonus and how fast bonus money unlocks to a withdrawable main balance. No real payments or real withdrawals exist — this only governs the site's own simulated coins.">
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Field label="Welcome bonus (coins)" hint="Credited once at sign-up"><Num min={0} step={5000} value={L.welcomeBonus.amount} onChange={v => save(c => ({ ...c, welcomeBonus: { ...c.welcomeBonus, amount: v === "" ? 0 : Math.max(0, v) } }))} /></Field>
+          <div>
+            <div className="mb-1.5 text-[12px] font-semibold text-fg-2">Welcome bonus goes to</div>
+            <Select value={L.welcomeBonus.wallet} onChange={e => save(c => ({ ...c, welcomeBonus: { ...c.welcomeBonus, wallet: e.target.value } }))}>
+              <option value="bonus">Bonus wallet (site-only, locks until wagered)</option>
+              <option value="main">Main wallet (withdrawable immediately)</option>
+            </Select>
+          </div>
+        </div>
+        <Slider label="Wager multiplier" min={1} max={10} step={1} value={L.wagerMultiplier} onChange={v => save(c => ({ ...c, wagerMultiplier: v }))}
+          color="rgb(var(--gold))" />
+        <p className="mt-2 text-[11.5px] text-fg-3">A bonus-wallet win stays locked in the bonus wallet until the player has wagered {L.wagerMultiplier}× the bonus amount; it then converts to the withdrawable main wallet.</p>
       </Panel>
 
       <ProfitPanel L={L} />
