@@ -2,7 +2,8 @@ import { motion, useMotionTemplate, useMotionValue } from "framer-motion";
 import { Crown } from "lucide-react";
 import useTilt from "./useTilt.js";
 import { Flag, Crest } from "./Emblems.jsx";
-import PlayerAvatar, { looksFor } from "./PlayerAvatar.jsx";
+import PlayerSilhouette from "./PlayerSilhouette.jsx";
+import { looksFor } from "./PlayerAvatar.jsx";
 import { RARITY, clubOf, clubLabel } from "../players.js";
 
 const W = 300, H = 440;
@@ -59,7 +60,7 @@ export default function PlayerCard({ p, w = 300, interactive = false, glow = tru
           </div>
         ) : (
           <div className="absolute right-[-14px] top-[10px] w-[242px]" style={z(28)}>
-            <PlayerAvatar {...looksFor(p, clubOf(p.club))} rim={t.neon ? t.light : null} className="w-full drop-shadow-[0_10px_12px_rgba(0,0,0,.4)]" />
+            <PlayerSilhouette {...looksFor(p, clubOf(p.club))} rim={t.neon ? t.light : null} className="w-full drop-shadow-[0_10px_12px_rgba(0,0,0,.4)]" />
           </div>
         )}
         {/* rating column */}

@@ -2,7 +2,8 @@ import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react"
 import { motion, AnimatePresence, useMotionTemplate } from "framer-motion";
 import PlayerCard from "../components/PlayerCard.jsx";
 import { Flag, Crest } from "../components/Emblems.jsx";
-import PlayerAvatar, { looksFor } from "../components/PlayerAvatar.jsx";
+import PlayerSilhouette from "../components/PlayerSilhouette.jsx";
+import { looksFor } from "../components/PlayerAvatar.jsx";
 import useTilt from "../components/useTilt.js";
 import { Button, Badge, useFocusTrap, useScrollLock, useMedia } from "../ui/index.js";
 import { usePrefersReducedMotion } from "../motion.js";
@@ -155,7 +156,7 @@ function ObsidianCard({ p, glow, w, start, sm }) {
             <div style={{ maskImage: "linear-gradient(180deg,#000 45%,transparent 80%)", WebkitMaskImage: "linear-gradient(180deg,#000 45%,transparent 80%)" }}>
               {p.cutout
                 ? <img src={p.cutout} alt="" draggable={false} className="w-full" style={{ filter: isIcon ? `brightness(.95) contrast(1.05) drop-shadow(0 0 1px ${glow}) drop-shadow(0 0 8px ${glow}66)` : `brightness(.55) contrast(1.1) drop-shadow(0 0 1px ${glow}) drop-shadow(0 0 8px ${glow}66)` }} />
-                : <PlayerAvatar {...looksFor(p, clubOf(p.club))} pose="crossed" rim={glow} className="w-full" style={{ filter: `brightness(.62) saturate(.5) drop-shadow(0 0 1px ${glow}) drop-shadow(0 0 8px ${glow}66)` }} />}
+                : <PlayerSilhouette {...looksFor(p, clubOf(p.club))} rim={glow} className="w-full" style={{ filter: `brightness(.62) saturate(.5) drop-shadow(0 0 1px ${glow}) drop-shadow(0 0 8px ${glow}66)` }} />}
             </div>
           </motion.div>
 
