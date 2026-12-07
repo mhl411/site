@@ -1,5 +1,5 @@
-// Card Upgrader Lab: stake a club card and/or coins, pick a pricier target card, and spin an
-// EA-FC-style "Football Reactor" for it. Honest outcome-first round: the chance shown is the
+// Card Upgrader Lab: stake a club card and/or coins, pick a pricier target card, and spin a
+// "Football Reactor" for it. Honest outcome-first round: the chance shown is the
 // exact chance resolveGameRound uses, and the needle's stop angle is decided before it spins.
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -27,7 +27,7 @@ const RARITY_FILTERS = [
   { id: "all", label: "All" },
   { id: "gold", label: "Gold", test: p => p.tier === "gold" },
   { id: "eliteGold", label: "Elite", test: p => p.tier === "eliteGold" },
-  { id: "star", label: "TOTW/TOTS", test: p => p.tier === "star" || p.tier === "weekly" },
+  { id: "star", label: "Star of the Week", test: p => p.tier === "star" || p.tier === "weekly" },
   { id: "icon", label: "ICON", test: p => p.tier === "legend" || p.icon },
 ];
 const MULT_FILTERS = [

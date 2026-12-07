@@ -430,6 +430,8 @@ function Bracket({ d, onSave, onClaim, onMatch }) {
 
 function Summary({ wins, onClaim }) {
   const r = REWARDS[wins];
+  const claimed = useRef(false);
+  const claim = () => { if (claimed.current) return; claimed.current = true; onClaim(); };
   return (
     <motion.div initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} transition={spring.pop} className="flex flex-col items-center gap-4 py-4 text-center">
       {wins === 4 ? <Trophy className="h-12 w-12 text-gold drop-shadow-[0_0_18px_rgb(251_191_36/.7)]" /> : <Shield className="h-10 w-10 text-fg-3" />}
@@ -439,7 +441,7 @@ function Summary({ wins, onClaim }) {
         <div className="flex items-center gap-1.5 font-display text-[1.75rem] font-black text-gold"><CoinIcon className="h-6 w-6" />{fmt(r.coins)}</div>
       </div>
       <div className="text-small text-fg-2">{r.label}{r.trophy && " + Champion trophy on your profile"}</div>
-      <Button variant="gold" size="lg" magnetic icon={<Star />} onClick={onClaim}>Claim rewards</Button>
+      <Button variant="gold" size="lg" magnetic icon={<Star />} onClick={claim}>Claim rewards</Button>
     </motion.div>
   );
 }

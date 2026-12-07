@@ -235,11 +235,12 @@ function CrestEditor({ crest, onChange, onDone }) {
 }
 
 // ---------------------------------------------------------------- squad
-function SquadTab({ s, hub, onHub, lineup, bench, ovr, onInspect, pick, setPick, onCard }) {
+function SquadTab({ s, hub, onHub, lineup, bench, ovr, onInspect, pick, setPick, onCard, sbcSet }) {
   const chem = squadChem(lineup);
   const sm = typeof window !== "undefined" && window.matchMedia("(min-width: 640px)").matches;
   const auto = () => onHub(autoSquad(s.players));
   const [dupeWarn, setDupeWarn] = useState(null);
+  const [sbcWarn, setSbcWarn] = useState(null);
   const byUid = useMemo(() => Object.fromEntries(s.players.map(p => [p.uid, p])), [s.players]);
   const place = card => {
     const L = { ...(hub.lineup || {}) }, B = Array.from({ length: BENCH_SIZE }, (_, i) => hub.bench?.[i] || null);
@@ -253,8 +254,10 @@ function SquadTab({ s, hub, onHub, lineup, bench, ovr, onInspect, pick, setPick,
       const elsewhere = [...Object.entries(L).filter(([k]) => k !== fromSlot), ...B.map((uid, i) => [i, uid]).filter(([i]) => i !== fromBench)]
         .some(([, uid]) => uid && uid !== cur && byUid[uid] && cardKey(byUid[uid]) === cardKey(card));
       if (elsewhere) { setDupeWarn(card); return; }
+      // committed to an in-progress SBC squad: can't also be fielded here
+      if (sbcSet.has(card.uid)) { setSbcWarn(card); return; }
     }
-    setDupeWarn(null);
+    setDupeWarn(null); setSbcWarn(null);
     if (fromSlot) L[fromSlot] = cur || undefined;
     if (fromBench >= 0) B[fromBench] = cur || null;
     if (pick.kind === "slot") L[pick.id] = card?.uid; else B[pick.i] = card?.uid || null;
@@ -302,13 +305,13 @@ function SquadTab({ s, hub, onHub, lineup, bench, ovr, onInspect, pick, setPick,
         <StadiumCard hub={hub} onHub={onHub} />
       </div>
 
-      <Picker open={!!pick} onClose={() => { setPick(null); setDupeWarn(null); }} players={s.players} target={target} benchIndex={pick?.kind === "bench" ? pick.i : null}
-        current={pick ? (pick.kind === "slot" ? lineup[pick.id] : bench[pick.i]) : null} hub={hub} onPick={place} onInspect={onInspect} dupeWarn={dupeWarn} />
+      <Picker open={!!pick} onClose={() => { setPick(null); setDupeWarn(null); setSbcWarn(null); }} players={s.players} target={target} benchIndex={pick?.kind === "bench" ? pick.i : null}
+        current={pick ? (pick.kind === "slot" ? lineup[pick.id] : bench[pick.i]) : null} hub={hub} onPick={place} onInspect={onInspect} dupeWarn={dupeWarn} sbcWarn={sbcWarn} sbcSet={sbcSet} />
     </div>
   );
 }
 
-function Picker({ open, onClose, players, target, benchIndex, current, hub, onPick, dupeWarn }) {
+function Picker({ open, onClose, players, target, benchIndex, current, hub, onPick, dupeWarn, sbcWarn, sbcSet }) {
   const [all, setAll] = useState(false);
   useEffect(() => { if (open) setAll(false); }, [open]);
   const used = inSquad(hub);
@@ -335,18 +338,20 @@ function Picker({ open, onClose, players, target, benchIndex, current, hub, onPi
           </div>
         </div>
         {dupeWarn && <p className="mt-3 rounded-[10px] border border-danger/40 bg-danger/[.08] px-3 py-2 text-small font-semibold text-danger">This player is already in the squad: {dupeWarn.first} {dupeWarn.name}.</p>}
+        {sbcWarn && <p className="mt-3 rounded-[10px] border border-danger/40 bg-danger/[.08] px-3 py-2 text-small font-semibold text-danger">{sbcWarn.first} {sbcWarn.name} is committed to an in-progress SBC squad — remove it from there first.</p>}
         {!list.length && <p className="mt-6 text-center text-small text-fg-3">{target && !all ? `No ${target.pos} cards in your club. Show all positions to use someone out of position.` : "No cards in your club yet."}</p>}
         <ul className="mt-4 grid max-h-[60vh] grid-cols-[repeat(auto-fill,minmax(96px,1fr))] gap-2.5 overflow-y-auto pr-1">
           {list.map(p => {
-            const here = current?.uid === p.uid, inXI = used.has(p.uid), dupe = !here && usedKeys.has(cardKey(p));
+            const here = current?.uid === p.uid, inXI = used.has(p.uid), dupe = !here && usedKeys.has(cardKey(p)), inSbc = !here && sbcSet.has(p.uid);
             return (
               <li key={p.uid} className="relative">
-                <button type="button" disabled={here || dupe} onClick={() => onPick(p)} aria-label={`${p.first} ${p.name}, ${p.pos} ${p.rating}${inXI ? ", in squad: swap" : dupe ? ", another version already in squad" : ""}`}
-                  className={`pressable block w-full rounded-[10px] outline-none focus-visible:ring-2 focus-visible:ring-brand ${here || dupe ? "opacity-40" : ""}`}>
+                <button type="button" disabled={here || dupe || inSbc} onClick={() => onPick(p)} aria-label={`${p.first} ${p.name}, ${p.pos} ${p.rating}${inXI ? ", in squad: swap" : dupe ? ", another version already in squad" : inSbc ? ", committed to an SBC" : ""}`}
+                  className={`pressable block w-full rounded-[10px] outline-none focus-visible:ring-2 focus-visible:ring-brand ${here || dupe || inSbc ? "opacity-40" : ""}`}>
                   <PlayerCard p={p} w={96} glow={false} />
                 </button>
                 {inXI && !here && <Badge variant="solid" tone="brand" size="sm" className="absolute -top-1.5 left-1/2 -translate-x-1/2 shadow-e1">Swap</Badge>}
                 {dupe && <Badge variant="solid" tone="danger" size="sm" className="absolute -top-1.5 left-1/2 -translate-x-1/2 shadow-e1">In squad</Badge>}
+                {inSbc && <Badge variant="solid" tone="gold" size="sm" className="absolute -top-1.5 left-1/2 -translate-x-1/2 shadow-e1">In SBC</Badge>}
                 {target && !fits(target.pos, p) && <span className="absolute bottom-1 left-1/2 -translate-x-1/2 rounded bg-danger px-1 text-[9px] font-bold uppercase text-white">{p.pos}</span>}
               </li>
             );

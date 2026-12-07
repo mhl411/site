@@ -68,7 +68,7 @@ export default function AdminPanel({ s, setS, user, onExit, onToast, escToExit =
           {NAV.map((n, i) => {
             const on = n.id === sec;
             return (
-              <button key={n.id} type="button" onClick={() => { setSec(n.id); setNav(false); }} aria-current={on ? "page" : undefined}
+              <button key={n.id} type="button" onClick={() => { setSec(n.id); setNav(false); window.scrollTo({ top: 0, behavior: "instant" }); }} aria-current={on ? "page" : undefined}
                 className={`relative flex w-full items-center gap-3 rounded-[10px] px-3 py-2.5 text-left text-[13.5px] font-medium transition-colors ${on ? "text-fg-1" : "text-fg-3 hover:bg-white/[.04] hover:text-fg-2"}`}>
                 {on && <motion.span layoutId="admin-nav" className="absolute inset-0 rounded-[10px] bg-brand/10 ring-1 ring-inset ring-brand/25" transition={{ type: "spring", stiffness: 500, damping: 40 }} />}
                 <span className="relative font-mono text-[10px] text-fg-3">{i + 1}</span>
@@ -81,7 +81,7 @@ export default function AdminPanel({ s, setS, user, onExit, onToast, escToExit =
           })}
         </nav>
         {low && (
-          <button type="button" onClick={() => { setSec("economy"); setNav(false); }} className="mx-3 mb-2 flex items-start gap-2 rounded-[10px] border border-gold/40 bg-gold/10 px-3 py-2 text-left text-[12px] text-gold">
+          <button type="button" onClick={() => { setSec("economy"); setNav(false); window.scrollTo({ top: 0, behavior: "instant" }); }} className="mx-3 mb-2 flex items-start gap-2 rounded-[10px] border border-gold/40 bg-gold/10 px-3 py-2 text-left text-[12px] text-gold">
             <AlertTriangle className="mt-px h-4 w-4 shrink-0" />
             <span><b className="block">Low payout reserve</b>Prize pool {fmtK(bank.pool)} is within 10% of the {fmtK(bank.floor)} floor.</span>
           </button>

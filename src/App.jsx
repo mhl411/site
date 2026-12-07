@@ -293,7 +293,7 @@ export default function App() {
     ledger("sbc.burned", [...s.players, ...(s.storage || [])].filter(p => gone.has(p.uid)).reduce((a, p) => a + marketPrice(p), 0));
     ledger("sbc.reward", ch.reward.coins || 0);
     setS(v => ({
-      ...(ch.reward.coins > 0 ? creditMain(v, user?.id || "guest", ch.reward.coins, "DEPOSIT") : v),
+      ...(ch.reward.coins > 0 && ch.reward.kind !== "coins" ? creditMain(v, user?.id || "guest", ch.reward.coins, "DEPOSIT") : v),
       players: v.players.filter(p => !gone.has(p.uid)),
       storage: (v.storage || []).filter(p => !gone.has(p.uid)),
       sbcDone: recordBuy(ch, v.sbcDone || {}, t),

@@ -22,7 +22,7 @@ const BUCKET_META = {
   gold:     ["Gold (80–84 OVR)", "#fcd34d"],
   rareGold: ["Rare Gold (85–89 OVR)", "#fde047"],
   topStars: ["Top Stars (90–92 OVR)", "#ffd84d"],
-  special:  ["Special (TOTW / TOTS / Promo)", "#22d3ee"],
+  special:  ["Special (Star of the Week / Promo)", "#22d3ee"],
   icon:     ["Icons (91+)", "#eab308"],
 };
 

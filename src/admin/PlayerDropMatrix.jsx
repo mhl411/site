@@ -12,11 +12,11 @@ import { packEV, sellValue } from "../odds.js";
 import { slotsFromPlayerOdds } from "../live.js";
 import { Panel, Field, Btn, Select, Text, Num, Pill, fmtK } from "./kit.jsx";
 
-const RARITY_FILTERS = [["all", "All"], ["silver", "Silver / Bronze"], ["gold", "Gold"], ["eliteGold", "Elite Gold"], ["star", "TOTW / TOTS"], ["icon", "Icon"]];
+const RARITY_FILTERS = [["all", "All"], ["silver", "Silver / Bronze"], ["gold", "Gold"], ["eliteGold", "Elite Gold"], ["star", "Star of the Week"], ["icon", "Icon"]];
 const POS_GROUPS = { GK: ["GK"], DEF: ["CB", "LB", "RB"], MID: ["CDM", "CM", "CAM"], ATT: ["LW", "RW", "ST"] };
 const rarityOf = p => (p.icon || p.tier === "legend" ? "icon" : p.tier === "weekly" ? "star" : p.tier);
 const RARITY_COLOR = { bronze: "#c06a33", silver: "#94a3b8", gold: "#fcd34d", eliteGold: "#ffd84d", star: "#22d3ee", icon: "#eab308" };
-const RARITY_LABEL = { bronze: "Bronze", silver: "Silver", gold: "Gold", eliteGold: "Elite Gold", star: "TOTW/TOTS", icon: "Icon" };
+const RARITY_LABEL = { bronze: "Bronze", silver: "Silver", gold: "Gold", eliteGold: "Elite Gold", star: "Star of the Week", icon: "Icon" };
 
 export default function PlayerDropMatrix({ L, save }) {
   const shop = useMemo(() => PACKS.filter(p => !p.hidden), []);

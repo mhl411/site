@@ -53,7 +53,7 @@ export const poolSource = () => (POOL === DB ? "local" : "api");
 export const CATEGORIES = {
   icon:       { label: "Icon", note: "Legends of the game, 91–98", color: "#eab308", pool: p => p.icon === true },
   legend:     { label: "Legend", note: "True Icons, 91–98", color: "#fde68a", pool: p => p.tier === "legend" },
-  special:    { label: "Special (TOTW / Promo / TOTS)", note: "Rated 86–88", color: "#22d3ee", pool: p => p.tier === "star" || p.tier === "weekly" },
+  special:    { label: "Special (Star of the Week / Promo)", note: "Rated 86–88", color: "#22d3ee", pool: p => p.tier === "star" || p.tier === "weekly" },
   featured:   { label: "Star of the Week", note: "This week's 4 featured cards", color: "#19f5a6", pool: p => featuredIds().has(p.pid) },
   topStars:   { label: "Top Stars", note: "Elite Gold, 90–92", color: "#ffd84d", pool: p => p.tier === "eliteGold" },
   rareGold:   { label: "Rare Gold", note: "Rated 84–85", color: "#fde047", pool: p => p.tier === "gold" && p.rating >= 84 },
@@ -289,7 +289,7 @@ export const MATRIX_GROUPS = {
   silver: { label: "Silver / Bronze", note: "Below 80 OVR", color: "#94a3b8" },
   gold: { label: "Gold", note: "80-87 OVR", color: "#fcd34d" },
   plus88: { label: "88+ Overall", note: "Elite-rated cards", color: "#ffd84d" },
-  special: { label: "TOTW / TOTS", note: "Star of the Week & Promo", color: "#22d3ee" },
+  special: { label: "Star of the Week", note: "Weekly Star & Promo cards", color: "#22d3ee" },
   icon: { label: "Icon", note: "Legends of the game", color: "#eab308" },
 };
 function matrixCategory(p) {
