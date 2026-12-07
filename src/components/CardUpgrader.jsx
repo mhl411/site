@@ -238,6 +238,11 @@ export default function CardUpgrader({ coins, history = [], players = [], protec
   const [targetPid, setTargetPid] = useState(null);
   const [spinning, setSpinning] = useState(false), [outcome, setOutcome] = useState(null);
   const [ripple, setRipple] = useState(0);
+  // The dial must keep showing the exact chance/arc the round was actually decided on, even
+  // though `start()` clears the input card/target right away (so inputValue/target, and so
+  // chance/mult/ready, go to 0 immediately) — otherwise the arc vanishes the instant you press
+  // Upgrade, before the pointer even starts moving.
+  const [lockedRound, setLockedRound] = useState(null);
   const [rotTarget, setRotTarget] = useState(0), [rotDuration, setRotDuration] = useState(0);
   const flashRef = useRef(null), edgeRef = useRef(0), crossRef = useRef(0), resettingRef = useRef(false), pendingRef = useRef(null);
 
@@ -297,6 +302,13 @@ export default function CardUpgrader({ coins, history = [], players = [], protec
   }, [catalog, inputValue]);
 
   const canStart = !spinning && target && inputValue > 0 && coinPart <= coins && !(tab === "card" && !inputCard);
+  // While a round is spinning, or its WON/LOST flash is still showing, the dial shows the locked
+  // numbers the outcome was actually decided on instead of the live (now-cleared) input/target.
+  const showLocked = (spinning || outcome !== null) && lockedRound;
+  const reactorChance = showLocked ? lockedRound.chance : chance;
+  const reactorMult = showLocked ? lockedRound.mult : mult;
+  const reactorRollMode = showLocked ? lockedRound.rollMode : rollMode;
+  const reactorReady = showLocked ? true : ready;
   const recent = history.filter(h => h.game === "upgrade").slice(0, 6);
 
   const flash = () => {
@@ -331,6 +343,7 @@ export default function CardUpgrader({ coins, history = [], players = [], protec
   const start = async () => {
     if (!canStart) return;
     setOutcome(null);
+    setLockedRound({ chance, mult, rollMode });
     setRipple(r => r + 1);
     const card = inputCard, coinSpend = coinPart;
     if (card) onTakeCard(card.uid);
@@ -423,7 +436,7 @@ export default function CardUpgrader({ coins, history = [], players = [], protec
           <ArrowLeftRight className="h-3 w-3" />Roll {rollMode === "under" ? "Under" : "Over"}
         </button>
         <div className="relative z-10">
-          <Reactor chance={chance} mult={mult} rollMode={rollMode} ready={ready} outcome={outcome} rotTarget={rotTarget} rotDuration={rotDuration} onUpdate={handleUpdate} onComplete={handleComplete} onFlashRef={flashRef} />
+          <Reactor chance={reactorChance} mult={reactorMult} rollMode={reactorRollMode} ready={reactorReady} outcome={outcome} rotTarget={rotTarget} rotDuration={rotDuration} onUpdate={handleUpdate} onComplete={handleComplete} onFlashRef={flashRef} />
           <AnimatePresence>
             {ripple > 0 && (
               <motion.div key={ripple} className="pointer-events-none absolute inset-0 m-auto h-24 w-24 rounded-full border-2 border-emerald-300/70"
