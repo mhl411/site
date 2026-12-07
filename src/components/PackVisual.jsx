@@ -2,6 +2,7 @@ import { useId, useMemo } from "react";
 import { motion, useMotionTemplate, useMotionValue } from "framer-motion";
 import useTilt from "./useTilt.js";
 import { LOOKS } from "../packLooks.js";
+import { bestOfPack } from "../odds.js";
 
 // Foil booster pack. Designed at 240x348 and scaled to `w`.
 // Pass rx/ry/gx/gy motion values to drive tilt from a parent, or set `interactive` to tilt on its own.
@@ -39,7 +40,7 @@ const CREASES = [
   "linear-gradient(180deg, rgba(255,255,255,.12), transparent 12%, transparent 88%, rgba(0,0,0,.3))",
 ].join(",");
 
-function Emblem({ look, uid }) {
+function Emblem({ look, uid, face }) {
   const g = k => `${uid}${k}`, [m0, m1, m2, m3] = look.metal;
   const outer = look.shape === "diamond" ? "M50 2 L96 44 L50 118 L4 44 Z" : "M50 2 L94 14 L90 66 Q84 98 50 118 Q16 98 10 66 L6 14 Z";
   const inner = look.shape === "diamond" ? "M50 12 L86 45 L50 105 L14 45 Z" : "M50 11 L85 21 L82 65 Q77 92 50 108 Q23 92 18 65 L15 21 Z";
@@ -65,11 +66,21 @@ function Emblem({ look, uid }) {
         <linearGradient id={g("m")} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor={m0} /><stop offset=".35" stopColor={m1} /><stop offset=".55" stopColor={m2} /><stop offset=".8" stopColor={m3} /><stop offset="1" stopColor={m1} /></linearGradient>
         <linearGradient id={g("ic")} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={m0} /><stop offset=".5" stopColor={m1} /><stop offset=".56" stopColor={m2} /><stop offset="1" stopColor={m3} /></linearGradient>
         <radialGradient id={g("f")} cx="50%" cy="35%" r="70%"><stop offset="0" stopColor={look.glow} stopOpacity=".55" /><stop offset=".6" stopColor="#05050a" stopOpacity=".92" /><stop offset="1" stopColor="#000" /></radialGradient>
+        {face && <clipPath id={g("fc")}><path d={inner} /></clipPath>}
       </defs>
       <path d={outer} fill={`url(#${g("f")})`} stroke={`url(#${g("m")})`} strokeWidth="5" strokeLinejoin="round" />
+      {face ? (
+        // Best player obtainable from this pack: a quiet duotone portrait in the pack's own
+        // colours, instead of a generic icon, so it reads as a subtle hint, not a photo.
+        <g clipPath={`url(#${g("fc")})`}>
+          <image href={face} x="2" y="-6" width="96" height="112" preserveAspectRatio="xMidYMin slice" style={{ filter: "grayscale(1) contrast(1.15) brightness(.78)" }} />
+          <rect x="0" y="0" width="100" height="118" fill={look.glow} opacity=".4" style={{ mixBlendMode: "color" }} />
+          <rect x="0" y="0" width="100" height="118" fill="#000" opacity=".12" style={{ mixBlendMode: "multiply" }} />
+        </g>
+      ) : null}
       <path d={inner} fill="none" stroke={`url(#${g("m")})`} strokeWidth="1.6" strokeLinejoin="round" />
       <path d={inner} fill="none" stroke={look.neon} strokeWidth=".8" strokeOpacity=".9" transform="translate(50 60) scale(.9) translate(-50 -60)" />
-      {icon}
+      {!face && icon}
     </svg>
   );
 }
@@ -95,6 +106,7 @@ function Marble({ uid }) {
 export default function PackVisual({ pack, w = 240, rx, ry, gx, gy, hovered = false, interactive = false, particles = true, className = "" }) {
   const look = LOOKS[pack.id] || LOOKS["gold-rare"];
   const uid = useId().replace(/[^a-zA-Z0-9]/g, "");
+  const face = bestOfPack(pack.id)?.cutout;
   const s = w / W;
   const own = useTilt({ baseY: -10, baseX: 3, max: 14 });
   const fx = useMotionValue(35), fy = useMotionValue(20), r0x = useMotionValue(3), r0y = useMotionValue(-10);
@@ -150,7 +162,7 @@ export default function PackVisual({ pack, w = 240, rx, ry, gx, gy, hovered = fa
             <path d="M0 19.6 L120 0.8 L240 19.6" stroke={look.neon} strokeWidth="1.6" fill="none" />
           </svg>
 
-          <Emblem look={look} uid={uid} />
+          <Emblem look={look} uid={uid} face={face} />
 
           {/* inner neon frame with chamfered corners */}
           <svg className="absolute inset-0" viewBox="0 0 240 348" style={{ filter: `drop-shadow(0 0 3px ${look.neon}) drop-shadow(0 0 8px ${look.neon})` }}>

@@ -92,6 +92,28 @@ const RANK = { legend: 4, star: 3, gold: 2, silver: 1, bronze: 0 };
 // Big pull: earns its own walkout (and two of them make a double walkout).
 export const isWalkout = p => p.tier === "legend" || p.tier === "star" || p.rating >= 86;
 
+// The single best (highest-tier, then highest-rated) card a pack can produce right now — used
+// to show a small preview face on the pack's own icon ("who might drop from here"). Cached per
+// pack id until the pool changes (real players load, admin edits content, etc).
+let bestCacheSrc = null, bestCache = new Map();
+export function bestOfPack(id) {
+  if (bestCacheSrc !== POOL) { bestCache.clear(); bestCacheSrc = POOL; }
+  if (bestCache.has(id)) return bestCache.get(id);
+  const slots = SLOTS[id], cats = new Set();
+  slots?.forEach(s => Object.keys(s).forEach(k => cats.add(k)));
+  let best = null;
+  for (const k of cats) {
+    const c = CATEGORIES[k];
+    if (!c?.pool) continue;
+    const real = poolNow().filter(c.pool), src = real.length ? real : DB.filter(c.pool);
+    for (const p of src) {
+      if (!best || RANK[p.tier] > RANK[best.tier] || (RANK[p.tier] === RANK[best.tier] && p.rating > best.rating)) best = p;
+    }
+  }
+  bestCache.set(id, best);
+  return best;
+}
+
 const uid = () => `${Date.now().toString(36)}${(u++).toString(36)}${Math.floor(Math.random() * 1e6).toString(36)}`;
 export function openPack(id) {
   const picked = new Set();
