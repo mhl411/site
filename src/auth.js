@@ -171,6 +171,14 @@ function read() {
 }
 const write = db => { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch {} subs.forEach(f => f()); };
 const subs = new Set();
+// The admin panel's own sign-in, kept in a key separate from the site's `db.session` — so
+// signing in/out of admin.html never touches a player's session on the site's own tabs, and
+// signing out of an account on the site never kicks admin.html out either. The two accounts
+// (an admin account here, a player account on the site) can be different, in the same browser,
+// at the same time. The admin account's profile still lives in `db.users` like any other.
+const ADMIN_KEY = "portal_admin_session";
+const readAdminSession = () => { try { return JSON.parse(localStorage.getItem(ADMIN_KEY)); } catch { return null; } };
+const writeAdminSession = s => { try { if (s) localStorage.setItem(ADMIN_KEY, JSON.stringify(s)); else localStorage.removeItem(ADMIN_KEY); } catch {} subs.forEach(f => f()); };
 const uid = () => "u_" + Math.random().toString(36).slice(2, 10);
 const refCode = nick => (nick.replace(/[^a-z0-9]/gi, "").slice(0, 6) || "PP").toUpperCase() + Math.random().toString(36).slice(2, 5).toUpperCase();
 const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -511,8 +519,23 @@ export async function signInAdminLocal({ ident, password, remember = true }) {
   const db = read(), user = findUser(db, ident);
   if (!user || !user.passwordHash || user.passwordHash !== await hashPw(password, user.salt)) throw new Error("Wrong nickname/email or password.");
   if (user.banned) throw new Error("This account is blocked. Contact support.");
-  startSession(db, user, remember); write(db);
+  // Its own session key (see ADMIN_KEY above) — never the site's `db.session`.
+  writeAdminSession({ userId: user.id, at: Date.now(), remember });
   return { user, isNew: false };
+}
+export function signOutAdmin() { writeAdminSession(null); }
+// Mirrors useAuth() but resolves `user` from the admin-only session above instead of the site's.
+export function useAdminAuth() {
+  const [, bump] = useState(0);
+  useEffect(() => {
+    const f = () => bump(n => n + 1);
+    subs.add(f);
+    const st = e => { if (e.key === KEY || e.key === ADMIN_KEY) f(); };
+    window.addEventListener("storage", st);
+    return () => { subs.delete(f); window.removeEventListener("storage", st); };
+  }, []);
+  const sess = readAdminSession(), db = read();
+  return { user: sess ? db.users[sess.userId] || null : null };
 }
 
 // Reads the signed-in account id straight from storage — safe to call from anywhere (even a

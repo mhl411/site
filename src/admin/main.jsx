@@ -6,7 +6,7 @@ import { createRoot } from "react-dom/client";
 import { MotionConfig } from "framer-motion";
 import { initPerfMode } from "../motion.js";
 import { initLive } from "../live.js";
-import { ensureAdmin, useAuth, isAdmin, backend, signInAdminLocal } from "../auth.js";
+import { ensureAdmin, useAdminAuth, isAdmin, signInAdminLocal, signOutAdmin } from "../auth.js";
 import { setPageLang } from "../domI18n.js";
 import { GLOBAL_ORDERS_KEY, loadOrders, saveOrders } from "../orders.js";
 import AdminPanel from "./AdminPanel.jsx";
@@ -24,7 +24,10 @@ setPageLang("ru");
 const SITE = "./";
 
 function AdminApp() {
-  const { user } = useAuth();
+  // Admin's own sign-in, kept apart from whichever account (if any) is signed in on the site's
+  // own tabs in this browser — so you can order coins as one account on the site while admin.html
+  // stays signed in as the admin account, and signing out of either never affects the other.
+  const { user } = useAdminAuth();
   // Orders are global and account-independent (src/orders.js's global_orders_db) — never the
   // per-account `pp_store_v3::<uid>` wallet store the site itself now uses, so the Admin panel
   // always sees every order from every account regardless of who (if anyone) is signed in on
@@ -44,7 +47,7 @@ function AdminApp() {
   if (!isAdmin(user)) return <Login user={user} />;
   return (
     <>
-      <AdminPanel s={s} setS={setS} user={user} onExit={() => { location.href = SITE; }} onToast={setNote} />
+      <AdminPanel s={s} setS={setS} user={user} onExit={() => { location.href = SITE; }} onSignOut={signOutAdmin} onToast={setNote} />
       {note && <div className="fixed bottom-5 left-1/2 z-[150] -translate-x-1/2 rounded-full border border-emerald/30 bg-bg-1 px-4 py-2 text-[13px] font-semibold text-emerald shadow-2xl">{note}</div>}
     </>
   );
@@ -56,7 +59,7 @@ function Login({ user }) {
     e.preventDefault(); setErr(""); setBusy(true);
     try {
       const r = await signInAdminLocal({ ident: ident.trim(), password: pw });
-      if (!isAdmin(r.user)) { backend.signOut(); setErr("This account has no admin rights."); }
+      if (!isAdmin(r.user)) { signOutAdmin(); setErr("This account has no admin rights."); }
     } catch (x) { setErr(x.message); }
     setBusy(false);
   };

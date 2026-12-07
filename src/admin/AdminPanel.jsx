@@ -7,7 +7,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import {
   LayoutDashboard, ClipboardList, SlidersHorizontal, Package, UserPlus, TicketPercent, Users, ArrowLeft, Sparkles, Wrench, BellRing,
   Coins, TrendingUp, MonitorSmartphone, Receipt, RotateCcw, Gamepad2, Monitor, Gamepad, Disc3, ShieldAlert, Zap, Radio, Menu, X, PiggyBank, AlertTriangle, Plus, Headset, Target, Wallet,
-  Swords, Trophy, ShieldCheck, Check, MessageSquareWarning, Send, Loader2,
+  Swords, Trophy, ShieldCheck, Check, MessageSquareWarning, Send, Loader2, LogOut,
 } from "lucide-react";
 import SupportDesk, { waitingCount } from "./SupportDesk.jsx";
 import { useTickets, useOperatorHeartbeat } from "../support.js";
@@ -43,7 +43,7 @@ const NAV = [
   { id: "security", label: "Reports & Security", short: "Security", icon: ShieldCheck },
 ];
 
-export default function AdminPanel({ s, setS, user, onExit, onToast, escToExit = false }) {
+export default function AdminPanel({ s, setS, user, onExit, onSignOut, onToast, escToExit = false }) {
   const L = useLive();
   const bank = useBank(), low = lowReserve(bank);
   const { list: tickets } = useTickets("op"), waiting = waitingCount(tickets);
@@ -101,6 +101,7 @@ export default function AdminPanel({ s, setS, user, onExit, onToast, escToExit =
             <span className="min-w-0 flex-1"><b className="block truncate text-fg-1">{user?.nickname}</b><span className="text-fg-3">Role: ADMIN</span></span>
           </div>
           <Btn tone="brand" icon={ArrowLeft} className="w-full" onClick={onExit}>Back to site</Btn>
+          {onSignOut && <Btn tone="ghost" icon={LogOut} className="w-full" onClick={onSignOut}>Sign out</Btn>}
         </div>
       </aside>
       {nav && <div className="fixed inset-0 z-10 bg-black/60 lg:hidden" onClick={() => setNav(false)} />}
