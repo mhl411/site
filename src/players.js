@@ -108,5 +108,23 @@ export const LEAGUES = [
   { id: "coast", name: "Coastline Premier", clubs: ["hcf", "nra", "mrs", "kng"] },
   { id: "conti", name: "Continental League", clubs: ["vmu", "spr", "ost", "cel"] },
 ];
-export const leagueOf = clubId => LEAGUES.find(l => l.clubs.includes(clubId))?.id || null;
-export const leagueName = id => LEAGUES.find(l => l.id === id)?.name || "";
+// Real clubs (scripts/make-real-db.mjs gives each one an id like "t:local-manchester-city")
+// mapped to their real-world league, by the slug after "t:local-". Factual grouping only —
+// no club crests, badges or competition branding are used, just the league a club plays in.
+const REAL_CLUB_LEAGUES = {
+  "manchester-city": "Premier League", "manchester-united": "Premier League", liverpool: "Premier League",
+  chelsea: "Premier League", arsenal: "Premier League", "tottenham-hotspur": "Premier League",
+  "aston-villa": "Premier League", "newcastle-united": "Premier League", brighton: "Premier League", "ipswich-town": "Premier League",
+  "real-madrid": "La Liga", barcelona: "La Liga", "atletico-madrid": "La Liga",
+  "bayern-munich": "Bundesliga", "borussia-dortmund": "Bundesliga", "bayer-leverkusen": "Bundesliga",
+  "paris-saint-germain": "Ligue 1",
+  "inter-milan": "Serie A", "ac-milan": "Serie A", napoli: "Serie A",
+  ajax: "Eredivisie", "dynamo-moscow": "Russian Premier League", santos: "Brasileirao",
+};
+export function leagueOf(clubId) {
+  const fictional = LEAGUES.find(l => l.clubs.includes(clubId))?.id;
+  if (fictional) return fictional;
+  const m = /^t:local-(.+)$/.exec(clubId || "");
+  return (m && REAL_CLUB_LEAGUES[m[1]]) || null;
+}
+export const leagueName = id => LEAGUES.find(l => l.id === id)?.name || id || "";

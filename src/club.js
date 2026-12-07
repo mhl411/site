@@ -89,16 +89,21 @@ export const spendRecovery = (s, uid) => {
 export const sbcUids = s => new Set(Object.values(s.sbcDraft || {}).flatMap(d => Object.values(d || {})).filter(Boolean));
 // Puts cards into a challenge draft: each takes the first free slot of its position,
 // otherwise the first free slot. Cards already in the draft stay where they are.
-export function placeInSbc(ch, draft, cards) {
+// A player (by cardKey, not just by exact card uid) can only occupy one slot at a time —
+// two versions of the same footballer (e.g. a Gold and a Star of the Week) can't both play.
+export function placeInSbc(ch, draft, cards, players) {
   const d = { ...(draft || {}) }, slots = FORMATIONS[ch.formation].slots.filter(x => !(ch.bricks || {})[x.id]);
-  const has = new Set(Object.values(d)), placed = [];
+  const by = Object.fromEntries((players || []).map(p => [p.uid, p]));
+  const has = new Set(Object.values(d)), keys = new Set(Object.values(d).map(uid => by[uid] && cardKey(by[uid])).filter(Boolean));
+  const placed = [], skippedDuplicate = [];
   for (const p of cards) {
     if (has.has(p.uid)) continue;
+    if (keys.has(cardKey(p))) { skippedDuplicate.push(p); continue; }
     const sl = slots.find(x => !d[x.id] && fits(x.pos, p)) || slots.find(x => !d[x.id]);
     if (!sl) break;
-    d[sl.id] = p.uid; has.add(p.uid); placed.push(p.uid);
+    d[sl.id] = p.uid; has.add(p.uid); keys.add(cardKey(p)); placed.push(p.uid);
   }
-  return { draft: d, placed };
+  return { draft: d, placed, skippedDuplicate };
 }
 // When a card came into the club: saved at opening; older cards carry it in their id.
 export const gotAt = p => p.got || (typeof p.uid === "string" && /^[0-9a-z]{8}/.test(p.uid) ? parseInt(p.uid.slice(0, 8), 36) : null);

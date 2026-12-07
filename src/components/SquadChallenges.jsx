@@ -12,6 +12,7 @@ import { Button, Card, Badge, Segmented, Input } from "../ui/index.js";
 import { ease, spring, usePrefersReducedMotion } from "../motion.js";
 import { fmt, fmtShort, packById } from "../data.js";
 import { CHALLENGES, GROUPS, challengeById, FORMATIONS, BANDS, evaluate, fits, marketOffers, rewardPreview, repeatOf, openSlots, autoFill, solutions, planSolution } from "../sbc.js";
+import { cardKey } from "../odds.js";
 import { leftFor, refreshAt } from "../store.js";
 import { t as tx } from "../i18n.js";
 
@@ -29,7 +30,7 @@ const LEVEL_TONE = { Starter: "gold", Advanced: "info", Elite: "danger" };
 const REPEAT_ICON = { once: Lock, unlimited: InfinityIcon, cooldown: RotateCw };
 const STORAGE_MAX = 50;
 
-export default function SquadChallenges({ players, storage = [], protectedIds = [], coins, done = {}, drafts = {}, badges = [], onDraft, onBuyCards, onSubmit, onTopUp, openReq }) {
+export default function SquadChallenges({ players, storage = [], protectedIds = [], coins, done = {}, drafts = {}, badges = [], xiUids, onDraft, onBuyCards, onSubmit, onTopUp, openReq }) {
   const [openId, setOpenId] = useState(() => openReq?.id || null);
   useEffect(() => { if (openReq?.id) setOpenId(openReq.id); }, [openReq?.n]);
   const now = Date.now();
@@ -40,7 +41,7 @@ export default function SquadChallenges({ players, storage = [], protectedIds = 
   ], [players, storage, prot]);
   const ch = openId ? challengeById[openId] : null;
   if (ch) {
-    return <Workspace key={ch.id} ch={ch} pool={pool} storageCount={storage.length} coins={coins} draft={drafts[ch.id] || {}} available={leftFor(ch, done, now) > 0}
+    return <Workspace key={ch.id} ch={ch} pool={pool} storageCount={storage.length} coins={coins} draft={drafts[ch.id] || {}} available={leftFor(ch, done, now) > 0} xiUids={xiUids}
       onBack={() => setOpenId(null)} onDraft={d => onDraft(ch.id, d)} onBuyCards={onBuyCards} onTopUp={onTopUp}
       onSubmit={uids => { onSubmit(ch.id, uids); setOpenId(null); }} />;
   }
@@ -201,7 +202,7 @@ function GroupCard({ g, status, onOpen }) {
 }
 
 // ------------------------------------------------------------------------- workspace
-function Workspace({ ch, pool, storageCount, coins, draft, available, onBack, onDraft, onBuyCards, onSubmit, onTopUp }) {
+function Workspace({ ch, pool, storageCount, coins, draft, available, xiUids, onBack, onDraft, onBuyCards, onSubmit, onTopUp }) {
   const F = FORMATIONS[ch.formation], bricks = ch.bricks || {};
   const byUid = useMemo(() => Object.fromEntries(pool.map(p => [p.uid, p])), [pool]);
   // The draft stores uids; cards sold or used elsewhere drop out.
@@ -211,8 +212,17 @@ function Workspace({ ch, pool, storageCount, coins, draft, available, onBack, on
   const [panel, setPanel] = useState("req"), [assist, setAssist] = useState(false);
   const cardRefs = useRef({});
   const setMap = m => onDraft(Object.fromEntries(Object.entries(m).filter(([, p]) => p).map(([k, p]) => [k, p.uid])));
-  const set = (id, p) => setMap({ ...squad, [id]: p });
+  // A player (by cardKey, not just the exact card) can only fill one slot: a second version of
+  // someone already on the pitch (e.g. a Star of the Week Mbappé next to the Gold one) is refused.
+  const set = (id, p) => {
+    if (p && Object.entries(squad).some(([sid, q]) => sid !== id && q && cardKey(q) === cardKey(p))) {
+      setDupeWarn(p); return false;
+    }
+    setMap({ ...squad, [id]: p }); return true;
+  };
+  const [dupeWarn, setDupeWarn] = useState(null);
   const used = new Set(Object.values(squad).filter(Boolean).map(p => p.uid));
+  const usedKeys = id => new Set(Object.entries(squad).filter(([sid, p]) => p && sid !== id).map(([, p]) => cardKey(p)));
   const slots = openSlots(ch), filled = slots.filter(s => squad[s.id]).length;
   const rep = repeatOf(ch), RI = REPEAT_ICON[rep.kind];
 
@@ -223,6 +233,7 @@ function Workspace({ ch, pool, storageCount, coins, draft, available, onBack, on
   };
   const uids = slots.map(s => squad[s.id]?.uid).filter(Boolean);
   const fromStorage = slots.filter(s => squad[s.id]?.fromStorage).length;
+  const fromXI = slots.filter(s => squad[s.id] && xiUids?.has(squad[s.id].uid));
 
   return (
     <div className="space-y-6">
@@ -288,9 +299,9 @@ function Workspace({ ch, pool, storageCount, coins, draft, available, onBack, on
         </aside>
       </div>
 
-      <Picker open={!!slot} ch={ch} slotId={slot} squad={{ ...squad, ...bricks }} pool={pool} storageCount={storageCount} used={used} coins={coins}
-        onClose={() => setSlot(null)} onPick={p => { set(slot, p); setSlot(null); }} onRemove={() => { set(slot, null); setSlot(null); }}
-        onBuy={p => { if (onBuyCards([p])) { set(slot, p); setSlot(null); } }} onTopUp={onTopUp} />
+      <Picker open={!!slot} ch={ch} slotId={slot} squad={{ ...squad, ...bricks }} pool={pool} storageCount={storageCount} used={used} usedKeys={slot ? usedKeys(slot) : new Set()} coins={coins} dupeWarn={dupeWarn}
+        onClose={() => { setSlot(null); setDupeWarn(null); }} onPick={p => { if (set(slot, p)) setSlot(null); }} onRemove={() => { set(slot, null); setSlot(null); }}
+        onBuy={p => { if (onBuyCards([p]) && set(slot, p)) setSlot(null); }} onTopUp={onTopUp} />
 
       <AutoFill open={assist} ch={ch} squad={squad} pool={pool} onClose={() => setAssist(false)} onFill={m => { setMap(m); setAssist(false); }} />
 
@@ -300,6 +311,12 @@ function Workspace({ ch, pool, storageCount, coins, draft, available, onBack, on
             <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-gold" />
             <p><b>Warning!</b> The {uids.length} cards used in this challenge{fromStorage ? ` (${fromStorage} from SBC storage)` : ""} will be removed from your club for good, in exchange for the reward.</p>
           </div>
+          {fromXI.length > 0 && (
+            <div className="mt-3 flex gap-3 rounded-field border border-danger/40 bg-danger/[.08] p-3 text-small text-fg-1">
+              <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-danger" />
+              <p><b>{fromXI.length} of these are in your active starting squad</b> ({fromXI.map(s => squad[s.id].name).join(", ")}) — submitting removes {fromXI.length > 1 ? "them" : "it"} from your XI too.</p>
+            </div>
+          )}
           <div className="mt-4 grid grid-cols-2 gap-2">
             <Button variant="ghost" size="lg" onClick={() => setConfirm(false)}>Cancel</Button>
             <Button variant="gold" size="lg" sheen onClick={submit} data-autofocus>Exchange</Button>
@@ -407,7 +424,7 @@ function Meter({ label, v, t, max, min, suffix = "" }) {
 }
 
 // ------------------------------------------------------------------------- picker
-function Picker({ open, ch, slotId, squad, pool, storageCount, used, coins, onClose, onPick, onRemove, onBuy, onTopUp }) {
+function Picker({ open, ch, slotId, squad, pool, storageCount, used, usedKeys = new Set(), dupeWarn, coins, onClose, onPick, onRemove, onBuy, onTopUp }) {
   const F = FORMATIONS[ch.formation], slot = F.slots.find(s => s.id === slotId);
   const low = ch.req.some(r => r.id === "low");
   const [tab, setTab] = useState("club"), [fit, setFit] = useState("fit"), [min, setMin] = useState(0), [q, setQ] = useState(""), [band, setBand] = useState(low ? "silver" : "rare"), [seed, setSeed] = useState(0);
@@ -415,10 +432,10 @@ function Picker({ open, ch, slotId, squad, pool, storageCount, used, coins, onCl
   const list = useMemo(() => {
     if (!slot) return [];
     const s = q.trim().toLowerCase();
-    return pool.filter(p => (tab === "storage" ? p.fromStorage : !p.fromStorage) && !used.has(p.uid) && p.rating >= min && (fit === "all" || fits(slot.pos, p)) && (!s || `${p.first} ${p.name}`.toLowerCase().includes(s)))
+    return pool.filter(p => (tab === "storage" ? p.fromStorage : !p.fromStorage) && !used.has(p.uid) && !usedKeys.has(cardKey(p)) && p.rating >= min && (fit === "all" || fits(slot.pos, p)) && (!s || `${p.first} ${p.name}`.toLowerCase().includes(s)))
       .sort((a, b) => b.rating - a.rating).slice(0, 60);
-  }, [pool, used, min, fit, q, slot, tab]);
-  const offers = useMemo(() => (slot ? marketOffers(ch.formation, slotId, squad, band) : []), [slot, slotId, band, seed, open]);
+  }, [pool, used, usedKeys, min, fit, q, slot, tab]);
+  const offers = useMemo(() => (slot ? marketOffers(ch.formation, slotId, squad, band).filter(p => !usedKeys.has(cardKey(p))) : []), [slot, slotId, band, seed, open, usedKeys]);
   if (!slot) return <Modal open={false} onClose={onClose} label="Choose a player" />;
   const current = squad[slotId];
   return (
@@ -431,6 +448,7 @@ function Picker({ open, ch, slotId, squad, pool, storageCount, used, coins, onCl
             { value: "storage", label: <span className="inline-flex items-center gap-1.5"><Archive className="h-4 w-4" />Storage</span>, badge: storageCount || undefined },
             { value: "market", label: <span className="inline-flex items-center gap-1.5"><ShoppingCart className="h-4 w-4" />Market</span> },
           ]} />
+        {dupeWarn && <p className="mt-3 rounded-field border border-danger/40 bg-danger/[.08] px-3 py-2 text-small font-semibold text-danger">This player is already in the squad: {dupeWarn.first} {dupeWarn.name}.</p>}
         {current && !current.brick && <Button variant="ghost" size="sm" className="mt-3" icon={<Trash2 />} onClick={onRemove}>Remove {current.name} from this slot</Button>}
         {tab !== "market" ? (
           <>

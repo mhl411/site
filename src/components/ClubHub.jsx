@@ -19,6 +19,7 @@ import { tierOf, TIERS } from "../auth.js";
 import { isDone } from "../orders.js";
 import { getLang } from "../i18n.js";
 import { FORMATION, BENCH_SIZE, SHAPES, SYMBOLS, COLORS, STADIUMS, KITS, TROPHIES, RECOVERY_PER_MONTH, squadOf, squadOvr, squadChem, autoSquad, clubValue, recordOf, recoveryLeft, inSquad, sbcUids } from "../club.js";
+import { cardKey } from "../odds.js";
 
 // My Club hub: the club's home screen in a console-menu style. Banner with the crest,
 // name and three club numbers; four tabs (Squad, Club players, Club history, Club settings).
@@ -238,11 +239,22 @@ function SquadTab({ s, hub, onHub, lineup, bench, ovr, onInspect, pick, setPick,
   const chem = squadChem(lineup);
   const sm = typeof window !== "undefined" && window.matchMedia("(min-width: 640px)").matches;
   const auto = () => onHub(autoSquad(s.players));
+  const [dupeWarn, setDupeWarn] = useState(null);
+  const byUid = useMemo(() => Object.fromEntries(s.players.map(p => [p.uid, p])), [s.players]);
   const place = card => {
     const L = { ...(hub.lineup || {}) }, B = Array.from({ length: BENCH_SIZE }, (_, i) => hub.bench?.[i] || null);
     const cur = pick.kind === "slot" ? L[pick.id] : B[pick.i];
     // where the chosen card is now (it swaps with the current occupant)
     const fromSlot = card && Object.keys(L).find(k => L[k] === card.uid), fromBench = card ? B.indexOf(card.uid) : -1;
+    // A player (by cardKey) can only hold one slot: a different card of someone already
+    // fielded elsewhere (e.g. a bench Gold card next to a starting Star of the Week of the
+    // same footballer) is refused instead of fielding both at once.
+    if (card) {
+      const elsewhere = [...Object.entries(L).filter(([k]) => k !== fromSlot), ...B.map((uid, i) => [i, uid]).filter(([i]) => i !== fromBench)]
+        .some(([, uid]) => uid && uid !== cur && byUid[uid] && cardKey(byUid[uid]) === cardKey(card));
+      if (elsewhere) { setDupeWarn(card); return; }
+    }
+    setDupeWarn(null);
     if (fromSlot) L[fromSlot] = cur || undefined;
     if (fromBench >= 0) B[fromBench] = cur || null;
     if (pick.kind === "slot") L[pick.id] = card?.uid; else B[pick.i] = card?.uid || null;
@@ -290,16 +302,22 @@ function SquadTab({ s, hub, onHub, lineup, bench, ovr, onInspect, pick, setPick,
         <StadiumCard hub={hub} onHub={onHub} />
       </div>
 
-      <Picker open={!!pick} onClose={() => setPick(null)} players={s.players} target={target} benchIndex={pick?.kind === "bench" ? pick.i : null}
-        current={pick ? (pick.kind === "slot" ? lineup[pick.id] : bench[pick.i]) : null} hub={hub} onPick={place} onInspect={onInspect} />
+      <Picker open={!!pick} onClose={() => { setPick(null); setDupeWarn(null); }} players={s.players} target={target} benchIndex={pick?.kind === "bench" ? pick.i : null}
+        current={pick ? (pick.kind === "slot" ? lineup[pick.id] : bench[pick.i]) : null} hub={hub} onPick={place} onInspect={onInspect} dupeWarn={dupeWarn} />
     </div>
   );
 }
 
-function Picker({ open, onClose, players, target, benchIndex, current, hub, onPick }) {
+function Picker({ open, onClose, players, target, benchIndex, current, hub, onPick, dupeWarn }) {
   const [all, setAll] = useState(false);
   useEffect(() => { if (open) setAll(false); }, [open]);
   const used = inSquad(hub);
+  // Other versions of a player already fielded elsewhere can't be picked either — only the
+  // exact card already in this slot (shown as "here", disabled) is exempt from its own rule.
+  const usedKeys = useMemo(() => {
+    const byUid = Object.fromEntries(players.map(p => [p.uid, p]));
+    return new Set([...used].filter(uid => uid !== current?.uid).map(uid => byUid[uid] && cardKey(byUid[uid])).filter(Boolean));
+  }, [players, used, current?.uid]);
   const list = useMemo(() => {
     const sorted = [...players].sort((a, b) => b.rating - a.rating);
     if (!target || all) return sorted;
@@ -316,17 +334,19 @@ function Picker({ open, onClose, players, target, benchIndex, current, hub, onPi
             {current && <Button size="sm" variant="danger" icon={<X className="h-4 w-4" />} onClick={() => onPick(null)}>Remove</Button>}
           </div>
         </div>
+        {dupeWarn && <p className="mt-3 rounded-[10px] border border-danger/40 bg-danger/[.08] px-3 py-2 text-small font-semibold text-danger">This player is already in the squad: {dupeWarn.first} {dupeWarn.name}.</p>}
         {!list.length && <p className="mt-6 text-center text-small text-fg-3">{target && !all ? `No ${target.pos} cards in your club. Show all positions to use someone out of position.` : "No cards in your club yet."}</p>}
         <ul className="mt-4 grid max-h-[60vh] grid-cols-[repeat(auto-fill,minmax(96px,1fr))] gap-2.5 overflow-y-auto pr-1">
           {list.map(p => {
-            const here = current?.uid === p.uid, inXI = used.has(p.uid);
+            const here = current?.uid === p.uid, inXI = used.has(p.uid), dupe = !here && usedKeys.has(cardKey(p));
             return (
               <li key={p.uid} className="relative">
-                <button type="button" disabled={here} onClick={() => onPick(p)} aria-label={`${p.first} ${p.name}, ${p.pos} ${p.rating}${inXI ? ", in squad: swap" : ""}`}
-                  className={`pressable block w-full rounded-[10px] outline-none focus-visible:ring-2 focus-visible:ring-brand ${here ? "opacity-40" : ""}`}>
+                <button type="button" disabled={here || dupe} onClick={() => onPick(p)} aria-label={`${p.first} ${p.name}, ${p.pos} ${p.rating}${inXI ? ", in squad: swap" : dupe ? ", another version already in squad" : ""}`}
+                  className={`pressable block w-full rounded-[10px] outline-none focus-visible:ring-2 focus-visible:ring-brand ${here || dupe ? "opacity-40" : ""}`}>
                   <PlayerCard p={p} w={96} glow={false} />
                 </button>
                 {inXI && !here && <Badge variant="solid" tone="brand" size="sm" className="absolute -top-1.5 left-1/2 -translate-x-1/2 shadow-e1">Swap</Badge>}
+                {dupe && <Badge variant="solid" tone="danger" size="sm" className="absolute -top-1.5 left-1/2 -translate-x-1/2 shadow-e1">In squad</Badge>}
                 {target && !fits(target.pos, p) && <span className="absolute bottom-1 left-1/2 -translate-x-1/2 rounded bg-danger px-1 text-[9px] font-bold uppercase text-white">{p.pos}</span>}
               </li>
             );

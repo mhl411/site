@@ -233,6 +233,9 @@ export function realLike(min, max, posOptions, extra = {}) {
   if (!cands.length) cands = base.filter(inRange);
   if (!cands.length) cands = posSet ? base.filter(p => posSet.has(p.pos)) : base;
   if (!cands.length) cands = base;
+  // `exclude`: pids already drafted/offered elsewhere — the same footballer never appears
+  // twice in one draft. Falls back to the unfiltered pool if excluding would leave nothing.
+  if (extra.exclude?.size) { const left = cands.filter(p => !extra.exclude.has(p.pid)); if (left.length) cands = left; }
   if (extra.prefer) { const pref = cands.filter(extra.prefer); if (pref.length) cands = pref; }
   const mid = (min + max) / 2;
   cands = [...cands].sort((a, b) => Math.abs(a.rating - mid) - Math.abs(b.rating - mid));

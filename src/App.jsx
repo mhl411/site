@@ -46,7 +46,7 @@ import ProfileWidget from "./components/ProfileWidget.jsx";
 import ClubHub from "./components/ClubHub.jsx";
 import CoinCenter from "./components/CoinCenter.jsx";
 import { REF_PCT } from "./components/Loyalty.jsx";
-import { hubOf, squadOf, squadOvr, addResult, arcadeResult, addSold, spendRecovery, recoveryLeft, placeInSbc } from "./club.js";
+import { hubOf, squadOf, squadOvr, addResult, arcadeResult, addSold, spendRecovery, recoveryLeft, placeInSbc, inSquad } from "./club.js";
 import LinkAccounts from "./components/LinkAccounts.jsx";
 import Modal from "./components/Modal.jsx";
 import { useAuth, tierOf, WELCOME_BONUS, DAILY_BONUS, canClaimDaily, isAdmin, consumeEmailLink, pendingEmailLink, confirmEmailLink } from "./auth.js";
@@ -360,9 +360,10 @@ export default function App() {
   const onSbc = (chId, uids) => {
     const ch = challengeById[chId]; if (!ch) return;
     const cards = uids.map(u => s.players.find(p => p.uid === u)).filter(Boolean);
-    const { draft, placed } = placeInSbc(ch, (s.sbcDraft || {})[chId], cards);
+    const { draft, placed, skippedDuplicate } = placeInSbc(ch, (s.sbcDraft || {})[chId], cards, s.players);
     setS(v => ({ ...v, sbcDraft: { ...(v.sbcDraft || {}), [chId]: draft } }));
-    if (placed.length < cards.length) setToast({ kind: "topup", currency: "coins", gain: 0, label: `${placed.length} of ${cards.length} cards fit in ${ch.name}` });
+    if (skippedDuplicate?.length) setToast({ kind: "topup", currency: "coins", gain: 0, label: `This player is already in the squad: ${skippedDuplicate.map(p => p.name).join(", ")}` });
+    else if (placed.length < cards.length) setToast({ kind: "topup", currency: "coins", gain: 0, label: `${placed.length} of ${cards.length} cards fit in ${ch.name}` });
     setSbcReq({ id: chId, n: Date.now() }); setView("sbc");
   };
   const onEvolve = uid => { setEvoReq({ uid, n: Date.now() }); setView("arcade"); };
@@ -480,7 +481,7 @@ export default function App() {
             </motion.div>
           ) : view === "sbc" ? (
             <motion.div key="sbc" variants={page} initial="hidden" animate="show" exit="exit">
-              <SquadChallenges players={s.players} storage={s.storage || []} protectedIds={s.protected || []} coins={s.coins} done={s.sbcDone || {}} drafts={s.sbcDraft || {}} badges={s.badges || []}
+              <SquadChallenges players={s.players} storage={s.storage || []} protectedIds={s.protected || []} coins={s.coins} done={s.sbcDone || {}} drafts={s.sbcDraft || {}} badges={s.badges || []} xiUids={inSquad(hub)}
                 onDraft={sbcDraft} onBuyCards={sbcBuy} onSubmit={sbcSubmit} onTopUp={() => setTopUp(true)} openReq={sbcReq} />
             </motion.div>
           ) : view === "draft" ? (

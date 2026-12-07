@@ -28,20 +28,26 @@ const card = (tier, min, max, poss, extra = {}) => realLike(min, max, poss, { ..
 export const formationChoices = () => shuffle(DRAFT_FORMATIONS);
 
 // Five captains, 94–97, Legends and Season Stars, on positions the formation uses.
-export function captainChoices(formation) {
+// Nobody is offered twice, in this list or against players already drafted elsewhere.
+export function captainChoices(formation, exclude = new Set()) {
   const poss = [...new Set(FORMATIONS[formation].slots.map(s => FITS_FOR(s.pos)).flat())];
-  return Array.from({ length: 5 }, (_, i) => card(i % 2 ? "star" : "legend", 94, 97, poss, { rare: true }));
+  const seen = new Set(exclude), out = [];
+  for (let i = 0; i < 5; i++) { const p = card(i % 2 ? "star" : "legend", 94, 97, poss, { rare: true, exclude: seen }); out.push(p); if (p.pid) seen.add(p.pid); }
+  return out;
 }
 // Captain goes into the first free slot that fits him.
 export const captainSlot = (formation, p) => FORMATIONS[formation].slots.find(s => FITS_FOR(s.pos).includes(p.pos))?.id;
 
 // Five cards for one slot: mostly gold 76–86 on the slot's positions, sometimes a Season
-// Star 86–91 (1 in 3 picks) or a Legend 89–93 (1 in 12).
-export function slotChoices(formation, slotId) {
+// Star 86–91 (1 in 3 picks) or a Legend 89–93 (1 in 12). Nobody is offered twice, in this
+// list or against players already drafted into the captain/other slots/bench.
+export function slotChoices(formation, slotId, exclude = new Set()) {
   const s = FORMATIONS[formation].slots.find(x => x.id === slotId), poss = FITS_FOR(s.pos);
-  const out = Array.from({ length: 5 }, () => card("gold", 76, 86, poss, { rare: Math.random() < 0.6 }));
-  if (Math.random() < 1 / 3) out[Math.floor(Math.random() * 5)] = card("star", 86, 91, poss, { rare: true });
-  if (Math.random() < 1 / 12) out[Math.floor(Math.random() * 5)] = card("legend", 89, 93, poss, { rare: true });
+  const seen = new Set(exclude);
+  const draw = (tier, min, max) => { const p = card(tier, min, max, poss, { rare: Math.random() < 0.6 || tier !== "gold", exclude: seen }); if (p.pid) seen.add(p.pid); return p; };
+  const out = Array.from({ length: 5 }, () => draw("gold", 76, 86));
+  if (Math.random() < 1 / 3) out[Math.floor(Math.random() * 5)] = draw("star", 86, 91);
+  if (Math.random() < 1 / 12) out[Math.floor(Math.random() * 5)] = draw("legend", 89, 93);
   return out.sort((a, b) => b.rating - a.rating);
 }
 
@@ -75,9 +81,11 @@ export function winChance(ovr, chem, round) {
 // ---- bench -----------------------------------------------------------------------
 export const BENCH = ["B1", "B2", "B3"];
 const BENCH_POS = ["ST", "LW", "RW", "CAM", "CM", "CDM", "CB", "LB", "RB"];
-export function benchChoices() {
-  const out = Array.from({ length: 5 }, () => card("gold", 78, 87, BENCH_POS, { rare: Math.random() < 0.6 }));
-  if (Math.random() < 1 / 3) out[Math.floor(Math.random() * 5)] = card("star", 86, 90, BENCH_POS, { rare: true });
+export function benchChoices(exclude = new Set()) {
+  const seen = new Set(exclude);
+  const draw = (tier, min, max) => { const p = card(tier, min, max, BENCH_POS, { rare: Math.random() < 0.6 || tier !== "gold", exclude: seen }); if (p.pid) seen.add(p.pid); return p; };
+  const out = Array.from({ length: 5 }, () => draw("gold", 78, 87));
+  if (Math.random() < 1 / 3) out[Math.floor(Math.random() * 5)] = draw("star", 86, 90);
   return out.sort((a, b) => b.rating - a.rating);
 }
 

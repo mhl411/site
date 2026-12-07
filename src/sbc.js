@@ -2,7 +2,7 @@
 // cards in and get a reward. Also the shared squad maths (formations, team rating,
 // chemistry, bricks), the demo market, the auto-fill assistant and ready-made solutions.
 import { stats, NATIONS, CLUBS, leagueOf } from "./players.js";
-import { livePool, realLike } from "./odds.js";
+import { livePool, realLike, cardKey } from "./odds.js";
 import DB from "./db/players.json";
 const DB_CARDS = () => DB;
 
@@ -115,6 +115,17 @@ export function chemistry(formation, squad, bricks = {}) {
     const myLeague = leagueOf(p.club);
     const club = near.some(q => q.club === p.club), nation = near.some(q => q.nation === p.nation), league = !!myLeague && near.some(q => leagueOf(q.club) === myLeague);
     per[s.id] = Math.min(3, 1 + club + nation + league + (p.tier === "legend" ? 1 : 0));
+  }
+  // Icons have maximum tie to any club/league by design, so each one also gives +1 nation
+  // chemistry to every other correctly-placed player sharing their nation — squad-wide,
+  // not just adjacent links. Never lifts a player who is off-position (chemistry still 0).
+  for (const s of F.slots) {
+    const icon = squad[s.id];
+    if (!icon?.icon || bricks[s.id] || !fits(s.pos, icon)) continue;
+    for (const s2 of F.slots) {
+      if (s2.id === s.id || bricks[s2.id] || !per[s2.id]) continue;
+      if (squad[s2.id]?.nation === icon.nation) per[s2.id] = Math.min(3, per[s2.id] + 1);
+    }
   }
   const open = F.slots.filter(s => !bricks[s.id]).length;
   return { per, total: Object.values(per).reduce((a, b) => a + b, 0), max: open * 3 };
@@ -281,15 +292,17 @@ export function evaluate(ch, squad) {
 // (lowest rating), then upgrades the weakest card step by step until the rating target is
 // met. Protected cards and, if asked, Season Stars / Legends are skipped. Storage first.
 export function autoFill(ch, squad, pool, { order = "low", storageFirst = true, skipPromo = true } = {}) {
-  const used = new Set(all(squad).map(p => p.uid)), next = { ...squad };
-  const allowed = p => !used.has(p.uid) && !p.protected && !(skipPromo && (p.tier === "star" || p.tier === "legend"))
+  const used = new Set(all(squad).map(p => p.uid)), keys = new Set(all(squad).map(cardKey)), next = { ...squad };
+  // A player (by cardKey) fills at most one slot — auto-fill never fields two copies of
+  // the same footballer even when the club owns duplicates.
+  const allowed = p => !used.has(p.uid) && !keys.has(cardKey(p)) && !p.protected && !(skipPromo && (p.tier === "star" || p.tier === "legend"))
     && (!ch.req.some(r => r.id === "low") || p.tier === "bronze" || p.tier === "silver")
     && (!ch.req.some(r => r.id === "rareGold") || (p.tier === "gold" && p.rare));
   const rank = (a, b) => (storageFirst ? (b.fromStorage ? 1 : 0) - (a.fromStorage ? 1 : 0) : 0) || (order === "low" ? a.rating - b.rating : b.rating - a.rating);
   const empties = openSlots(ch).filter(s => !next[s.id]);
   for (const s of empties) {
     const c = pool.filter(p => allowed(p) && fits(s.pos, p)).sort(rank)[0] || pool.filter(allowed).sort(rank)[0];
-    if (c) { next[s.id] = c; used.add(c.uid); }
+    if (c) { next[s.id] = c; used.add(c.uid); keys.add(cardKey(c)); }
   }
   const target = ch.req.find(r => r.id === "ovr")?.test({}, { ovr: 0 }).t || 0;
   for (let k = 0; k < 40 && target; k++) {
@@ -299,7 +312,7 @@ export function autoFill(ch, squad, pool, { order = "low", storageFirst = true, 
     for (const s of mine) {
       const cur = next[s.id];
       const up = pool.filter(p => allowed(p) && p.rating > cur.rating && (fits(s.pos, p) || !fits(s.pos, cur))).sort((a, b) => a.rating - b.rating)[0];
-      if (up) { used.delete(cur.uid); used.add(up.uid); next[s.id] = up; done = true; break; }
+      if (up) { used.delete(cur.uid); keys.delete(cardKey(cur)); used.add(up.uid); keys.add(cardKey(up)); next[s.id] = up; done = true; break; }
     }
     if (!done) break;
   }
@@ -351,11 +364,11 @@ export function solutions(ch) {
 }
 // What applying a preset needs: reuse matching owned cards, buy the rest.
 export function planSolution(ch, sol, pool, keep = {}) {
-  const used = new Set(Object.values(keep).filter(Boolean).map(p => p.uid)), plan = {}, buy = [];
+  const used = new Set(Object.values(keep).filter(Boolean).map(p => p.uid)), keys = new Set(Object.values(keep).filter(Boolean).map(cardKey)), plan = {}, buy = [];
   for (const [slot, want] of Object.entries(sol.squad)) {
-    const own = pool.find(p => !used.has(p.uid) && !p.protected && p.pos === want.pos && p.nation === want.nation && p.rating >= want.rating && p.tier === want.tier);
-    if (own) { plan[slot] = own; used.add(own.uid); }
-    else { const fresh = { ...want, uid: `${want.uid}-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}` }; plan[slot] = fresh; buy.push(fresh); }
+    const own = pool.find(p => !used.has(p.uid) && !keys.has(cardKey(p)) && !p.protected && p.pos === want.pos && p.nation === want.nation && p.rating >= want.rating && p.tier === want.tier);
+    if (own) { plan[slot] = own; used.add(own.uid); keys.add(cardKey(own)); }
+    else { const fresh = { ...want, uid: `${want.uid}-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}` }; plan[slot] = fresh; buy.push(fresh); keys.add(cardKey(fresh)); }
   }
   return { plan, buy, cost: buy.reduce((a, p) => a + p.price, 0) };
 }
