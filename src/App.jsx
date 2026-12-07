@@ -139,37 +139,54 @@ export default function App() {
     auth.update(cu => ({ ...cu, welcomeBonusClaimed: true }));
     setToast({ kind: "topup", currency: "coins", gain: wb.amount, label: `Welcome bonus credited to your ${wb.wallet === "main" ? "balance" : "bonus balance"} — good luck in packs and games!` });
   };
-  // Before granting a brand-new scope's welcome bonus, check whether this account already has a
-  // wallet and/or club-data snapshot on Supabase (supabase/wallet.sql, supabase/club_data.sql)
-  // from a different browser/device — if either exists, this is a RETURNING account that simply
-  // hasn't been seen on THIS browser yet, so its wallet/cards/history are adopted instead of
-  // starting over empty. Silent no-op (falls through to the welcome bonus, as before this existed)
-  // if there's no snapshot at all, it's offline, or not yet migrated.
-  const adoptRemoteWalletOrGrantBonus = uid => {
+  // Pulls this account's wallet/club-data snapshots (supabase/wallet.sql, supabase/club_data.sql)
+  // and adopts whichever is NEWER than the last one this browser already applied (tracked in
+  // lastRemoteAtRef, reset whenever the signed-in account changes) — never just once at first
+  // sign-in, since that would miss anything changed on another browser/device after this one
+  // already had its own (even empty) local copy of this account. `isFreshScope` only controls the
+  // welcome-bonus decision: grant it when there is truly no snapshot anywhere for a brand-new
+  // local scope; an ordinary periodic poll (scope already established) never grants it.
+  const lastRemoteAtRef = useRef(0);
+  useEffect(() => { lastRemoteAtRef.current = 0; }, [user?.id]);
+  const pullAndMergeRemote = (uid, isFreshScope) => {
     let cancelled = false;
     Promise.all([pullWalletRemote(), pullClubDataRemote()]).then(([wallet, club]) => {
       if (cancelled) return;
-      if (wallet || club) {
-        setS(v => ({ ...v, ...(club || {}), ...(wallet ? { mainBalance: wallet.mainBalance, bonusBalance: wallet.bonusBalance, ledger: wallet.ledger, wager: wallet.wager, coins: (wallet.mainBalance || 0) + (wallet.bonusBalance || 0) } : {}) }));
-        auth.update(cu => ({ ...cu, welcomeBonusClaimed: true }));
-      } else grantWelcomeBonus(uid);
+      const newest = Math.max(wallet?.updatedAt || 0, club?.updatedAt || 0);
+      if (newest > lastRemoteAtRef.current) {
+        lastRemoteAtRef.current = newest;
+        setS(v => ({ ...v, ...(club ? club.data : {}), ...(wallet ? { mainBalance: wallet.data.mainBalance, bonusBalance: wallet.data.bonusBalance, ledger: wallet.data.ledger, wager: wallet.data.wager, coins: (wallet.data.mainBalance || 0) + (wallet.data.bonusBalance || 0) } : {}) }));
+        if (isFreshScope) auth.update(cu => ({ ...cu, welcomeBonusClaimed: true }));
+      } else if (isFreshScope && !wallet && !club) grantWelcomeBonus(uid);
     });
     return () => { cancelled = true; };
   };
   useEffect(() => {
-    if (freshAtEntry.current && user && !user.welcomeBonusClaimed) return adoptRemoteWalletOrGrantBonus(user.id);
+    if (freshAtEntry.current && user && !user.welcomeBonusClaimed) return pullAndMergeRemote(user.id, true);
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  // Ongoing poll (every 5s while signed in), so a change made on a DIFFERENT browser/device under
+  // this same account is picked up here too, not just once at the very first sign-in on this one.
+  useEffect(() => {
+    if (!user) return undefined;
+    let cancelled = false;
+    const tick = () => { if (!cancelled) pullAndMergeRemote(user.id, false); };
+    const t = setInterval(tick, 5000);
+    return () => { cancelled = true; clearInterval(t); };
+  }, [user?.id]);
   useEffect(() => {
     const next = user?.id || "guest";
     if (next === scope) return;
     const own = loadScope(next);
     setS(migrateShape(own) || { coins: START.coins, points: START.points, owned: [], players: [] });
     setScope(next);
-    // A brand-new account's very first scope load: no later "isNew" signal is trustworthy here
-    // (this effect, not the sign-in handler, is what actually owns the switch to this scope), so
-    // the welcome bonus is credited right here, gated on the account's own claimed flag — unless a
-    // remote wallet snapshot shows this account already played on another browser/device.
-    if (!own && user && !user.welcomeBonusClaimed) return adoptRemoteWalletOrGrantBonus(user.id);
+    // A brand-new account's very first scope load on this browser: no later "isNew" signal is
+    // trustworthy here (this effect, not the sign-in handler, is what actually owns the switch to
+    // this scope), so the welcome bonus is credited right here, gated on the account's own claimed
+    // flag — unless a remote snapshot shows this account already played on another browser/device.
+    // Even when this browser already has its own (possibly stale) copy, still pull immediately
+    // (isFreshScope=false) instead of waiting for the 5s poll, so signing in shows this account's
+    // latest state right away.
+    if (user) return pullAndMergeRemote(user.id, !own && !user.welcomeBonusClaimed);
   }, [user?.id]);
   // Orders are global (every account's, visible as such to the Admin panel), never part of the
   // per-account blob above, and never cleared by a sign-out/sign-in — see src/orders.js.

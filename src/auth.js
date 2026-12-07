@@ -65,14 +65,19 @@ export async function pushWalletRemote(wallet) {
       body: { user_id: sess.id, data: wallet, updated_at: new Date().toISOString() } });
   } catch {}
 }
-// Pulls the signed-in SITE account's own wallet snapshot from Supabase, or null if there isn't
-// one yet (brand-new account, offline, not migrated) — the caller decides what "no snapshot" means.
+// Pulls the signed-in SITE account's own wallet snapshot from Supabase as `{data, updatedAt}`, or
+// null if there isn't one yet (brand-new account, offline, not migrated) — the caller decides what
+// "no snapshot" means. `updatedAt` (ms) lets a caller tell "is this newer than what I already
+// have", so a snapshot can be re-adopted on every sign-in, not just the very first one on this
+// browser — the account's wallet can otherwise be MISSED if it changed on another browser/device
+// after this one already had its own (even empty) local copy.
 export async function pullWalletRemote() {
   if (!REMOTE) return null;
   try {
     const sess = await freshToken(); if (!sess) return null;
-    const rows = await sbRest(`/wallets?user_id=eq.${sess.id}&select=data`, { token: sess.access_token });
-    return (rows && rows[0] && rows[0].data) || null;
+    const rows = await sbRest(`/wallets?user_id=eq.${sess.id}&select=data,updated_at`, { token: sess.access_token });
+    const row = rows && rows[0];
+    return row ? { data: row.data, updatedAt: new Date(row.updated_at).getTime() } : null;
   } catch { return null; }
 }
 // Same push/pull pattern as the wallet above, for everything else in a SITE account's per-browser
@@ -86,12 +91,14 @@ export async function pushClubDataRemote(data) {
       body: { user_id: sess.id, data, updated_at: new Date().toISOString() } });
   } catch {}
 }
+// Same `{data, updatedAt}` shape as pullWalletRemote above, same reason.
 export async function pullClubDataRemote() {
   if (!REMOTE) return null;
   try {
     const sess = await freshToken(); if (!sess) return null;
-    const rows = await sbRest(`/club_data?user_id=eq.${sess.id}&select=data`, { token: sess.access_token });
-    return (rows && rows[0] && rows[0].data) || null;
+    const rows = await sbRest(`/club_data?user_id=eq.${sess.id}&select=data,updated_at`, { token: sess.access_token });
+    const row = rows && rows[0];
+    return row ? { data: row.data, updatedAt: new Date(row.updated_at).getTime() } : null;
   } catch { return null; }
 }
 const toSession = j => ({ access_token: j.access_token, refresh_token: j.refresh_token, expires_at: Date.now() + (j.expires_in || 3600) * 1000, id: j.user?.id, email: j.user?.email });
