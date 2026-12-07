@@ -173,8 +173,8 @@ function TargetTile({ p, chance, selected, onClick }) {
       className="group relative flex flex-col items-center rounded-xl p-1.5 transition-transform hover:-translate-y-1"
       style={{ boxShadow: selected ? `0 0 0 2px ${t.light}, 0 10px 26px -10px ${t.light}` : undefined, background: selected ? `${t.light}14` : undefined }}>
       <div className="relative">
-        <PlayerCard p={p} w={92} glow={false} />
-        {selected && <div className="absolute right-1 top-1 grid h-5 w-5 place-items-center rounded-full bg-white text-black shadow"><Check className="h-3.5 w-3.5" strokeWidth={3} /></div>}
+        <PlayerCard p={p} w={140} glow={false} />
+        {selected && <div className="absolute right-1 top-1 grid h-6 w-6 place-items-center rounded-full bg-white text-black shadow"><Check className="h-4 w-4" strokeWidth={3} /></div>}
       </div>
       <div className="mt-1 flex w-full items-center justify-between rounded-md bg-black/50 px-1.5 py-1 text-[10px]">
         <span className="font-bold text-amber-200">{short(p._price)}</span>
@@ -292,7 +292,7 @@ export default function CardUpgrader({ coins, history = [], players = [], protec
   };
 
   return (
-    <section className="grid gap-4 lg:grid-cols-[260px_minmax(0,1fr)_300px] lg:items-start">
+    <section className="mx-auto grid w-full max-w-[1440px] grid-cols-1 gap-6 lg:items-start lg:grid-cols-[1.35fr_0.9fr_1.35fr]">
       {/* left: what you're putting in */}
       <div className="order-1 min-w-0 rounded-2xl border border-white/[.08] bg-gradient-to-b from-[#11151f] to-[#0a0c12] p-4">
         <div className="mb-3 font-display text-lg font-black uppercase italic text-white">Your input</div>
@@ -311,13 +311,13 @@ export default function CardUpgrader({ coins, history = [], players = [], protec
 
         {tab === "card" && (
           eligible.length ? (
-            <div className="mt-3 max-h-40 overflow-y-auto pr-1">
-              <div className="grid grid-cols-4 gap-1.5 lg:grid-cols-3">
+            <div className="mt-3 h-[420px] max-h-[480px] overflow-y-auto pr-1">
+              <div className="grid grid-cols-2 gap-3.5 p-3">
                 {eligible.slice(0, 48).map(p => (
                   <button key={p.uid} onClick={() => setCardUid(cardUid === p.uid ? null : p.uid)} aria-pressed={cardUid === p.uid}
-                    className={`rounded-lg p-0.5 transition ${cardUid === p.uid ? "bg-emerald-400/20 ring-2 ring-emerald-400" : "hover:bg-white/5"}`}>
-                    <PlayerCard p={p} w={42} glow={false} />
-                    <div className="text-center text-[9px] font-bold text-amber-200">{short(sellValue(p))}</div>
+                    className={`rounded-lg p-1 transition ${cardUid === p.uid ? "bg-emerald-400/20 ring-2 ring-emerald-400" : "hover:bg-white/5"}`}>
+                    <PlayerCard p={p} w={140} glow={false} />
+                    <div className="text-center text-[11px] font-bold text-amber-200">{short(sellValue(p))}</div>
                   </button>
                 ))}
               </div>
@@ -408,9 +408,9 @@ export default function CardUpgrader({ coins, history = [], players = [], protec
               className={`rounded-md border px-2 py-0.5 text-[10px] font-semibold ${rarityF === r.id ? "border-white/40 bg-white/10 text-white" : "border-white/10 text-slate-500 hover:text-white"}`}>{r.label}</button>
           ))}
         </div>
-        <div className="max-h-[22rem] overflow-y-auto pr-1">
+        <div className="h-[420px] max-h-[480px] overflow-y-auto pr-1">
           {filtered.length === 0 && <div className="px-2 py-4 text-center text-xs text-slate-500">{inputValue > 0 ? "No cards match." : "Stake something to see prices."}</div>}
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+          <div className="grid grid-cols-2 gap-3.5 p-3">
             {filtered.map(p => {
               const c = inputValue > 0 ? Math.max(CHANCE_MIN, Math.min(CHANCE_MAX, (inputValue / p._price) * ARCADE_ECONOMY_CONFIG.targetRtp)) : 0;
               return <TargetTile key={p.pid} p={p} chance={c} selected={targetPid === p.pid} onClick={() => setTargetPid(p.pid)} />;
