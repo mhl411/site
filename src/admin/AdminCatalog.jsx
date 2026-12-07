@@ -161,7 +161,7 @@ function PackEditor({ id, L, save, onClose }) {
   }
   const apply = () => {
     if (custom) save(c => ({ ...c, customPacks: c.customPacks.map(x => (x.id === id ? { ...x, coins: +f.coins, points: +f.points, blurb: f.blurb, perAccount: +f.perAccount || 0, dropRates: f.dropRates, boosts: f.boosts } : x)) }));
-    else save(c => ({ ...c, packs: { ...c.packs, [id]: { coins: +f.coins, points: +f.points, blurb: f.blurb, perAccount: f.perAccount === "" ? null : +f.perAccount, dropRates: f.useOdds ? f.dropRates : null, boosts: f.useOdds ? f.boosts : null } } }));
+    else save(c => ({ ...c, packs: { ...c.packs, [id]: { ...(c.packs[id] || {}), coins: +f.coins, points: +f.points, blurb: f.blurb, perAccount: f.perAccount === "" ? null : +f.perAccount, dropRates: f.useOdds ? f.dropRates : null, boosts: f.useOdds ? f.boosts : null } } }));
     onClose();
   };
   return (
@@ -176,6 +176,11 @@ function PackEditor({ id, L, save, onClose }) {
               <Field label="Limit / account" hint="Empty = default"><Num value={f.perAccount} min={0} onChange={v => setF({ ...f, perAccount: v })} /></Field>
             </div>
             <Field label="Description"><Area value={f.blurb} maxLength={200} onChange={e => setF({ ...f, blurb: e.target.value })} /></Field>
+            {(L.packs[id]?.playerOdds && Object.keys(L.packs[id].playerOdds).length) || custom?.playerOdds && Object.keys(custom.playerOdds).length ? (
+              <p className="rounded-[10px] border border-gold/30 bg-gold/10 px-3 py-2 text-[12px] text-gold">
+                This pack has an active Pack Builder / Player Odds matrix — it draws from that, not these buckets. Clear it in "Pack Builder / Player Odds" → Reset to pack defaults to use buckets again.
+              </p>
+            ) : null}
             {!custom && <Switch on={f.useOdds} onChange={v => setF({ ...f, useOdds: v })} label="Custom drop rates" desc="Off = the built-in slot table (with its guarantees)." />}
             {(f.useOdds || custom) && <DropRateMatrix buckets={f.dropRates} boosts={f.boosts} onBuckets={v => setF({ ...f, dropRates: v })} onBoosts={v => setF({ ...f, boosts: v })} items={p.items} price={+f.coins} pick={!!p.pick} />}
             <div className="flex justify-end gap-2 pt-2"><Btn onClick={onClose}>Cancel</Btn><Btn tone="brand" icon={Check} onClick={apply}>Save · live</Btn></div>

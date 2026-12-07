@@ -1,6 +1,6 @@
 import { motion } from "framer-motion";
 import Modal from "./Modal.jsx";
-import { SLOTS, packOdds, fmtPct, categoryInfo } from "../odds.js";
+import { SLOTS, packOdds, packOddsDisplay, fmtPct, categoryInfo, groupInfo, isMatrixPack } from "../odds.js";
 import { ease, staggerDelay } from "../motion.js";
 
 // Pack probability disclosure: the chance that one pack holds at least one item of each
@@ -8,7 +8,7 @@ import { ease, staggerDelay } from "../motion.js";
 //
 // The bars grow with scaleX from the left (transform only), staggered 40 ms apart.
 export default function OddsModal({ pack, onClose }) {
-  const odds = pack ? packOdds(pack.id) : [];
+  const odds = pack ? packOddsDisplay(pack.id) : [];
   const slots = pack ? SLOTS[pack.id] : [];
 
   // Collapse identical neighbouring slots into one row: "Items 4–12".
@@ -31,7 +31,7 @@ export default function OddsModal({ pack, onClose }) {
 
           <ul className="mt-5 space-y-2">
             {odds.map(([k, v], i) => {
-              const c = categoryInfo(k);
+              const c = groupInfo(k);
               return (
                 <li key={k} className="rounded-card border border-line bg-bg-2/50 px-4 py-3">
                   <div className="flex items-baseline justify-between gap-3">
@@ -81,8 +81,10 @@ export default function OddsModal({ pack, onClose }) {
           </details>
 
           <p className="mt-4 text-small leading-relaxed text-fg-3">
-            Draws are random and independent for each slot. Within a type, every player in the database has an equal chance.
-            Z1 is free: no real money is involved.
+            Draws are random and independent for each slot. {pack && isMatrixPack(pack.id)
+              ? "This pack sets an exact chance per player, shown here grouped by band."
+              : "Within a type, every player in the database has an equal chance."}
+            {" "}Z1 is free: no real money is involved.
           </p>
         </div>
       )}

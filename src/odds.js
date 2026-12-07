@@ -253,7 +253,12 @@ export function realLike(min, max, posOptions, extra = {}) {
 //   Season Star/Promo 86-95: 150K-600K · Icon 91-98: 400K-1.5M.
 const round = v => (v >= 10000 ? Math.round(v / 1000) * 1000 : Math.round(v / 100) * 100);
 const band = (lo, hi, rMin, rMax, r) => lo * (hi / lo) ** ((Math.min(Math.max(r, rMin), rMax) - rMin) / Math.max(1, rMax - rMin));
+// Admin per-player quick-sell overrides (Pack Builder / Player Odds), keyed by pid. Set by
+// live.js's applyLive whenever the panel edits a player's quick-sell price.
+let SELL_OVERRIDES = {};
+export const setSellOverrides = m => { SELL_OVERRIDES = m || {}; };
 export function sellValue(p) {
+  if (p.pid && SELL_OVERRIDES[p.pid] != null) return SELL_OVERRIDES[p.pid];
   const r = p.rating;
   let v;
   if (p.tier === "legend") v = band(400000, 1500000, 91, 98, r);
@@ -266,3 +271,38 @@ export function sellValue(p) {
 // Same card = same database player, or for generated bronze the same name, rating and position.
 export const cardKey = p => p.pid || `${p.name}-${p.rating}-${p.pos}-${p.tier}`;
 export const DB_SIZE = DB.length;
+
+// ---- Per-pack Player Drop Matrix display grouping ----
+// When every slot of a pack is built entirely from admin-set individual player chances
+// ("p:<pid>" keys, no built-in bucket categories at all), the store's "Pack probabilities"
+// modal groups the dozens of individual percentages back into 5 easy-to-read bands instead
+// of listing every player by name — the real per-player numbers still drive the draw, this
+// is display only.
+export const MATRIX_GROUPS = {
+  silver: { label: "Silver / Bronze", note: "Below 80 OVR", color: "#94a3b8" },
+  gold: { label: "Gold", note: "80-87 OVR", color: "#fcd34d" },
+  plus88: { label: "88+ Overall", note: "Elite-rated cards", color: "#ffd84d" },
+  special: { label: "TOTW / TOTS", note: "Star of the Week & Promo", color: "#22d3ee" },
+  icon: { label: "Icon", note: "Legends of the game", color: "#eab308" },
+};
+function matrixCategory(p) {
+  if (p.icon || p.tier === "legend") return "icon";
+  if (p.tier === "star" || p.tier === "weekly") return "special";
+  if (p.rating >= 88) return "plus88";
+  if (p.tier === "gold" || p.rating >= 80) return "gold";
+  return "silver";
+}
+export const isMatrixPack = id => { const s = SLOTS[id]; return !!s?.length && s.every(x => Object.keys(x).every(k => k.startsWith("p:"))); };
+// Like packOdds, but groups a fully matrix-driven pack's per-player keys into the 5 bands above.
+export function packOddsDisplay(id) {
+  const raw = packOdds(id);
+  if (!isMatrixPack(id)) return raw;
+  const by = {};
+  for (const [k, v] of raw) {
+    const pid = k.slice(2), p = poolNow().find(x => x.pid === pid) || DB.find(x => x.pid === pid);
+    const cat = p ? matrixCategory(p) : "gold";
+    by[cat] = (by[cat] || 0) + v;
+  }
+  return Object.entries(by).sort((a, b) => b[1] - a[1]);
+}
+export const groupInfo = k => MATRIX_GROUPS[k] || categoryInfo(k);

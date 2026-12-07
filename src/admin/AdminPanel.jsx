@@ -6,7 +6,7 @@ import { useEffect, useMemo, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   LayoutDashboard, ClipboardList, SlidersHorizontal, Package, UserPlus, TicketPercent, Users, ArrowLeft, Sparkles, Wrench, BellRing,
-  Coins, TrendingUp, MonitorSmartphone, Receipt, RotateCcw, Gamepad2, Monitor, Gamepad, Disc3, ShieldAlert, Zap, Radio, Menu, X, PiggyBank, AlertTriangle, Plus, Headset,
+  Coins, TrendingUp, MonitorSmartphone, Receipt, RotateCcw, Gamepad2, Monitor, Gamepad, Disc3, ShieldAlert, Zap, Radio, Menu, X, PiggyBank, AlertTriangle, Plus, Headset, Target,
 } from "lucide-react";
 import SupportDesk, { waitingCount } from "./SupportDesk.jsx";
 import { useTickets, useOperatorHeartbeat } from "../support.js";
@@ -21,12 +21,14 @@ import LogoMark from "../components/LogoMark.jsx";
 import { Panel, Switch, Field, Num, Select, Slider, Btn, Pill, Table, Text, fmtK } from "./kit.jsx";
 import { useBank, setBank, BANK_DEFAULTS, health, lowReserve, maxStake, evoCap, free } from "../bank.js";
 import { PacksSection, ContentSection, PromosSection, UsersSection } from "./AdminCatalog.jsx";
+import PlayerDropMatrix from "./PlayerDropMatrix.jsx";
 
 const NAV = [
   { id: "overview", label: "Overview & Live Metrics", short: "Overview", icon: LayoutDashboard },
   { id: "orders", label: "Orders & Rates", short: "Orders", icon: ClipboardList },
   { id: "economy", label: "Game Economy & RTP", short: "Economy", icon: SlidersHorizontal },
   { id: "packs", label: "Pack & Store Builder", short: "Packs", icon: Package },
+  { id: "odds", label: "Pack Builder / Player Odds", short: "Player Odds", icon: Target },
   { id: "content", label: "Cards & SBC Creator", short: "Content", icon: UserPlus },
   { id: "promos", label: "Promo Codes", short: "Promos", icon: TicketPercent },
   { id: "users", label: "Users & Balances", short: "Users", icon: Users },
@@ -117,6 +119,7 @@ export default function AdminPanel({ s, setS, user, onExit, onToast, escToExit =
                 : sec === "orders" ? <OrdersSection {...props} />
                 : sec === "economy" ? <EconomySection {...props} />
                 : sec === "packs" ? <PacksSection {...props} />
+                : sec === "odds" ? <PlayerDropMatrix {...props} />
                 : sec === "content" ? <ContentSection {...props} />
                 : sec === "promos" ? <PromosSection {...props} />
                 : sec === "support" ? <SupportDesk {...props} />

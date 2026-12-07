@@ -5,7 +5,7 @@
 import { localizePacks } from "./i18n.js";
 import { useEffect, useState } from "react";
 import { PACKS, packById } from "./data.js";
-import { SLOTS, refreshPool, DROP_BUCKETS } from "./odds.js";
+import { SLOTS, refreshPool, DROP_BUCKETS, setSellOverrides } from "./odds.js";
 import DB from "./db/players.json";
 import { CHALLENGES, challengeById, makeChallenge } from "./sbc.js";
 import { PRIZES } from "./components/BonusWheel.jsx";
@@ -29,8 +29,11 @@ export const DEFAULTS = {
   wheel: null,               // [{ label, sub, coins, pct, weight }] x8, null = built-in sectors
   packs: {},                 // { [packId]: { coins, points, blurb, perAccount,
                               //   dropRates: { silver, gold, rareGold, topStars, special, icon } | null,
-                              //   boosts: [{ pid, pct }] } }
+                              //   boosts: [{ pid, pct }],
+                              //   playerOdds: { [pid]: pct } | null } } — a per-player matrix,
+                              //   when set, replaces dropRates/boosts entirely for that pack.
   customPacks: [],           // packs made in the panel
+  sellOverrides: {},         // { [pid]: coins } — Pack Builder / Player Odds quick-sell edits
   weekly: null,              // [pid x4] Stars of the Week, null = weekly rotation
   players: [],               // custom cards
   sbcs: [],                  // custom squad challenges
@@ -108,6 +111,21 @@ export function bucketsOf(id) {
   };
 }
 
+// The Pack Builder / Player Odds matrix: one exact drop chance per database player, in %,
+// for one specific pack. Every item slot of the pack draws from the same full distribution
+// (so "this player's chance in this pack" is a single number, not one per item) — normalized
+// to sum to exactly 100% regardless of what the admin's raw numbers add up to, the same way
+// slotsFromBuckets normalizes bucket shares, so the store's own odds always match the draw.
+export function slotsFromPlayerOdds(odds, n) {
+  n = Math.max(1, n || 1);
+  const entries = Object.entries(odds || {}).filter(([, v]) => +v > 0);
+  const total = entries.reduce((a, [, v]) => a + +v, 0) || 1;
+  const scale = 100 / total;
+  const slot = {};
+  for (const [pid, v] of entries) slot[`p:${pid}`] = +v * scale;
+  return Array.from({ length: n }, () => ({ ...slot }));
+}
+
 export const THEMES = {
   gold: { label: "Gold", look: "gold-rare", theme: { a: "#fcd34d", b: "#f59e0b" } },
   neon: { label: "Neon", look: "season-stars", theme: { a: "#22d3ee", b: "#a855f7" } },
@@ -121,7 +139,9 @@ function applyLive(c) {
     const b = BASE.packs[p.id], o = c.packs?.[p.id] || {};
     p.coins = o.coins ?? b.coins; p.points = o.points ?? b.points; p.blurb = o.blurb ?? b.blurb;
     p.perAccount = o.perAccount === "" || o.perAccount == null ? b.perAccount : o.perAccount || undefined;
-    SLOTS[p.id] = o.dropRates ? slotsFromBuckets(o.dropRates, o.boosts, (BASE.slots[p.id] || []).length) : clone(BASE.slots[p.id] || []);
+    const n = (BASE.slots[p.id] || []).length;
+    SLOTS[p.id] = o.playerOdds && Object.keys(o.playerOdds).length ? slotsFromPlayerOdds(o.playerOdds, n)
+      : o.dropRates ? slotsFromBuckets(o.dropRates, o.boosts, n) : clone(BASE.slots[p.id] || []);
   }
   for (const k of Object.keys(packById)) if (!BASE.packs[k]) delete packById[k];
   // packs: made in the panel
@@ -134,7 +154,7 @@ function applyLive(c) {
       theme: t.theme,
     };
     PACKS.push(pack); packById[pack.id] = pack;
-    SLOTS[pack.id] = slotsFromBuckets(cp.dropRates, cp.boosts, cp.items);
+    SLOTS[pack.id] = cp.playerOdds && Object.keys(cp.playerOdds).length ? slotsFromPlayerOdds(cp.playerOdds, cp.items) : slotsFromBuckets(cp.dropRates, cp.boosts, cp.items);
     LOOKS[pack.id] = { ...LOOKS[t.look], kicker: "Z1 Special", title: words.length > 1 ? [words.slice(0, -1).join(" "), words[words.length - 1]] : [words[0]], badge: `${cp.items} items` };
   }
   // custom cards join the local database (packs, Draft, Evolution Rush)
@@ -154,6 +174,7 @@ function applyLive(c) {
   // RTP from the panel is a test mode for admins only: visitors always play the default RTP,
   // so what they see in each game is what they get.
   applyArcade(adminView ? c.rtp : DEFAULTS.rtp, c.antiDrain);
+  setSellOverrides(c.sellOverrides || {});
   localizePacks();
 }
 
