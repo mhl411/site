@@ -1,7 +1,7 @@
 // Card Upgrader Lab: stake a club card and/or coins, pick a pricier target card, and spin an
 // EA-FC-style "Football Reactor" for it. Honest outcome-first round: the chance shown is the
 // exact chance resolveGameRound uses, and the needle's stop angle is decided before it spins.
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Wand2, Coins, Shirt, Search, X, ArrowLeftRight, Sparkles, ShieldQuestion, Check } from "lucide-react";
 import PlayerCard from "./PlayerCard.jsx";
@@ -14,7 +14,12 @@ import { sellValue, livePool } from "../odds.js";
 import { ARCADE_ECONOMY_CONFIG, resolveGameRound } from "../arcadeEconomy.js";
 import DB from "../db/players.json";
 
-const CHANCE_MIN = 0.05, CHANCE_MAX = 0.85;
+// CS2-upgrader rules: a target must cost at least +15% over the stake (no downgrades), the
+// shown chance is clamped to a sane 1-80% band, and a target whose true chance would fall below
+// 1% is simply unreachable at this stake and dropped from the list rather than shown at a
+// dishonest floor.
+const MIN_UPGRADE_RATIO = 1.15;
+const CHANCE_MIN = 0.01, CHANCE_MAX = 0.80;
 const COIN_PRESETS = [10000, 25000, 50000, 100000, 250000];
 const RARITY_FILTERS = [
   { id: "all", label: "All" },
@@ -25,9 +30,9 @@ const RARITY_FILTERS = [
 ];
 const MULT_FILTERS = [
   { id: "x1.5", label: "x1.5", lo: 1.3, hi: 1.8 },
-  { id: "x2", label: "x2", lo: 1.8, hi: 2.6 },
-  { id: "x5", label: "x5", lo: 4, hi: 6.5 },
-  { id: "x10", label: "x10", lo: 8, hi: 13 },
+  { id: "x2", label: "x2", lo: 1.8, hi: 2.5 },
+  { id: "x5", label: "x5", lo: 4.5, hi: 6 },
+  { id: "x10", label: "x10", lo: 9, hi: 12 },
   { id: "icon", label: "ICON", icon: true },
 ];
 const short = n => (n >= 1e6 ? `${+(n / 1e6).toFixed(2)}M` : n >= 1000 ? `${+(n / 1000).toFixed(1)}K` : `${n}`);
@@ -206,16 +211,33 @@ export default function CardUpgrader({ coins, history = [], players = [], protec
   const inputValue = inputCardValue + coinPart;
 
   const catalog = useMemo(() => targetCatalog(), []);
+  const maxCatalogPrice = useMemo(() => catalog.reduce((a, p) => Math.max(a, p._price), 0), [catalog]);
   const target = targetPid ? catalog.find(p => p.pid === targetPid) : null;
   const targetValue = target ? target._price : 0;
 
-  const rawChance = inputValue > 0 && targetValue > 0 ? (inputValue / targetValue) * ARCADE_ECONOMY_CONFIG.targetRtp : 0;
+  // A target is only reachable when it costs at least +15% over the stake (no downgrades) and
+  // its true, unclamped chance is still at least 1% — below that it's just not a real option.
+  const rawChanceFor = (price, value = inputValue) => value > 0 && price > 0 ? (value / price) * ARCADE_ECONOMY_CONFIG.targetRtp : 0;
+  const isReachable = (price, value = inputValue) => value > 0 && price >= value * MIN_UPGRADE_RATIO && rawChanceFor(price, value) >= CHANCE_MIN;
+
+  // Auto-drop the selected target the instant it stops being a valid upgrade for the current
+  // stake (e.g. the player just swapped in a pricier input card) — never let a stale downgrade
+  // keep showing in the Reactor.
+  useEffect(() => {
+    if (target && inputValue > 0 && !isReachable(targetValue)) setTargetPid(null);
+  }, [inputValue, target, targetValue]);
+
+  const rawChance = rawChanceFor(targetValue);
   const chance = Math.max(CHANCE_MIN, Math.min(CHANCE_MAX, rawChance || 0));
   const mult = inputValue > 0 ? targetValue / inputValue : 0;
   const ready = !!target && inputValue > 0;
 
+  // No real target exists at all for this stake (it's already at or above the most expensive
+  // card in the game) — a maxed-out input, not just an empty filter result.
+  const maxedOut = inputValue > 0 && inputValue * MIN_UPGRADE_RATIO > maxCatalogPrice;
+
   const filtered = useMemo(() => {
-    let list = catalog.filter(p => p._price > Math.max(inputValue, 1));
+    let list = inputValue > 0 ? catalog.filter(p => isReachable(p._price)) : [];
     if (query.trim()) { const q = query.trim().toLowerCase(); list = list.filter(p => p.name.toLowerCase().includes(q)); }
     const rf = RARITY_FILTERS.find(r => r.id === rarityF);
     if (rf?.test) list = list.filter(rf.test);
@@ -226,6 +248,17 @@ export default function CardUpgrader({ coins, history = [], players = [], protec
     }
     return list.sort((a, b) => a._price - b._price).slice(0, 60);
   }, [catalog, query, rarityF, multF, inputValue]);
+
+  // A quick-filter button is only usable when the current stake actually reaches that band.
+  const multDisabled = useMemo(() => {
+    const out = {};
+    for (const mf of MULT_FILTERS) {
+      out[mf.id] = inputValue <= 0 || !catalog.some(p => mf.icon
+        ? (p.tier === "legend" || p.icon) && isReachable(p._price)
+        : isReachable(p._price) && p._price >= inputValue * mf.lo && p._price <= inputValue * mf.hi);
+    }
+    return out;
+  }, [catalog, inputValue]);
 
   const canStart = !spinning && target && inputValue > 0 && coinPart <= coins && !(tab === "card" && !inputCard);
   const recent = history.filter(h => h.game === "upgrade").slice(0, 6);
@@ -398,8 +431,8 @@ export default function CardUpgrader({ coins, history = [], players = [], protec
         </div>
         <div className="mb-2 flex flex-wrap gap-1">
           {MULT_FILTERS.map(m => (
-            <button key={m.id} onClick={() => setMultF(multF === m.id ? null : m.id)} aria-pressed={multF === m.id}
-              className={`rounded-md border px-2 py-0.5 text-[10px] font-bold ${multF === m.id ? "border-amber-400 bg-amber-400/20 text-white" : "border-white/10 text-slate-400 hover:text-white"}`}>{m.label}</button>
+            <button key={m.id} disabled={multDisabled[m.id]} onClick={() => setMultF(multF === m.id ? null : m.id)} aria-pressed={multF === m.id}
+              className={`rounded-md border px-2 py-0.5 text-[10px] font-bold disabled:cursor-not-allowed disabled:opacity-30 ${multF === m.id ? "border-amber-400 bg-amber-400/20 text-white" : "border-white/10 text-slate-400 hover:text-white"}`}>{m.label}</button>
           ))}
         </div>
         <div className="mb-2 flex flex-wrap gap-1">
@@ -409,13 +442,22 @@ export default function CardUpgrader({ coins, history = [], players = [], protec
           ))}
         </div>
         <div className="h-[420px] max-h-[480px] overflow-y-auto pr-1">
-          {filtered.length === 0 && <div className="px-2 py-4 text-center text-xs text-slate-500">{inputValue > 0 ? "No cards match." : "Stake something to see prices."}</div>}
-          <div className="grid grid-cols-2 gap-3.5 p-3">
-            {filtered.map(p => {
-              const c = inputValue > 0 ? Math.max(CHANCE_MIN, Math.min(CHANCE_MAX, (inputValue / p._price) * ARCADE_ECONOMY_CONFIG.targetRtp)) : 0;
-              return <TargetTile key={p.pid} p={p} chance={c} selected={targetPid === p.pid} onClick={() => setTargetPid(p.pid)} />;
-            })}
-          </div>
+          {maxedOut ? (
+            <div className="mx-2 mt-6 rounded-xl border border-amber-400/30 bg-amber-400/10 px-4 py-5 text-center">
+              <div className="font-display text-sm font-black uppercase tracking-wide text-amber-200">This card is already max level!</div>
+              <div className="mt-1 text-xs text-slate-400">Pick a cheaper card to upgrade.</div>
+            </div>
+          ) : filtered.length === 0 && (
+            <div className="px-2 py-4 text-center text-xs text-slate-500">{inputValue > 0 ? "No cards match." : "Stake something to see prices."}</div>
+          )}
+          {!maxedOut && (
+            <div className="grid grid-cols-2 gap-3.5 p-3">
+              {filtered.map(p => {
+                const c = Math.max(CHANCE_MIN, Math.min(CHANCE_MAX, rawChanceFor(p._price)));
+                return <TargetTile key={p.pid} p={p} chance={c} selected={targetPid === p.pid} onClick={() => setTargetPid(p.pid)} />;
+              })}
+            </div>
+          )}
         </div>
       </div>
     </section>
