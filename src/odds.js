@@ -97,9 +97,12 @@ const RANK = { legend: 4, star: 3, gold: 2, silver: 1, bronze: 0 };
 // Big pull: earns its own walkout (and two of them make a double walkout).
 export const isWalkout = p => p.tier === "legend" || p.tier === "star" || p.rating >= 86;
 
-// The single best (highest-tier, then highest-rated) card a pack can produce right now — used
-// to show a small preview face on the pack's own icon ("who might drop from here"). Cached per
-// pack id until the pool changes (real players load, admin edits content, etc).
+// A near-best card a pack can produce right now — used to show a small preview face on the
+// pack's own icon ("who might drop from here"). Many packs share the same top category (star,
+// legend), which would otherwise show the single same highest-rated player everywhere; instead
+// we pick, stably per pack id, among the small group of cards close to that pack's own ceiling,
+// so each pack's icon shows a different face. Cached per pack id until the pool changes.
+const idHash = s => { let x = 2166136261; for (let i = 0; i < s.length; i++) x = Math.imul(x ^ s.charCodeAt(i), 16777619); return x >>> 0; };
 let bestCacheSrc = null, bestCache = new Map();
 export function bestOfPack(id) {
   if (bestCacheSrc !== POOL) { bestCache.clear(); bestCacheSrc = POOL; }
@@ -107,7 +110,7 @@ export function bestOfPack(id) {
   const slots = SLOTS[id], cats = new Set();
   slots?.forEach(s => Object.keys(s).forEach(k => cats.add(k)));
   const live = livePool();
-  let best = null;
+  let topRank = -1, candidates = [];
   for (const k of cats) {
     const c = CATEGORIES[k];
     if (!c?.pool) continue;
@@ -115,10 +118,17 @@ export function bestOfPack(id) {
     // category has no real match, a lower-ranked real card still beats an invented one.
     const src = live ? poolNow().filter(c.pool) : DB.filter(c.pool);
     for (const p of src) {
-      if (!best || RANK[p.tier] > RANK[best.tier] || (RANK[p.tier] === RANK[best.tier] && p.rating > best.rating)) best = p;
+      const r = RANK[p.tier];
+      if (r > topRank) { topRank = r; candidates = [p]; }
+      else if (r === topRank) candidates.push(p);
     }
   }
-  if (!best && live) best = [...poolNow()].sort((a, b) => RANK[b.tier] - RANK[a.tier] || b.rating - a.rating)[0] || null;
+  if (!candidates.length && live) candidates = [...poolNow()].sort((a, b) => RANK[b.tier] - RANK[a.tier] || b.rating - a.rating);
+  const seen = new Set();
+  candidates = candidates.filter(p => (seen.has(p.pid) ? false : (seen.add(p.pid), true))).sort((a, b) => b.rating - a.rating);
+  const ceiling = candidates[0]?.rating ?? 0;
+  const near = candidates.filter(p => p.rating >= ceiling - 4);
+  const best = near.length ? near[idHash(id) % near.length] : candidates[0] || null;
   bestCache.set(id, best);
   return best;
 }
