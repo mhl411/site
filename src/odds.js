@@ -135,7 +135,11 @@ export function openPack(id) {
   const out = SLOTS[id].map(slot => {
     const c = CATEGORIES[weighted(slot)];
     const matched = c.pool ? poolNow().filter(c.pool) : [];
-    const pool = matched.length ? matched : poolNow();
+    // If the live pool has no match for this category (e.g. a legend hasn't loaded from the
+    // API yet), fall back to the same category in the local database before giving up and
+    // picking any player — a Legend/Icon slot must never hand out an ordinary card.
+    const localMatch = matched.length ? [] : (c.pool ? DB.filter(c.pool) : []);
+    const pool = matched.length ? matched : (localMatch.length ? localMatch : poolNow());
     const fresh = pool.filter(p => !picked.has(p.pid));
     const p = (fresh.length ? fresh : pool)[Math.floor(Math.random() * (fresh.length ? fresh : pool).length)];
     picked.add(p.pid);
