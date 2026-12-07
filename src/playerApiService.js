@@ -61,19 +61,28 @@ function toCard(entry, pl, team) {
 async function fromTheSportsDB(onProgress) {
   const out = [], teams = new Map();
   for (const entry of REAL_ROSTER) {
-    const data = await getJson(`${BASE}/searchplayers.php?p=${encodeURIComponent(entry.q)}`);
-    const pl = (data?.player || []).find(x => /soccer/i.test(x.strSport || "")) || data?.player?.[0];
-    let calls = 1;
-    if (pl?.idTeam && !teams.has(pl.idTeam)) {
-      await sleep(GAP_MS / 2);
-      try { const t = await getJson(`${BASE}/lookupteam.php?id=${pl.idTeam}`); teams.set(pl.idTeam, t?.teams?.[0] || null); } catch { teams.set(pl.idTeam, null); }
-      calls = 2;
+    // One player's request failing (timeout, a single rate-limited call, bad data) must not
+    // abort the whole roster — skip just that player and keep going, so a shared free API key
+    // having an off moment still leaves most of the roster real instead of falling back to the
+    // fictional database entirely.
+    try {
+      const data = await getJson(`${BASE}/searchplayers.php?p=${encodeURIComponent(entry.q)}`);
+      const pl = (data?.player || []).find(x => /soccer/i.test(x.strSport || "")) || data?.player?.[0];
+      let calls = 1;
+      if (pl?.idTeam && !teams.has(pl.idTeam)) {
+        await sleep(GAP_MS / 2);
+        try { const t = await getJson(`${BASE}/lookupteam.php?id=${pl.idTeam}`); teams.set(pl.idTeam, t?.teams?.[0] || null); } catch { teams.set(pl.idTeam, null); }
+        calls = 2;
+      }
+      if (pl) {
+        out.push(toCard(entry, pl, teams.get(pl.idTeam) || null));
+        onProgress?.([...out]);              // packs can use the first real players right away
+      }
+      await sleep(GAP_MS * calls - (calls === 2 ? GAP_MS / 2 : 0));
+    } catch (e) {
+      if (import.meta.env?.DEV) console.warn("[players] skipped", entry.q, e);
+      await sleep(GAP_MS);
     }
-    if (pl) {
-      out.push(toCard(entry, pl, teams.get(pl.idTeam) || null));
-      onProgress?.([...out]);              // packs can use the first real players right away
-    }
-    await sleep(GAP_MS * calls - (calls === 2 ? GAP_MS / 2 : 0));
   }
   return out;
 }
@@ -88,13 +97,13 @@ export async function loadPlayers(onProgress) {
   if (PLAYER_SOURCE === "local") return local();
   const c = cachedPlayers();
   if (c) return c;
-  try {
-    if (PLAYER_SOURCE === "thesportsdb") {
-      const players = await fromTheSportsDB(onProgress);
-      if (!players.length) return local();
-      writeCache(players);
-      return { source: "thesportsdb", players };
-    }
-  } catch { /* network blocked, rate limited or bad data: fall back quietly */ }
+  if (PLAYER_SOURCE === "thesportsdb") {
+    const players = await fromTheSportsDB(onProgress).catch(() => []);
+    if (!players.length) return local();
+    // Only cache a reasonably complete roster; a thin one (heavy rate-limiting) should retry
+    // on the next visit instead of being stuck for a week.
+    if (players.length >= REAL_ROSTER.length * 0.5) writeCache(players);
+    return { source: "thesportsdb", players };
+  }
   return local();
 }
