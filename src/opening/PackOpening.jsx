@@ -103,7 +103,7 @@ const shieldPath = (w, h) => {
 // The black monolith card and its contents.
 function ObsidianCard({ p, glow, w, start, sm }) {
   const gid = useId().replace(/:/g, "");
-  const h = Math.round(w * 1.42), path = shieldPath(w, h);
+  const h = Math.round(w * 1.48), path = shieldPath(w, h);
   const { rx, ry, gx, gy, handlers } = useTilt({ baseY: 0, baseX: 0, max: 9 });
   const [hover, setHover] = useState(false);
   const glint = useMotionTemplate`radial-gradient(60% 45% at ${gx}% ${gy}%, rgba(255,255,255,.10), transparent 70%)`;
@@ -165,7 +165,7 @@ function ObsidianCard({ p, glow, w, start, sm }) {
           {/* 4. name and stats */}
           <div className="absolute inset-x-0 flex flex-col items-center" style={{ top: 234 * s }}>
             <motion.div className="text-center font-sans uppercase text-white/55" style={{ fontSize: 9.5 * s, letterSpacing: ".42em" }} {...show(3, { from: { y: 6 } })}>{p.first}</motion.div>
-            <motion.div className="mt-1 text-center font-sans font-medium uppercase text-white" style={{ fontSize: 19 * s, letterSpacing: ".22em" }} {...show(3, { from: { y: 6 } })}>{p.name}</motion.div>
+            <motion.div className="mt-1 max-w-[88%] overflow-hidden text-ellipsis whitespace-nowrap text-center font-sans font-medium uppercase text-white" style={{ fontSize: 19 * s, letterSpacing: ".22em" }} {...show(3, { from: { y: 6 } })}>{p.name}</motion.div>
             <motion.div className="my-2.5 h-px" style={{ width: 150 * s, background: `linear-gradient(90deg, transparent, ${glow}, transparent)` }}
               initial={{ scaleX: 0, opacity: 0 }} animate={{ scaleX: 1, opacity: 1 }} transition={{ ...at(3), duration: 0.9, ease: EASE }} />
             <motion.div className="grid grid-flow-col grid-rows-3 gap-y-1" style={{ columnGap: 40 * s }} {...show(3, { from: { y: 8 } })}>

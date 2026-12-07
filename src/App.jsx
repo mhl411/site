@@ -6,6 +6,7 @@ import { sfx } from "./sfx.js";
 import { EventBar, ActivityFeed, useClock, emitActivity } from "./components/Engage.jsx";
 import { loadEvent, saveEvent, eventLive } from "./engage.js";
 import { loadPlayers, cachedPlayers } from "./playerApiService.js";
+import { PLAYER_SOURCE } from "./config.js";
 import { motion, AnimatePresence } from "framer-motion";
 import Background from "./components/Background.jsx";
 import { useLang } from "./i18n.js";
@@ -53,7 +54,7 @@ import { createPortal } from "react-dom";
 import { useLive, usePromo, findPromo, setAdminView } from "./live.js";
 import { track, ledger } from "./metrics.js";
 import { marketPrice } from "./sbc.js";
-import { Wrench, Flame, ShieldCheck, Gift, Zap } from "lucide-react";
+import { Wrench, Flame, ShieldCheck, Gift, Zap, Loader2 } from "lucide-react";
 import { seasonOf, seasonById, standings, CUP_PRIZES, registerActivityTurnover as addActivity, xpOf } from "./cup.js";
 
 const load = () => { try { return JSON.parse(localStorage.getItem("pp_store_v3")) || null; } catch { return null; } };
@@ -68,7 +69,12 @@ export default function App() {
   // a moment to render, the Z1 loader shows (see RouteLoader)
   // player data: cached real players right away, then a background fetch; local DB on any failure
   const [playerSource, setPlayerSource] = useState(() => { const c = cachedPlayers(); if (c) setPool(c.players); return c?.source || "local"; });
-  useEffect(() => { let on = true; loadPlayers(part => { if (on && part.length) { setPool(part); setPlayerSource("thesportsdb"); } }).then(r => { if (!on) return; setPool(r.players); setPlayerSource(r.source); }); return () => { on = false; }; }, []);
+  // Real players must actually be in before anyone can pull from a pack — opening one before
+  // that would have nothing to draw but the fictional database, which no visitor should ever
+  // see. True as soon as loadPlayers has settled once, by whatever source it resolved to
+  // (so PLAYER_SOURCE "local" — fictional players on purpose — still works everywhere).
+  const [playersReady, setPlayersReady] = useState(() => !!cachedPlayers() || PLAYER_SOURCE === "local");
+  useEffect(() => { let on = true; loadPlayers(part => { if (on && part.length) { setPool(part); setPlayerSource("thesportsdb"); setPlayersReady(true); } }).then(r => { if (!on) return; setPool(r.players); setPlayerSource(r.source); setPlayersReady(true); }); return () => { on = false; }; }, []);
   const [switching, startSwitch] = useTransition();
   const [view, setViewNow] = useState("store"), [tab, setTabNow] = useState("promo");
   const [flash, setFlash] = useState(0);
@@ -153,6 +159,7 @@ export default function App() {
     const price = currency === "free" ? 0 : currency === "coins" ? pack.coins : pack.points;
     if ((opening && !fromPreviewScreen) || (currency !== "free" && s[currency] < price)) return;
     if (leftFor(pack, buys, t) <= 0 || lightningState(pack, buys, t)?.soldOut) return;
+    if (!playersReady) { setToast({ kind: "loading" }); return; }
     const pv = previews[pack.id], fromPreview = pv && !pv.bought && t - pv.at < PREVIEW_COOLDOWN;
     const uid = t + Math.random();
     setS(v => ({
@@ -180,6 +187,7 @@ export default function App() {
   // Free preview: the full opening, then the choice to buy exactly these players.
   const previewPack = pack => {
     if (opening || !canPreview(pack, previews, Date.now())) return;
+    if (!playersReady) { setToast({ kind: "loading" }); return; }
     const players = openPack(pack.id);
     setS(v => ({ ...v, previews: { ...(v.previews || {}), [pack.id]: { at: Date.now(), players, bought: false } } }));
     setOpening({ uid: `pv-${Date.now()}`, pack, players, preview: true });
@@ -187,6 +195,7 @@ export default function App() {
   const byId = Object.fromEntries(PACKS.map(p => [p.id, p]));
   const open = uid => {
     const o = s.owned.find(x => x.uid === uid); if (!o) return;
+    if (!playersReady) { setToast({ kind: "loading" }); return; }
     if (byId[o.id].pick) setPick({ uid, pack: byId[o.id], cards: openPack(o.id) });
     else setOpening({ uid, pack: byId[o.id], players: openPack(o.id) });
   };
@@ -244,6 +253,7 @@ export default function App() {
   };
   const toggleProtect = uid => setS(v => { const set = new Set(v.protected || []); set.has(uid) ? set.delete(uid) : set.add(uid); return { ...v, protected: [...set] }; });
   const sbcSubmit = (id, uids) => {
+    if (!playersReady) { setToast({ kind: "loading" }); return; }
     const ch = challengeById[id], t = Date.now(), gone = new Set(uids);
     ledger("sbc.burned", [...s.players, ...(s.storage || [])].filter(p => gone.has(p.uid)).reduce((a, p) => a + marketPrice(p), 0));
     ledger("sbc.reward", ch.reward.coins || 0);
@@ -522,7 +532,9 @@ export default function App() {
       </AnimatePresence>
       </div>
       <Toast toast={toast} onClose={closeToast}>
-        {t => t.kind === "milestone" ? (
+        {t => t.kind === "loading" ? (
+          <ToastBody icon={<Loader2 className="animate-spin" />} title="Loading players…" detail="One moment, then try again." detailClass="text-fg-3" />
+        ) : t.kind === "milestone" ? (
           <ToastBody icon={<Trophy />} title="Milestone reward unlocked" detail="A Milestone 84+ Pack is waiting in your club." detailClass="text-fg-3"
             actions={<Button size="sm" onClick={() => { openReward(); closeToast(); }}>Open now</Button>} />
         ) : t.kind === "cup" ? (

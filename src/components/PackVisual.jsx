@@ -73,9 +73,8 @@ function Emblem({ look, uid, face }) {
         // Best player obtainable from this pack: a quiet duotone portrait in the pack's own
         // colours, instead of a generic icon, so it reads as a subtle hint, not a photo.
         <g clipPath={`url(#${g("fc")})`}>
-          <image href={face} x="2" y="-6" width="96" height="112" preserveAspectRatio="xMidYMin slice" style={{ filter: "grayscale(1) contrast(1.15) brightness(.78)" }} />
-          <rect x="0" y="0" width="100" height="118" fill={look.glow} opacity=".4" style={{ mixBlendMode: "color" }} />
-          <rect x="0" y="0" width="100" height="118" fill="#000" opacity=".12" style={{ mixBlendMode: "multiply" }} />
+          <image href={face} x="2" y="-6" width="96" height="112" preserveAspectRatio="xMidYMin slice" style={{ filter: "contrast(1.2) brightness(1.08) saturate(1.1)" }} />
+          <rect x="0" y="0" width="100" height="118" fill={look.glow} opacity=".16" style={{ mixBlendMode: "color" }} />
         </g>
       ) : null}
       <path d={inner} fill="none" stroke={`url(#${g("m")})`} strokeWidth="1.6" strokeLinejoin="round" />
