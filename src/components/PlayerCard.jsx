@@ -54,10 +54,10 @@ export default function PlayerCard({ p, w = 300, interactive = false, glow = tru
           {p.cutout ? (
             // real player: transparent cut-out portrait, fading out at the bottom into the card
             <>
-              <div className="absolute right-0 top-0 h-[68%] w-[68%] -z-10" style={{ background: `radial-gradient(55% 55% at 58% 38%, ${dark ? t.light + "33" : "rgba(255,255,255,.65)"}, transparent 72%)` }} />
+              <div className="absolute right-0 top-0 h-[68%] w-[68%] -z-10" style={{ background: `radial-gradient(40% 40% at 58% 42%, ${dark ? t.light + "2a" : "rgba(255,255,255,.4)"}, transparent 70%)` }} />
               <img src={p.cutout} alt="" loading="lazy" decoding="async" draggable={false}
-                className="absolute right-0 top-0 h-[68%] w-[68%] object-contain object-bottom pt-2 drop-shadow-[0_12px_14px_rgba(0,0,0,.45)]"
-                style={{ maskImage: "linear-gradient(to bottom, black 70%, transparent 100%)", WebkitMaskImage: "linear-gradient(to bottom, black 70%, transparent 100%)" }} />
+                className="absolute right-0 top-0 h-[68%] w-[68%] object-contain object-bottom pt-2 drop-shadow-[0_12px_14px_rgba(0,0,0,.5)]"
+                style={{ maskImage: "linear-gradient(to bottom, black 70%, transparent 100%)", WebkitMaskImage: "linear-gradient(to bottom, black 70%, transparent 100%)", filter: "contrast(1.08) saturate(1.1)", transform: "scale(1.32)", transformOrigin: "center bottom" }} />
             </>
           ) : (
             <PlayerSilhouette {...looksFor(p, clubOf(p.club))} rim={t.neon ? t.light : null}
