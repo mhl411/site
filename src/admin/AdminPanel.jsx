@@ -13,7 +13,7 @@ import SupportDesk, { waitingCount } from "./SupportDesk.jsx";
 import { useTickets, useOperatorHeartbeat } from "../support.js";
 import { useLive, setLive, DEFAULTS, DEFAULT_RATES } from "../live.js";
 import { lastDays, openTabs, resetMetrics, readLedger, resetLedger } from "../metrics.js";
-import { ADMIN_STATUS, statusOf, ISSUE_TEMPLATES, sendOrderIssueEmail } from "../orders.js";
+import { ADMIN_STATUS, statusOf, ISSUE_TEMPLATES, sendOrderIssueEmail, syncAdminSetOrder } from "../orders.js";
 import { ARCADE_ECONOMY_CONFIG as AC, rtpOf, PLINKO_RTP, simulateRtp, plinkoChance, RTP_MIN, RTP_MAX } from "../arcadeEconomy.js";
 import { PRIZES } from "../components/BonusWheel.jsx";
 import { backend } from "../auth.js";
@@ -268,6 +268,7 @@ function OrdersSection({ L, save, s, setS, onToast }) {
     const refund = status === "cancelled" && !o.refunded ? o.price || 0 : 0;
     const back = refund && o.bonusUsed ? o.bonusUsed : 0;
     if (refund && o.userId) backend.refundOrder(o.userId, { points: refund, bonusBack: back, note: `Order ${id} cancelled` });
+    syncAdminSetOrder(id, { status, ...(refund ? { refunded: true } : {}), ...(issue ? { issue } : {}) });
     return { ...v, orders: v.orders.map(x => (x.id === id ? { ...x, status, ...(refund ? { refunded: true } : {}), ...(issue ? { issue } : {}) } : x)) };
   });
   const quickSet = (o, status, label) => { setStatus(o.id, status); onToast?.(`${o.id}: ${label}`); logAdminAction(`Заказ ${o.id} → ${label}`); };

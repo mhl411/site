@@ -22,7 +22,7 @@ import PackCard from "./components/PackCard.jsx";
 import CoinShop from "./components/CoinShop.jsx";
 import CoinInfo from "./components/CoinInfo.jsx";
 import { OrderModal, useNow } from "./components/Orders.jsx";
-import { newOrderId, isDone, statusOf, GLOBAL_ORDERS_KEY, loadOrders, saveOrders } from "./orders.js";
+import { newOrderId, isDone, statusOf, GLOBAL_ORDERS_KEY, loadOrders, saveOrders, syncCreateOrder, syncResubmitOrder, pullMyOrders } from "./orders.js";
 import { Faq } from "./components/Extras.jsx";
 import SupportChat from "./components/SupportChat.jsx";
 import PackOpening from "./opening/PackOpening.jsx";
@@ -167,6 +167,16 @@ export default function App() {
     const on = e => { if (e.key === GLOBAL_ORDERS_KEY && e.newValue) { try { setAllOrders(JSON.parse(e.newValue)); } catch {} } };
     window.addEventListener("storage", on); return () => window.removeEventListener("storage", on);
   }, []);
+  // Pulls this account's own orders from Supabase every few seconds while signed in, so an order
+  // placed on a different browser/device under the same account shows up here too — falls back to
+  // a silent no-op (this browser's own copy keeps showing) if unreachable or not yet migrated.
+  useEffect(() => {
+    if (!user) return undefined;
+    let on = true;
+    const tick = () => pullMyOrders().then(() => { if (on) setAllOrders(loadOrders()); });
+    tick(); const t = setInterval(tick, 5000);
+    return () => { on = false; clearInterval(t); };
+  }, [user?.id]);
   // tab switches run as transitions: the old screen stays interactive and, if the new one takes
   // a moment to render, the Z1 loader shows (see RouteLoader)
   // player data: cached real players right away, then a background fetch; local DB on any failure
@@ -231,7 +241,9 @@ export default function App() {
     const used = Math.min(d.bonusUsed || 0, s.bonus || 0);
     setS(v => ({ ...(fromBalance ? withdrawMain(v, user?.id || "guest", d.coins) : v), ...(fromBalance ? {} : { points: v.points - d.price }), bonus: Math.max(0, (v.bonus || 0) - used),
       bonusLog: used ? [{ id: d.id + "s", t: Date.now(), kind: "spent", amount: used, ref: d.id }, ...(v.bonusLog || [])].slice(0, 40) : v.bonusLog }));
-    setAllOrders(v => [{ ...d, ...(note ? { note } : {}), dest: fromBalance ? "game" : (opt.dest === "game" ? "game" : "balance"), fromBalance, ...((fromBalance || opt.dest === "game") ? { gameId: opt.gameId, gameEmail: opt.gameEmail } : {}), user: user?.nickname || null, userId: user?.id || null, rank: tier.name, cashbackPct: user ? tier.cashback || 0 : 0, ...(tier.priority && user ? { priority: true } : {}), ...(L.autoOrders ? {} : { status: "pending" }), created: Date.now(), credited: false }, ...v].slice(0, 300));
+    const newOrder = { ...d, ...(note ? { note } : {}), dest: fromBalance ? "game" : (opt.dest === "game" ? "game" : "balance"), fromBalance, ...((fromBalance || opt.dest === "game") ? { gameId: opt.gameId, gameEmail: opt.gameEmail } : {}), user: user?.nickname || null, userId: user?.id || null, rank: tier.name, cashbackPct: user ? tier.cashback || 0 : 0, ...(tier.priority && user ? { priority: true } : {}), ...(L.autoOrders ? {} : { status: "pending" }), created: Date.now(), credited: false };
+    setAllOrders(v => [newOrder, ...v].slice(0, 300));
+    if (user) syncCreateOrder(newOrder);
     if (d.eventBonus && !L.happyHour) setEvent(e => saveEvent({ ...e, used: true }));
     if (d.promo && findPromo(d.promo)) usePromo(d.promo);
     track("order", { coins: d.total });
@@ -400,6 +412,7 @@ export default function App() {
   // balance it reserved at checkout was already spent then and is never touched again.
   const resubmitOrder = (id, fields = {}) => {
     setAllOrders(v => v.map(o => (o.id === id ? { ...o, ...fields, status: "pending", issue: { ...o.issue, resolved: true, fixedAt: Date.now() } } : o)));
+    syncResubmitOrder(id, fields);
     setToast({ kind: "topup", currency: "coins", gain: 0, label: "Order resent — the Z1 team will take another look" });
     logUserAction(user?.id, "orders", `Resent order after a fix: ${id}`, {});
   };

@@ -1,6 +1,16 @@
 // Simulated order pipeline for the Coin Shop. Status is derived from the time since creation,
-// so orders keep progressing across reloads. Nothing leaves the browser.
+// so orders keep progressing across reloads.
+//
+// Orders are mirrored to Supabase (supabase/orders.sql) so the Admin panel on one browser/device
+// can see an order placed on another — the one piece of this project's demo economy that needs to
+// be shared across devices for the admin workflow to make sense at all. Every write below still
+// updates the local localStorage mirror first (instant UI, works offline), then tries the matching
+// Supabase call in the background; a failure (not yet migrated, no network, no operator key) is
+// swallowed and the local mirror stays authoritative — the site never breaks over this, same as
+// the order-issue email feature below.
 import { SUPPORT_SUPABASE } from "./config.js";
+import { getAccessToken, REMOTE } from "./auth.js";
+import { getOpKey } from "./support.js";
 
 export const STAGES = [
   { id: "created", label: "Order created", note: "Points reserved from your wallet" },
@@ -33,6 +43,75 @@ export const hasIssue = o => o.status === "error" && !!o.issue;
 export const GLOBAL_ORDERS_KEY = "global_orders_db";
 export const loadOrders = () => { try { return JSON.parse(localStorage.getItem(GLOBAL_ORDERS_KEY)) || []; } catch { return []; } };
 export const saveOrders = list => { try { localStorage.setItem(GLOBAL_ORDERS_KEY, JSON.stringify(list)); } catch {} };
+const upsertLocal = o => saveOrders([o, ...loadOrders().filter(x => x.id !== o.id)].slice(0, 500));
+
+// Raw call into supabase/orders.sql's RPC functions. `auth: true` sends the signed-in player's own
+// Supabase token (RLS: auth.uid()); otherwise the request carries no token (the admin-side
+// functions check their own operator-key argument instead, same as Live Support).
+async function rpc(fn, args, { auth = false } = {}) {
+  if (!SUPPORT_SUPABASE.url || !SUPPORT_SUPABASE.anonKey) throw new Error("no backend configured");
+  const token = auth ? await getAccessToken() : null;
+  if (auth && !token) throw new Error("sign in first");
+  const r = await fetch(`${SUPPORT_SUPABASE.url}/rest/v1/rpc/${fn}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", apikey: SUPPORT_SUPABASE.anonKey, Authorization: `Bearer ${token || SUPPORT_SUPABASE.anonKey}` },
+    body: JSON.stringify(args || {}),
+  });
+  const j = await r.json().catch(() => null);
+  if (!r.ok) throw new Error((j && (j.message || j.msg)) || "request failed");
+  return j;
+}
+
+// Creates an order for the signed-in player. Always writes the local mirror first (so the UI
+// never waits on the network), then tries Supabase in the background; a failure just leaves the
+// order as local-only — the Admin panel simply won't see it on another browser until it syncs.
+export function syncCreateOrder(order) {
+  upsertLocal(order);
+  if (REMOTE) rpc("create_order", { p_id: order.id, p_data: order }, { auth: true }).then(d => d && upsertLocal(d)).catch(() => {});
+}
+
+// Pulls the signed-in player's own orders from Supabase and merges them into the local mirror
+// (so a different browser's orders for this same account show up here too). No-op, silently, if
+// unreachable or not signed in remotely — the local mirror is still shown either way.
+export async function pullMyOrders() {
+  if (!REMOTE) return;
+  try {
+    const rows = await rpc("my_orders", {}, { auth: true });
+    if (Array.isArray(rows) && rows.length) {
+      const local = loadOrders(), byId = new Map(local.map(o => [o.id, o]));
+      rows.forEach(o => byId.set(o.id, o));
+      saveOrders([...byId.values()].sort((a, b) => (b.created || 0) - (a.created || 0)).slice(0, 500));
+    }
+  } catch {}
+}
+
+// Admin: pulls every order from Supabase (via the Live Support operator key) and merges into the
+// local mirror. Silent no-op with no key saved, offline, or not yet migrated — admin.html keeps
+// showing whatever it already has locally.
+export async function pullAllOrdersAdmin() {
+  const key = getOpKey(); if (!REMOTE || !key) return;
+  try {
+    const rows = await rpc("admin_orders_list", { p_key: key });
+    if (Array.isArray(rows)) {
+      const local = loadOrders(), byId = new Map(local.map(o => [o.id, o]));
+      rows.forEach(o => byId.set(o.id, o));
+      saveOrders([...byId.values()].sort((a, b) => (b.created || 0) - (a.created || 0)).slice(0, 500));
+    }
+  } catch {}
+}
+
+// Admin: applies a status/issue change on Supabase too (fire-and-forget — the local mirror,
+// written by the caller, is what the admin UI actually shows right away).
+export function syncAdminSetOrder(id, patch) {
+  const key = getOpKey(); if (!REMOTE || !key) return;
+  rpc("admin_set_order", { p_key: key, p_id: id, p_patch: patch }).catch(() => {});
+}
+
+// Player: applies a resubmit (fix & resend) on Supabase too, same fire-and-forget pattern.
+export function syncResubmitOrder(id, fields) {
+  if (!REMOTE) return;
+  rpc("resubmit_order", { p_id: id, p_fields: fields }, { auth: true }).catch(() => {});
+}
 
 // Quick reasons the admin can pick for an order issue, worded around this site's own order
 // (points → coins, no external account/marketplace involved) rather than any lot/gamertag flow.

@@ -543,6 +543,12 @@ export function useAdminAuth() {
 // `user`, which only updates on that component's next render.
 export function currentUserId() { const db = read(); return db.session ? db.session.userId : null; }
 
+// A valid Supabase access token for the signed-in SITE account (never the local-only admin
+// session) — for a feature that must act as that specific real account against Supabase (RLS
+// keyed on auth.uid()), such as src/orders.js's own order creation/resubmit. null when not
+// REMOTE, not signed in, or the token couldn't be refreshed.
+export async function getAccessToken() { if (!REMOTE) return null; const s = await freshToken(); return s?.access_token || null; }
+
 export function useAuth() {
   const [db, setDb] = useState(read);
   useEffect(() => { const f = () => setDb(read()); subs.add(f); const st = e => e.key === KEY && f(); window.addEventListener("storage", st); return () => { subs.delete(f); window.removeEventListener("storage", st); }; }, []);

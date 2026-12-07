@@ -8,7 +8,7 @@ import { initPerfMode } from "../motion.js";
 import { initLive } from "../live.js";
 import { ensureAdmin, useAdminAuth, isAdmin, signInAdminLocal, signOutAdmin } from "../auth.js";
 import { setPageLang } from "../domI18n.js";
-import { GLOBAL_ORDERS_KEY, loadOrders, saveOrders } from "../orders.js";
+import { GLOBAL_ORDERS_KEY, loadOrders, saveOrders, pullAllOrdersAdmin } from "../orders.js";
 import AdminPanel from "./AdminPanel.jsx";
 import LogoMark from "../components/LogoMark.jsx";
 import "../index.css";
@@ -42,6 +42,12 @@ function AdminApp() {
     return list;
   });
   useEffect(() => { const on = e => { if (e.key === GLOBAL_ORDERS_KEY && e.newValue) { try { setOrdersRaw(JSON.parse(e.newValue)); } catch {} } }; window.addEventListener("storage", on); return () => window.removeEventListener("storage", on); }, []);
+  // Pulls every order from Supabase every few seconds (via the Live Support operator key) and
+  // merges it in — this is what makes an order placed in a different browser/device show up here,
+  // since `storage` events above only ever fire for other tabs of this SAME browser. Silent no-op
+  // if no operator key is saved yet or the network is unreachable: admin.html keeps showing
+  // whatever it already has locally, same as before this existed.
+  useEffect(() => { let on = true; const tick = () => pullAllOrdersAdmin().then(() => { if (on) setOrdersRaw(loadOrders()); }); tick(); const t = setInterval(tick, 5000); return () => { on = false; clearInterval(t); }; }, []);
   useEffect(() => { if (!note) return undefined; const t = setTimeout(() => setNote(null), 2600); return () => clearTimeout(t); }, [note]);
 
   if (!isAdmin(user)) return <Login user={user} />;
