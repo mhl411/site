@@ -47,28 +47,33 @@ const Pitch = forwardRef(function Pitch({ formation, squad, bricks = {}, per = {
 
   return (
     <div ref={el => { wrap.current = el; if (typeof outer === "function") outer(el); else if (outer) outer.current = el; }}
-      className="relative mx-auto aspect-[3/4] w-full max-w-[640px] overflow-hidden rounded-panel border border-brand/20 shadow-e2">
-      {/* turf */}
-      <div aria-hidden="true" className="absolute inset-0" style={{
-        background: "repeating-linear-gradient(180deg, #06231a 0 7.14%, #072a1f 7.14% 14.28%), radial-gradient(120% 80% at 50% 50%, transparent, rgba(0,0,0,.5))",
-      }} />
-      <div aria-hidden="true" className="absolute inset-0 bg-[radial-gradient(70%_50%_at_50%_45%,rgb(var(--brand)/.12),transparent_70%)]" />
-      {/* lines and links */}
-      <svg viewBox="0 0 100 133.3" preserveAspectRatio="none" className="absolute inset-0 h-full w-full" aria-hidden="true">
-        <g fill="none" stroke="rgb(var(--brand) / .55)" strokeWidth=".35" style={{ filter: "drop-shadow(0 0 1.2px rgb(25 245 166 / .8))" }}>
-          <rect x="4" y="4" width="92" height="125.3" rx="1" />
-          <line x1="4" y1="66.65" x2="96" y2="66.65" />
-          <circle cx="50" cy="66.65" r="10" /><circle cx="50" cy="66.65" r=".7" fill="rgb(var(--brand) / .7)" />
-          <rect x="24" y="4" width="52" height="18" /><rect x="38" y="4" width="24" height="6.5" />
-          <rect x="24" y="111.3" width="52" height="18" /><rect x="38" y="122.8" width="24" height="6.5" />
-          <path d="M41 22 A10 10 0 0 0 59 22" /><path d="M41 111.3 A10 10 0 0 1 59 111.3" />
-        </g>
-        {F.links.map(([a, b]) => {
-          const A = at(a), B = at(b), k = linkStrength(full[a], full[b]), on = hover && (a === hover || b === hover);
-          return <line key={a + b} x1={A.x} y1={A.y * 1.333} x2={B.x} y2={B.y * 1.333} stroke={LINK[k]} strokeWidth={on ? 1.3 : k >= 0 ? 0.7 : 0.45}
-            strokeDasharray={k >= 0 ? undefined : "1.2 1.2"} strokeLinecap="round" opacity={hover && !on ? 0.2 : 1} style={{ transition: "opacity .2s, stroke-width .2s" }} />;
-        })}
-      </svg>
+      className="relative mx-auto aspect-[3/4] w-full max-w-[640px]">
+      {/* turf + lines live in their own clipped, rounded layer, below the slots — so a card or
+          badge near the top/bottom edge (e.g. the GK slot at y:90%) can bleed past the pitch's
+          own rounded frame without ever being cut off itself. */}
+      <div className="absolute inset-0 overflow-hidden rounded-panel border border-brand/20 shadow-e2">
+        {/* turf */}
+        <div aria-hidden="true" className="absolute inset-0" style={{
+          background: "repeating-linear-gradient(180deg, #06231a 0 7.14%, #072a1f 7.14% 14.28%), radial-gradient(120% 80% at 50% 50%, transparent, rgba(0,0,0,.5))",
+        }} />
+        <div aria-hidden="true" className="absolute inset-0 bg-[radial-gradient(70%_50%_at_50%_45%,rgb(var(--brand)/.12),transparent_70%)]" />
+        {/* lines and links */}
+        <svg viewBox="0 0 100 133.3" preserveAspectRatio="none" className="absolute inset-0 h-full w-full" aria-hidden="true">
+          <g fill="none" stroke="rgb(var(--brand) / .55)" strokeWidth=".35" style={{ filter: "drop-shadow(0 0 1.2px rgb(25 245 166 / .8))" }}>
+            <rect x="4" y="4" width="92" height="125.3" rx="1" />
+            <line x1="4" y1="66.65" x2="96" y2="66.65" />
+            <circle cx="50" cy="66.65" r="10" /><circle cx="50" cy="66.65" r=".7" fill="rgb(var(--brand) / .7)" />
+            <rect x="24" y="4" width="52" height="18" /><rect x="38" y="4" width="24" height="6.5" />
+            <rect x="24" y="111.3" width="52" height="18" /><rect x="38" y="122.8" width="24" height="6.5" />
+            <path d="M41 22 A10 10 0 0 0 59 22" /><path d="M41 111.3 A10 10 0 0 1 59 111.3" />
+          </g>
+          {F.links.map(([a, b]) => {
+            const A = at(a), B = at(b), k = linkStrength(full[a], full[b]), on = hover && (a === hover || b === hover);
+            return <line key={a + b} x1={A.x} y1={A.y * 1.333} x2={B.x} y2={B.y * 1.333} stroke={LINK[k]} strokeWidth={on ? 1.3 : k >= 0 ? 0.7 : 0.45}
+              strokeDasharray={k >= 0 ? undefined : "1.2 1.2"} strokeLinecap="round" opacity={hover && !on ? 0.2 : 1} style={{ transition: "opacity .2s, stroke-width .2s" }} />;
+          })}
+        </svg>
+      </div>
 
       {/* slots */}
       {F.slots.map((s, i) => {

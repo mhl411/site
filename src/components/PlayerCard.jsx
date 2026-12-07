@@ -1,72 +1,108 @@
+import { motion, useMotionTemplate, useMotionValue } from "framer-motion";
 import { Crown } from "lucide-react";
+import useTilt from "./useTilt.js";
 import { Flag, Crest } from "./Emblems.jsx";
 import PlayerSilhouette from "./PlayerSilhouette.jsx";
 import { looksFor } from "./PlayerAvatar.jsx";
-import { RARITY, clubOf } from "../players.js";
+import { RARITY, clubOf, clubLabel } from "../players.js";
 
-// Plain CSS card: no clip-path, no transform, no negative margins. Every internal size is an
-// em-based Tailwind arbitrary value, and the wrapper sets font-size from `w` — so the whole
-// card scales cleanly from a 42px thumbnail to a 300px+ hero, with nothing that can escape its
-// own box (overflow-hidden + a real border-radius clip every browser clips reliably).
-const BASE_W = 140, BASE_FONT = 16;
+const W = 300, H = 440;
+// Chamfered card with a notch at the top. Z1's own shape.
+const SHAPE = "polygon(9% 0, 38% 0, 42% 2.2%, 58% 2.2%, 62% 0, 91% 0, 100% 6%, 100% 92%, 91% 100%, 9% 100%, 0 92%, 0 6%)";
 
-export default function PlayerCard({ p, w = 300, fill = false, interactive = false, glow = true, className = "" }) {
-  const t = p.icon ? RARITY.icon : RARITY[p.tier];
+// A player card. Designed at 300x440 and scaled to `w`. Layers sit at different depths for parallax.
+export default function PlayerCard({ p, w = 300, interactive = false, glow = true, className = "" }) {
+  const t = p.icon ? RARITY.icon : RARITY[p.tier], s = w / W;
+  const tilt = useTilt({ baseY: 0, baseX: 0, max: 14 });
+  const fx = useMotionValue(30), fy = useMotionValue(20), zero = useMotionValue(0);
+  const gx = interactive ? tilt.gx : fx, gy = interactive ? tilt.gy : fy;
+  const glare = useMotionTemplate`radial-gradient(circle at ${gx}% ${gy}%, rgba(255,255,255,.55), rgba(255,255,255,.08) 30%, transparent 55%)`;
+  const holo = useMotionTemplate`linear-gradient(${gx}deg, transparent 20%, rgba(255,0,170,.35) 35%, rgba(0,255,230,.35) 48%, rgba(255,240,0,.3) 60%, transparent 75%)`;
   const [m0, m1, m2, m3] = t.metal, dark = t.dark || (t.neon && p.tier === "star");
   const ink = t.ink, sub = dark ? "rgba(238,249,255,.75)" : "rgba(0,0,0,.6)";
-  const edge = t.neon || t.pearl ? t.light : "rgba(0,0,0,.35)";
-  // `fill`: stretch to 100% of the parent grid cell instead of a fixed pixel box (used by the
-  // Club / target-card grids, whose cell width already comes from CSS grid-cols); `w` still sets
-  // the em-scale baseline either way, so text/portrait proportions stay right at any cell size.
+  const z = d => ({ transform: `translateZ(${d}px)` });
   return (
-    <div className={`${className} relative z-10`} style={{ width: fill ? "100%" : w, fontSize: (w / BASE_W) * BASE_FONT, color: ink }}>
-      <div
-        className={`relative flex aspect-[3/4] w-full flex-col justify-between overflow-hidden rounded-t-[1em] rounded-b-[1.75em] border-[0.125em] p-[0.5em] shadow-inner ${interactive ? "transition-transform duration-200 hover:-translate-y-[2px]" : ""}`}
-        style={{
-          background: `linear-gradient(155deg, ${m0} 0%, ${m1} 34%, ${m2} 72%, ${m3} 100%)`,
-          borderColor: edge,
-          boxShadow: glow ? `0 0 1.5em -0.25em ${t.glow}, inset 0 1px 0 rgba(255,255,255,.08)` : "inset 0 1px 0 rgba(255,255,255,.08)",
-        }}
-      >
-        {p.rare && !t.neon && (
-          <div className="absolute right-[0.4em] top-[0.4em] z-20 rounded-[0.2em] px-[0.4em] py-[0.1em] text-[0.55em] font-bold uppercase tracking-[.15em]" style={{ background: ink, color: m0 }}>
-            Rare
-          </div>
-        )}
+    <div className={className} style={{ width: w, height: H * s, perspective: 1100 }} {...(interactive ? tilt.handlers : {})}>
+      <motion.div style={{ width: W, height: H, scale: s, originX: 0, originY: 0, rotateX: interactive ? tilt.rx : zero, rotateY: interactive ? tilt.ry : zero, transformStyle: "preserve-3d" }} className="relative">
+        {glow && <div className="card-glow absolute -inset-6 rounded-[40px] opacity-70 blur-2xl" style={{ background: `radial-gradient(closest-side, ${t.glow}, transparent)` }} />}
+        {/* frame + metal */}
+        <div className="absolute inset-0" style={{ clipPath: SHAPE, background: `linear-gradient(160deg, ${m3}, ${m1} 40%, ${m2})` }} />
+        <div className="absolute inset-[5px] overflow-hidden" style={{ clipPath: SHAPE, background: `linear-gradient(155deg, ${m0} 0%, ${m1} 34%, ${m2} 72%, ${m3} 100%)` }}>
+          <div className="brushed absolute inset-0 opacity-50" />
+          <div className="absolute inset-0" style={{ background: "repeating-linear-gradient(115deg, rgba(255,255,255,.08) 0 2px, transparent 2px 14px)" }} />
+          {t.neon && !t.bolts && <div className="decor-loop absolute inset-[-50%] animate-spin-slower" style={{ background: "repeating-conic-gradient(from 0deg at 62% 38%, rgba(255,255,255,.2) 0 5deg, transparent 5deg 15deg)" }} />}
+          <div className="absolute inset-x-0 top-0 h-[64%]" style={{ background: `radial-gradient(70% 70% at 64% 40%, ${dark ? (t.topGlow || t.light + "88") : "rgba(255,255,255,.55)"}, transparent 70%)` }} />
+          {t.neon && !t.bolts && <motion.div className="card-blend absolute inset-0 mix-blend-color-dodge" style={{ backgroundImage: holo }} />}
+          {t.bolts && (
+            <svg viewBox="0 0 290 430" className="absolute inset-0 h-full w-full" aria-hidden="true">
+              <g fill="none" stroke={t.light} strokeLinejoin="round" strokeLinecap="round">
+                <path d="M222 -4 L182 92 L214 98 L160 214" strokeWidth="5" opacity=".75" />
+                <path d="M66 40 L40 118 L62 122 L28 206" strokeWidth="3" opacity=".45" />
+                <path d="M270 150 L246 214 L262 218 L238 280" strokeWidth="2.5" opacity=".4" />
+              </g>
+            </svg>
+          )}
+          <div className="absolute inset-x-0 bottom-0 h-[42%]" style={{ background: dark ? "linear-gradient(to top, rgba(5,8,30,.85), rgba(5,8,30,.35) 70%, transparent)" : "linear-gradient(to top, rgba(255,255,255,.35), transparent)" }} />
+          <motion.div className="card-blend absolute inset-0" style={{ backgroundImage: glare, mixBlendMode: "overlay" }} />
+        </div>
+        {/* edge neon line (Icons get a quieter plain gold edge instead) */}
+        {t.neon && <div className="card-edge-glow absolute inset-0" style={{ clipPath: SHAPE, boxShadow: `inset 0 0 0 2px ${t.light}`, filter: `drop-shadow(0 0 6px ${t.light})` }} />}
+        {t.pearl && <div className="absolute inset-0" style={{ clipPath: SHAPE, boxShadow: `inset 0 0 0 2px ${t.light}` }} />}
 
-        {/* header zone: rating/pos/flag/club on the left, portrait on the right — never overlapping */}
-        <div className="flex items-start justify-between gap-[0.4em]">
-          <div className="flex min-w-0 flex-col items-center">
-            <div className="text-[1.4em] font-black leading-none" style={{ textShadow: dark ? `0 0 0.6em ${t.light}` : "none" }}>{p.rating}</div>
-            <div className="mt-[0.15em] text-[0.65em] font-bold uppercase leading-none" style={{ color: sub }}>{p.pos}</div>
-            {p.icon && <Crown className="my-[0.25em] h-[0.9em] w-[0.9em]" style={{ color: t.light }} strokeWidth={2.5} />}
-            <Flag id={p.nation} label={p.nationName} className="mt-[0.3em] w-[1.3em] shrink-0" />
-            <Crest id={p.club} src={p.badge} className="mt-[0.3em] h-[1.1em] w-[1.1em] shrink-0" />
-          </div>
-          <div className="h-[3.4em] w-[3.4em] shrink-0 overflow-hidden rounded-[0.6em] bg-black/15">
-            {p.cutout ? (
-              <img src={p.cutout} alt="" loading="lazy" decoding="async" draggable={false} className="h-full w-full object-cover object-top" />
-            ) : (
-              <PlayerSilhouette {...looksFor(p, clubOf(p.club))} rim={t.neon ? t.light : null} className="h-full w-full object-contain" />
-            )}
+        {/* player — clipped strictly to the card's own shape so a portrait can never spill past an edge.
+            The portrait box must carry no CSS `transform` of its own: this card sits in a
+            transform-style:preserve-3d context (for the tilt effect), and inside a 3D context a
+            transformed descendant can render outside an ancestor's overflow-hidden/clip-path entirely,
+            in Chromium, however the clip is structured. So "zoom into the photo, crop the padding" is
+            done with object-fit:cover (no transform) instead of object-contain + CSS scale(). */}
+        <div className="absolute inset-0 overflow-hidden" style={{ clipPath: SHAPE, ...z(28) }}>
+          {p.cutout ? (
+            // real player: transparent cut-out portrait, fading out at the bottom into the card
+            <>
+              <div className="absolute right-0 top-0 h-[68%] w-[68%] -z-10" style={{ background: `radial-gradient(40% 40% at 58% 42%, ${dark ? t.light + "2a" : "rgba(255,255,255,.4)"}, transparent 70%)` }} />
+              <img src={p.cutout} alt="" loading="lazy" decoding="async" draggable={false}
+                className="absolute right-0 top-0 h-[68%] w-[68%] object-cover object-bottom pt-2 drop-shadow-[0_12px_14px_rgba(0,0,0,.5)]"
+                style={{ maskImage: "radial-gradient(58% 78% at 50% 42%, black 55%, transparent 96%)", WebkitMaskImage: "radial-gradient(58% 78% at 50% 42%, black 55%, transparent 96%)", filter: "contrast(1.08) saturate(1.1)" }} />
+            </>
+          ) : (
+            <PlayerSilhouette {...looksFor(p, clubOf(p.club))} rim={t.neon ? t.light : null}
+              className="absolute right-0 top-0 h-[68%] w-[68%] object-contain object-bottom pt-2 drop-shadow-[0_10px_12px_rgba(0,0,0,.4)]"
+              style={{ maskImage: "linear-gradient(to bottom, black 70%, transparent 100%)", WebkitMaskImage: "linear-gradient(to bottom, black 70%, transparent 100%)" }} />
+          )}
+        </div>
+        {/* rating column */}
+        <div className="absolute left-[24px] top-[30px] flex w-[66px] flex-col items-center" style={{ ...z(44), color: ink }}>
+          <div className="font-display text-[68px] font-black leading-[.8]" style={{ textShadow: dark ? `0 0 16px ${t.light}` : "0 1px 0 rgba(255,255,255,.5)" }}>{p.rating}</div>
+          <div className="mt-1 font-display text-[24px] font-bold uppercase leading-none tracking-wide">{p.pos}</div>
+          <div className="my-2.5 h-[2px] w-11 rounded" style={{ background: sub }} />
+          {p.icon && <Crown className="mb-1.5 h-4 w-4" style={{ color: t.light }} strokeWidth={2.5} />}
+          <Flag id={p.nation} label={p.nationName} className="w-[42px] drop-shadow" />
+          <Crest id={p.club} src={p.badge} className="mt-2.5 h-[40px] w-[38px] drop-shadow" />
+        </div>
+        {p.rare && !t.neon && <div className="absolute right-[22px] top-[22px] rounded-sm px-1.5 py-0.5 font-display text-[11px] font-bold uppercase tracking-[.2em]" style={{ ...z(40), background: ink, color: m0 }}>Rare</div>}
+        {/* name and stats */}
+        <div className="absolute inset-x-[20px] top-[262px]" style={{ ...z(36), color: ink }}>
+          <div className="text-center text-[11px] font-semibold uppercase tracking-[.3em]" style={{ color: sub }}>{p.first}</div>
+          <div className="truncate text-center font-display text-[38px] font-extrabold uppercase leading-[.95] tracking-wide">{p.name}</div>
+          <div className="mx-auto my-2 h-px w-[85%]" style={{ background: `linear-gradient(90deg, transparent, ${sub}, transparent)` }} />
+          <div className="grid grid-cols-3 gap-x-4 gap-y-1.5 px-3">
+            {p.stats.map(([k, v]) => (
+              <div key={k}>
+                <div className="flex items-baseline justify-center gap-1.5">
+                  <span className="font-display text-[23px] font-bold leading-none">{v}</span>
+                  <span className="text-[11px] font-semibold tracking-wider" style={{ color: sub }}>{k}</span>
+                </div>
+                <div className="mx-auto mt-1 h-[3px] w-[70%] overflow-hidden rounded-full" style={{ background: dark ? "rgba(255,255,255,.18)" : "rgba(0,0,0,.14)" }}>
+                  <div className="h-full rounded-full" style={{ width: `${Math.max(4, v)}%`, background: ink }} />
+                </div>
+              </div>
+            ))}
           </div>
         </div>
-
-        {/* name zone: one line, never breaks the card */}
-        <div className="w-full truncate border-y border-current/20 py-[0.15em] text-center text-[0.8em] font-black uppercase">
-          {p.name}
+        <div className="absolute inset-x-0 bottom-[12px] flex items-center justify-center gap-2 text-[9px] font-bold uppercase tracking-[.3em]" style={{ ...z(20), color: sub }}>
+          <span>{p.icon ? "Icon" : RARITY[p.tier].label}</span><span className="opacity-50">·</span><span className="max-w-[60%] truncate">{clubLabel(p)}</span>
         </div>
-
-        {/* stats zone: 6 stats, always inside the bottom rounding */}
-        <div className="grid grid-cols-2 gap-x-[0.5em] gap-y-[0.2em] text-[0.58em] font-bold">
-          {p.stats.map(([k, v]) => (
-            <div key={k} className="flex items-center justify-between gap-[0.3em]">
-              <span>{v}</span>
-              <span className="truncate" style={{ color: sub }}>{k}</span>
-            </div>
-          ))}
-        </div>
-      </div>
+      </motion.div>
     </div>
   );
 }

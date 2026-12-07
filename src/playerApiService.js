@@ -11,7 +11,11 @@ import LOCAL from "./db/players.json";
 import { PLAYER_SOURCE, THESPORTSDB_KEY, PLAYER_CACHE_DAYS, REAL_ROSTER, ICON_ROSTER } from "./config.js";
 import { stats, tierOf } from "./players.js";
 
-const CACHE_KEY = "pp_player_api_v1";
+// v2: bumped once (2026-12-07) to force every visitor's browser to drop a stale cache that could
+// still hold a player fetched before the soccer-only filter existed, or a roster entry since
+// removed from REAL_ROSTER/ICON_ROSTER (seen in practice: a baseball player's photo, cached under
+// a name no longer in the roster, kept reappearing in packs and as a pack's "best player" icon).
+const CACHE_KEY = "pp_player_api_v2";
 const BASE = `https://www.thesportsdb.com/api/v1/json/${THESPORTSDB_KEY}`;
 const GAP_MS = 2100;                       // ~28 requests a minute
 const TIMEOUT_MS = 6000;
