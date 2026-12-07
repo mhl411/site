@@ -13,6 +13,8 @@ import { LOOKS } from "./packLooks.js";
 import { applyArcade } from "./arcadeEconomy.js";
 import { stats as statLine } from "./players.js";
 import { applyDraftConfig, DRAFT_DEFAULTS } from "./draft.js";
+import { SUPPORT_SUPABASE } from "./config.js";
+import { getOpKey } from "./support.js";
 
 const KEY = "z1_liveops_v1";
 export const DEFAULT_RATES = { ps: 100, xbox: 104, pc: 118 };
@@ -62,17 +64,64 @@ export function setLive(patch) {
   try { localStorage.setItem(KEY, JSON.stringify(next)); } catch {}
   applyLive(next);
   subs.forEach(f => f(next));
+  pushConfigRemote(next); // admin-only call site (see its own comment below)
 }
 export const resetLive = () => setLive(clone(DEFAULTS));
 
-// Re-render hook: returns the config and changes whenever the panel (this or another tab) saves.
+// This config controls what every VISITOR sees and plays, not just the admin — so unlike the
+// player-owned wallet/orders/club-data tables, it has to be readable by anyone, including a
+// visitor with no account at all, and it is pulled on every tab (site and admin alike), not just
+// once at sign-in. See supabase/admin_config.sql. Writing it (pushConfigRemote, called only from
+// setLive above, which only admin.html ever calls) needs the Live Support operator key — a
+// visitor's browser can pull but never push.
+async function rpcPublic(path, { method = "GET", body } = {}) {
+  if (!SUPPORT_SUPABASE.url || !SUPPORT_SUPABASE.anonKey) throw new Error("no backend configured");
+  const r = await fetch(`${SUPPORT_SUPABASE.url}/rest/v1${path}`, {
+    method, headers: { "Content-Type": "application/json", apikey: SUPPORT_SUPABASE.anonKey, Authorization: `Bearer ${SUPPORT_SUPABASE.anonKey}` },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  const j = await r.json().catch(() => null);
+  if (!r.ok) throw new Error((j && (j.message || j.msg)) || "request failed");
+  return j;
+}
+function pushConfigRemote(data) {
+  const key = getOpKey(); if (!key) return;
+  rpcPublic("/rpc/admin_set_config", { method: "POST", body: { p_key: key, p_data: data } }).catch(() => {});
+}
+async function pullConfigRemote() {
+  try {
+    const rows = await rpcPublic("/admin_config?id=eq.1&select=data,updated_at");
+    return (rows && rows[0]) || null;
+  } catch { return null; }
+}
+
+// Re-render hook: returns the config and changes whenever the panel (this tab, another tab, or
+// — via the Supabase poll below — another admin's browser/device entirely) saves.
+let lastRemoteAt = 0;
 export function useLive() {
   const [, setV] = useState(0);
   useEffect(() => {
     const f = () => setV(v => v + 1);
     const st = e => { if (e.key === KEY) { cfg = read(); applyLive(cfg); subs.forEach(g => g(cfg)); } };
     subs.add(f); window.addEventListener("storage", st);
-    return () => { subs.delete(f); window.removeEventListener("storage", st); };
+    // Pulls the shared config from Supabase every 15s (site visitors and admin alike) and adopts
+    // it when it's newer than the last one this browser applied — this is what lets an admin's
+    // change on a DIFFERENT browser/device reach this one. Silent no-op if unreachable or not yet
+    // migrated: the site keeps running on whatever this browser already has, same as before.
+    let cancelled = false;
+    const tick = () => pullConfigRemote().then(row => {
+      if (cancelled || !row) return;
+      const at = new Date(row.updated_at).getTime();
+      if (at <= lastRemoteAt) return;
+      lastRemoteAt = at;
+      const next = { ...clone(DEFAULTS), ...row.data, rtp: { ...DEFAULTS.rtp, ...(row.data.rtp || {}) }, rates: { ...DEFAULT_RATES, ...(row.data.rates || {}) }, antiDrain: { ...DEFAULTS.antiDrain, ...(row.data.antiDrain || {}) }, welcomeBonus: { ...DEFAULTS.welcomeBonus, ...(row.data.welcomeBonus || {}) }, draft: { ...DRAFT_DEFAULTS, ...(row.data.draft || {}), rewards: (row.data.draft?.rewards || DRAFT_DEFAULTS.rewards).slice() } };
+      cfg = next;
+      try { localStorage.setItem(KEY, JSON.stringify(next)); } catch {}
+      applyLive(next);
+      subs.forEach(g => g(next));
+    });
+    tick(); const t = setInterval(tick, 15000);
+    return () => { cancelled = true; clearInterval(t); subs.delete(f); window.removeEventListener("storage", st); };
   }, []);
   return live();
 }
