@@ -88,6 +88,14 @@ export const REAL_ROSTER = [
   { q: "Kalvin_Phillips", pos: "CDM", rating: 74 },
   { q: "Myles_Lewis-Skelly", pos: "LB", rating: 75 },
   { q: "Ben_Doak", pos: "RW", rating: 73 },
+  { q: "Rico_Lewis", pos: "RB", rating: 68 },
+  { q: "Carney_Chukwuemeka", pos: "CM", rating: 67 },
+  { q: "Facundo_Buonanotte", pos: "CAM", rating: 65 },
+  { q: "Youssoufa_Moukoko", pos: "ST", rating: 66 },
+  { q: "Archie_Gray", pos: "CM", rating: 63 },
+  { q: "Ethan_Nwaneri", pos: "CAM", rating: 64 },
+  { q: "Chido_Obi", pos: "ST", rating: 62 },
+  { q: "Max_Dowman", pos: "RW", rating: 58 },
 ];
 
 // Live support chat across devices (Supabase). Leave both empty to keep chats in this browser only.

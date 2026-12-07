@@ -2,6 +2,7 @@
 // cards in and get a reward. Also the shared squad maths (formations, team rating,
 // chemistry, bricks), the demo market, the auto-fill assistant and ready-made solutions.
 import { makePlayer, stats, NATIONS, CLUBS, leagueOf } from "./players.js";
+import { livePool } from "./odds.js";
 import DB from "./db/players.json";
 const DB_CARDS = () => DB;
 
@@ -153,18 +154,40 @@ export function marketOffers(formation, slotId, squad, bandId) {
 }
 
 // ---- rewards ------------------------------------------------------------------------
-const REWARD_CARDS = {
+// hero/idol/hof are the three big guaranteed SBC rewards (ascending prestige). When real
+// players are loaded, each is the next-highest-rated real player instead of a fictional
+// identity; the fictional ones are only a fallback while the local database is in use.
+const REWARD_KINDS = ["hero", "idol", "hof"];
+const FICTIONAL_REWARDS = {
   hero: { first: "Dario", name: "Kessler", tier: "star", rating: 90, pos: "ST", nation: "DE", club: "hcf" },
   idol: { first: "Iker", name: "Solano", tier: "legend", rating: 94, pos: "CAM", nation: "ES", club: "cel" },
   hof: { first: "Teo", name: "Castell", tier: "legend", rating: 95, pos: "ST", nation: "AR", club: "mrs" },
 };
+const REWARD_RANK = { hof: 0, idol: 1, hero: 2 };
+function realReward(kind) {
+  const pool = livePool();
+  if (!pool?.length) return null;
+  const top = [...pool].sort((a, b) => b.rating - a.rating);
+  return top[REWARD_RANK[kind]] || top[0] || null;
+}
 const customCard = pid => { const p = DB_CARDS().find(x => x.pid === pid); return p && { first: p.first, name: p.name, tier: p.tier, rating: p.rating, pos: p.pos, nation: p.nation, club: p.club, pid: p.pid, photo: p.photo }; };
 export function rewardCard(kind) {
-  if (!REWARD_CARDS[kind]) { const c = customCard(kind); return { ...makePlayer(c.tier, c.rating, c.rating, { rare: true }), ...c, stats: stats(c.pos, c.rating), clubOnly: true, sbc: true }; }
-  const base = REWARD_CARDS[kind], p = makePlayer(base.tier, base.rating, base.rating, { rare: true });
-  return { ...p, ...base, stats: stats(base.pos, base.rating), clubOnly: true, sbc: true };
+  if (REWARD_KINDS.includes(kind)) {
+    const real = realReward(kind);
+    if (real) return { ...real, clubOnly: true, sbc: true };
+    const base = FICTIONAL_REWARDS[kind], p = makePlayer(base.tier, base.rating, base.rating, { rare: true });
+    return { ...p, ...base, stats: stats(base.pos, base.rating), clubOnly: true, sbc: true };
+  }
+  const c = customCard(kind); return { ...makePlayer(c.tier, c.rating, c.rating, { rare: true }), ...c, stats: stats(c.pos, c.rating), clubOnly: true, sbc: true };
 }
-export const rewardPreview = kind => { const b = REWARD_CARDS[kind] || customCard(kind) || REWARD_CARDS.hero; return { ...b, uid: `preview-${kind}`, rare: true, stats: stats(b.pos, b.rating) }; };
+export const rewardPreview = kind => {
+  if (REWARD_KINDS.includes(kind)) {
+    const real = realReward(kind);
+    if (real) return { ...real, uid: `preview-${kind}`, rare: true };
+    const b = FICTIONAL_REWARDS[kind]; return { ...b, uid: `preview-${kind}`, rare: true, stats: stats(b.pos, b.rating) };
+  }
+  const b = customCard(kind) || FICTIONAL_REWARDS.hero; return { ...b, uid: `preview-${kind}`, rare: true, stats: stats(b.pos, b.rating) };
+};
 
 // ---- challenges -----------------------------------------------------------------------
 // Repeat rules (shown as a badge):

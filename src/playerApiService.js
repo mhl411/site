@@ -47,7 +47,7 @@ function toCard(entry, pl, team) {
     pid: `tsdb-${pl.idPlayer}`,
     first, name,
     rating: entry.rating, pos: entry.pos,
-    tier: entry.rating >= 90 ? "legend" : entry.rating >= 86 ? "star" : entry.rating >= 76 ? "gold" : "silver",
+    tier: entry.rating >= 90 ? "legend" : entry.rating >= 86 ? "star" : entry.rating >= 76 ? "gold" : entry.rating >= 65 ? "silver" : "bronze",
     rare: entry.rating >= 80,
     nation: `n:${nationName.toLowerCase()}`, nationName,
     club: `t:${pl.idTeam || pl.strTeam || "free"}`, clubName: team?.strTeam || pl.strTeam || "",

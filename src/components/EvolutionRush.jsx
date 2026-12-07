@@ -9,6 +9,7 @@ import { sfx } from "../sfx.js";
 import { useMedia } from "../ui/index.js";
 import { RARITY } from "../players.js";
 import { marketPrice } from "../sbc.js";
+import { livePool } from "../odds.js";
 import DB from "../db/players.json";
 import { ARCADE_ECONOMY_CONFIG, drawWhistle, evoReach, evoAt, rtpOf } from "../arcadeEconomy.js";
 import { t as tx } from "../i18n.js";
@@ -27,24 +28,32 @@ import { t as tx } from "../i18n.js";
 const E = ARCADE_ECONOMY_CONFIG.evolution;
 const HIST_KEY = "pp_evo_hist";
 
-// The value ladder: every database card, plus a black-gold Star of the Week version of the gold
-// rares rated 85+ (one rating higher) to fill the gap between gold and Season Star prices.
-const LADDER = (() => {
-  const out = DB.map(p => ({ ...p }));
-  DB.filter(p => p.tier === "gold" && p.rare && p.rating >= 85).forEach(p => {
-    out.push({ ...p, pid: `${p.pid}-sotw`, tier: "weekly", rating: p.rating + 1, rare: true, stats: p.stats.map(([k, v]) => [k, Math.min(99, v + 1)]) });
-  });
-  return out.map(p => ({ ...p, value: marketPrice(p) })).sort((a, b) => a.value - b.value);
-})();
+// The value ladder: every card in the current pool (real players once loaded, else the local
+// database), plus a black-gold Star of the Week version of the gold rares rated 85+ (one rating
+// higher) to fill the gap between gold and Season Star prices. Rebuilt whenever the pool changes.
+let ladderCache = null, ladderSrc = null;
+function getLadder() {
+  const src = livePool() || DB;
+  if (src !== ladderSrc) {
+    ladderSrc = src;
+    const out = src.map(p => ({ ...p }));
+    src.filter(p => p.tier === "gold" && p.rare && p.rating >= 85).forEach(p => {
+      out.push({ ...p, pid: `${p.pid}-sotw`, tier: "weekly", rating: p.rating + 1, rare: true, stats: p.stats.map(([k, v]) => [k, Math.min(99, v + 1)]) });
+    });
+    ladderCache = out.map(p => ({ ...p, value: marketPrice(p) })).sort((a, b) => a.value - b.value);
+  }
+  return ladderCache;
+}
 // the most valuable card that fits `prize` and is worth more than `floor` (ties: the round's seed)
 function cardFor(prize, seed, floor = 0) {
+  const LADDER = getLadder();
   let hi = -1;
   for (let i = 0; i < LADDER.length; i++) if (LADDER[i].value <= prize) hi = i; else break;
   if (hi < 0 || LADDER[hi].value <= floor) return null;
   const v = LADDER[hi].value, same = LADDER.filter(p => p.value === v);
   return same[seed % same.length];
 }
-const nextCard = (prize, floor = 0) => LADDER.find(p => p.value > Math.max(prize, floor)) || null;
+const nextCard = (prize, floor = 0) => getLadder().find(p => p.value > Math.max(prize, floor)) || null;
 
 const badgeOf = m => (m < 1.1 ? { label: "Offside", color: "#f43f5e" } : m < 2 ? { label: "Gold", color: "#fcd34d" } : m < 5 ? { label: "Weekly", color: "#facc15" } : m < 10 ? { label: "Season", color: "#22d3ee" } : { label: "Legend", color: "#fde68a" });
 const loadHist = () => { try { return JSON.parse(localStorage.getItem(HIST_KEY)) || []; } catch { return []; } };
@@ -149,7 +158,7 @@ export default function EvolutionRush({ stake, coins, players = [], protectedIds
   // the card at multiplier mm: the club card you entered with, until the prize buys a better one
   const cardAt = (r, mm) => {
     const prize = Math.floor(r.stake * mm), floor = r.base ? r.base.value : 0;
-    return cardFor(prize, r.seed, floor) || r.base || cardFor(prize, r.seed) || LADDER[0];
+    return cardFor(prize, r.seed, floor) || r.base || cardFor(prize, r.seed) || getLadder()[0];
   };
   const take = kind => {
     const r = live.current; if (!r || r.phase !== "won") return;

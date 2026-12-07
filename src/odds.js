@@ -5,7 +5,9 @@ import DB from "./db/players.json";
 // The card pool packs draw from. Starts as the local database; App swaps in real players from
 // playerApiService when they load. A slot with no match in the pool uses the local database.
 let POOL = DB;
-export const setPool = players => { POOL = players?.length ? players : DB; };
+export const setPool = players => { POOL = players?.length ? players : DB; featWeek = -1; };
+// The live real-player pool, or null while still on the local fictional database.
+export const livePool = () => (POOL !== DB ? POOL : null);
 
 // Stars of the Week: 4 Season Star cards from the local database, chosen by the week
 // number (weeks start Monday 00:00 UTC). The Matchday Stars pack's guaranteed slot draws
@@ -17,7 +19,8 @@ export const weekEndsAt = (t = Date.now()) => MONDAY0 + (weekIndex(t) + 1) * WEE
 let PINNED = null;
 export function weeklyFeatured(t = Date.now()) {
   if (PINNED?.length) { const pinned = PINNED.map(id => DB.find(p => p.pid === id)).filter(Boolean); if (pinned.length) return pinned.sort((a, b) => b.rating - a.rating); }
-  const stars = DB.filter(p => p.tier === "star"), w = weekIndex(t), out = [];
+  const source = POOL !== DB ? POOL : DB;
+  const stars = source.filter(p => p.tier === "star"), w = weekIndex(t), out = [];
   // stable per-week shuffle: order by a hash of (pid, week)
   const h = str => { let x = 2166136261 ^ w; for (let i = 0; i < str.length; i++) x = Math.imul(x ^ str.charCodeAt(i), 16777619); return x >>> 0; };
   out.push(...[...stars].sort((a, b) => h(a.pid) - h(b.pid)).slice(0, 4));
@@ -42,10 +45,10 @@ export const CATEGORIES = {
   gold85:     { label: "Rare Gold 85+", color: "#fde047", pool: p => p.tier === "gold" && p.rare && p.rating >= 85 },
   goldRare:   { label: "Rare Gold 79–83", color: "#fbbf24", pool: p => p.tier === "gold" && p.rare && p.rating < 84 },
   gold:       { label: "Gold 75–80", color: "#e5b62c", pool: p => p.tier === "gold" && !p.rare },
-  silverRare: { label: "Rare Silver", color: "#e2e8f0", make: () => makePlayer("silver", 68, 74, { rare: true }) },
-  silver:     { label: "Silver 65–74", color: "#94a3b8", make: () => makePlayer("silver", 65, 74) },
-  bronzeRare: { label: "Rare Bronze", color: "#fb923c", make: () => makePlayer("bronze", 58, 64, { rare: true }) },
-  bronze:     { label: "Bronze", color: "#c06a33", make: () => makePlayer("bronze", 50, 64) },
+  silverRare: { label: "Rare Silver", color: "#e2e8f0", pool: p => p.tier === "silver" && p.rare, make: () => makePlayer("silver", 68, 74, { rare: true }) },
+  silver:     { label: "Silver 65–74", color: "#94a3b8", pool: p => p.tier === "silver" && !p.rare, make: () => makePlayer("silver", 65, 74) },
+  bronzeRare: { label: "Rare Bronze", color: "#fb923c", pool: p => p.tier === "bronze" && p.rare, make: () => makePlayer("bronze", 58, 64, { rare: true }) },
+  bronze:     { label: "Bronze", color: "#c06a33", pool: p => p.tier === "bronze" && !p.rare, make: () => makePlayer("bronze", 50, 64) },
 };
 
 const rep = (n, slot) => Array.from({ length: n }, () => slot);
@@ -89,15 +92,22 @@ const RANK = { legend: 4, star: 3, gold: 2, silver: 1, bronze: 0 };
 // Big pull: earns its own walkout (and two of them make a double walkout).
 export const isWalkout = p => p.tier === "legend" || p.tier === "star" || p.rating >= 86;
 
+const uid = () => `${Date.now().toString(36)}${(u++).toString(36)}${Math.floor(Math.random() * 1e6).toString(36)}`;
 export function openPack(id) {
   const picked = new Set();
   const out = SLOTS[id].map(slot => {
     const c = CATEGORIES[weighted(slot)];
-    if (c.make) return c.make();
-    const pick = poolNow().filter(c.pool), pool = pick.length ? pick : DB.filter(c.pool), fresh = pool.filter(p => !picked.has(p.pid));
+    // Real players first, the local fictional database next, and only if neither has a match
+    // for this slot (silver/bronze tiers, mostly, before more real players load) a freshly
+    // generated fictional filler — so a real or offline site never shows an empty slot.
+    const real = c.pool ? poolNow().filter(c.pool) : [];
+    const local = real.length ? real : (c.pool ? DB.filter(c.pool) : []);
+    const pool = local.length ? local : (c.make ? [c.make()] : local);
+    if (!pool.length) return { ...c.make(), uid: uid() };
+    const fresh = pool.filter(p => !picked.has(p.pid));
     const p = (fresh.length ? fresh : pool)[Math.floor(Math.random() * (fresh.length ? fresh : pool).length)];
     picked.add(p.pid);
-    return { ...p, uid: `${Date.now().toString(36)}${(u++).toString(36)}${Math.floor(Math.random() * 1e6).toString(36)}` };
+    return { ...p, uid: uid() };
   });
   return out.sort((a, b) => RANK[b.tier] - RANK[a.tier] || b.rating - a.rating || b.rare - a.rare);
 }
