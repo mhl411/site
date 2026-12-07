@@ -67,17 +67,20 @@ async function fromRoster(list, isIcon, onProgress, out, teams) {
     // to the offline database entirely.
     try {
       const data = await getJson(`${BASE}/searchplayers.php?p=${encodeURIComponent(entry.q)}`);
-      const pl = (data?.player || []).find(x => /soccer/i.test(x.strSport || "")) || data?.player?.[0];
+      // Only ever accept a Soccer result. TheSportsDB's search is a name match across every sport
+      // it covers, so a name with no footballer of that name (common for youth/fringe players) can
+      // otherwise return some unrelated athlete from another sport entirely (seen in practice: a
+      // baseball player's photo on a football card) — better to skip the player than show that.
+      const pl = (data?.player || []).find(x => /soccer/i.test(x.strSport || ""));
+      if (!pl) { await sleep(GAP_MS); continue; }
       let calls = 1;
       if (pl?.idTeam && !teams.has(pl.idTeam)) {
         await sleep(GAP_MS / 2);
         try { const t = await getJson(`${BASE}/lookupteam.php?id=${pl.idTeam}`); teams.set(pl.idTeam, t?.teams?.[0] || null); } catch { teams.set(pl.idTeam, null); }
         calls = 2;
       }
-      if (pl) {
-        out.push(toCard(entry, pl, teams.get(pl.idTeam) || null, isIcon));
-        onProgress?.([...out]);              // packs can use the first real players right away
-      }
+      out.push(toCard(entry, pl, teams.get(pl.idTeam) || null, isIcon));
+      onProgress?.([...out]);              // packs can use the first real players right away
       await sleep(GAP_MS * calls - (calls === 2 ? GAP_MS / 2 : 0));
     } catch (e) {
       if (import.meta.env?.DEV) console.warn("[players] skipped", entry.q, e);
