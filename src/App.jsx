@@ -328,6 +328,9 @@ export default function App() {
   }, [s.cup?.season]);
   // ---- accounts ----
   const auth = useAuth(), user = auth.user;
+  // Guests see a zero balance everywhere it's merely displayed (the wallet itself still lives in
+  // this browser's storage, unchanged, so signing back into the same account restores it).
+  const viewCoins = user ? s.coins : 0, viewPoints = user ? s.points : 0;
   // Push this browser's own wallet numbers to the portal account record, so the Admin panel has
   // something to show for this account — a "last synced" snapshot, since this demo has no real
   // server-side wallet to read live.
@@ -457,13 +460,13 @@ export default function App() {
   // to claim, the free daily pack.
   const badges = { club: s.owned.length, draft: s.draft?.phase === "done" ? 1 : 0, store: dailyReady ? 1 : 0 };
   const rewards = s.owned.filter(o => o.id === "milestone").length;
-  const packProps = { coins: s.coins, points: s.points, buys, previews, now: storeNow, onBuy: buy, onOdds: setOddsPack, onTopUp: () => requireAccount(() => setTopUp(true)), onPreview: previewPack };
+  const packProps = { coins: viewCoins, points: viewPoints, buys, previews, now: storeNow, onBuy: buy, onOdds: setOddsPack, onTopUp: () => requireAccount(() => setTopUp(true)), onPreview: previewPack };
 
   return (
     <div className="relative min-h-dvh" style={{ paddingBottom: "var(--bottom-nav)" }}>
       <Background view={view} />
       <Disclaimer />
-      <Header top={<EventBar event={event} now={evNow} onActivate={activateEvent} happy={L.happyHour} />} view={view} setView={setView} coins={s.coins} points={s.points} badges={badges} user={user}
+      <Header top={<EventBar event={event} now={evNow} onActivate={activateEvent} happy={L.happyHour} />} view={view} setView={setView} coins={viewCoins} points={viewPoints} badges={badges} user={user}
         onTopUp={() => requireAccount(() => setTopUp(true))}
         onClaimBonus={() => setAuthAsk({ reason: null })}
         account={<ProfileWidget user={user} volume={volume} coins={s.coins} bonus={s.bonus || 0} club={{ name: hub.name, crest: hub.crest, ovr: hubOvr }} onSignIn={() => setAuthAsk({ reason: null })} onOpen={openDash} onDaily={claimDaily} onSignOut={() => auth.signOut()} onAdmin={() => openAdmin()} />} />
@@ -493,7 +496,7 @@ export default function App() {
               <MilestoneBar opened={s.opened || 0} rewards={rewards} onOpenReward={openReward} />
               <AnimatePresence mode="wait" initial={false}>
                 <motion.div key={tab} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0, transition: tr.enter }} exit={{ opacity: 0, transition: tr.exit }} className="space-y-5 sm:space-y-10">
-                  {s.coins < 15000 && (
+                  {viewCoins < 15000 && (
                     <motion.div initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} transition={tr.enter} role="status"
                       className="flex flex-col gap-3 rounded-card border border-gold/25 bg-gold/[.06] px-4 py-3 shadow-hairline sm:flex-row sm:items-center sm:justify-between sm:px-5">
                       <span className="flex items-start gap-3 text-small text-[rgb(254_243_199)] sm:items-center"><CoinIcon className="h-6 w-6 shrink-0" />Running low on coins. Top up your demo balance for free, or sell duplicates in your club.</span>
@@ -514,10 +517,10 @@ export default function App() {
             </motion.div>
           ) : view === "coins" ? (
             <motion.div key="coins" variants={page} initial="hidden" animate="show" exit="exit">
-              <CoinCenter tab={coinTab} setTab={setCoinTab} orders={orders} coins={s.coins} points={s.points} onDemoTopUp={onDemoTopUp} onOpen={setViewOrder}
+              <CoinCenter tab={coinTab} setTab={setCoinTab} orders={orders} coins={viewCoins} points={viewPoints} onDemoTopUp={onDemoTopUp} onOpen={setViewOrder}
                 onRepeat={user ? repeatOrder : null} onClear={() => setS(v => ({ ...v, orders: (v.orders || []).filter(o => !o.credited && o.status !== "cancelled") }))}
                 below={<><Faq /><CoinInfo history={s.history || []} players={s.players} /></>}>
-                <CoinShop user={user} volume={volume} coins={s.coins} bonusBalance={s.bonus || 0} cashbackPct={user ? tier.cashback || 0 : 0} onSignIn={() => setAuthAsk({ reason: null })} points={s.points} orderCount={orders[0]?.id} discountPct={personalPct} discountLabel={personalLabel} defaultPlatform={user?.gaming.primary || null} codes={s.codes || []} freeSpins={s.freeSpins || 0} eventOn={eventOn} onUseFreeSpin={() => setS(v => ({ ...v, freeSpins: Math.max(0, (v.freeSpins || 0) - 1) }))} onTopUp={() => requireAccount(() => setTopUp(true))} onRedeem={redeem} onCreateOrder={d => requireAccount(() => setOrderDraft({ ...d, id: newOrderId() }))} />
+                <CoinShop user={user} volume={volume} coins={viewCoins} bonusBalance={user ? s.bonus || 0 : 0} cashbackPct={user ? tier.cashback || 0 : 0} onSignIn={() => setAuthAsk({ reason: null })} points={viewPoints} orderCount={orders[0]?.id} discountPct={personalPct} discountLabel={personalLabel} defaultPlatform={user?.gaming.primary || null} codes={s.codes || []} freeSpins={s.freeSpins || 0} eventOn={eventOn} onUseFreeSpin={() => setS(v => ({ ...v, freeSpins: Math.max(0, (v.freeSpins || 0) - 1) }))} onTopUp={() => requireAccount(() => setTopUp(true))} onRedeem={redeem} onCreateOrder={d => requireAccount(() => setOrderDraft({ ...d, id: newOrderId() }))} />
               </CoinCenter>
             </motion.div>
           ) : view === "arcade" ? (
@@ -527,7 +530,7 @@ export default function App() {
                   RTP test mode: you are signed in as admin, so these games use your test RTP (Penalty {L.rtp.penalty}%, Crossbar {L.rtp.crossbar}%, Plinko {L.rtp.plinko}%, Evolution {L.rtp.evolution}%). Visitors play with the standard RTP.
                 </div>
               )}
-              <ArcadeHub coins={s.coins} history={s.arcade || []} players={s.players} protectedIds={s.protected || []} excludeUids={sbcUids(s)}
+              <ArcadeHub coins={viewCoins} history={s.arcade || []} players={s.players} protectedIds={s.protected || []} excludeUids={sbcUids(s)}
                 onTakeCard={uid => setS(v => ({ ...v, players: v.players.filter(p => p.uid !== uid) }))}
                 onGiveCard={c => { setS(v => ({ ...v, players: [c, ...v.players] })); emitActivity({ kind: "pack", text: c.upgraded ? `Card Upgrader: ${c.first} ${c.name} (${RARITY[c.tier].label} ${c.rating}) joined your club.` : `Evolution Rush: ${c.first} ${c.name} evolved to ${RARITY[c.tier].label} ${c.rating} and joined your club.` }); }}
                 onSpend={n => setS(v => debitPlay(v, user?.id || "guest", n))}
@@ -542,12 +545,12 @@ export default function App() {
             </motion.div>
           ) : view === "sbc" ? (
             <motion.div key="sbc" variants={page} initial="hidden" animate="show" exit="exit">
-              <SquadChallenges players={s.players} storage={s.storage || []} protectedIds={s.protected || []} coins={s.coins} done={s.sbcDone || {}} drafts={s.sbcDraft || {}} badges={s.badges || []} xiUids={inSquad(hub)}
+              <SquadChallenges players={s.players} storage={s.storage || []} protectedIds={s.protected || []} coins={viewCoins} done={s.sbcDone || {}} drafts={s.sbcDraft || {}} badges={s.badges || []} xiUids={inSquad(hub)}
                 onDraft={sbcDraft} onBuyCards={sbcBuy} onSubmit={sbcSubmit} onTopUp={() => requireAccount(() => setTopUp(true))} openReq={sbcReq} />
             </motion.div>
           ) : view === "draft" ? (
             <motion.div key="draft" variants={page} initial="hidden" animate="show" exit="exit">
-              <DraftMode coins={s.coins} tokens={s.draftTokens ?? 1} trophies={s.draftTrophies || 0} draft={s.draft || null}
+              <DraftMode coins={viewCoins} tokens={s.draftTokens ?? 1} trophies={s.draftTrophies || 0} draft={s.draft || null}
                 onSave={d => setS(v => ({ ...v, draft: d }))}
                 onMatch={r => setS(v => ({ ...v, record: addResult(v, r.pens ? "d" : r.win ? "w" : "l") }))}
                 onPay={kind => { if (!user) { requireAccount(() => {}); return; } track("draft", kind === "token" ? {} : { turnover: DRAFT_COST, margin: DRAFT_COST }); if (kind !== "token") ledger("draft.entry", DRAFT_COST); setS(v => { if (kind === "token") return { ...v, draftTokens: Math.max(0, (v.draftTokens ?? 1) - 1), _draftBetSplit: null }; const paid = debitPlay(v, user?.id || "guest", DRAFT_COST); return { ...paid, _draftBetSplit: paid._betSplit, cup: addActivity(v.cup, DRAFT_COST, "draft") }; }); }}
@@ -609,7 +612,7 @@ export default function App() {
       </Toast>
 
       <AnimatePresence>{opening && <PackOpening key={opening.uid} pack={opening.pack} players={opening.players} clubKeys={clubKeys} onFinish={finish}
-        preview={opening.preview ? { coins: s.coins, points: s.points, onBuy: previewBuy, onClose: () => setOpening(null), onTopUp: () => requireAccount(() => { setOpening(null); setTopUp(true); }) } : null} />}</AnimatePresence>
+        preview={opening.preview ? { coins: viewCoins, points: viewPoints, onBuy: previewBuy, onClose: () => setOpening(null), onTopUp: () => requireAccount(() => { setOpening(null); setTopUp(true); }) } : null} />}</AnimatePresence>
 
       <SupportChat raised={view === "coins"} user={user} vip={user ? tier.name : null} lastOrder={orders[0]?.id || null}
         snap={{ coins: s.coins || 0, orders: orders.slice(0, 5).map(o => ({ id: o.id, total: o.total, status: statusOf(o) })) }}
