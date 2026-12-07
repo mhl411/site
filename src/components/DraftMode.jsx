@@ -20,8 +20,15 @@ import {
 // reload never loses a paid entry.
 //   phases: formation → captain → build → bracket → done
 // Every pid already drafted into the captain slot, a filled XI slot or the bench — used so
-// the same footballer is never offered or placed twice in one Draft squad.
-const draftedPids = d => new Set([...Object.values(d?.squad || {}), ...Object.values(d?.bench || {})].map(p => p?.pid).filter(Boolean));
+// the same footballer is never offered or placed twice in one Draft squad. `exceptId` leaves
+// out one slot's own occupant, so re-opening an already-filled slot to replace its player
+// doesn't count that player against himself.
+const draftedPids = (d, exceptId) => {
+  const set = new Set();
+  for (const [id, p] of Object.entries(d?.squad || {})) if (p?.pid && id !== exceptId) set.add(p.pid);
+  for (const [id, p] of Object.entries(d?.bench || {})) if (p?.pid && id !== exceptId) set.add(p.pid);
+  return set;
+};
 
 export default function DraftMode({ coins, tokens = 0, trophies = 0, draft, onSave, onPay, onClaim, onTopUp, onMatch }) {
   const [picker, setPicker] = useState(null);
@@ -36,10 +43,15 @@ export default function DraftMode({ coins, tokens = 0, trophies = 0, draft, onSa
   };
   const chooseFormation = f => onSave({ ...d, phase: "captain", formation: f, captains: captainChoices(f) });
   const chooseCaptain = p => { const slot = captainSlot(d.formation, p); onSave({ ...d, phase: "build", captain: p.uid, squad: { [slot]: { ...p, captain: true } }, offers: {} }); };
+  // Tapping an empty slot deals 5 cards as before; tapping an already-filled slot deals a
+  // fresh 5-card fan too, so a drafted player can be swapped out at any time before the
+  // knockout starts. Freshly dealt every time a filled slot reopens, since its own previous
+  // occupant is no longer "offered and declined" the way an untouched slot's cards are.
   const openSlot = id => {
-    if (d.squad[id] || d.bench?.[id]) return;
-    const exclude = draftedPids(d);
-    const offers = d.offers?.[id] ? d.offers : { ...(d.offers || {}), [id]: BENCH.includes(id) ? benchChoices(exclude) : slotChoices(d.formation, id, exclude) };
+    const filled = !!(d.squad[id] || d.bench?.[id]);
+    const exclude = draftedPids(d, id);
+    const fresh = BENCH.includes(id) ? benchChoices(exclude) : slotChoices(d.formation, id, exclude);
+    const offers = filled || !d.offers?.[id] ? { ...(d.offers || {}), [id]: fresh } : d.offers;
     if (offers !== d.offers) onSave({ ...d, offers });
     setDupeWarn(null); setPicker(id);
   };
@@ -47,8 +59,9 @@ export default function DraftMode({ coins, tokens = 0, trophies = 0, draft, onSa
     const id = picker;
     // Defensive: offers for two different empty slots can be generated before either is
     // filled, so the same player could appear in both — the actual placement is still
-    // blocked here even if it slipped through into the offered fan.
-    if (p.pid && draftedPids(d).has(p.pid)) { setDupeWarn(p); return; }
+    // blocked here even if it slipped through into the offered fan. Replacing a slot's own
+    // current occupant is allowed (exceptId leaves him out of this check).
+    if (p.pid && draftedPids(d, id).has(p.pid)) { setDupeWarn(p); return; }
     setPicker(null); setDupeWarn(null);
     const offers = { ...d.offers }; delete offers[id];
     if (BENCH.includes(id)) onSave({ ...d, bench: { ...(d.bench || {}), [id]: p }, offers });
@@ -79,7 +92,8 @@ export default function DraftMode({ coins, tokens = 0, trophies = 0, draft, onSa
         </div>
       )}
       {(d.phase === "bracket" || d.phase === "done") && <Bracket d={d} onSave={onSave} onClaim={onClaim} onMatch={onMatch} />}
-      <PickFan open={!!picker} slot={picker} cards={picker ? d.offers?.[picker] || [] : []} onPick={choosePlayer} onClose={() => { setPicker(null); setDupeWarn(null); }} dupeWarn={dupeWarn} />
+      <PickFan open={!!picker} slot={picker} cards={picker ? d.offers?.[picker] || [] : []} onPick={choosePlayer} onClose={() => { setPicker(null); setDupeWarn(null); }} dupeWarn={dupeWarn}
+        current={picker ? d.squad[picker] || d.bench?.[picker] : null} />
     </div>
   );
 }
@@ -222,11 +236,13 @@ function CaptainPick({ formation, list, onPick }) {
   );
 }
 
-function PickFan({ open, slot, cards, onPick, onClose, dupeWarn }) {
+function PickFan({ open, slot, cards, onPick, onClose, dupeWarn, current }) {
   return (
     <Modal open={open} onClose={onClose} width={920} label={`Pick a player for ${slot}`} title={`Pick a player · ${slot || ""}`}>
       <div className="px-5 pb-4 sm:px-6">
-        <p className="text-small text-fg-3">Pick one. The others are gone for this draft.</p>
+        <p className="text-small text-fg-3">
+          {current ? <>Pick one to replace <b className="text-fg-1">{current.first} {current.name}</b>. The others are gone for this draft.</> : "Pick one. The others are gone for this draft."}
+        </p>
         {dupeWarn && <p className="mt-2 rounded-field border border-danger/40 bg-danger/[.08] px-3 py-2 text-small font-semibold text-danger">This player is already in your squad: {dupeWarn.first} {dupeWarn.name}.</p>}
         <Fan cards={cards} onPick={onPick} w={140} />
       </div>
@@ -243,7 +259,7 @@ function Bench({ bench, onSlot }) {
         {BENCH.map(id => {
           const p = bench[id];
           return (
-            <button key={id} type="button" onClick={() => onSlot(id)} aria-label={p ? `${id}: ${p.first} ${p.name}, ${p.rating}` : `${id}: empty. Add a sub`}
+            <button key={id} type="button" onClick={() => onSlot(id)} aria-label={p ? `${id}: ${p.first} ${p.name}, ${p.rating}. Change sub` : `${id}: empty. Add a sub`}
               className="pressable group relative w-[64px] rounded-[8px] outline-none focus-visible:ring-2 focus-visible:ring-brand">
               {p ? <PlayerCard p={p} w={64} glow={false} /> : (
                 <div className="grid aspect-[100/140] place-items-center rounded-[8px] border border-dashed border-brand/40 bg-[rgb(2_18_13/.7)] transition-colors group-hover:border-brand">
