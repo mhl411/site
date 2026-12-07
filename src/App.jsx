@@ -46,7 +46,7 @@ import ProfileWidget from "./components/ProfileWidget.jsx";
 import ClubHub from "./components/ClubHub.jsx";
 import CoinCenter from "./components/CoinCenter.jsx";
 import { REF_PCT } from "./components/Loyalty.jsx";
-import { hubOf, squadOf, squadOvr, addResult, arcadeResult, addSold, spendRecovery, recoveryLeft, placeInSbc, inSquad } from "./club.js";
+import { hubOf, squadOf, squadOvr, addResult, arcadeResult, addSold, spendRecovery, recoveryLeft, placeInSbc, inSquad, sbcUids } from "./club.js";
 import LinkAccounts from "./components/LinkAccounts.jsx";
 import Modal from "./components/Modal.jsx";
 import { useAuth, tierOf, WELCOME_BONUS, DAILY_BONUS, canClaimDaily, isAdmin, consumeEmailLink, pendingEmailLink, confirmEmailLink } from "./auth.js";
@@ -59,7 +59,7 @@ import { seasonOf, seasonById, standings, CUP_PRIZES, registerActivityTurnover a
 
 const load = () => { try { return JSON.parse(localStorage.getItem("pp_store_v3")) || null; } catch { return null; } };
 
-const ARCADE_NAMES = { penalty: "Penalty Shootout", crossbar: "Crossbar Challenge", plinko: "Pitch Plinko", evolution: "Evolution Rush" };
+const ARCADE_NAMES = { penalty: "Penalty Shootout", crossbar: "Crossbar Challenge", plinko: "Pitch Plinko", evolution: "Evolution Rush", upgrade: "Card Upgrader Lab" };
 
 export default function App() {
   const L = useLive();
@@ -467,7 +467,7 @@ export default function App() {
                   RTP test mode: you are signed in as admin, so these games use your test RTP (Penalty {L.rtp.penalty}%, Crossbar {L.rtp.crossbar}%, Plinko {L.rtp.plinko}%, Evolution {L.rtp.evolution}%). Visitors play with the standard RTP.
                 </div>
               )}
-              <ArcadeHub coins={s.coins} history={s.arcade || []} players={s.players} protectedIds={s.protected || []}
+              <ArcadeHub coins={s.coins} history={s.arcade || []} players={s.players} protectedIds={s.protected || []} excludeUids={sbcUids(s)}
                 onTakeCard={uid => setS(v => ({ ...v, players: v.players.filter(p => p.uid !== uid) }))}
                 onGiveCard={c => { setS(v => ({ ...v, players: [c, ...v.players] })); emitActivity({ kind: "pack", text: `Evolution Rush: ${c.first} ${c.name} evolved to ${RARITY[c.tier].label} ${c.rating} and joined your club.` }); }}
                 onSpend={n => setS(v => ({ ...v, coins: v.coins - n }))}

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import CrossbarGame from "./CrossbarGame.jsx";
 import PlinkoGame from "./PlinkoGame.jsx";
 import EvolutionRush from "./EvolutionRush.jsx";
+import CardUpgrader from "./CardUpgrader.jsx";
 import { motion, AnimatePresence, LayoutGroup } from "framer-motion";
 import { Plus, Lock, Volume2, VolumeX, Trophy as TrophyIcon, History, Info, Play, RotateCcw, ChevronRight, LayoutGrid } from "lucide-react";
 import { Ball, Goal, Trophy } from "./FootballArt.jsx";
@@ -51,8 +52,20 @@ function EvoArt({ className = "" }) {
   );
 }
 
+function UpgradeArt({ className = "" }) {
+  return (
+    <svg viewBox="0 0 80 80" className={className} aria-hidden="true">
+      <circle cx="40" cy="40" r="28" fill="none" stroke="#a855f7" strokeWidth="4" strokeDasharray="120 56" strokeLinecap="round" transform="rotate(-90 40 40)" opacity=".8" />
+      <circle cx="40" cy="40" r="28" fill="none" stroke="#3b1864" strokeWidth="4" strokeDasharray="56 120" strokeDashoffset="-120" transform="rotate(-90 40 40)" />
+      <path d="M40 16 L44 40 L40 64" stroke="#fde68a" strokeWidth="2" strokeLinecap="round" />
+      <path d="M32 46 l8 8 14-16" fill="none" stroke="#fde68a" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
 const GAMES = [
-  { id: "evolution", get name() { return t("ar.g.evolution"); }, get desc() { return t("ar.d.evolution"); }, art: <EvoArt className="w-full" />, accent: "#22d3ee", ready: true, isNew: true },
+  { id: "upgrade", name: "Card Upgrader", desc: "Fuse a card or coins into a better one", art: <UpgradeArt className="w-full" />, accent: "#a855f7", ready: true, isNew: true },
+  { id: "evolution", get name() { return t("ar.g.evolution"); }, get desc() { return t("ar.d.evolution"); }, art: <EvoArt className="w-full" />, accent: "#22d3ee", ready: true },
   { id: "penalty", get name() { return t("ar.g.penalty"); }, get desc() { return t("ar.d.penalty"); }, art: <div className="relative w-full"><Goal className="w-full" /><Ball className="absolute bottom-[-6%] left-1/2 w-[22%] -translate-x-1/2" /></div>, accent: "#19f5a6", ready: true },
   { id: "crossbar", get name() { return t("ar.g.crossbar"); }, get desc() { return t("ar.d.crossbar"); }, art: <CrossbarArt className="w-full" />, accent: "#fcd34d", ready: true },
   { id: "plinko", get name() { return t("ar.g.plinko"); }, get desc() { return t("ar.d.plinko"); }, art: <PlinkoArt className="w-full" />, accent: "#22d3ee", ready: true },
@@ -138,7 +151,7 @@ function PenaltyPanel({ stake, coins, onSpend, onWin, onRecord, onAddDemo, onBus
   );
 }
 
-export default function ArcadeHub({ coins, history = [], players = [], protectedIds = [], onTakeCard, onGiveCard, onSpend, onWin, onAddDemo, onRecord, onRace, evoReq }) {
+export default function ArcadeHub({ coins, history = [], players = [], protectedIds = [], excludeUids, onTakeCard, onGiveCard, onSpend, onWin, onAddDemo, onRecord, onRace, evoReq }) {
   const [stake, setStake] = useState(25000), [game, setGame] = useState(() => (evoReq ? "evolution" : null));
   const G = GAMES.find(g => g.id === game) || null;
   // opening a game scrolls the page to the top so the game sits in the middle of the screen
@@ -284,7 +297,7 @@ export default function ArcadeHub({ coins, history = [], players = [], protected
           <div className="mt-4 font-display text-3xl font-black uppercase italic">{G.name} is paused</div>
           <p className="mt-1 max-w-md text-sm text-slate-400">The Arcade prize pool is at its payout reserve, so new rounds can't be covered right now. It refills as rounds are played in the other games. Nothing was taken from your balance.</p>
         </section>
-      ) : game === "evolution" ? <EvolutionRush {...panel} initialPick={evoReq} bankCap={guard ? bankCap : undefined} onLimit={onLimit} players={players} protectedIds={protectedIds} onTakeCard={onTakeCard} onGiveCard={onGiveCard} /> : game === "penalty" ? <PenaltyPanel {...panel} /> : game === "crossbar" ? <CrossbarGame {...panel} /> : game === "plinko" ? <PlinkoGame {...panel} /> : G.ready ? null : (
+      ) : game === "upgrade" ? <CardUpgrader {...panel} history={history} players={players} protectedIds={protectedIds} excludeUids={excludeUids} onTakeCard={onTakeCard} onGiveCard={onGiveCard} /> : game === "evolution" ? <EvolutionRush {...panel} initialPick={evoReq} bankCap={guard ? bankCap : undefined} onLimit={onLimit} players={players} protectedIds={protectedIds} onTakeCard={onTakeCard} onGiveCard={onGiveCard} /> : game === "penalty" ? <PenaltyPanel {...panel} /> : game === "crossbar" ? <CrossbarGame {...panel} /> : game === "plinko" ? <PlinkoGame {...panel} /> : G.ready ? null : (
         <section className="grid place-items-center rounded-2xl border border-dashed border-white/15 bg-[#0d1119]/70 px-6 py-16 text-center">
           <div className="w-28 opacity-80">{G.art}</div>
           <div className="mt-4 font-display text-3xl font-black uppercase italic">{G.name}</div>

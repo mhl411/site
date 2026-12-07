@@ -174,6 +174,11 @@ export async function resolveGameRound(gameId, betAmount, params = {}) {
     const path = plinkoPath(), pocket = path.reduce((a, b) => a + b, 0), mult = C.plinko.mult[pocket];
     return { pocket, path, mult, payout: Math.round(betAmount * mult) };
   }
+  if (gameId === "upgrade") {
+    const chance = Math.max(0, Math.min(1, params.chance ?? 0));
+    const success = Math.random() < chance;
+    return { success, chance };
+  }
   throw new Error(`resolveGameRound: unknown game "${gameId}"`);
 }
 
