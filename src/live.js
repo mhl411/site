@@ -12,6 +12,7 @@ import { PRIZES } from "./components/BonusWheel.jsx";
 import { LOOKS } from "./packLooks.js";
 import { applyArcade } from "./arcadeEconomy.js";
 import { stats as statLine } from "./players.js";
+import { applyDraftConfig, DRAFT_DEFAULTS } from "./draft.js";
 
 const KEY = "z1_liveops_v1";
 export const DEFAULT_RATES = { ps: 100, xbox: 104, pc: 118 };
@@ -24,8 +25,9 @@ export const DEFAULTS = {
   autoOrders: true,          // orders move through the stages on their own; off = admin moves them
   rates: DEFAULT_RATES,      // points per 100K coins, by platform
   wheelMin: 1000,            // order size in K that unlocks a wheel spin
-  rtp: { penalty: 90, crossbar: 90, plinko: 90.2, evolution: 90 },
+  rtp: { penalty: 90, crossbar: 90, plinko: 90.2, evolution: 90, upgrade: 90 },
   antiDrain: { from: 500000, cut: 5 },
+  draft: DRAFT_DEFAULTS,     // { cost, rewards: [5 coin values by wins 0-4], winMod: 70-110 }
   // Strict ledger / wallet-split rules (backendLedgerService.js): the registration bonus's
   // amount and which wallet it lands in, and how much turnover on bonus money is required
   // before a win converts to the withdrawable main balance.
@@ -49,7 +51,7 @@ let cfg = null;
 const subs = new Set();
 const clone = v => JSON.parse(JSON.stringify(v));
 function read() {
-  try { const v = JSON.parse(localStorage.getItem(KEY)); return v ? { ...clone(DEFAULTS), ...v, rtp: { ...DEFAULTS.rtp, ...(v.rtp || {}) }, rates: { ...DEFAULT_RATES, ...(v.rates || {}) }, antiDrain: { ...DEFAULTS.antiDrain, ...(v.antiDrain || {}) }, welcomeBonus: { ...DEFAULTS.welcomeBonus, ...(v.welcomeBonus || {}) } } : clone(DEFAULTS); }
+  try { const v = JSON.parse(localStorage.getItem(KEY)); return v ? { ...clone(DEFAULTS), ...v, rtp: { ...DEFAULTS.rtp, ...(v.rtp || {}) }, rates: { ...DEFAULT_RATES, ...(v.rates || {}) }, antiDrain: { ...DEFAULTS.antiDrain, ...(v.antiDrain || {}) }, welcomeBonus: { ...DEFAULTS.welcomeBonus, ...(v.welcomeBonus || {}) }, draft: { ...DRAFT_DEFAULTS, ...(v.draft || {}), rewards: (v.draft?.rewards || DRAFT_DEFAULTS.rewards).slice() } } : clone(DEFAULTS); }
   catch { return clone(DEFAULTS); }
 }
 export const live = () => cfg || (cfg = read());
@@ -179,6 +181,9 @@ function applyLive(c) {
   // RTP from the panel is a test mode for admins only: visitors always play the default RTP,
   // so what they see in each game is what they get.
   applyArcade(adminView ? c.rtp : DEFAULTS.rtp, c.antiDrain);
+  // The Draft's economy (entry cost, stage prizes, win modifier) always applies for everyone —
+  // unlike arcade RTP, it isn't kept as an admin-only test mode.
+  applyDraftConfig(c.draft || DRAFT_DEFAULTS);
   setSellOverrides(c.sellOverrides || {});
   localizePacks();
 }

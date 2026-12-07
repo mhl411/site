@@ -420,18 +420,51 @@ export const backend = {
   },
   // Coins for one account: added to the wallet the next time that account is signed in here.
   // wallet: "main" (withdrawable, the default) or "bonus" (site-only, per the ledger rules).
-  adminGrant(id, coins, note = "", wallet = "main") { this.adminPatch(id, u => ({ ...u, grants: [...(u.grants || []), { id: Math.random().toString(36).slice(2, 9), coins, wallet, note, at: Date.now() }] })); },
+  // kind: null for an ordinary balance correction, or "tournament" for a Turnover Race prize
+  // (credited with the TOURNAMENT_PRIZE ledger type instead of ADMIN_ADJUST).
+  adminGrant(id, coins, note = "", wallet = "main", kind = null) { this.adminPatch(id, u => ({ ...u, grants: [...(u.grants || []), { id: Math.random().toString(36).slice(2, 9), coins, wallet, note, kind, at: Date.now() }] })); },
+  // One-click Turnover Race payout: queues the grant AND stamps the account so the Admin panel's
+  // prize list can show a permanent "Prize given ✓" for this season, regardless of whether the
+  // account ever signs back in to actually collect the coins.
+  giveTournamentPrize(id, coins, seasonId) {
+    this.adminGrant(id, coins, `Turnover Race prize (${seasonId})`, "main", "tournament");
+    this.adminPatch(id, u => ({ ...u, racePrizes: { ...(u.racePrizes || {}), [seasonId]: { coins, at: Date.now() } } }));
+  },
   // The signed-in browser pushes its own wallet numbers here after every change, purely so the
   // admin panel has something to show for that account — this demo has no real server wallet,
   // so it is always a "last synced" snapshot, never a live balance the admin can trust blindly.
+  // Keeps a short rolling history too (up to 6 points), which is all the Admin panel's anomaly
+  // radar has to go on: a real backend would watch this server-side instead.
   syncWallet(id, { mainBalance, bonusBalance, ledgerTail }) {
-    this.adminPatch(id, u => ({ ...u, wallet: { mainBalance, bonusBalance, ledgerTail, syncedAt: Date.now() } }));
+    this.adminPatch(id, u => {
+      const hist = [...(u.wallet?.history || []), { at: Date.now(), total: mainBalance + bonusBalance }].slice(-6);
+      return { ...u, wallet: { mainBalance, bonusBalance, ledgerTail, syncedAt: Date.now(), history: hist } };
+    });
+  },
+  // Pushes this browser's own copy of the account's Turnover Race standing (cup.js's record),
+  // so the Admin panel's prize tab has something real to rank — same "last synced" honesty note.
+  syncRace(id, { seasonId, xp, by }) {
+    this.adminPatch(id, u => ({ ...u, race: { seasonId, xp, by, syncedAt: Date.now() } }));
+  },
+  // Tail of this account's own activity log (activityLog.js), synced so the Admin panel's
+  // per-user Activity Log can show it without needing this browser to still be on that account.
+  syncActivity(id, tail) {
+    this.adminPatch(id, u => ({ ...u, activityTail: tail }));
   },
   // Referral: the inviter earns 10% of each credited order of a friend as bonus coins, paid
   // into their bonus wallet the next time they are signed in on this browser.
   referralReward(inviterId, coins) { if (coins > 0) this.adminPatch(inviterId, u => ({ ...u, referral: { ...u.referral, earned: (u.referral?.earned || 0) + coins, pending: (u.referral?.pending || 0) + coins } })); },
   takeReferralBonus(id) { const db = read(), u = db.users[id], n = u?.referral?.pending || 0; if (!n) return 0; db.users[id] = { ...u, referral: { ...u.referral, pending: 0 } }; write(db); return n; },
   takeGrants(id) { const db = read(), u = db.users[id]; if (!u?.grants?.length) return []; const g = u.grants; db.users[id] = { ...u, grants: [] }; write(db); return g; },
+  // Admin's "Reset season" on the Turnover Race & Prizes tab: clears every account's synced
+  // race snapshot and prize-given marks, so the Top 10 starts clean for the new weekly cycle.
+  // Each account's own s.cup record still resets on its own, by date, the next time it is open —
+  // this just clears what the Admin panel has cached about the season that just ended.
+  resetRaceSnapshots() {
+    const db = read();
+    for (const id of Object.keys(db.users)) { const u = db.users[id]; if (u.race || u.racePrizes) db.users[id] = { ...u, race: null, racePrizes: {} }; }
+    write(db);
+  },
   // New temporary password, shown once to the admin; the user changes it after signing in.
   async adminResetPassword(id) {
     const db = read(), u = db.users[id]; if (!u) throw new Error("No such user.");
@@ -471,6 +504,11 @@ export async function signInAdminLocal({ ident, password, remember = true }) {
   startSession(db, user, remember); write(db);
   return { user, isNew: false };
 }
+
+// Reads the signed-in account id straight from storage — safe to call from anywhere (even a
+// memoized callback created before a component has its own `user` yet), unlike useAuth()'s own
+// `user`, which only updates on that component's next render.
+export function currentUserId() { const db = read(); return db.session ? db.session.userId : null; }
 
 export function useAuth() {
   const [db, setDb] = useState(read);

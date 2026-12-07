@@ -4,13 +4,15 @@
 // built purely from this matrix (see live.js's slotsFromPlayerOdds), so what this screen shows
 // is exactly what the pack draws and exactly what the store's own "Pack probabilities" modal
 // reports back (grouped into bands — see odds.js's packOddsDisplay).
-import { useMemo, useState } from "react";
-import { Target, Search, RotateCcw, Shuffle, Eraser } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { Target, Search, RotateCcw, Shuffle, Eraser, PlayCircle, ArrowRightLeft, Trash2 } from "lucide-react";
 import { PACKS } from "../data.js";
 import DB from "../db/players.json";
-import { packEV, sellValue } from "../odds.js";
+import { packEV, sellValue, simulateOpenings, rarityBucketOf, SLOTS } from "../odds.js";
 import { slotsFromPlayerOdds } from "../live.js";
 import { Panel, Field, Btn, Select, Text, Num, Pill, fmtK } from "./kit.jsx";
+
+const BUCKET_LABEL = { bronze: "Bronze", bronzeRare: "Bronze (rare)", silver: "Silver", silverRare: "Silver (rare)", gold: "Gold", rareGold: "Gold (rare)", eliteGold: "Elite Gold", weekly: "Star of the Week", legend: "Legend", icon: "Icon" };
 
 const RARITY_FILTERS = [["all", "All"], ["silver", "Silver / Bronze"], ["gold", "Gold"], ["eliteGold", "Elite Gold"], ["star", "Star of the Week"], ["icon", "Icon"]];
 const POS_GROUPS = { GK: ["GK"], DEF: ["CB", "LB", "RB"], MID: ["CDM", "CM", "CAM"], ATT: ["LW", "RW", "ST"] };
@@ -27,6 +29,9 @@ export default function PlayerDropMatrix({ L, save }) {
   const n = pack?.items || 1;
 
   const [q, setQ] = useState(""), [rarity, setRarity] = useState("all"), [posf, setPosf] = useState("all"), [activeOnly, setActiveOnly] = useState(false);
+  const [sim, setSim] = useState(null), [simBusy, setSimBusy] = useState(false);
+  const [moveTarget, setMoveTarget] = useState(shop[0]?.id);
+  useEffect(() => setSim(null), [packId]);
 
   const setOdds = next => {
     if (!pack) return;
@@ -42,6 +47,32 @@ export default function PlayerDropMatrix({ L, save }) {
   const ev = useMemo(() => (activeCount ? packEV(slots, { pick: !!pack?.pick }) : 0), [slots, activeCount, pack]);
   const rtp = pack?.coins > 0 && activeCount ? +(100 * ev / pack.coins).toFixed(1) : null;
 
+  const runSim = () => {
+    setSimBusy(true);
+    // Simulate the REAL draw: this pack's own matrix only once it has active entries, otherwise
+    // its built-in bucket drop rates (SLOTS[id], kept live by live.js) — never an empty matrix.
+    const realSlots = activeCount ? slots : SLOTS[pack.id];
+    setTimeout(() => {
+      const r = simulateOpenings(realSlots, { pick: !!pack.pick, price: pack.coins, trials: 1000 });
+      setSim(r); setSimBusy(false);
+    }, 20);
+  };
+  // Move/copy a player's chance into another pack's own matrix, at the same %. Move also
+  // clears it from this pack; the player's general database entry is never touched either way.
+  const setOddsFor = (targetPackId, next) => {
+    const targetPack = PACKS.find(x => x.id === targetPackId);
+    const targetCustom = targetPack?.custom ? L.customPacks.find(x => x.id === targetPackId) : null;
+    if (targetCustom) save(c => ({ ...c, customPacks: c.customPacks.map(x => (x.id === targetPackId ? { ...x, playerOdds: next } : x)) }));
+    else save(c => ({ ...c, packs: { ...c.packs, [targetPackId]: { ...(c.packs[targetPackId] || {}), playerOdds: next } } }));
+  };
+  const moveOrCopy = (pid, mode) => {
+    if (!moveTarget || moveTarget === pack.id) return;
+    const targetPack = PACKS.find(x => x.id === moveTarget);
+    const targetCustom = targetPack?.custom ? L.customPacks.find(x => x.id === moveTarget) : null;
+    const targetOdds = (targetCustom ? targetCustom.playerOdds : L.packs[moveTarget]?.playerOdds) || {};
+    setOddsFor(moveTarget, { ...targetOdds, [pid]: +odds[pid] || 1 });
+    if (mode === "move") setOne(pid, 0);
+  };
   const normalize = () => { if (sum <= 0) return; const scale = 100 / sum; const next = {}; for (const [pid, v] of Object.entries(odds)) if (+v > 0) next[pid] = +((+v) * scale).toFixed(2); setOdds(next); };
   const resetDefaults = () => setOdds({}); // empty matrix = this pack falls back to its built-in bucket drop rates
   const zeroAll = () => setOdds({});
@@ -79,7 +110,20 @@ export default function PlayerDropMatrix({ L, save }) {
           </Pill>
           <Btn size="sm" icon={Shuffle} onClick={normalize} disabled={sum <= 0}>Auto-normalize to 100%</Btn>
           <Btn size="sm" icon={RotateCcw} onClick={resetDefaults} disabled={!activeCount}>Reset to pack defaults</Btn>
+          <Btn size="sm" tone="brand" icon={PlayCircle} onClick={runSim} disabled={simBusy}>{simBusy ? "Opening…" : "Run 1,000 openings"}</Btn>
         </div>
+        {sim && (
+          <div className="mt-3 rounded-[12px] border border-line bg-bg-0/50 p-3.5">
+            <div className="flex flex-wrap items-center gap-2 text-[12.5px] text-fg-2">
+              <span>{sim.trials.toLocaleString()} simulated openings of <b className="text-fg-1">{pack.name}</b> — real RTP <b className="text-fg-1">{sim.rtp == null ? "—" : `${sim.rtp}%`}</b> (avg. value {fmtK(sim.ev)})</span>
+            </div>
+            <div className="mt-2.5 flex flex-wrap gap-2">
+              {Object.entries(sim.counts).sort((a, b) => b[1] - a[1]).map(([k, n]) => (
+                <Pill key={k} tone={k === "icon" || k === "legend" ? "gold" : k === "weekly" ? "info" : "neutral"}>{BUCKET_LABEL[k] || k}: {n}</Pill>
+              ))}
+            </div>
+          </div>
+        )}
       </Panel>
 
       <Panel title="All players" icon={Search} desc="Search, filter, and set each player's exact chance in this pack.">
@@ -95,14 +139,21 @@ export default function PlayerDropMatrix({ L, save }) {
             Active in this pack only
           </label>
         </div>
-        <div className="mb-3 flex flex-wrap gap-2">
+        <div className="mb-3 flex flex-wrap items-center gap-2">
           <Btn size="sm" tone="danger" icon={Eraser} onClick={zeroAll} disabled={!activeCount}>Zero everyone (0%)</Btn>
           <Btn size="sm" tone="gold" onClick={fillDefaults}>Fill with defaults (equal share)</Btn>
+          <span className="ml-1 text-[11.5px] text-fg-3">Transfer / copy to:</span>
+          <Select value={moveTarget} onChange={e => setMoveTarget(e.target.value)} className="h-8 w-auto text-[12.5px]">
+            {shop.filter(p => p.id !== pack.id).map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
+          </Select>
           <span className="ml-auto self-center text-[11.5px] text-fg-3">{filtered.length} shown</span>
         </div>
 
         <div className="max-h-[560px] space-y-1.5 overflow-y-auto pr-1" style={{ WebkitOverflowScrolling: "touch" }}>
-          {filtered.map(p => <PlayerRow key={p.pid} p={p} pct={+odds[p.pid] || 0} price={pack.coins} onPct={v => setOne(p.pid, v)} sell={sellValue(p)} onSell={v => setSell(p.pid, v)} />)}
+          {filtered.map(p => (
+            <PlayerRow key={p.pid} p={p} pct={+odds[p.pid] || 0} price={pack.coins} onPct={v => setOne(p.pid, v)} sell={sellValue(p)} onSell={v => setSell(p.pid, v)}
+              onRemove={() => setOne(p.pid, 0)} onMove={() => moveOrCopy(p.pid, "move")} onCopy={() => moveOrCopy(p.pid, "copy")} />
+          ))}
           {!filtered.length && <p className="rounded-[12px] border border-dashed border-line-strong px-4 py-8 text-center text-[13px] text-fg-3">No players match these filters.</p>}
         </div>
       </Panel>
@@ -120,7 +171,7 @@ function Stat({ label, value, tone = "neutral" }) {
   );
 }
 
-function PlayerRow({ p, pct, price, onPct, sell, onSell }) {
+function PlayerRow({ p, pct, price, onPct, sell, onSell, onRemove, onMove, onCopy }) {
   const r = rarityOf(p), color = RARITY_COLOR[r] || "#999";
   const contribution = (pct / 100) * sell;
   const jackpot = price > 0 && sell > price * 0.12;
@@ -142,6 +193,13 @@ function PlayerRow({ p, pct, price, onPct, sell, onSell }) {
         <Num value={pct} onChange={v => onPct(Math.max(0, +v || 0))} step={0.01} className="w-[88px] shrink-0" aria-label={`${p.name} drop chance %`} />
         <span className={`w-2.5 h-2.5 shrink-0 rounded-full ${jackpot ? "bg-gold" : "bg-emerald"}`} title={jackpot ? `Jackpot card: worth ${fmtK(sell)}, contributes ${fmtK(contribution)} to RTP` : `Cheap filler: worth ${fmtK(sell)}`} />
       </div>
+      {pct > 0 && (
+        <div className="flex items-center gap-1.5 sm:col-start-4 sm:row-start-2 sm:justify-end">
+          <Btn size="sm" tone="danger" icon={Trash2} onClick={onRemove} aria-label={`Remove ${p.name} from this pack`}>Remove from this pack</Btn>
+          <Btn size="sm" icon={ArrowRightLeft} onClick={onMove}>Move</Btn>
+          <Btn size="sm" onClick={onCopy}>Copy</Btn>
+        </div>
+      )}
     </div>
   );
 }

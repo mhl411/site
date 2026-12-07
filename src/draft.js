@@ -4,7 +4,9 @@
 import { realLike } from "./odds.js";
 import { FORMATIONS, FITS_FOR, teamRating, chemistry } from "./sbc.js";
 
-export const DRAFT_COST = 150000;
+// Mutable (Admin panel's Draft Control tab can change these in place — see applyDraftConfig).
+export let DRAFT_COST = 150000;
+const BASE_COST = 150000;
 export const DRAFT_FORMATIONS = ["4-3-3", "4-2-3-1", "4-1-2-1-2", "4-4-2", "3-5-2"];
 export const ROUNDS = [
   { id: "r16", label: "Round of 16", short: "R16", opp: 83 },
@@ -20,6 +22,17 @@ export const REWARDS = [
   { coins: 250000, packs: ["sbc-rarepack", "sbc-mega"], label: "Rare Players Pack + Mega Pack" },
   { coins: 400000, packs: ["season-stars", "season-stars"], label: "2x Ultimate Season Stars", trophy: true },
 ];
+const BASE_REWARD_COINS = REWARDS.map(r => r.coins);
+// 0.7–1.1: scales effective team strength before it's compared to the round's opponent
+// rating, so it reads as a difficulty / win-probability dial rather than a hidden coin flip.
+let WIN_MOD = 1;
+// Admin panel's Draft Control tab (live.js's applyLive calls this on every save).
+export function applyDraftConfig(cfg = {}) {
+  DRAFT_COST = Math.max(0, +cfg.cost || BASE_COST);
+  REWARDS.forEach((r, i) => { r.coins = Math.max(0, +cfg.rewards?.[i] ?? BASE_REWARD_COINS[i]); });
+  WIN_MOD = Math.min(1.1, Math.max(0.7, (+cfg.winMod || 100) / 100));
+}
+export const DRAFT_DEFAULTS = { cost: BASE_COST, rewards: BASE_REWARD_COINS, winMod: 100 };
 
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const shuffle = a => { const b = [...a]; for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
@@ -97,7 +110,7 @@ export function benchChoices(exclude = new Set()) {
 // - key moments (1 attack, 1 defence, then one more of either, 50/50): your choice sets the chance below, shifted by
 //   edge/30 (at most ±15 points); no answer in 6 s plays the safest option at −10;
 // - a draw after 90' goes to one deciding penalty that you take yourself.
-export const edgeOf = (ovr, chem, round) => strength(ovr, chem) - ROUNDS[round].opp;
+export const edgeOf = (ovr, chem, round) => strength(ovr, chem) * WIN_MOD - ROUNDS[round].opp;
 const adj = e => Math.max(-0.15, Math.min(0.15, e / 30));
 export const ATTACK_OPTS = [
   { id: "placed", label: "Placed shot into the corner", hint: "Best chance · a miss gives a 15% counter-attack goal", p: 0.45, counter: 0.15 },

@@ -115,6 +115,7 @@ export function rtpOf(game) {
   if (game === "crossbar") { const z = C.crossbar.zones; return (z.goal.share * z.goal.mult + z.bar.share * z.bar.mult) / 100; }
   if (game === "plinko") return PLINKO_RTP;
   if (game === "evolution") return C.evolution.rtp ?? 0.9;
+  if (game === "upgrade") return C.targetRtp;
   return C.targetRtp;
 }
 // The multipliers (x) never change. RTP moves the chances, and every Payouts panel shows them:
@@ -143,7 +144,7 @@ export function applyArcade(rtp = {}, anti = {}) {
   else { const a = (hiM - R) / (hiM - fairR), edges = BASE.plinko.map(m => (m === hiM ? 1 : 0)), ne = edges.reduce((x, y) => x + y, 0); DIST = FAIR.map((q, i) => a * q + (1 - a) * edges[i] / ne); }
   PLINKO_RTP = plinkoRtpOf(C.plinko.mult);
   C.evolution.rtp = clampRtp(rtp.evolution ?? 90) / 100;
-  C.targetRtp = clampRtp(rtp.evolution ?? 90) / 100;
+  C.targetRtp = clampRtp(rtp.upgrade ?? rtp.evolution ?? 90) / 100;
   C.antiDrain.from = +anti.from || BASE.antiDrain.from;
   C.antiDrain.full = Math.max(C.antiDrain.from * 2, BASE.antiDrain.full);
   C.antiDrain.cut = (anti.cut ?? 5) / 100;

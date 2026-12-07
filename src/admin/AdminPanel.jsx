@@ -7,6 +7,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import {
   LayoutDashboard, ClipboardList, SlidersHorizontal, Package, UserPlus, TicketPercent, Users, ArrowLeft, Sparkles, Wrench, BellRing,
   Coins, TrendingUp, MonitorSmartphone, Receipt, RotateCcw, Gamepad2, Monitor, Gamepad, Disc3, ShieldAlert, Zap, Radio, Menu, X, PiggyBank, AlertTriangle, Plus, Headset, Target, Wallet,
+  Swords, Trophy, ShieldCheck,
 } from "lucide-react";
 import SupportDesk, { waitingCount } from "./SupportDesk.jsx";
 import { useTickets, useOperatorHeartbeat } from "../support.js";
@@ -22,6 +23,10 @@ import { Panel, Switch, Field, Num, Select, Slider, Btn, Pill, Table, Text, fmtK
 import { useBank, setBank, BANK_DEFAULTS, health, lowReserve, maxStake, evoCap, free } from "../bank.js";
 import { PacksSection, ContentSection, PromosSection, UsersSection } from "./AdminCatalog.jsx";
 import PlayerDropMatrix from "./PlayerDropMatrix.jsx";
+import DraftControl from "./DraftControl.jsx";
+import RacePrizes from "./RacePrizes.jsx";
+import ReportsSecurity from "./ReportsSecurity.jsx";
+import { logAdminAction } from "../auditLog.js";
 
 const NAV = [
   { id: "overview", label: "Overview & Live Metrics", short: "Overview", icon: LayoutDashboard },
@@ -31,8 +36,11 @@ const NAV = [
   { id: "odds", label: "Pack Builder / Player Odds", short: "Player Odds", icon: Target },
   { id: "content", label: "Cards & SBC Creator", short: "Content", icon: UserPlus },
   { id: "promos", label: "Promo Codes", short: "Promos", icon: TicketPercent },
+  { id: "draft", label: "Football Draft", short: "Draft", icon: Swords },
+  { id: "race", label: "Turnover Race & Prizes", short: "Race", icon: Trophy },
   { id: "users", label: "Users & Balances", short: "Users", icon: Users },
   { id: "support", label: "Support (Live Chat)", short: "Support", icon: Headset },
+  { id: "security", label: "Reports & Security", short: "Security", icon: ShieldCheck },
 ];
 
 export default function AdminPanel({ s, setS, user, onExit, onToast, escToExit = false }) {
@@ -46,8 +54,9 @@ export default function AdminPanel({ s, setS, user, onExit, onToast, escToExit =
   useEffect(() => { sessionStorage.setItem("z1_admin_tab", sec); }, [sec]);
   useEffect(() => { document.documentElement.style.overflow = "hidden"; return () => { document.documentElement.style.overflow = ""; }; }, []);
   useEffect(() => { if (!escToExit) return undefined; const k = e => e.key === "Escape" && !document.querySelector("[data-admin-modal]") && onExit(); window.addEventListener("keydown", k); return () => window.removeEventListener("keydown", k); }, [onExit]);
-  // every save flashes the "Saved · live" chip
-  const save = patch => { setLive(patch); setSaved(t => t + 1); };
+  // every save flashes the "Saved · live" chip; a label also writes one line to the Audit Log
+  // (Reports & Security tab) — not every single keystroke, only the actions worth a record of.
+  const save = (patch, label) => { setLive(patch); setSaved(t => t + 1); if (label) logAdminAction(label); };
   const props = { L, save, s, setS, user, onToast };
   const cur = NAV.find(n => n.id === sec) || NAV[0];
 
@@ -122,7 +131,10 @@ export default function AdminPanel({ s, setS, user, onExit, onToast, escToExit =
                 : sec === "odds" ? <PlayerDropMatrix {...props} />
                 : sec === "content" ? <ContentSection {...props} />
                 : sec === "promos" ? <PromosSection {...props} />
+                : sec === "draft" ? <DraftControl {...props} />
+                : sec === "race" ? <RacePrizes {...props} />
                 : sec === "support" ? <SupportDesk {...props} />
+                : sec === "security" ? <ReportsSecurity {...props} />
                 : <UsersSection {...props} />}
             </motion.div>
           </AnimatePresence>
@@ -300,7 +312,10 @@ const GAMES = [
   { id: "crossbar", label: "Crossbar Challenge", detail: () => `Net x${AC.crossbar.zones.goal.mult} @ ${AC.crossbar.zones.goal.share.toFixed(1)}% · Crossbar x${AC.crossbar.zones.bar.mult} @ ${AC.crossbar.zones.bar.share.toFixed(1)}%` },
   { id: "plinko", label: "Pitch Plinko", detail: () => `Pockets ${AC.plinko.mult.slice(0, 5).map((m, k) => `x${m} ${(plinkoChance(k) * (k < 4 ? 2 : 1) * 100).toFixed(1)}%`).join(" · ")}` },
   { id: "evolution", label: "Evolution Rush", detail: () => `Whistle ${rtpOf("evolution").toFixed(2)} / (1 − r) · ${Math.round((1 - rtpOf("evolution")) * 100)}% at once` },
+  { id: "upgrade", label: "Card Upgrader", detail: () => `Chance scaling target ${(rtpOf("upgrade") * 100).toFixed(1)}% · same "outcome-first" draw as the other games` },
 ];
+// Note: "Trophy Shuffle" was removed from the Arcade line-up earlier (per the team's own request)
+// and no longer exists on the site, so it has no RTP slider here either.
 
 // Plays 200,000 rounds with the game's own draws and shows the measured return next to the target.
 function RtpTest({ game, target }) {
@@ -436,6 +451,7 @@ function BankPanel() {
 
 function EconomySection({ L, save }) {
   const [wheel, setWheel] = useState(() => (L.wheel || PRIZES.map(p => ({ label: p.label, sub: p.sub, coins: p.coins ?? null, weight: p.weight }))));
+  const [uniformRtp, setUniformRtp] = useState(90);
   const total = wheel.reduce((a, p) => a + (+p.weight || 0), 0);
   const setW = (i, k, v) => setWheel(w => w.map((p, j) => (j === i ? { ...p, [k]: v } : p)));
   return (
@@ -451,11 +467,18 @@ function EconomySection({ L, save }) {
                 <span className="num">{g.detail()}</span>
                 <span>Formula: <b className="text-fg-2">{(rtpOf(g.id) * 100).toFixed(1)}%</b></span>
               </div>
-              <RtpTest game={g.id} target={L.rtp[g.id]} />
+              {g.id === "upgrade"
+                ? <p className="mt-2.5 border-t border-line pt-2.5 text-[11.5px] text-fg-3">No simulator here: the Upgrader draws its chance directly from this target every round (it isn't approximated from a payout table like the other three), so there's nothing to measure against.</p>
+                : <RtpTest game={g.id} target={L.rtp[g.id]} />}
             </div>
           ))}
         </div>
-        <p className="mt-3 text-[11.5px] text-fg-3">Penalty: scoring chance per zone. Crossbar: the zones keep their size on screen; the runner's speed in each zone changes how much of every sweep it spends there. Plinko: pocket chances (its lowest pocket pays x0.2, so it starts at 20%; now {(PLINKO_RTP * 100).toFixed(1)}%). Evolution Rush: how long rounds run.</p>
+        <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-line pt-3">
+          <Num value={uniformRtp} onChange={setUniformRtp} min={RTP_MIN} max={RTP_MAX} step={0.1} className="h-8 w-24 text-[12.5px]" />
+          <Btn size="sm" tone="brand" onClick={() => { const v = Math.min(RTP_MAX, Math.max(RTP_MIN, +uniformRtp || 90)); save(c => ({ ...c, rtp: Object.fromEntries(GAMES.map(g => [g.id, v])) }), `Set every game's RTP to ${v}%`); }}>Apply this RTP to all games</Btn>
+          <span className="text-[11.5px] text-fg-3">Sets Penalty, Crossbar, Plinko, Evolution Rush and the Card Upgrader to the same value in one click.</span>
+        </div>
+        <p className="mt-3 text-[11.5px] text-fg-3">Penalty: scoring chance per zone. Crossbar: the zones keep their size on screen; the runner's speed in each zone changes how much of every sweep it spends there. Plinko: pocket chances (its lowest pocket pays x0.2, so it starts at 20%; now {(PLINKO_RTP * 100).toFixed(1)}%). Evolution Rush: how long rounds run. Card Upgrader: scales the chance shown before every spin.</p>
       </Panel>
 
       <Panel title="Wallet & wagering" icon={Wallet} desc="Controls the demo-economy welcome bonus and how fast bonus money unlocks to a withdrawable main balance. No real payments or real withdrawals exist — this only governs the site's own simulated coins.">

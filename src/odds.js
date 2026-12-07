@@ -219,6 +219,34 @@ export function packEV(slots, opts = {}) {
 }
 export const packRTP = (slots, price, opts) => (price > 0 ? +(100 * packEV(slots, opts) / price).toFixed(1) : null);
 
+// Rarity bucket of an actual drawn card (not a slot key) — same bands PlayerDropMatrix.jsx's
+// filter uses, kept here too so the Admin panel's 1,000-opening tester can report a breakdown
+// without duplicating the classification logic in two places.
+export const rarityBucketOf = p => (p.icon || p.tier === "legend" ? "icon" : p.tier === "weekly" ? "star" : p.tier);
+
+// Admin panel's "Run 1,000 openings" tester: actually draws `trials` packs with openPack's own
+// logic (poolFor + weighted, real card picks, no duplicate within one pack) and tallies how many
+// cards of each rarity came out, plus the measured RTP against a price — this is what truly
+// happens when a visitor opens this pack, not just an averaged expected value.
+export function simulateOpenings(slots, { pick = false, price = null, trials = 1000 } = {}) {
+  const counts = {};
+  let totalValue = 0;
+  for (let i = 0; i < trials; i++) {
+    const picked = new Set();
+    const cards = slots.map(slot => {
+      const pool = poolFor(weighted(slot));
+      const fresh = pool.filter(p => !picked.has(p.pid));
+      const p = (fresh.length ? fresh : pool)[Math.floor(Math.random() * (fresh.length ? fresh : pool).length)];
+      if (p) picked.add(p.pid);
+      return p;
+    }).filter(Boolean);
+    const kept = pick ? [cards.reduce((a, b) => (sellValue(b) > sellValue(a) ? b : a), cards[0])] : cards;
+    for (const p of kept) { const b = rarityBucketOf(p); counts[b] = (counts[b] || 0) + 1; totalValue += sellValue(p); }
+  }
+  const ev = totalValue / trials;
+  return { trials, counts, ev: Math.round(ev), rtp: price > 0 ? +(100 * ev / price).toFixed(1) : null };
+}
+
 // Draws a real player close to a rating band — used wherever a mode needs to fill a slot
 // (Draft offers, SBC market/ready-made squads) without ever inventing a new identity.
 // `posOptions` is a position or list of acceptable positions (optional); `extra.prefer` is

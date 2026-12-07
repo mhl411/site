@@ -20,7 +20,7 @@
 // (and whatever bonus balance is still sitting there) converts to mainBalance, and future wins
 // go straight to mainBalance from then on.
 
-export const TX_TYPES = ["DEPOSIT", "BONUS", "WELCOME_BONUS", "GAME_BET", "GAME_WIN", "WITHDRAW_HOLD", "ADMIN_ADJUST"];
+export const TX_TYPES = ["DEPOSIT", "BONUS", "WELCOME_BONUS", "GAME_BET", "GAME_WIN", "WITHDRAW_HOLD", "ADMIN_ADJUST", "TOURNAMENT_PRIZE"];
 const LEDGER_CAP = 500;
 
 const txId = () => `tx_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;

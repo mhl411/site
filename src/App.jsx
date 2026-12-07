@@ -39,7 +39,7 @@ import DraftMode from "./components/DraftMode.jsx";
 import PlayerPick from "./components/PlayerPick.jsx";
 import CardDetails from "./components/CardDetails.jsx";
 import WeeklyStars from "./components/WeeklyStars.jsx";
-import { DRAFT_COST, REWARDS as DRAFT_REWARDS } from "./draft.js";
+import { DRAFT_COST, REWARDS as DRAFT_REWARDS, ROUNDS } from "./draft.js";
 import { challengeById, rewardCard } from "./sbc.js";
 import AuthModal from "./components/AuthModal.jsx";
 import GateModal from "./components/GateModal.jsx";
@@ -50,14 +50,16 @@ import { REF_PCT } from "./components/Loyalty.jsx";
 import { hubOf, squadOf, squadOvr, addResult, arcadeResult, addSold, spendRecovery, recoveryLeft, placeInSbc, inSquad, sbcUids } from "./club.js";
 import LinkAccounts from "./components/LinkAccounts.jsx";
 import Modal from "./components/Modal.jsx";
-import { useAuth, tierOf, WELCOME_BONUS, DAILY_BONUS, canClaimDaily, isAdmin, consumeEmailLink, pendingEmailLink, confirmEmailLink } from "./auth.js";
+import { useAuth, tierOf, WELCOME_BONUS, DAILY_BONUS, canClaimDaily, isAdmin, consumeEmailLink, pendingEmailLink, confirmEmailLink, currentUserId } from "./auth.js";
 import { createPortal } from "react-dom";
 import { useLive, usePromo, findPromo, setAdminView } from "./live.js";
 import * as bls from "./backendLedgerService.js";
 import { track, ledger } from "./metrics.js";
 import { marketPrice } from "./sbc.js";
 import { Wrench, Flame, ShieldCheck, Gift, Zap, Loader2 } from "lucide-react";
-import { seasonOf, seasonById, standings, CUP_PRIZES, registerActivityTurnover as addActivity, xpOf } from "./cup.js";
+import { seasonOf, seasonById, standings, CUP_PRIZES, registerActivityTurnover as addActivity, xpOf, xpBy } from "./cup.js";
+import { logUserAction, getUserLog } from "./activityLog.js";
+import { logDraftRun } from "./draftHistory.js";
 
 const load = () => { try { return JSON.parse(localStorage.getItem("pp_store_v3")) || null; } catch { return null; } };
 
@@ -115,7 +117,7 @@ export default function App() {
   const [flash, setFlash] = useState(0);
   const viewRef = useRef("store");
   const setView = useCallback(v => {
-    if (v !== viewRef.current) { setFlash(f => f + 1); sfx.tap(); }   // brand flash + tick on every section switch
+    if (v !== viewRef.current) { setFlash(f => f + 1); sfx.tap(); logUserAction(currentUserId(), "nav", `${viewRef.current} → ${v}`, { from: viewRef.current, to: v }); }   // brand flash + tick on every section switch
     viewRef.current = v;
     window.scrollTo({ top: 0, behavior: "instant" });
     startSwitch(() => setViewNow(v));
@@ -167,6 +169,7 @@ export default function App() {
     if (d.eventBonus && !L.happyHour) setEvent(e => saveEvent({ ...e, used: true }));
     if (d.promo && findPromo(d.promo)) usePromo(d.promo);
     track("order", { coins: d.total });
+    logUserAction(user?.id, "orders", `Created an order: ${fmt(d.total)} coins`, { platform: d.platform, dest: fromBalance ? "game" : (opt.dest === "game" ? "game" : "balance") });
     setOrderDraft(null); setViewOrder(d.id);
   };
   useEffect(() => { try { localStorage.setItem("pp_store_v3", JSON.stringify(s)); } catch {} }, [s]);
@@ -256,6 +259,7 @@ export default function App() {
       history: [{ id: Date.now() + Math.random(), t: Date.now(), type: "pack", pack: pack.name, best: top ? `${top.rating} ${top.pos} ${top.name}` : "" }, ...(v.history || [])].slice(0, 50),
     }));
     setOpening(null);
+    logUserAction(user?.id, "pack", `Opened ${pack.name}`, { best: top ? `${top.rating} ${top.pos} ${top.name}` : null, kept: keep.length, stored: storage.length, sold: sold.length });
     if (top && top.rating >= 83) emitActivity({ kind: "pack", text: `You pulled ${top.rating} ${top.pos} ${top.name} from ${pack.name}.` });
     if (earned) setToast({ kind: "milestone" });
     else if (gain) setToast({ kind: "sell", n: sold.length, gain });
@@ -270,6 +274,7 @@ export default function App() {
     const set = new Set(uids), sold = s.players.filter(p => set.has(p.uid) && !p.clubOnly), ids = new Set(sold.map(p => p.uid)), gain = sold.reduce((a, p) => a + sellValue(p), 0); ledger("pack.quicksell", gain);
     setS(v => ({ ...(gain > 0 ? creditMain(v, user?.id || "guest", gain, "DEPOSIT") : v), players: v.players.filter(p => !ids.has(p.uid)), recovery: addSold(v, sold) }));
     setToast({ kind: "sell", n: sold.length, gain });
+    logUserAction(user?.id, "club", `Quick sold ${sold.length} card(s)`, { gain });
   };
   // Duplicate storage: move back to the club, or quick sell everything sellable.
   const storageToClub = () => setS(v => ({ ...v, players: [...(v.storage || []), ...v.players], storage: [] }));
@@ -306,6 +311,7 @@ export default function App() {
     if (ch.reward.kind === "coins") { setS(v => creditMain(v, user?.id || "guest", ch.reward.coins, "DEPOSIT")); setToast({ kind: "topup", currency: "coins", gain: ch.reward.coins, label: `${ch.name} completed` }); return; }
     const pack = packById[ch.reward.kind === "pack" ? ch.reward.pack : "sbc-reward"];
     setOpening({ uid: `sbc-${t}`, pack, players: ch.reward.kind === "pack" ? openPack(pack.id) : [rewardCard(ch.reward.card)] });
+    logUserAction(user?.id, "club", `Submitted SBC: ${ch.name}`, { cards: uids.length });
   };
   // Weekly Turnover Race: demo coin turnover, prizes when a season ends (or on the demo "end now" button)
   const cup = s.cup && s.cup.season === seasonOf().id ? s.cup : { season: seasonOf().id, turnover: 0, rounds: 0 };
@@ -338,6 +344,18 @@ export default function App() {
     if (!user) return;
     auth.syncWallet(user.id, { mainBalance: s.mainBalance ?? s.coins ?? 0, bonusBalance: s.bonusBalance || 0, ledgerTail: (s.ledger || []).slice(0, 30) });
   }, [user?.id, s.mainBalance, s.bonusBalance, s.ledger]);
+  // Same "last synced" pattern for the Turnover Race (Admin's prize tab) and this account's
+  // activity log tail (Admin's per-user Activity Log) — see auth.js's syncRace/syncActivity.
+  useEffect(() => {
+    if (!user || !s.cup) return;
+    auth.syncRace(user.id, { seasonId: s.cup.season, xp: xpOf(s.cup), by: xpBy(s.cup) });
+  }, [user?.id, s.cup]);
+  useEffect(() => {
+    if (!user) return;
+    auth.syncActivity(user.id, getUserLog(user.id));
+    const id = setInterval(() => auth.syncActivity(user.id, getUserLog(user.id)), 15000);
+    return () => clearInterval(id);
+  }, [user?.id]);
   const afterOnboard = useRef(null);
   const [authAsk, setAuthAsk] = useState(null), [onboard, setOnboard] = useState(false), [dashTab, setDashTabNow] = useState("squad");
   const setDashTab = useCallback(v => { window.scrollTo({ top: 0, behavior: "instant" }); setDashTabNow(v); }, []);
@@ -390,8 +408,9 @@ export default function App() {
     if (!user?.grants?.length) return;
     const g = auth.takeGrants(user.id), n = g.reduce((a, x) => a + x.coins, 0);
     if (!n) return;
-    setS(v => g.reduce((acc, x) => adminAdjustWallet(acc, user.id, x.coins, x.wallet || "main"), v));
-    setToast({ kind: "topup", currency: "coins", gain: n, label: n > 0 ? "Added by the Z1 team" : "Balance corrected by the Z1 team" });
+    setS(v => g.reduce((acc, x) => (x.kind === "tournament" ? creditMain(acc, user.id, x.coins, "TOURNAMENT_PRIZE") : adminAdjustWallet(acc, user.id, x.coins, x.wallet || "main")), v));
+    const tournament = g.some(x => x.kind === "tournament");
+    setToast({ kind: "topup", currency: "coins", gain: n, label: tournament ? "Turnover Race prize credited!" : n > 0 ? "Added by the Z1 team" : "Balance corrected by the Z1 team" });
   }, [user?.grants?.length]);
   // Referral rewards earned by this account while it was away: into the bonus wallet.
   useEffect(() => {
@@ -408,6 +427,7 @@ export default function App() {
       redeemed: [...(v.redeemed || []), p.code],
       ...(p.type === "draft" ? { draftTokens: (v.draftTokens ?? 1) + p.value } : p.type !== "coins" ? { freeSpins: (v.freeSpins || 0) + p.value } : {}) }));
     usePromo(p.code);
+    logUserAction(user?.id, "wallet", `Redeemed promo code ${p.code}`, { type: p.type, value: p.value });
     const text = p.type === "coins" ? `${p.code}: +${fmt(p.value)} coins added to your balance.` : p.type === "draft" ? `${p.code}: +${p.value} Draft ticket${p.value > 1 ? "s" : ""}.` : `${p.code}: +${p.value} free wheel spin${p.value > 1 ? "s" : ""}.`;
     if (p.type === "coins") setToast({ kind: "topup", currency: "coins", gain: p.value, label: `Code ${p.code}` });
     return { text };
@@ -537,7 +557,7 @@ export default function App() {
                 onWin={n => setS(v => creditPlay(v, user?.id || "guest", n, v._betSplit))}
                 onAddDemo={() => requireAccount(() => doTopUp("coins", 500000))}
                 onLocked={() => requireAccount(() => {})}
-                onRecord={e => { settle(e.stake, e.payout); track("arcade", { turnover: e.stake, margin: e.stake - e.payout }); ledger(`stake.${e.game}`, e.stake); ledger(`paid.${e.game}`, e.payout); if (e.payout > e.stake) emitActivity({ kind: "arcade", text: `You won x${+(e.payout / e.stake).toFixed(2)} in ${ARCADE_NAMES[e.game] || "the Arcade"} (+${fmt(e.payout)} coins).` }); setS(v => {
+                onRecord={e => { settle(e.stake, e.payout); track("arcade", { turnover: e.stake, margin: e.stake - e.payout }); ledger(`stake.${e.game}`, e.stake); ledger(`paid.${e.game}`, e.payout); logUserAction(user?.id, "game", `${ARCADE_NAMES[e.game] || e.game}: stake ${fmt(e.stake)} → ${fmt(e.payout)}`, { game: e.game, stake: e.stake, payout: e.payout, win: e.payout > e.stake }); if (e.payout > e.stake) emitActivity({ kind: "arcade", text: `You won x${+(e.payout / e.stake).toFixed(2)} in ${ARCADE_NAMES[e.game] || "the Arcade"} (+${fmt(e.payout)} coins).` }); setS(v => {
                   const st = v.arcadeStats || { rounds: 0, wins: 0 };
                   return { ...v, record: addResult(v, arcadeResult(e.stake, e.payout)), arcade: [e, ...(v.arcade || [])].slice(0, 20), cup: addActivity(v.cup, e.stake, "arcade"), arcadeStats: { rounds: st.rounds + 1, wins: st.wins + (e.payout > e.stake ? 1 : 0) } };
                 }); }}
@@ -553,13 +573,15 @@ export default function App() {
               <DraftMode coins={viewCoins} tokens={s.draftTokens ?? 1} trophies={s.draftTrophies || 0} draft={s.draft || null}
                 onSave={d => setS(v => ({ ...v, draft: d }))}
                 onMatch={r => setS(v => ({ ...v, record: addResult(v, r.pens ? "d" : r.win ? "w" : "l") }))}
-                onPay={kind => { if (!user) { requireAccount(() => {}); return; } track("draft", kind === "token" ? {} : { turnover: DRAFT_COST, margin: DRAFT_COST }); if (kind !== "token") ledger("draft.entry", DRAFT_COST); setS(v => { if (kind === "token") return { ...v, draftTokens: Math.max(0, (v.draftTokens ?? 1) - 1), _draftBetSplit: null }; const paid = debitPlay(v, user?.id || "guest", DRAFT_COST); return { ...paid, _draftBetSplit: paid._betSplit, cup: addActivity(v.cup, DRAFT_COST, "draft") }; }); }}
+                onPay={kind => { if (!user) { requireAccount(() => {}); return; } track("draft", kind === "token" ? {} : { turnover: DRAFT_COST, margin: DRAFT_COST }); if (kind !== "token") ledger("draft.entry", DRAFT_COST); logUserAction(user?.id, "draft", kind === "token" ? "Entered Draft with a token" : "Paid Draft entry", { cost: kind === "token" ? 0 : DRAFT_COST }); setS(v => { if (kind === "token") return { ...v, draftTokens: Math.max(0, (v.draftTokens ?? 1) - 1), _draftBetSplit: null }; const paid = debitPlay(v, user?.id || "guest", DRAFT_COST); return { ...paid, _draftBetSplit: paid._betSplit, cup: addActivity(v.cup, DRAFT_COST, "draft") }; }); }}
                 onClaim={wins => {
                   const r = DRAFT_REWARDS[wins], t = Date.now(); ledger("draft.reward", r.coins);
                   setS(v => ({ ...(r.coins > 0 ? creditPlay(v, user?.id || "guest", r.coins, v._draftBetSplit) : v), draft: null, draftTrophies: (v.draftTrophies || 0) + (r.trophy ? 1 : 0),
                     owned: [...r.packs.map((id, k) => ({ uid: t + k + Math.random(), id, currency: "reward" })), ...v.owned] }));
                   setToast({ kind: "topup", currency: "coins", gain: r.coins, label: `Draft rewards · ${r.label} added to your club` });
                   emitActivity({ kind: "arcade", text: wins === 4 ? "You won the Football Draft! Trophy added to your profile." : `Football Draft finished with ${wins} win${wins === 1 ? "" : "s"}.` });
+                  logUserAction(user?.id, "draft", `Draft finished: ${wins} win(s)`, { wins, prize: r.coins });
+                  logDraftRun({ userId: user?.id || null, nickname: user?.nickname || "Guest", ovr: s.draft?.ovr || null, chem: s.draft?.chem || null, wins, stage: ROUNDS[Math.min(wins, ROUNDS.length - 1)]?.short || "—", prize: r.coins });
                 }}
                 onTopUp={() => requireAccount(() => setTopUp(true))} />
             </motion.div>

@@ -1,7 +1,8 @@
 // Admin panel sections 4–7: packs & store, cards & SBC, promo codes, users.
 import { useMemo, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Package, Plus, Star, RotateCcw, Trash2, UserPlus, Puzzle, TicketPercent, Shuffle, Users, Search, KeyRound, Ban, Crown, Coins, Check, Copy, X, Eye, EyeOff, Target, Sparkles, History, Wallet, Gift } from "lucide-react";
+import { Package, Plus, Star, RotateCcw, Trash2, UserPlus, Puzzle, TicketPercent, Shuffle, Users, Search, KeyRound, Ban, Crown, Coins, Check, Copy, X, Eye, EyeOff, Target, Sparkles, History, Wallet, Gift, Activity, Download } from "lucide-react";
+import { getUserLog, userSummary, exportUserLog, CATEGORIES as ACTIVITY_CATEGORIES } from "../activityLog.js";
 import { PACKS } from "../data.js";
 import DB from "../db/players.json";
 import { packOdds, fmtPct, categoryInfo, DROP_BUCKETS, weeklyFeatured, packEV } from "../odds.js";
@@ -441,11 +442,55 @@ export function PromosSection({ L, save }) {
 }
 
 // ---------------------------------------------------------------- 7. users & balances
-const TX_LABEL = { DEPOSIT: "Deposit", BONUS: "Bonus", GAME_BET: "Bet", GAME_WIN: "Win", WITHDRAW_HOLD: "Withdrawal", ADMIN_ADJUST: "Admin" };
+const TX_LABEL = { DEPOSIT: "Deposit", BONUS: "Bonus", WELCOME_BONUS: "Welcome bonus", GAME_BET: "Bet", GAME_WIN: "Win", WITHDRAW_HOLD: "Withdrawal", ADMIN_ADJUST: "Admin", TOURNAMENT_PRIZE: "Race prize" };
+
+// One user's activity timeline: a vertical list of everything activityLog.js recorded for
+// them on this browser, with a summary, a category filter and a .json/.txt export.
+function ActivityLogDialog({ user: u, onClose }) {
+  const [cat, setCat] = useState("all");
+  if (!u) return null;
+  const log = getUserLog(u.id), sum = userSummary(u.id);
+  const shown = cat === "all" ? log : log.filter(e => e.category === cat);
+  const download = format => {
+    const blob = new Blob([exportUserLog(u.id, format)], { type: format === "txt" ? "text/plain" : "application/json" });
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `${u.nickname}-activity.${format}`; a.click(); URL.revokeObjectURL(a.href);
+  };
+  return (
+    <Dialog open={!!u} onClose={onClose} title={`Activity log · ${u.nickname}`} width={640}>
+      <div className="space-y-3">
+        <div className="grid grid-cols-3 gap-2 text-center text-[12px]">
+          <div className="rounded-[10px] border border-line-strong bg-bg-0 px-2 py-2"><b className="block font-display text-[1.3rem] text-fg-1">{sum.total}</b>Total steps</div>
+          <div className="rounded-[10px] border border-line-strong bg-bg-0 px-2 py-2"><b className="block font-display text-[1.1rem] capitalize text-fg-1">{sum.topCategory || "—"}</b>Favorite section</div>
+          <div className="rounded-[10px] border border-line-strong bg-bg-0 px-2 py-2"><b className="block font-display text-[1.1rem] text-fg-1">{sum.lastAt ? new Date(sum.lastAt).toLocaleTimeString() : "—"}</b>Last seen</div>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <Select value={cat} onChange={e => setCat(e.target.value)} className="h-8 w-auto text-[12.5px]">
+            <option value="all">All categories</option>
+            {ACTIVITY_CATEGORIES.map(c => <option key={c} value={c}>{c}</option>)}
+          </Select>
+          <Btn size="sm" icon={Download} onClick={() => download("json")}>.json</Btn>
+          <Btn size="sm" icon={Download} onClick={() => download("txt")}>.txt</Btn>
+          <span className="ml-auto text-[11px] text-fg-3">This browser only — a real backend would keep the full cross-device history.</span>
+        </div>
+        {shown.length === 0 ? <div className="rounded-[12px] border border-dashed border-line-strong px-4 py-8 text-center text-[13px] text-fg-3">No activity recorded for this filter yet.</div> : (
+          <ol className="max-h-[420px] space-y-0 overflow-y-auto border-l border-line pl-4 pr-1">
+            {shown.map(e => (
+              <li key={e.id} className="relative pb-3">
+                <span className="absolute -left-[21px] top-1 h-2 w-2 rounded-full bg-brand" />
+                <div className="flex items-center gap-2 text-[11px] text-fg-3"><span className="font-mono">{new Date(e.t).toLocaleTimeString()}</span><Pill>{e.category}</Pill></div>
+                <div className="text-[13px] text-fg-1">{e.title}</div>
+              </li>
+            ))}
+          </ol>
+        )}
+      </div>
+    </Dialog>
+  );
+}
 
 export function UsersSection({ user: me, s, onToast }) {
   const [tick, setTick] = useState(0), refresh = () => setTick(t => t + 1);
-  const [q, setQ] = useState(""), [amount, setAmount] = useState({}), [tmp, setTmp] = useState(null), [ledgerUser, setLedgerUser] = useState(null);
+  const [q, setQ] = useState(""), [amount, setAmount] = useState({}), [tmp, setTmp] = useState(null), [ledgerUser, setLedgerUser] = useState(null), [logUser, setLogUser] = useState(null);
   const users = useMemo(() => backend.listUsers(), [tick]);
   const list = users.filter(u => !q || `${u.nickname} ${u.email} ${u.telegram}`.toLowerCase().includes(q.toLowerCase()));
   const grant = (u, sign, wallet) => {
@@ -485,6 +530,7 @@ export function UsersSection({ user: me, s, onToast }) {
                     <Btn size="sm" tone="gold" icon={Gift} onClick={() => grant(u, 1, "bonus")}>+ Bonus</Btn>
                     <Btn size="sm" tone="danger" onClick={() => grant(u, -1, "bonus")} aria-label="Remove from bonus">−</Btn>
                     <Btn size="sm" icon={History} onClick={() => setLedgerUser(u)}>Ledger</Btn>
+                    <Btn size="sm" icon={Activity} onClick={() => setLogUser(u)}>Activity log</Btn>
                     <Btn size="sm" icon={KeyRound} disabled={!u.passwordHash} onClick={async () => { const pw = await backend.adminResetPassword(u.id); setTmp({ nick: u.nickname, pw }); refresh(); }}>Reset password</Btn>
                     <Btn size="sm" tone={u.banned ? "emerald" : "danger"} icon={Ban} disabled={u.role === "admin"} onClick={() => { backend.adminPatch(u.id, { banned: !u.banned }); refresh(); }}>{u.banned ? "Unban" : "Ban"}</Btn>
                   </div>
@@ -529,6 +575,7 @@ export function UsersSection({ user: me, s, onToast }) {
           );
         })()}
       </Dialog>
+      <ActivityLogDialog user={logUser} onClose={() => setLogUser(null)} />
     </div>
   );
 }
