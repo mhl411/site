@@ -5,12 +5,55 @@
   "name": "Haaland",
   "rating": 92,
   "pos": "ST",
-  "tier": "legend",
+  "tier": "eliteGold",
   "rare": true,
   "nation": "n:norway",
   "nationName": "Norway",
   "club": "t:local-manchester-city",
   "clubName": "Manchester City",
+  "badge": null,
+  "cutout": null,
+  "stats": [
+   [
+    "PAC",
+    90
+   ],
+   [
+    "SHO",
+    94
+   ],
+   [
+    "PAS",
+    83
+   ],
+   [
+    "DRI",
+    88
+   ],
+   [
+    "DEF",
+    47
+   ],
+   [
+    "PHY",
+    88
+   ]
+  ],
+  "real": true,
+  "icon": false
+ },
+ {
+  "pid": "z1-kylian_mbappe",
+  "first": "Kylian",
+  "name": "Mbappe",
+  "rating": 92,
+  "pos": "ST",
+  "tier": "eliteGold",
+  "rare": true,
+  "nation": "n:france",
+  "nationName": "France",
+  "club": "t:local-real-madrid",
+  "clubName": "Real Madrid",
   "badge": null,
   "cutout": null,
   "stats": [
@@ -24,62 +67,19 @@
    ],
    [
     "PAS",
-    84
+    86
    ],
    [
     "DRI",
-    91
+    90
    ],
    [
     "DEF",
-    50
+    48
    ],
    [
     "PHY",
-    87
-   ]
-  ],
-  "real": true,
-  "icon": false
- },
- {
-  "pid": "z1-kylian_mbappe",
-  "first": "Kylian",
-  "name": "Mbappe",
-  "rating": 91,
-  "pos": "ST",
-  "tier": "legend",
-  "rare": true,
-  "nation": "n:france",
-  "nationName": "France",
-  "club": "t:local-real-madrid",
-  "clubName": "Real Madrid",
-  "badge": null,
-  "cutout": null,
-  "stats": [
-   [
-    "PAC",
-    88
-   ],
-   [
-    "SHO",
-    91
-   ],
-   [
-    "PAS",
-    80
-   ],
-   [
-    "DRI",
-    87
-   ],
-   [
-    "DEF",
-    49
-   ],
-   [
-    "PHY",
-    92
+    89
    ]
   ],
   "real": true,
@@ -91,7 +91,7 @@
   "name": "Salah",
   "rating": 90,
   "pos": "RW",
-  "tier": "legend",
+  "tier": "eliteGold",
   "rare": true,
   "nation": "n:egypt",
   "nationName": "Egypt",
@@ -102,19 +102,19 @@
   "stats": [
    [
     "PAC",
-    95
+    99
    ],
    [
     "SHO",
-    85
+    91
    ],
    [
     "PAS",
-    89
+    84
    ],
    [
     "DRI",
-    93
+    97
    ],
    [
     "DEF",
@@ -122,7 +122,7 @@
    ],
    [
     "PHY",
-    73
+    71
    ]
   ],
   "real": true,
@@ -132,9 +132,9 @@
   "pid": "z1-kevin_de_bruyne",
   "first": "Kevin",
   "name": "De Bruyne",
-  "rating": 86,
+  "rating": 90,
   "pos": "CM",
-  "tier": "star",
+  "tier": "eliteGold",
   "rare": true,
   "nation": "n:belgium",
   "nationName": "Belgium",
@@ -149,23 +149,23 @@
    ],
    [
     "SHO",
-    78
-   ],
-   [
-    "PAS",
-    93
-   ],
-   [
-    "DRI",
     81
    ],
    [
+    "PAS",
+    96
+   ],
+   [
+    "DRI",
+    85
+   ],
+   [
     "DEF",
-    78
+    85
    ],
    [
     "PHY",
-    82
+    84
    ]
   ],
   "real": true,
@@ -175,9 +175,9 @@
   "pid": "z1-jude_bellingham",
   "first": "Jude",
   "name": "Bellingham",
-  "rating": 90,
+  "rating": 91,
   "pos": "CAM",
-  "tier": "legend",
+  "tier": "eliteGold",
   "rare": true,
   "nation": "n:england",
   "nationName": "England",
@@ -188,27 +188,27 @@
   "stats": [
    [
     "PAC",
-    83
+    88
    ],
    [
     "SHO",
-    85
+    94
    ],
    [
     "PAS",
-    96
+    99
    ],
    [
     "DRI",
-    91
+    92
    ],
    [
     "DEF",
-    63
+    58
    ],
    [
     "PHY",
-    76
+    75
    ]
   ],
   "real": true,
@@ -218,9 +218,9 @@
   "pid": "z1-vinicius_junior",
   "first": "Vinicius",
   "name": "Junior",
-  "rating": 89,
+  "rating": 91,
   "pos": "LW",
-  "tier": "star",
+  "tier": "eliteGold",
   "rare": true,
   "nation": "n:brazil",
   "nationName": "Brazil",
@@ -231,27 +231,27 @@
   "stats": [
    [
     "PAC",
-    98
+    94
    ],
    [
     "SHO",
-    82
+    85
    ],
    [
     "PAS",
-    88
+    89
    ],
    [
     "DRI",
-    95
+    97
    ],
    [
     "DEF",
-    54
+    52
    ],
    [
     "PHY",
-    76
+    81
    ]
   ],
   "real": true,
@@ -261,9 +261,9 @@
   "pid": "z1-harry_kane",
   "first": "Harry",
   "name": "Kane",
-  "rating": 87,
+  "rating": 90,
   "pos": "ST",
-  "tier": "star",
+  "tier": "eliteGold",
   "rare": true,
   "nation": "n:england",
   "nationName": "England",
@@ -274,27 +274,27 @@
   "stats": [
    [
     "PAC",
-    89
+    96
    ],
    [
     "SHO",
-    85
+    91
    ],
    [
     "PAS",
-    81
+    83
    ],
    [
     "DRI",
-    88
+    90
    ],
    [
     "DEF",
-    43
+    44
    ],
    [
     "PHY",
-    86
+    90
    ]
   ],
   "real": true,
@@ -304,9 +304,9 @@
   "pid": "z1-rodri",
   "first": "",
   "name": "Rodri",
-  "rating": 87,
+  "rating": 91,
   "pos": "CDM",
-  "tier": "star",
+  "tier": "eliteGold",
   "rare": true,
   "nation": "n:spain",
   "nationName": "Spain",
@@ -317,11 +317,11 @@
   "stats": [
    [
     "PAC",
-    80
+    83
    ],
    [
     "SHO",
-    71
+    78
    ],
    [
     "PAS",
@@ -329,15 +329,15 @@
    ],
    [
     "DRI",
-    88
+    85
    ],
    [
     "DEF",
-    86
+    89
    ],
    [
     "PHY",
-    92
+    90
    ]
   ],
   "real": true,
@@ -360,27 +360,27 @@
   "stats": [
    [
     "PAC",
-    76
+    81
    ],
    [
     "SHO",
-    59
+    58
    ],
    [
     "PAS",
-    72
+    77
    ],
    [
     "DRI",
-    69
+    70
    ],
    [
     "DEF",
-    89
+    93
    ],
    [
     "PHY",
-    93
+    88
    ]
   ],
   "real": true,
@@ -403,19 +403,19 @@
   "stats": [
    [
     "PAC",
-    91
+    90
    ],
    [
     "SHO",
-    78
-   ],
-   [
-    "PAS",
     81
    ],
    [
+    "PAS",
+    77
+   ],
+   [
     "DRI",
-    86
+    92
    ],
    [
     "DEF",
@@ -423,7 +423,7 @@
    ],
    [
     "PHY",
-    67
+    72
    ]
   ],
   "real": true,
@@ -450,7 +450,7 @@
    ],
    [
     "SHO",
-    78
+    79
    ],
    [
     "PAS",
@@ -458,15 +458,15 @@
    ],
    [
     "DRI",
-    85
+    87
    ],
    [
     "DEF",
-    46
+    48
    ],
    [
     "PHY",
-    67
+    68
    ]
   ],
   "real": true,
@@ -489,27 +489,27 @@
   "stats": [
    [
     "PAC",
-    87
+    84
    ],
    [
     "SHO",
-    79
+    88
    ],
    [
     "PAS",
-    90
+    84
    ],
    [
     "DRI",
-    90
+    89
    ],
    [
     "DEF",
-    52
+    51
    ],
    [
     "PHY",
-    70
+    69
    ]
   ],
   "real": true,
@@ -532,27 +532,27 @@
   "stats": [
    [
     "PAC",
-    76
+    80
    ],
    [
     "SHO",
-    75
-   ],
-   [
-    "PAS",
-    87
-   ],
-   [
-    "DRI",
-    79
-   ],
-   [
-    "DEF",
     78
    ],
    [
+    "PAS",
+    82
+   ],
+   [
+    "DRI",
+    80
+   ],
+   [
+    "DEF",
+    73
+   ],
+   [
     "PHY",
-    76
+    84
    ]
   ],
   "real": true,
@@ -575,27 +575,27 @@
   "stats": [
    [
     "PAC",
-    73
+    79
    ],
    [
     "SHO",
-    68
+    67
    ],
    [
     "PAS",
-    80
+    79
    ],
    [
     "DRI",
-    82
+    75
    ],
    [
     "DEF",
-    88
+    85
    ],
    [
     "PHY",
-    81
+    90
    ]
   ],
   "real": true,
@@ -618,27 +618,27 @@
   "stats": [
    [
     "PAC",
-    76
+    75
    ],
    [
     "SHO",
-    57
+    52
    ],
    [
     "PAS",
-    72
+    76
    ],
    [
     "DRI",
-    67
+    69
    ],
    [
     "DEF",
-    84
+    91
    ],
    [
     "PHY",
-    84
+    91
    ]
   ],
   "real": true,
@@ -661,23 +661,23 @@
   "stats": [
    [
     "PAC",
-    85
+    86
    ],
    [
     "SHO",
-    78
+    80
    ],
    [
     "PAS",
-    89
+    87
    ],
    [
     "DRI",
-    83
+    90
    ],
    [
     "DEF",
-    55
+    58
    ],
    [
     "PHY",
@@ -694,7 +694,7 @@
   "rating": 83,
   "pos": "CAM",
   "tier": "gold",
-  "rare": true,
+  "rare": false,
   "nation": "n:england",
   "nationName": "England",
   "club": "t:local-manchester-city",
@@ -704,27 +704,27 @@
   "stats": [
    [
     "PAC",
-    84
+    80
    ],
    [
     "SHO",
-    85
+    78
    ],
    [
     "PAS",
-    82
+    91
    ],
    [
     "DRI",
-    82
+    86
    ],
    [
     "DEF",
-    49
+    50
    ],
    [
     "PHY",
-    69
+    72
    ]
   ],
   "real": true,
@@ -737,7 +737,7 @@
   "rating": 83,
   "pos": "CAM",
   "tier": "gold",
-  "rare": true,
+  "rare": false,
   "nation": "n:portugal",
   "nationName": "Portugal",
   "club": "t:local-manchester-united",
@@ -747,27 +747,27 @@
   "stats": [
    [
     "PAC",
-    77
+    76
    ],
    [
     "SHO",
-    86
+    78
    ],
    [
     "PAS",
-    82
+    85
    ],
    [
     "DRI",
-    84
+    82
    ],
    [
     "DEF",
-    48
+    53
    ],
    [
     "PHY",
-    76
+    70
    ]
   ],
   "real": true,
@@ -790,19 +790,19 @@
   "stats": [
    [
     "DIV",
-    88
+    79
    ],
    [
     "HAN",
-    63
+    66
    ],
    [
     "KIC",
-    95
+    97
    ],
    [
     "REF",
-    85
+    86
    ],
    [
     "SPD",
@@ -833,27 +833,27 @@
   "stats": [
    [
     "PAC",
-    81
+    86
    ],
    [
     "SHO",
-    87
+    88
    ],
    [
     "PAS",
-    71
+    77
    ],
    [
     "DRI",
-    81
+    83
    ],
    [
     "DEF",
-    43
+    37
    ],
    [
     "PHY",
-    82
+    78
    ]
   ],
   "real": true,
@@ -866,7 +866,7 @@
   "rating": 83,
   "pos": "RB",
   "tier": "gold",
-  "rare": true,
+  "rare": false,
   "nation": "n:morocco",
   "nationName": "Morocco",
   "club": "t:local-paris-saint-germain",
@@ -876,11 +876,11 @@
   "stats": [
    [
     "PAC",
-    82
+    84
    ],
    [
     "SHO",
-    66
+    64
    ],
    [
     "PAS",
@@ -892,7 +892,7 @@
    ],
    [
     "DEF",
-    83
+    84
    ],
    [
     "PHY",
@@ -909,7 +909,7 @@
   "rating": 81,
   "pos": "LB",
   "tier": "gold",
-  "rare": true,
+  "rare": false,
   "nation": "n:canada",
   "nationName": "Canada",
   "club": "t:local-bayern-munich",
@@ -919,27 +919,27 @@
   "stats": [
    [
     "PAC",
-    79
+    85
    ],
    [
     "SHO",
-    62
+    58
    ],
    [
     "PAS",
-    81
+    76
    ],
    [
     "DRI",
-    78
+    75
    ],
    [
     "DEF",
-    82
+    83
    ],
    [
     "PHY",
-    76
+    71
    ]
   ],
   "real": true,
@@ -966,23 +966,23 @@
    ],
    [
     "SHO",
-    87
+    78
    ],
    [
     "PAS",
-    86
-   ],
-   [
-    "DRI",
     83
    ],
    [
+    "DRI",
+    90
+   ],
+   [
     "DEF",
-    57
+    58
    ],
    [
     "PHY",
-    71
+    70
    ]
   ],
   "real": true,
@@ -1005,27 +1005,27 @@
   "stats": [
    [
     "PAC",
-    84
-   ],
-   [
-    "SHO",
-    87
-   ],
-   [
-    "PAS",
     83
    ],
    [
+    "SHO",
+    86
+   ],
+   [
+    "PAS",
+    92
+   ],
+   [
     "DRI",
-    84
+    91
    ],
    [
     "DEF",
-    56
+    53
    ],
    [
     "PHY",
-    75
+    69
    ]
   ],
   "real": true,
@@ -1048,27 +1048,27 @@
   "stats": [
    [
     "PAC",
-    84
+    90
    ],
    [
     "SHO",
-    92
+    94
    ],
    [
     "PAS",
-    77
+    78
    ],
    [
     "DRI",
-    88
+    79
    ],
    [
     "DEF",
-    38
+    44
    ],
    [
     "PHY",
-    82
+    81
    ]
   ],
   "real": true,
@@ -1091,11 +1091,11 @@
   "stats": [
    [
     "DIV",
-    88
+    87
    ],
    [
     "HAN",
-    68
+    72
    ],
    [
     "KIC",
@@ -1103,11 +1103,11 @@
    ],
    [
     "REF",
-    89
+    93
    ],
    [
     "SPD",
-    65
+    63
    ],
    [
     "POS",
@@ -1134,15 +1134,15 @@
   "stats": [
    [
     "DIV",
-    80
+    78
    ],
    [
     "HAN",
-    70
+    69
    ],
    [
     "KIC",
-    97
+    99
    ],
    [
     "REF",
@@ -1150,7 +1150,7 @@
    ],
    [
     "SPD",
-    58
+    61
    ],
    [
     "POS",
@@ -1181,19 +1181,19 @@
    ],
    [
     "HAN",
-    73
+    72
    ],
    [
     "KIC",
-    94
+    98
    ],
    [
     "REF",
-    92
+    88
    ],
    [
     "SPD",
-    63
+    65
    ],
    [
     "POS",
@@ -1220,23 +1220,23 @@
   "stats": [
    [
     "DIV",
-    82
+    81
    ],
    [
     "HAN",
-    66
+    69
    ],
    [
     "KIC",
-    99
+    98
    ],
    [
     "REF",
-    83
+    87
    ],
    [
     "SPD",
-    59
+    65
    ],
    [
     "POS",
@@ -1263,19 +1263,19 @@
   "stats": [
    [
     "DIV",
-    79
+    82
    ],
    [
     "HAN",
-    64
+    65
    ],
    [
     "KIC",
-    94
+    98
    ],
    [
     "REF",
-    85
+    81
    ],
    [
     "SPD",
@@ -1296,7 +1296,7 @@
   "rating": 83,
   "pos": "GK",
   "tier": "gold",
-  "rare": true,
+  "rare": false,
   "nation": "n:spain",
   "nationName": "Spain",
   "club": "t:local-arsenal",
@@ -1306,15 +1306,15 @@
   "stats": [
    [
     "DIV",
-    76
+    82
    ],
    [
     "HAN",
-    65
+    64
    ],
    [
     "KIC",
-    95
+    96
    ],
    [
     "REF",
@@ -1322,11 +1322,11 @@
    ],
    [
     "SPD",
-    55
+    60
    ],
    [
     "POS",
-    99
+    96
    ]
   ],
   "real": true,
@@ -1353,23 +1353,23 @@
    ],
    [
     "SHO",
-    54
+    56
    ],
    [
     "PAS",
-    69
+    68
    ],
    [
     "DRI",
-    72
+    71
    ],
    [
     "DEF",
-    89
+    93
    ],
    [
     "PHY",
-    85
+    90
    ]
   ],
   "real": true,
@@ -1392,27 +1392,27 @@
   "stats": [
    [
     "PAC",
-    80
-   ],
-   [
-    "SHO",
-    59
-   ],
-   [
-    "PAS",
     73
    ],
    [
+    "SHO",
+    53
+   ],
+   [
+    "PAS",
+    74
+   ],
+   [
     "DRI",
-    67
+    71
    ],
    [
     "DEF",
-    91
+    86
    ],
    [
     "PHY",
-    90
+    88
    ]
   ],
   "real": true,
@@ -1439,23 +1439,23 @@
    ],
    [
     "SHO",
-    57
+    50
    ],
    [
     "PAS",
-    74
+    71
    ],
    [
     "DRI",
-    68
+    67
    ],
    [
     "DEF",
-    85
+    84
    ],
    [
     "PHY",
-    87
+    85
    ]
   ],
   "real": true,
@@ -1468,7 +1468,7 @@
   "rating": 83,
   "pos": "CB",
   "tier": "gold",
-  "rare": true,
+  "rare": false,
   "nation": "n:croatia",
   "nationName": "Croatia",
   "club": "t:local-manchester-city",
@@ -1478,27 +1478,27 @@
   "stats": [
    [
     "PAC",
-    73
+    71
    ],
    [
     "SHO",
-    49
+    54
    ],
    [
     "PAS",
-    68
+    75
    ],
    [
     "DRI",
-    65
+    69
    ],
    [
     "DEF",
-    82
+    89
    ],
    [
     "PHY",
-    86
+    85
    ]
   ],
   "real": true,
@@ -1511,7 +1511,7 @@
   "rating": 82,
   "pos": "CB",
   "tier": "gold",
-  "rare": true,
+  "rare": false,
   "nation": "n:england",
   "nationName": "England",
   "club": "t:local-arsenal",
@@ -1521,15 +1521,15 @@
   "stats": [
    [
     "PAC",
-    76
+    70
    ],
    [
     "SHO",
-    52
+    57
    ],
    [
     "PAS",
-    72
+    74
    ],
    [
     "DRI",
@@ -1541,7 +1541,7 @@
    ],
    [
     "PHY",
-    88
+    87
    ]
   ],
   "real": true,
@@ -1554,7 +1554,7 @@
   "rating": 81,
   "pos": "CB",
   "tier": "gold",
-  "rare": true,
+  "rare": false,
   "nation": "n:england",
   "nationName": "England",
   "club": "t:local-manchester-city",
@@ -1564,7 +1564,7 @@
   "stats": [
    [
     "PAC",
-    69
+    73
    ],
    [
     "SHO",
@@ -1572,7 +1572,7 @@
    ],
    [
     "PAS",
-    66
+    71
    ],
    [
     "DRI",
@@ -1580,7 +1580,7 @@
    ],
    [
     "DEF",
-    88
+    86
    ],
    [
     "PHY",
@@ -1607,27 +1607,27 @@
   "stats": [
    [
     "PAC",
-    89
+    87
    ],
    [
     "SHO",
-    62
+    68
    ],
    [
     "PAS",
-    78
+    83
    ],
    [
     "DRI",
-    79
+    83
    ],
    [
     "DEF",
-    82
+    87
    ],
    [
     "PHY",
-    80
+    79
    ]
   ],
   "real": true,
@@ -1650,58 +1650,15 @@
   "stats": [
    [
     "PAC",
-    93
+    87
    ],
    [
     "SHO",
-    64
+    68
    ],
    [
     "PAS",
-    84
-   ],
-   [
-    "DRI",
-    80
-   ],
-   [
-    "DEF",
-    82
-   ],
-   [
-    "PHY",
-    81
-   ]
-  ],
-  "real": true,
-  "icon": false
- },
- {
-  "pid": "z1-kieran_trippier",
-  "first": "Kieran",
-  "name": "Trippier",
-  "rating": 81,
-  "pos": "RB",
-  "tier": "gold",
-  "rare": true,
-  "nation": "n:england",
-  "nationName": "England",
-  "club": "t:local-newcastle-united",
-  "clubName": "Newcastle United",
-  "badge": null,
-  "cutout": null,
-  "stats": [
-   [
-    "PAC",
-    81
-   ],
-   [
-    "SHO",
-    61
-   ],
-   [
-    "PAS",
-    72
+    85
    ],
    [
     "DRI",
@@ -1720,13 +1677,56 @@
   "icon": false
  },
  {
+  "pid": "z1-kieran_trippier",
+  "first": "Kieran",
+  "name": "Trippier",
+  "rating": 81,
+  "pos": "RB",
+  "tier": "gold",
+  "rare": false,
+  "nation": "n:england",
+  "nationName": "England",
+  "club": "t:local-newcastle-united",
+  "clubName": "Newcastle United",
+  "badge": null,
+  "cutout": null,
+  "stats": [
+   [
+    "PAC",
+    85
+   ],
+   [
+    "SHO",
+    59
+   ],
+   [
+    "PAS",
+    78
+   ],
+   [
+    "DRI",
+    79
+   ],
+   [
+    "DEF",
+    77
+   ],
+   [
+    "PHY",
+    77
+   ]
+  ],
+  "real": true,
+  "icon": false
+ },
+ {
   "pid": "z1-reece_james",
   "first": "Reece",
   "name": "James",
   "rating": 83,
   "pos": "RB",
   "tier": "gold",
-  "rare": true,
+  "rare": false,
   "nation": "n:england",
   "nationName": "England",
   "club": "t:local-chelsea",
@@ -1740,23 +1740,23 @@
    ],
    [
     "SHO",
-    59
+    60
    ],
    [
     "PAS",
-    78
+    79
    ],
    [
     "DRI",
-    84
+    80
    ],
    [
     "DEF",
-    82
+    80
    ],
    [
     "PHY",
-    80
+    77
    ]
   ],
   "real": true,
@@ -1779,11 +1779,11 @@
   "stats": [
    [
     "PAC",
-    80
+    71
    ],
    [
     "SHO",
-    71
+    75
    ],
    [
     "PAS",
@@ -1791,15 +1791,15 @@
    ],
    [
     "DRI",
-    86
+    78
    ],
    [
     "DEF",
-    85
+    84
    ],
    [
     "PHY",
-    84
+    89
    ]
   ],
   "real": true,
@@ -1822,27 +1822,27 @@
   "stats": [
    [
     "PAC",
-    77
+    83
    ],
    [
     "SHO",
-    83
+    82
    ],
    [
     "PAS",
-    93
+    89
    ],
    [
     "DRI",
-    84
+    83
    ],
    [
     "DEF",
-    76
+    82
    ],
    [
     "PHY",
-    83
+    85
    ]
   ],
   "real": true,
@@ -1855,7 +1855,7 @@
   "rating": 83,
   "pos": "CDM",
   "tier": "gold",
-  "rare": true,
+  "rare": false,
   "nation": "n:ecuador",
   "nationName": "Ecuador",
   "club": "t:local-chelsea",
@@ -1865,7 +1865,7 @@
   "stats": [
    [
     "PAC",
-    74
+    72
    ],
    [
     "SHO",
@@ -1873,11 +1873,11 @@
    ],
    [
     "PAS",
-    87
+    80
    ],
    [
     "DRI",
-    78
+    76
    ],
    [
     "DEF",
@@ -1885,7 +1885,7 @@
    ],
    [
     "PHY",
-    87
+    89
    ]
   ],
   "real": true,
@@ -1898,7 +1898,7 @@
   "rating": 83,
   "pos": "CM",
   "tier": "gold",
-  "rare": true,
+  "rare": false,
   "nation": "n:argentina",
   "nationName": "Argentina",
   "club": "t:local-chelsea",
@@ -1912,23 +1912,23 @@
    ],
    [
     "SHO",
-    81
+    74
    ],
    [
     "PAS",
-    85
+    82
    ],
    [
     "DRI",
-    87
+    78
    ],
    [
     "DEF",
-    77
+    72
    ],
    [
     "PHY",
-    82
+    77
    ]
   ],
   "real": true,
@@ -1941,7 +1941,7 @@
   "rating": 82,
   "pos": "CM",
   "tier": "gold",
-  "rare": true,
+  "rare": false,
   "nation": "n:switzerland",
   "nationName": "Switzerland",
   "club": "t:local-bayer-leverkusen",
@@ -1951,27 +1951,27 @@
   "stats": [
    [
     "PAC",
-    78
+    72
    ],
    [
     "SHO",
-    74
-   ],
-   [
-    "PAS",
-    80
-   ],
-   [
-    "DRI",
     81
    ],
    [
+    "PAS",
+    89
+   ],
+   [
+    "DRI",
+    86
+   ],
+   [
     "DEF",
-    79
+    74
    ],
    [
     "PHY",
-    77
+    80
    ]
   ],
   "real": true,
@@ -1984,7 +1984,7 @@
   "rating": 83,
   "pos": "CM",
   "tier": "gold",
-  "rare": true,
+  "rare": false,
   "nation": "n:germany",
   "nationName": "Germany",
   "club": "t:local-manchester-city",
@@ -1994,27 +1994,27 @@
   "stats": [
    [
     "PAC",
-    76
+    74
    ],
    [
     "SHO",
-    74
+    82
    ],
    [
     "PAS",
-    88
+    90
    ],
    [
     "DRI",
-    87
+    80
    ],
    [
     "DEF",
-    76
+    77
    ],
    [
     "PHY",
-    74
+    76
    ]
   ],
   "real": true,
@@ -2037,27 +2037,27 @@
   "stats": [
    [
     "PAC",
-    78
+    76
    ],
    [
     "SHO",
-    79
+    78
    ],
    [
     "PAS",
-    83
+    87
    ],
    [
     "DRI",
-    85
+    80
    ],
    [
     "DEF",
-    75
+    77
    ],
    [
     "PHY",
-    85
+    76
    ]
   ],
   "real": true,
@@ -2070,7 +2070,7 @@
   "rating": 81,
   "pos": "CDM",
   "tier": "gold",
-  "rare": true,
+  "rare": false,
   "nation": "n:brazil",
   "nationName": "Brazil",
   "club": "t:local-manchester-united",
@@ -2080,27 +2080,27 @@
   "stats": [
    [
     "PAC",
-    73
+    75
    ],
    [
     "SHO",
-    69
+    66
    ],
    [
     "PAS",
-    84
+    78
    ],
    [
     "DRI",
-    80
+    77
    ],
    [
     "DEF",
-    83
+    81
    ],
    [
     "PHY",
-    84
+    83
    ]
   ],
   "real": true,
@@ -2123,27 +2123,27 @@
   "stats": [
    [
     "PAC",
-    88
+    95
    ],
    [
     "SHO",
-    79
+    87
    ],
    [
     "PAS",
-    84
+    80
    ],
    [
     "DRI",
-    92
+    88
    ],
    [
     "DEF",
-    49
+    48
    ],
    [
     "PHY",
-    75
+    68
    ]
   ],
   "real": true,
@@ -2166,27 +2166,27 @@
   "stats": [
    [
     "PAC",
-    84
+    87
    ],
    [
     "SHO",
-    86
+    89
    ],
    [
     "PAS",
-    76
+    75
    ],
    [
     "DRI",
-    80
+    88
    ],
    [
     "DEF",
-    37
+    38
    ],
    [
     "PHY",
-    88
+    79
    ]
   ],
   "real": true,
@@ -2209,23 +2209,23 @@
   "stats": [
    [
     "PAC",
-    92
+    85
    ],
    [
     "SHO",
-    83
+    79
    ],
    [
     "PAS",
-    75
+    81
    ],
    [
     "DRI",
-    89
+    85
    ],
    [
     "DEF",
-    51
+    50
    ],
    [
     "PHY",
@@ -2252,11 +2252,11 @@
   "stats": [
    [
     "PAC",
-    89
+    85
    ],
    [
     "SHO",
-    86
+    83
    ],
    [
     "PAS",
@@ -2264,15 +2264,15 @@
    ],
    [
     "DRI",
-    92
+    91
    ],
    [
     "DEF",
-    48
+    45
    ],
    [
     "PHY",
-    73
+    74
    ]
   ],
   "real": true,
@@ -2295,27 +2295,27 @@
   "stats": [
    [
     "PAC",
-    86
+    87
    ],
    [
     "SHO",
-    86
+    84
    ],
    [
     "PAS",
-    71
+    78
    ],
    [
     "DRI",
-    85
+    79
    ],
    [
     "DEF",
-    40
+    39
    ],
    [
     "PHY",
-    80
+    82
    ]
   ],
   "real": true,
@@ -2338,11 +2338,11 @@
   "stats": [
    [
     "PAC",
-    84
+    87
    ],
    [
     "SHO",
-    83
+    88
    ],
    [
     "PAS",
@@ -2350,15 +2350,15 @@
    ],
    [
     "DRI",
-    80
+    82
    ],
    [
     "DEF",
-    37
+    39
    ],
    [
     "PHY",
-    84
+    79
    ]
   ],
   "real": true,
@@ -2381,27 +2381,27 @@
   "stats": [
    [
     "PAC",
-    92
+    86
    ],
    [
     "SHO",
-    81
+    84
    ],
    [
     "PAS",
-    78
+    81
    ],
    [
     "DRI",
-    91
+    86
    ],
    [
     "DEF",
-    50
+    49
    ],
    [
     "PHY",
-    74
+    69
    ]
   ],
   "real": true,
@@ -2414,7 +2414,7 @@
   "rating": 82,
   "pos": "RW",
   "tier": "gold",
-  "rare": true,
+  "rare": false,
   "nation": "n:germany",
   "nationName": "Germany",
   "club": "t:local-bayern-munich",
@@ -2424,27 +2424,27 @@
   "stats": [
    [
     "PAC",
-    83
-   ],
-   [
-    "SHO",
-    77
-   ],
-   [
-    "PAS",
-    73
-   ],
-   [
-    "DRI",
     90
    ],
    [
+    "SHO",
+    75
+   ],
+   [
+    "PAS",
+    80
+   ],
+   [
+    "DRI",
+    85
+   ],
+   [
     "DEF",
-    44
+    47
    ],
    [
     "PHY",
-    65
+    73
    ]
   ],
   "real": true,
@@ -2457,7 +2457,7 @@
   "rating": 81,
   "pos": "LW",
   "tier": "gold",
-  "rare": true,
+  "rare": false,
   "nation": "n:brazil",
   "nationName": "Brazil",
   "club": "t:local-arsenal",
@@ -2471,23 +2471,23 @@
    ],
    [
     "SHO",
-    76
+    74
    ],
    [
     "PAS",
-    73
+    74
    ],
    [
     "DRI",
-    82
+    89
    ],
    [
     "DEF",
-    45
+    46
    ],
    [
     "PHY",
-    69
+    65
    ]
   ],
   "real": true,
@@ -2500,7 +2500,7 @@
   "rating": 80,
   "pos": "ST",
   "tier": "gold",
-  "rare": true,
+  "rare": false,
   "nation": "n:brazil",
   "nationName": "Brazil",
   "club": "t:local-arsenal",
@@ -2510,27 +2510,27 @@
   "stats": [
    [
     "PAC",
-    87
+    84
    ],
    [
     "SHO",
-    80
+    88
    ],
    [
     "PAS",
-    74
+    70
    ],
    [
     "DRI",
-    74
+    80
    ],
    [
     "DEF",
-    36
+    38
    ],
    [
     "PHY",
-    76
+    74
    ]
   ],
   "real": true,
@@ -2543,7 +2543,7 @@
   "rating": 81,
   "pos": "ST",
   "tier": "gold",
-  "rare": true,
+  "rare": false,
   "nation": "n:uruguay",
   "nationName": "Uruguay",
   "club": "t:local-liverpool",
@@ -2553,11 +2553,11 @@
   "stats": [
    [
     "PAC",
-    86
+    87
    ],
    [
     "SHO",
-    80
+    85
    ],
    [
     "PAS",
@@ -2565,15 +2565,15 @@
    ],
    [
     "DRI",
-    80
+    77
    ],
    [
     "DEF",
-    35
+    32
    ],
    [
     "PHY",
-    74
+    78
    ]
   ],
   "real": true,
@@ -2585,7 +2585,7 @@
   "name": "Mainoo",
   "rating": 77,
   "pos": "CM",
-  "tier": "gold",
+  "tier": "silver",
   "rare": false,
   "nation": "n:england",
   "nationName": "England",
@@ -2596,27 +2596,27 @@
   "stats": [
    [
     "PAC",
-    74
+    67
    ],
    [
     "SHO",
-    75
+    68
    ],
    [
     "PAS",
-    81
+    77
    ],
    [
     "DRI",
-    77
+    74
    ],
    [
     "DEF",
-    70
+    73
    ],
    [
     "PHY",
-    77
+    75
    ]
   ],
   "real": true,
@@ -2628,7 +2628,7 @@
   "name": "Zaire-Emery",
   "rating": 77,
   "pos": "CM",
-  "tier": "gold",
+  "tier": "silver",
   "rare": false,
   "nation": "n:france",
   "nationName": "France",
@@ -2643,19 +2643,19 @@
    ],
    [
     "SHO",
-    74
+    69
    ],
    [
     "PAS",
-    77
+    76
    ],
    [
     "DRI",
-    81
+    79
    ],
    [
     "DEF",
-    67
+    65
    ],
    [
     "PHY",
@@ -2671,7 +2671,7 @@
   "name": "Guler",
   "rating": 78,
   "pos": "CAM",
-  "tier": "gold",
+  "tier": "silver",
   "rare": false,
   "nation": "n:turkey",
   "nationName": "Turkey",
@@ -2682,19 +2682,105 @@
   "stats": [
    [
     "PAC",
-    72
+    71
    ],
    [
     "SHO",
-    80
+    73
    ],
    [
     "PAS",
-    79
+    78
    ],
    [
     "DRI",
+    76
+   ],
+   [
+    "DEF",
+    47
+   ],
+   [
+    "PHY",
+    68
+   ]
+  ],
+  "real": true,
+  "icon": false
+ },
+ {
+  "pid": "z1-endrick",
+  "first": "",
+  "name": "Endrick",
+  "rating": 76,
+  "pos": "ST",
+  "tier": "silver",
+  "rare": false,
+  "nation": "n:brazil",
+  "nationName": "Brazil",
+  "club": "t:local-real-madrid",
+  "clubName": "Real Madrid",
+  "badge": null,
+  "cutout": null,
+  "stats": [
+   [
+    "PAC",
+    76
+   ],
+   [
+    "SHO",
     83
+   ],
+   [
+    "PAS",
+    61
+   ],
+   [
+    "DRI",
+    74
+   ],
+   [
+    "DEF",
+    30
+   ],
+   [
+    "PHY",
+    71
+   ]
+  ],
+  "real": true,
+  "icon": false
+ },
+ {
+  "pid": "z1-desire_doue",
+  "first": "Desire",
+  "name": "Doue",
+  "rating": 78,
+  "pos": "CAM",
+  "tier": "silver",
+  "rare": false,
+  "nation": "n:france",
+  "nationName": "France",
+  "club": "t:local-paris-saint-germain",
+  "clubName": "Paris Saint-Germain",
+  "badge": null,
+  "cutout": null,
+  "stats": [
+   [
+    "PAC",
+    78
+   ],
+   [
+    "SHO",
+    77
+   ],
+   [
+    "PAS",
+    81
+   ],
+   [
+    "DRI",
+    80
    ],
    [
     "DEF",
@@ -2709,98 +2795,12 @@
   "icon": false
  },
  {
-  "pid": "z1-endrick",
-  "first": "",
-  "name": "Endrick",
-  "rating": 76,
-  "pos": "ST",
-  "tier": "gold",
-  "rare": false,
-  "nation": "n:brazil",
-  "nationName": "Brazil",
-  "club": "t:local-real-madrid",
-  "clubName": "Real Madrid",
-  "badge": null,
-  "cutout": null,
-  "stats": [
-   [
-    "PAC",
-    73
-   ],
-   [
-    "SHO",
-    81
-   ],
-   [
-    "PAS",
-    65
-   ],
-   [
-    "DRI",
-    71
-   ],
-   [
-    "DEF",
-    35
-   ],
-   [
-    "PHY",
-    72
-   ]
-  ],
-  "real": true,
-  "icon": false
- },
- {
-  "pid": "z1-desire_doue",
-  "first": "Desire",
-  "name": "Doue",
-  "rating": 78,
-  "pos": "CAM",
-  "tier": "gold",
-  "rare": false,
-  "nation": "n:france",
-  "nationName": "France",
-  "club": "t:local-paris-saint-germain",
-  "clubName": "Paris Saint-Germain",
-  "badge": null,
-  "cutout": null,
-  "stats": [
-   [
-    "PAC",
-    80
-   ],
-   [
-    "SHO",
-    73
-   ],
-   [
-    "PAS",
-    82
-   ],
-   [
-    "DRI",
-    85
-   ],
-   [
-    "DEF",
-    47
-   ],
-   [
-    "PHY",
-    63
-   ]
-  ],
-  "real": true,
-  "icon": false
- },
- {
   "pid": "z1-gavi",
   "first": "",
   "name": "Gavi",
   "rating": 79,
   "pos": "CM",
-  "tier": "gold",
+  "tier": "silver",
   "rare": false,
   "nation": "n:spain",
   "nationName": "Spain",
@@ -2815,23 +2815,23 @@
    ],
    [
     "SHO",
-    70
+    74
    ],
    [
     "PAS",
-    79
+    82
    ],
    [
     "DRI",
-    80
+    79
    ],
    [
     "DEF",
-    69
+    72
    ],
    [
     "PHY",
-    74
+    77
    ]
   ],
   "real": true,
@@ -2843,7 +2843,7 @@
   "name": "Gallagher",
   "rating": 76,
   "pos": "CM",
-  "tier": "gold",
+  "tier": "silver",
   "rare": false,
   "nation": "n:england",
   "nationName": "England",
@@ -2854,27 +2854,27 @@
   "stats": [
    [
     "PAC",
-    72
-   ],
-   [
-    "SHO",
     73
    ],
    [
+    "SHO",
+    70
+   ],
+   [
     "PAS",
-    78
+    81
    ],
    [
     "DRI",
-    80
+    81
    ],
    [
     "DEF",
-    71
+    73
    ],
    [
     "PHY",
-    69
+    70
    ]
   ],
   "real": true,
@@ -2897,27 +2897,27 @@
   "stats": [
    [
     "PAC",
-    63
+    65
    ],
    [
     "SHO",
-    63
+    62
    ],
    [
     "PAS",
-    73
+    75
    ],
    [
     "DRI",
-    71
+    69
    ],
    [
     "DEF",
-    71
+    75
    ],
    [
     "PHY",
-    80
+    76
    ]
   ],
   "real": true,
@@ -2940,15 +2940,15 @@
   "stats": [
    [
     "PAC",
-    82
+    77
    ],
    [
     "SHO",
-    57
+    54
    ],
    [
     "PAS",
-    74
+    68
    ],
    [
     "DRI",
@@ -2956,11 +2956,11 @@
    ],
    [
     "DEF",
-    70
+    76
    ],
    [
     "PHY",
-    71
+    66
    ]
   ],
   "real": true,
@@ -2983,27 +2983,27 @@
   "stats": [
    [
     "PAC",
-    76
+    82
    ],
    [
     "SHO",
-    68
+    65
    ],
    [
     "PAS",
-    72
+    71
    ],
    [
     "DRI",
-    78
+    76
    ],
    [
     "DEF",
-    35
+    33
    ],
    [
     "PHY",
-    59
+    60
    ]
   ],
   "real": true,
@@ -3026,19 +3026,19 @@
   "stats": [
    [
     "PAC",
-    75
+    66
    ],
    [
     "SHO",
-    46
+    41
    ],
    [
     "PAS",
-    60
+    67
    ],
    [
     "DRI",
-    68
+    66
    ],
    [
     "DEF",
@@ -3046,7 +3046,7 @@
    ],
    [
     "PHY",
-    63
+    64
    ]
   ],
   "real": true,
@@ -3069,27 +3069,27 @@
   "stats": [
    [
     "PAC",
-    63
+    59
    ],
    [
     "SHO",
-    64
+    58
    ],
    [
     "PAS",
-    70
+    67
    ],
    [
     "DRI",
-    66
+    68
    ],
    [
     "DEF",
-    62
+    57
    ],
    [
     "PHY",
-    60
+    62
    ]
   ],
   "real": true,
@@ -3112,27 +3112,27 @@
   "stats": [
    [
     "PAC",
-    68
+    61
    ],
    [
     "SHO",
-    67
+    65
    ],
    [
     "PAS",
-    72
+    65
    ],
    [
     "DRI",
-    73
+    65
    ],
    [
     "DEF",
-    39
+    38
    ],
    [
     "PHY",
-    58
+    52
    ]
   ],
   "real": true,
@@ -3155,15 +3155,15 @@
   "stats": [
    [
     "PAC",
-    63
+    71
    ],
    [
     "SHO",
-    74
+    66
    ],
    [
     "PAS",
-    55
+    52
    ],
    [
     "DRI",
@@ -3198,27 +3198,27 @@
   "stats": [
    [
     "PAC",
-    53
+    54
    ],
    [
     "SHO",
-    59
+    57
    ],
    [
     "PAS",
-    65
+    64
    ],
    [
     "DRI",
-    64
+    61
    ],
    [
     "DEF",
-    51
+    59
    ],
    [
     "PHY",
-    64
+    58
    ]
   ],
   "real": true,
@@ -3241,27 +3241,27 @@
   "stats": [
    [
     "PAC",
-    59
+    63
    ],
    [
     "SHO",
-    66
+    59
    ],
    [
     "PAS",
-    62
+    65
    ],
    [
     "DRI",
-    69
+    67
    ],
    [
     "DEF",
-    36
+    30
    ],
    [
     "PHY",
-    49
+    52
    ]
   ],
   "real": true,
@@ -3284,19 +3284,19 @@
   "stats": [
    [
     "PAC",
-    62
+    63
    ],
    [
     "SHO",
-    62
+    67
    ],
    [
     "PAS",
-    57
+    54
    ],
    [
     "DRI",
-    61
+    60
    ],
    [
     "DEF",
@@ -3304,7 +3304,7 @@
    ],
    [
     "PHY",
-    60
+    59
    ]
   ],
   "real": true,
@@ -3327,19 +3327,19 @@
   "stats": [
    [
     "PAC",
-    67
+    68
    ],
    [
     "SHO",
-    54
+    58
    ],
    [
     "PAS",
-    51
+    56
    ],
    [
     "DRI",
-    64
+    60
    ],
    [
     "DEF",
@@ -3347,7 +3347,7 @@
    ],
    [
     "PHY",
-    48
+    44
    ]
   ],
   "real": true,
@@ -3370,7 +3370,7 @@
   "stats": [
    [
     "PAC",
-    98
+    99
    ],
    [
     "SHO",
@@ -3378,19 +3378,19 @@
    ],
    [
     "PAS",
-    91
+    83
    ],
    [
     "DRI",
-    93
+    98
    ],
    [
     "DEF",
-    55
+    56
    ],
    [
     "PHY",
-    99
+    94
    ]
   ],
   "real": true,
@@ -3413,27 +3413,27 @@
   "stats": [
    [
     "PAC",
-    98
-   ],
-   [
-    "SHO",
-    95
-   ],
-   [
-    "PAS",
     99
    ],
    [
-    "DRI",
+    "SHO",
+    99
+   ],
+   [
+    "PAS",
     96
    ],
    [
+    "DRI",
+    99
+   ],
+   [
     "DEF",
-    63
+    65
    ],
    [
     "PHY",
-    87
+    81
    ]
   ],
   "real": true,
@@ -3456,27 +3456,27 @@
   "stats": [
    [
     "PAC",
-    95
-   ],
-   [
-    "SHO",
-    97
-   ],
-   [
-    "PAS",
-    81
-   ],
-   [
-    "DRI",
     99
    ],
    [
+    "SHO",
+    99
+   ],
+   [
+    "PAS",
+    87
+   ],
+   [
+    "DRI",
+    90
+   ],
+   [
     "DEF",
-    51
+    55
    ],
    [
     "PHY",
-    98
+    99
    ]
   ],
   "real": true,
@@ -3499,11 +3499,11 @@
   "stats": [
    [
     "PAC",
-    90
+    98
    ],
    [
     "SHO",
-    94
+    95
    ],
    [
     "PAS",
@@ -3511,15 +3511,15 @@
    ],
    [
     "DRI",
-    99
+    95
    ],
    [
     "DEF",
-    65
+    62
    ],
    [
     "PHY",
-    82
+    86
    ]
   ],
   "real": true,
@@ -3542,11 +3542,11 @@
   "stats": [
    [
     "PAC",
-    91
+    89
    ],
    [
     "SHO",
-    91
+    88
    ],
    [
     "PAS",
@@ -3558,11 +3558,11 @@
    ],
    [
     "DEF",
-    66
+    64
    ],
    [
     "PHY",
-    88
+    82
    ]
   ],
   "real": true,
@@ -3585,7 +3585,7 @@
   "stats": [
    [
     "PAC",
-    94
+    98
    ],
    [
     "SHO",
@@ -3593,19 +3593,19 @@
    ],
    [
     "PAS",
-    83
+    81
    ],
    [
     "DRI",
-    90
+    91
    ],
    [
     "DEF",
-    55
+    46
    ],
    [
     "PHY",
-    94
+    90
    ]
   ],
   "real": true,
@@ -3628,27 +3628,27 @@
   "stats": [
    [
     "PAC",
-    86
+    91
    ],
    [
     "SHO",
-    64
+    63
    ],
    [
     "PAS",
-    78
-   ],
-   [
-    "DRI",
     81
    ],
    [
+    "DRI",
+    78
+   ],
+   [
     "DEF",
-    96
+    99
    ],
    [
     "PHY",
-    98
+    95
    ]
   ],
   "real": true,
@@ -3671,27 +3671,27 @@
   "stats": [
    [
     "PAC",
-    93
+    95
    ],
    [
     "SHO",
-    96
+    99
    ],
    [
     "PAS",
-    81
+    79
    ],
    [
     "DRI",
-    87
+    93
    ],
    [
     "DEF",
-    49
+    51
    ],
    [
     "PHY",
-    96
+    91
    ]
   ],
   "real": true,
@@ -3714,11 +3714,11 @@
   "stats": [
    [
     "DIV",
-    92
+    89
    ],
    [
     "HAN",
-    79
+    80
    ],
    [
     "KIC",
@@ -3726,11 +3726,11 @@
    ],
    [
     "REF",
-    99
+    92
    ],
    [
     "SPD",
-    68
+    71
    ],
    [
     "POS",
@@ -3757,19 +3757,19 @@
   "stats": [
    [
     "PAC",
-    99
+    93
    ],
    [
     "SHO",
-    94
+    87
    ],
    [
     "PAS",
-    92
+    91
    ],
    [
     "DRI",
-    99
+    95
    ],
    [
     "DEF",
@@ -3777,7 +3777,7 @@
    ],
    [
     "PHY",
-    75
+    81
    ]
   ],
   "real": true,
@@ -3800,27 +3800,27 @@
   "stats": [
    [
     "PAC",
-    90
+    91
    ],
    [
     "SHO",
-    74
+    68
    ],
    [
     "PAS",
-    92
-   ],
-   [
-    "DRI",
-    84
-   ],
-   [
-    "DEF",
     88
    ],
    [
+    "DRI",
+    85
+   ],
+   [
+    "DEF",
+    85
+   ],
+   [
     "PHY",
-    89
+    90
    ]
   ],
   "real": true,
@@ -3843,27 +3843,27 @@
   "stats": [
    [
     "PAC",
-    93
+    89
    ],
    [
     "SHO",
-    90
+    96
    ],
    [
     "PAS",
-    93
+    92
    ],
    [
     "DRI",
-    99
+    98
    ],
    [
     "DEF",
-    65
+    67
    ],
    [
     "PHY",
-    81
+    78
    ]
   ],
   "real": true,

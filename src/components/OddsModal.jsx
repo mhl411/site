@@ -1,6 +1,6 @@
 import { motion } from "framer-motion";
 import Modal from "./Modal.jsx";
-import { CATEGORIES, SLOTS, packOdds, fmtPct } from "../odds.js";
+import { SLOTS, packOdds, fmtPct, categoryInfo } from "../odds.js";
 import { ease, staggerDelay } from "../motion.js";
 
 // Pack probability disclosure: the chance that one pack holds at least one item of each
@@ -31,7 +31,7 @@ export default function OddsModal({ pack, onClose }) {
 
           <ul className="mt-5 space-y-2">
             {odds.map(([k, v], i) => {
-              const c = CATEGORIES[k];
+              const c = categoryInfo(k);
               return (
                 <li key={k} className="rounded-card border border-line bg-bg-2/50 px-4 py-3">
                   <div className="flex items-baseline justify-between gap-3">
@@ -69,7 +69,7 @@ export default function OddsModal({ pack, onClose }) {
                     <td className="px-4 py-2.5 text-right">
                       {Object.entries(g.s).sort((a, b) => b[1] - a[1]).map(([k, w]) => (
                         <div key={k} className="flex justify-end gap-2">
-                          <span className="text-fg-2">{CATEGORIES[k].label}</span>
+                          <span className="text-fg-2">{categoryInfo(k).label}</span>
                           <b className="num w-14 text-right text-fg-1">{fmtPct(w)}</b>
                         </div>
                       ))}

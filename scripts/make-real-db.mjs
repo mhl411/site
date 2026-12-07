@@ -4,7 +4,7 @@
 // (no network call), separate from the live fetch, which gets fresher data from the API.
 import { writeFileSync } from "fs";
 import { REAL_ROSTER, ICON_ROSTER } from "../src/config.js";
-import { stats } from "../src/players.js";
+import { stats, tierOf } from "../src/players.js";
 
 // q -> [nation, clubName], current squads (REAL_ROSTER) and each Icon's most associated club.
 const FACTS = {
@@ -61,10 +61,10 @@ for (const entry of [...REAL_ROSTER, ...ICON_ROSTER.map(e => ({ ...e, icon: true
   const [nationName, clubName] = FACTS[entry.q] || ["", ""];
   const parts = entry.q.replace(/_/g, " ").split(" ");
   const first = parts.length > 1 ? parts[0] : "", name = parts.length > 1 ? parts.slice(1).join(" ") : parts[0];
-  const tier = entry.rating >= 90 ? "legend" : entry.rating >= 86 ? "star" : entry.rating >= 76 ? "gold" : entry.rating >= 65 ? "silver" : "bronze";
+  const tier = tierOf(entry.rating, entry.icon);
   out.push({
     pid: `z1-${entry.q.toLowerCase()}`,
-    first, name, rating: entry.rating, pos: entry.pos, tier, rare: entry.rating >= 80,
+    first, name, rating: entry.rating, pos: entry.pos, tier, rare: entry.rating >= 84,
     nation: `n:${nationName.toLowerCase()}`, nationName,
     club: clubName ? `t:local-${clubName.toLowerCase().replace(/[^a-z0-9]+/g, "-")}` : "t:free", clubName,
     badge: null, cutout: null,

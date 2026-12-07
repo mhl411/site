@@ -9,7 +9,7 @@
 // Requests are sequential and spaced to stay under the free key's 30 requests a minute.
 import LOCAL from "./db/players.json";
 import { PLAYER_SOURCE, THESPORTSDB_KEY, PLAYER_CACHE_DAYS, REAL_ROSTER, ICON_ROSTER } from "./config.js";
-import { stats } from "./players.js";
+import { stats, tierOf } from "./players.js";
 
 const CACHE_KEY = "pp_player_api_v1";
 const BASE = `https://www.thesportsdb.com/api/v1/json/${THESPORTSDB_KEY}`;
@@ -47,8 +47,8 @@ function toCard(entry, pl, team, isIcon) {
     pid: `tsdb-${pl.idPlayer}`,
     first, name,
     rating: entry.rating, pos: entry.pos,
-    tier: entry.rating >= 90 ? "legend" : entry.rating >= 86 ? "star" : entry.rating >= 76 ? "gold" : entry.rating >= 65 ? "silver" : "bronze",
-    rare: entry.rating >= 80,
+    tier: tierOf(entry.rating, isIcon),
+    rare: entry.rating >= 84,
     nation: `n:${nationName.toLowerCase()}`, nationName,
     club: `t:${pl.idTeam || pl.strTeam || "free"}`, clubName: team?.strTeam || pl.strTeam || "",
     badge: team?.strBadge || null,

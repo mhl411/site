@@ -36,63 +36,79 @@ export const refreshPool = pinned => { PINNED = pinned || null; featWeek = -1; }
 const poolNow = () => (POOL === DB ? DB : POOL.concat(DB.filter(p => p.custom)));
 export const poolSource = () => (POOL === DB ? "local" : "api");
 
+// The six drop-rate buckets the Admin panel's Drop Rate Matrix configures (and the store's
+// own "Pack probabilities" modal reads back) — every bucket's boundary lines up with a real
+// rating band and tier, so a shown percentage always matches what the generator can draw.
 export const CATEGORIES = {
   icon:       { label: "Icon", note: "Legends of the game, 91–98", color: "#eab308", pool: p => p.icon === true },
-  legend:     { label: "Legend", note: "Rated 91–96", color: "#fde68a", pool: p => p.tier === "legend" && !p.icon },
-  star:       { label: "Season Star (promo)", note: "Rated 86–93", color: "#22d3ee", pool: p => p.tier === "star" },
-  gold84:     { label: "Rare Gold 84+", color: "#fcd34d", pool: p => p.tier === "gold" && p.rare && p.rating >= 84 },
-  gold81:     { label: "Rare Gold 81+", color: "#fcd34d", pool: p => p.tier === "gold" && p.rare && p.rating >= 81 },
-  gold86:     { label: "Rare Gold 86+", color: "#fde047", pool: p => p.tier === "gold" && p.rare && p.rating >= 86 },
+  legend:     { label: "Legend", note: "True Icons, 91–98", color: "#fde68a", pool: p => p.tier === "legend" },
+  special:    { label: "Special (TOTW / Promo / TOTS)", note: "Rated 86–88", color: "#22d3ee", pool: p => p.tier === "star" || p.tier === "weekly" },
   featured:   { label: "Star of the Week", note: "This week's 4 featured cards", color: "#19f5a6", pool: p => featuredIds().has(p.pid) },
-  gold85:     { label: "Rare Gold 85+", color: "#fde047", pool: p => p.tier === "gold" && p.rare && p.rating >= 85 },
-  goldRare:   { label: "Rare Gold 79–83", color: "#fbbf24", pool: p => p.tier === "gold" && p.rare && p.rating < 84 },
-  gold:       { label: "Gold 75–80", color: "#e5b62c", pool: p => p.tier === "gold" && !p.rare },
+  topStars:   { label: "Top Stars", note: "Elite Gold, 90–92", color: "#ffd84d", pool: p => p.tier === "eliteGold" },
+  rareGold:   { label: "Rare Gold", note: "Rated 84–85", color: "#fde047", pool: p => p.tier === "gold" && p.rating >= 84 },
+  gold:       { label: "Gold", note: "Rated 80–83", color: "#fcd34d", pool: p => p.tier === "gold" && p.rating < 84 },
   silverRare: { label: "Rare Silver", color: "#e2e8f0", pool: p => p.tier === "silver" && p.rare },
-  silver:     { label: "Silver 65–74", color: "#94a3b8", pool: p => p.tier === "silver" && !p.rare },
+  silver:     { label: "Silver", note: "Rated 65–79", color: "#94a3b8", pool: p => p.tier === "silver" && !p.rare },
   bronzeRare: { label: "Rare Bronze", color: "#fb923c", pool: p => p.tier === "bronze" && p.rare },
-  bronze:     { label: "Bronze", color: "#c06a33", pool: p => p.tier === "bronze" && !p.rare },
+  bronze:     { label: "Bronze", note: "Below 65", color: "#c06a33", pool: p => p.tier === "bronze" && !p.rare },
 };
+// The matrix the Admin panel edits per pack: 6 rating/tier buckets, in the order shown there.
+export const DROP_BUCKETS = ["silver", "gold", "rareGold", "topStars", "special", "icon"];
 
 const rep = (n, slot) => Array.from({ length: n }, () => slot);
+// Weights tuned so the pack's expected quick-sell return sits at ~85-90% of its price (see
+// packEV/packRTP below) — verified by Monte Carlo in scripts/tune-packs.mjs. A pack's price in
+// data.js was raised to match whenever the old price no longer cleared even the cheapest
+// card's new quick-sell floor.
 export const SLOTS = {
-  "season-stars":     [{ star: 98.2, legend: 1.8 }, ...rep(2, { gold84: 100 }), ...rep(9, { gold: 70, goldRare: 28, star: 1.6, legend: .4 })],
-  "legend-guarantee": rep(3, { icon: 100 }),
-  "matchday":         [{ featured: 100 }, { gold84: 60, goldRare: 40 }, ...rep(5, { gold: 80, goldRare: 19, star: 1 })],
-  "bronze":           rep(12, { bronze: 92, bronzeRare: 8 }),
-  "gold-rare":        rep(12, { goldRare: 75, gold84: 23.5, star: 1.5 }),
-  "pick-86":          rep(4, { gold86: 88, star: 10, legend: 2 }),
-  "premium-gold":     [{ goldRare: 90, gold84: 9, star: 1 }, ...rep(11, { gold: 97, goldRare: 3 })],
-  "silver":           [{ silverRare: 100 }, ...rep(11, { silver: 90, silverRare: 10 })],
-  "daily-free":       rep(3, { bronze: 45, silver: 35, gold: 17, goldRare: 3 }),
-  "starter":          [{ gold84: 30, goldRare: 70 }, ...rep(3, { goldRare: 100 }), ...rep(6, { gold: 85, silver: 15 })],
-  "lightning-gold":   [{ gold84: 100 }, ...rep(3, { goldRare: 100 }), ...rep(4, { gold: 75, goldRare: 22, star: 3 })],
-  "lightning-stars":  [{ star: 97, legend: 3 }, ...rep(2, { gold84: 100 }), ...rep(2, { gold: 80, goldRare: 20 })],
-  "milestone":        [{ gold84: 92, star: 8 }, ...rep(2, { goldRare: 100 })],
-  "sbc-rare":         [{ gold84: 90, star: 10 }],
-  "sbc-reward":       [{ star: 100 }],
-  "sbc-small":        rep(3, { gold: 80, goldRare: 20 }),
-  "sbc-rarepack":     rep(5, { goldRare: 85, gold84: 15 }),
-  "sbc-mega":         [...rep(3, { gold84: 95, star: 5 }), ...rep(9, { goldRare: 50, gold: 50 })],
-  "sbc-81":           [{ gold81: 97, star: 3 }],
-  "sbc-85x3":         rep(3, { gold85: 94, star: 6 }),
+  "season-stars":     [{ special: 80, topStars: 12, icon: 8 }, ...rep(2, { rareGold: 55, topStars: 30, special: 15 }), ...rep(9, { gold: 65, silver: 30, rareGold: 5 })],
+  "legend-guarantee": [{ icon: 100 }, ...rep(2, { topStars: 60, rareGold: 40 })],
+  "matchday":         [{ featured: 100 }, { rareGold: 45, topStars: 35, special: 20 }, ...rep(5, { gold: 60, silver: 35, rareGold: 5 })],
+  "bronze":           rep(12, { bronze: 95, silver: 5 }),
+  "gold-rare":        rep(12, { gold: 85, rareGold: 15 }),
+  "pick-86":          rep(4, { special: 78, topStars: 17, icon: 5 }),
+  "premium-gold":     [{ rareGold: 25, gold: 75 }, ...rep(11, { gold: 70, silver: 30 })],
+  "silver":           rep(12, { silver: 97, gold: 3 }),
+  "daily-free":       rep(3, { bronze: 45, silver: 35, gold: 17, rareGold: 3 }),
+  "starter":          [{ rareGold: 50, topStars: 15, special: 10, gold: 25 }, ...rep(3, { rareGold: 60, gold: 40 }), ...rep(6, { gold: 60, silver: 40 })],
+  "lightning-gold":   [{ rareGold: 55, topStars: 15, special: 10, gold: 20 }, ...rep(3, { rareGold: 50, gold: 50 }), ...rep(4, { gold: 65, silver: 35 })],
+  "lightning-stars":  [{ special: 75, topStars: 22, icon: 3 }, ...rep(4, { rareGold: 50, gold: 35, special: 15 })],
+  "milestone":        [{ rareGold: 92, special: 8 }, ...rep(2, { rareGold: 100 })],
+  "sbc-rare":         [{ rareGold: 90, special: 10 }],
+  "sbc-reward":       [{ special: 100 }],
+  "sbc-small":        rep(3, { gold: 80, rareGold: 20 }),
+  "sbc-rarepack":     rep(5, { rareGold: 85, gold: 15 }),
+  "sbc-mega":         [...rep(3, { rareGold: 95, special: 5 }), ...rep(9, { rareGold: 50, gold: 50 })],
+  "sbc-81":           [{ gold: 70, rareGold: 27, special: 3 }],
+  "sbc-85x3":         rep(3, { rareGold: 94, special: 6 }),
 };
 
-// Chance that one opened pack holds at least one item of each category.
-export function packOdds(id) {
-  const slots = SLOTS[id], res = {};
-  for (const k of Object.keys(CATEGORIES)) {
+// Chance that one opened pack holds at least one item of each category — scans whichever
+// keys the pack's own slots actually use, so an Admin-boosted player ("p:<pid>") shows too.
+export function packOdds(id, slots = SLOTS[id]) {
+  const res = {}, keys = new Set();
+  slots.forEach(s => Object.keys(s).forEach(k => keys.add(k)));
+  for (const k of keys) {
     const none = slots.reduce((acc, s) => acc * (1 - (s[k] || 0) / 100), 1);
     if (none < 1) res[k] = 100 * (1 - none);
   }
   return Object.entries(res).sort((a, b) => b[1] - a[1]);
 }
+// Display info for a slot-table key: a built-in category, or an Admin "Featured Boost" player.
+export function categoryInfo(k) {
+  if (k.startsWith("p:")) {
+    const pid = k.slice(2), p = poolNow().find(x => x.pid === pid) || DB.find(x => x.pid === pid);
+    return p ? { label: `${p.first ? p.first + " " : ""}${p.name}`, note: `${p.rating} OVR · featured boost`, color: "#f472b6" } : { label: "Featured player", color: "#f472b6" };
+  }
+  return CATEGORIES[k] || { label: k, color: "#999" };
+}
 export const fmtPct = v => (v >= 99.995 ? "100" : (v >= 10 ? v.toFixed(1) : v.toFixed(2)).replace(/\.?0+$/, "")) + "%";
 
 const weighted = slot => { let x = Math.random() * 100; for (const [k, w] of Object.entries(slot)) { if ((x -= w) < 0) return k; } return Object.keys(slot)[0]; };
 let u = 0;
-const RANK = { legend: 4, star: 3, gold: 2, silver: 1, bronze: 0 };
+const RANK = { legend: 5, eliteGold: 4, star: 3, weekly: 3, gold: 2, silver: 1, bronze: 0 };
 // Big pull: earns its own walkout (and two of them make a double walkout).
-export const isWalkout = p => p.tier === "legend" || p.tier === "star" || p.rating >= 86;
+export const isWalkout = p => p.tier === "legend" || p.tier === "eliteGold" || p.tier === "star" || p.rating >= 86;
 
 // A near-best card a pack can produce right now — used to show a small preview face on the
 // pack's own icon ("who might drop from here"). Many packs share the same top category (star,
@@ -128,18 +144,25 @@ export function bestOfPack(id) {
 }
 
 const uid = () => `${Date.now().toString(36)}${(u++).toString(36)}${Math.floor(Math.random() * 1e6).toString(36)}`;
+// The pool a slot key draws from: a built-in category, with a local-database fallback so a
+// Legend/Icon slot never hands out an ordinary card just because the live API hasn't loaded
+// that one yet — or, for an Admin "Featured Boost" key ("p:<pid>"), that one exact player.
+function poolFor(key) {
+  if (key.startsWith("p:")) {
+    const pid = key.slice(2), p = poolNow().find(x => x.pid === pid) || DB.find(x => x.pid === pid);
+    return p ? [p] : [];
+  }
+  const c = CATEGORIES[key];
+  const matched = c?.pool ? poolNow().filter(c.pool) : [];
+  const localMatch = matched.length ? [] : (c?.pool ? DB.filter(c.pool) : []);
+  return matched.length ? matched : (localMatch.length ? localMatch : poolNow());
+}
 // Every card drawn is a real player, never invented: a category with no exact match just
 // borrows the next closest real card from the whole pool instead of making one up.
 export function openPack(id) {
   const picked = new Set();
   const out = SLOTS[id].map(slot => {
-    const c = CATEGORIES[weighted(slot)];
-    const matched = c.pool ? poolNow().filter(c.pool) : [];
-    // If the live pool has no match for this category (e.g. a legend hasn't loaded from the
-    // API yet), fall back to the same category in the local database before giving up and
-    // picking any player — a Legend/Icon slot must never hand out an ordinary card.
-    const localMatch = matched.length ? [] : (c.pool ? DB.filter(c.pool) : []);
-    const pool = matched.length ? matched : (localMatch.length ? localMatch : poolNow());
+    const pool = poolFor(weighted(slot));
     const fresh = pool.filter(p => !picked.has(p.pid));
     const p = (fresh.length ? fresh : pool)[Math.floor(Math.random() * (fresh.length ? fresh : pool).length)];
     picked.add(p.pid);
@@ -147,6 +170,26 @@ export function openPack(id) {
   });
   return out.sort((a, b) => RANK[b.tier] - RANK[a.tier] || b.rating - a.rating || b.rare - a.rare);
 }
+
+// Monte Carlo expected quick-sell value of a slot table, and its RTP against a price — the
+// same math openPack draws from, so a number shown here (Admin's live indicator, or the
+// store's "Pack probabilities" modal) is what the generator will actually pay out on average.
+// `opts.pick` treats the slots as a "pick 1 of N" pack (the player keeps only the best card).
+export function packEV(slots, opts = {}) {
+  if (!slots?.length) return 0;
+  const trials = opts.trials || 500;
+  let total = 0;
+  for (let i = 0; i < trials; i++) {
+    const vals = slots.map(slot => {
+      const pool = poolFor(weighted(slot));
+      const p = pool.length ? pool[Math.floor(Math.random() * pool.length)] : poolNow()[0];
+      return p ? sellValue(p) : 0;
+    });
+    total += opts.pick ? Math.max(...vals) : vals.reduce((a, b) => a + b, 0);
+  }
+  return Math.round(total / trials);
+}
+export const packRTP = (slots, price, opts) => (price > 0 ? +(100 * packEV(slots, opts) / price).toFixed(1) : null);
 
 // Draws a real player close to a rating band — used wherever a mode needs to fill a slot
 // (Draft offers, SBC market/ready-made squads) without ever inventing a new identity.
@@ -173,17 +216,21 @@ export function realLike(min, max, posOptions, extra = {}) {
   return out;
 }
 
-// Quick-sell value in demo coins: by rarity, then 20% more (Legends 15%) per rating point.
-// Anchors (user's spec, 2026-12-06): Gold 82 = 5K, Star of the Week 88 = 35K, Legend 94 = 150K.
+// Quick-sell value in demo coins: an exponential curve anchored to each tier's own OVR band
+// (user's spec, 2026-12-07) — flat and cheap up to Gold, then a sharp step up from 88+ OVR:
+//   Silver/Bronze <80: 2K-5K · Gold 80-89: 8K-35K · Elite Gold (today's top stars) 90-92: 120K-350K
+//   Season Star/Promo 86-95: 150K-600K · Icon 91-98: 400K-1.5M.
 const round = v => (v >= 10000 ? Math.round(v / 1000) * 1000 : Math.round(v / 100) * 100);
+const band = (lo, hi, rMin, rMax, r) => lo * (hi / lo) ** ((Math.min(Math.max(r, rMin), rMax) - rMin) / Math.max(1, rMax - rMin));
 export function sellValue(p) {
   const r = p.rating;
-  if (p.tier === "legend") return round(150000 * 1.15 ** (r - 94));
-  if (p.tier === "star") return round(50000 * 1.2 ** (r - 88));
-  if (p.tier === "weekly") return round(35000 * 1.2 ** (r - 88));
-  if (p.tier === "gold") return round((p.rare ? 5000 : 3000) * 1.2 ** (r - 82));
-  if (p.tier === "silver") return p.rare ? 600 : 400;
-  return p.rare ? 300 : 150;
+  let v;
+  if (p.tier === "legend") v = band(400000, 1500000, 91, 98, r);
+  else if (p.tier === "eliteGold") v = band(120000, 350000, 90, 92, r);
+  else if (p.tier === "star" || p.tier === "weekly") v = band(150000, 600000, 86, 95, r);
+  else if (p.tier === "gold") v = band(8000, 35000, 80, 89, r) * (p.rare ? 1.15 : 1);
+  else v = band(2000, 5000, 50, 79, r) * (p.rare ? 1.3 : 1);
+  return round(v);
 }
 // Same card = same database player, or for generated bronze the same name, rating and position.
 export const cardKey = p => p.pid || `${p.name}-${p.rating}-${p.pos}-${p.tier}`;

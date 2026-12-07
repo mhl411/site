@@ -65,10 +65,26 @@ export const RARITY = {
   weekly: { label: "Star of the Week", light: "#facc15", glow: "#facc15", metal: ["#4a4a4a", "#161616", "#050505", "#c9a227"], ink: "#fde68a", neon: true, dark: true, bolts: true, topGlow: "rgba(250,204,21,.22)" },
   star:   { label: "Season Star", light: "#22d3ee", glow: "#8b5cf6", metal: ["#bff6ff", "#2b7bff", "#1b0f55", "#a855f7"], ink: "#eef9ff", neon: true },
   legend: { label: "Legend", light: "#fde68a", glow: "#f472b6", metal: ["#fffdf2", "#f1dca0", "#8a6a2e", "#ffffff"], ink: "#2a1d05", neon: true },
+  // Elite Gold: today's top-rated stars (90-92 OVR) — a brighter, glossier gold than the
+  // classic Gold tier, but a tier below true Icons/Legends.
+  eliteGold: { label: "Elite Gold", light: "#ffd84d", glow: "#ffb703", metal: ["#fff6cf", "#ffcc33", "#7a4e00", "#ffe68a"], ink: "#2b1e00", neon: true },
   // Icons: real legends of the game's history. Our own look (not a copy of any game's Icon
   // card template) — a pale pearl-and-gold finish instead of the usual neon rarity edge.
   icon:   { label: "Icon", light: "#caa355", glow: "#f3e3b5", metal: ["#fdf8ec", "#e9dcb0", "#8a6a2e", "#f6ecc9"], ink: "#4a3414", pearl: true },
 };
+
+// Rating -> tier, the single standard every mode (local DB, live API fetch, pack math,
+// quick-sell value) uses, so a card's rarity always matches its OVR:
+//   <65 bronze · 65-79 silver · 80-85 gold · 86-89 star (Season Star / Promo) ·
+//   90-92 eliteGold (today's top stars) · icon flag -> legend (true Icons, 91-98).
+export function tierOf(rating, icon) {
+  if (icon) return "legend";
+  if (rating >= 90) return "eliteGold";
+  if (rating >= 86) return "star";
+  if (rating >= 80) return "gold";
+  if (rating >= 65) return "silver";
+  return "bronze";
+}
 
 const rnd = (a, b) => a + Math.random() * (b - a);
 const clamp = (v, a = 30, b = 99) => Math.max(a, Math.min(b, Math.round(v)));

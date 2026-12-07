@@ -5,7 +5,7 @@
 import { localizePacks } from "./i18n.js";
 import { useEffect, useState } from "react";
 import { PACKS, packById } from "./data.js";
-import { SLOTS, refreshPool } from "./odds.js";
+import { SLOTS, refreshPool, DROP_BUCKETS } from "./odds.js";
 import DB from "./db/players.json";
 import { CHALLENGES, challengeById, makeChallenge } from "./sbc.js";
 import { PRIZES } from "./components/BonusWheel.jsx";
@@ -27,7 +27,9 @@ export const DEFAULTS = {
   rtp: { penalty: 90, crossbar: 90, plinko: 90.2, evolution: 90 },
   antiDrain: { from: 500000, cut: 5 },
   wheel: null,               // [{ label, sub, coins, pct, weight }] x8, null = built-in sectors
-  packs: {},                 // { [packId]: { coins, points, blurb, perAccount, odds: { gold, weekly, star, legend } | null } }
+  packs: {},                 // { [packId]: { coins, points, blurb, perAccount,
+                              //   dropRates: { silver, gold, rareGold, topStars, special, icon } | null,
+                              //   boosts: [{ pid, pct }] } }
   customPacks: [],           // packs made in the panel
   weekly: null,              // [pid x4] Stars of the Week, null = weekly rotation
   players: [],               // custom cards
@@ -75,18 +77,35 @@ const BASE = {
   packLen: PACKS.length,
 };
 
-// Rarity sliders of a pack: per-card chance in % of each rare group; the rest of every slot
-// keeps its normal gold / rare gold filler. The store's odds modal reads the same tables.
-export function slotsFromOdds(id, odds, items) {
-  const L = +odds.legend || 0, S = +odds.star || 0, W = +odds.weekly || 0, G = +odds.gold || 0;
-  const rest = Math.max(0, 100 - L - S - W - G);
-  const slot = { ...(L ? { legend: L } : {}), ...(S ? { star: S } : {}), ...(W ? { featured: W } : {}), ...(G ? { gold84: G } : {}), ...(rest ? { goldRare: rest * 0.35, gold: rest * 0.65 } : {}) };
-  return Array.from({ length: items || (BASE.slots[id] || []).length || 6 }, () => ({ ...slot }));
+// The Admin panel's Drop Rate Matrix: 6 rating/tier buckets (per-card chance, in %), plus up
+// to 3 "Featured Boost" players with their own exact chance. Buckets are auto-normalized to
+// the 100% left after the boosts, so the numbers shown always match what openPack draws —
+// the store's own "Pack probabilities" modal reads this exact table (SLOTS[id]).
+export function slotsFromBuckets(buckets, boosts, n) {
+  n = Math.max(1, n || 1);
+  const list = (boosts || []).filter(b => b.pid && +b.pct > 0);
+  const boostPerSlot = list.reduce((a, b) => a + (+b.pct / n), 0);
+  const room = Math.max(0, 100 - boostPerSlot);
+  const total = DROP_BUCKETS.reduce((a, k) => a + (+buckets?.[k] || 0), 0) || 1;
+  const scale = room / total;
+  const base = {};
+  for (const k of DROP_BUCKETS) { const v = (+buckets?.[k] || 0) * scale; if (v > 0) base[k] = v; }
+  return Array.from({ length: n }, () => {
+    const slot = { ...base };
+    for (const b of list) slot[`p:${b.pid}`] = (slot[`p:${b.pid}`] || 0) + (+b.pct / n);
+    return slot;
+  });
 }
-// Average per-card chance of each group in the built-in tables (shown as the slider start).
-export function oddsOf(id) {
-  const slots = SLOTS[id] || [], n = slots.length || 1, sum = k => slots.reduce((a, s) => a + (s[k] || 0), 0) / n;
-  return { gold: +(sum("gold84") + sum("gold85") + sum("gold86") + sum("gold81")).toFixed(1), weekly: +sum("featured").toFixed(1), star: +sum("star").toFixed(1), legend: +sum("legend").toFixed(1) };
+// Average per-card chance of each bucket in the built-in tables (the slider start, and what
+// "Reset to defaults" restores) — folds the finer built-in categories into their bucket.
+export function bucketsOf(id) {
+  const slots = SLOTS[id] || [], n = slots.length || 1;
+  const sum = ks => +(slots.reduce((a, s) => a + ks.reduce((b, k) => b + (s[k] || 0), 0), 0) / n).toFixed(2);
+  return {
+    silver: sum(["silver", "silverRare", "bronze", "bronzeRare"]),
+    gold: sum(["gold"]), rareGold: sum(["rareGold"]), topStars: sum(["topStars"]),
+    special: sum(["special", "featured"]), icon: sum(["icon", "legend"]),
+  };
 }
 
 export const THEMES = {
@@ -102,7 +121,7 @@ function applyLive(c) {
     const b = BASE.packs[p.id], o = c.packs?.[p.id] || {};
     p.coins = o.coins ?? b.coins; p.points = o.points ?? b.points; p.blurb = o.blurb ?? b.blurb;
     p.perAccount = o.perAccount === "" || o.perAccount == null ? b.perAccount : o.perAccount || undefined;
-    SLOTS[p.id] = o.odds ? slotsFromOdds(p.id, o.odds) : clone(BASE.slots[p.id] || []);
+    SLOTS[p.id] = o.dropRates ? slotsFromBuckets(o.dropRates, o.boosts, (BASE.slots[p.id] || []).length) : clone(BASE.slots[p.id] || []);
   }
   for (const k of Object.keys(packById)) if (!BASE.packs[k]) delete packById[k];
   // packs: made in the panel
@@ -115,7 +134,7 @@ function applyLive(c) {
       theme: t.theme,
     };
     PACKS.push(pack); packById[pack.id] = pack;
-    SLOTS[pack.id] = slotsFromOdds(pack.id, cp.odds, cp.items);
+    SLOTS[pack.id] = slotsFromBuckets(cp.dropRates, cp.boosts, cp.items);
     LOOKS[pack.id] = { ...LOOKS[t.look], kicker: "Z1 Special", title: words.length > 1 ? [words.slice(0, -1).join(" "), words[words.length - 1]] : [words[0]], badge: `${cp.items} items` };
   }
   // custom cards join the local database (packs, Draft, Evolution Rush)

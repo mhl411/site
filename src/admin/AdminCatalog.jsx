@@ -1,11 +1,11 @@
 // Admin panel sections 4–7: packs & store, cards & SBC, promo codes, users.
 import { useMemo, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Package, Plus, Star, RotateCcw, Trash2, UserPlus, Puzzle, TicketPercent, Shuffle, Users, Search, KeyRound, Ban, Crown, Coins, Check, Copy, X, Eye, EyeOff } from "lucide-react";
+import { Package, Plus, Star, RotateCcw, Trash2, UserPlus, Puzzle, TicketPercent, Shuffle, Users, Search, KeyRound, Ban, Crown, Coins, Check, Copy, X, Eye, EyeOff, Target, Sparkles } from "lucide-react";
 import { PACKS } from "../data.js";
 import DB from "../db/players.json";
-import { packOdds, fmtPct, CATEGORIES, weeklyFeatured } from "../odds.js";
-import { oddsOf, THEMES } from "../live.js";
+import { packOdds, fmtPct, categoryInfo, DROP_BUCKETS, weeklyFeatured, packEV } from "../odds.js";
+import { bucketsOf, slotsFromBuckets, THEMES } from "../live.js";
 import { CHALLENGES, FORMATIONS, marketPrice } from "../sbc.js";
 import { NATIONS, CLUBS, RARITY, stats as statLine } from "../players.js";
 import { backend, TIERS } from "../auth.js";
@@ -16,7 +16,15 @@ import { Panel, Switch, Field, Num, Select, Slider, Btn, Pill, Table, Text, Area
 
 const uid = p => `${p}_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`;
 const TABS = [["promo", "Promo"], ["classic", "Classic"], ["foryou", "For you"], ["lightning", "Lightning"]];
-const ODDS = [["gold", "Rare Gold 84+", "#fcd34d"], ["weekly", "Star of the Week", "#19f5a6"], ["star", "Season Star", "#22d3ee"], ["legend", "Legend", "#fde68a"]];
+// The Drop Rate Matrix buckets, in display order, each tied to a real rating/tier band.
+const BUCKET_META = {
+  silver:   ["Silver (< 80 OVR)", "#94a3b8"],
+  gold:     ["Gold (80–84 OVR)", "#fcd34d"],
+  rareGold: ["Rare Gold (85–89 OVR)", "#fde047"],
+  topStars: ["Top Stars (90–92 OVR)", "#ffd84d"],
+  special:  ["Special (TOTW / TOTS / Promo)", "#22d3ee"],
+  icon:     ["Icons (91+)", "#eab308"],
+};
 
 function Dialog({ open, onClose, title, children, width = 720 }) {
   return (
@@ -35,15 +43,69 @@ function Dialog({ open, onClose, title, children, width = 720 }) {
   );
 }
 
-function OddsSliders({ odds, onChange }) {
-  const used = ODDS.reduce((a, [k]) => a + (+odds[k] || 0), 0);
+// The Admin panel's Drop Rate Matrix: 6 rating-band buckets (per-card chance in %), up to 3
+// individually-boosted players, an auto-normalize-to-100% button, and a live expected-value /
+// RTP readout — the same numbers the store's own "Pack probabilities" modal will show once saved.
+function DropRateMatrix({ buckets, boosts, onBuckets, onBoosts, items, price, pick }) {
+  const bucketSum = DROP_BUCKETS.reduce((a, k) => a + (+buckets[k] || 0), 0);
+  const boostSum = (boosts || []).reduce((a, b) => a + (+b.pct || 0), 0);
+  const total = bucketSum + boostSum;
+  const slots = useMemo(() => slotsFromBuckets(buckets, boosts, items), [buckets, boosts, items]);
+  const ev = useMemo(() => packEV(slots, { pick }), [slots, pick]);
+  const rtp = price > 0 ? +(100 * ev / price).toFixed(1) : null;
+  const normalize = () => {
+    if (bucketSum <= 0) return;
+    const scale = Math.max(0, 100 - boostSum) / bucketSum;
+    onBuckets(Object.fromEntries(DROP_BUCKETS.map(k => [k, +((+buckets[k] || 0) * scale).toFixed(2)])));
+  };
+  const [q, setQ] = useState("");
+  const results = q.trim().length >= 2 ? DB.filter(p => `${p.first} ${p.name}`.toLowerCase().includes(q.toLowerCase()) && !(boosts || []).some(b => b.pid === p.pid)).slice(0, 6) : [];
+  const addBoost = p => { if ((boosts || []).length >= 3) return; onBoosts([...(boosts || []), { pid: p.pid, name: `${p.first ? p.first + " " : ""}${p.name}`, rating: p.rating, pct: 1 }]); setQ(""); };
+  const setPct = (pid, pct) => onBoosts((boosts || []).map(b => (b.pid === pid ? { ...b, pct } : b)));
+  const removeBoost = pid => onBoosts((boosts || []).filter(b => b.pid !== pid));
+  const rtpTone = rtp == null ? "text-fg-3" : rtp >= 85 && rtp <= 90 ? "text-emerald" : rtp > 90 ? "text-danger" : "text-gold";
+
   return (
-    <div className="space-y-3">
-      {ODDS.map(([k, label, color]) => (
-        <Slider key={k} label={label} min={0} max={100} step={0.1} value={+odds[k] || 0} color={color}
-          onChange={v => onChange({ ...odds, [k]: Math.min(v, 100 - used + (+odds[k] || 0)) })} />
-      ))}
-      <p className="text-[11.5px] text-fg-3">Per card. The remaining <b className="text-fg-2">{Math.max(0, 100 - used).toFixed(1)}%</b> are gold and rare gold 75–83.</p>
+    <div className="space-y-3 rounded-[14px] border border-line bg-bg-2/40 p-4">
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-2 text-[13px] font-semibold text-fg-1"><Target className="h-4 w-4 text-brand" />Drop Rate Matrix</div>
+        <div className="flex items-center gap-2 text-[12px]">
+          <span className={total > 100.3 || total < 99.7 ? "text-danger" : "text-emerald"}>{total.toFixed(1)}% total</span>
+          <Btn size="sm" onClick={normalize}>Normalize to 100%</Btn>
+        </div>
+      </div>
+      {DROP_BUCKETS.map(k => {
+        const [label, color] = BUCKET_META[k];
+        return <Slider key={k} label={label} min={0} max={100} step={0.1} value={+buckets[k] || 0} color={color} onChange={v => onBuckets({ ...buckets, [k]: v })} />;
+      })}
+      <div className="border-t border-line pt-3">
+        <div className="mb-2 flex items-center gap-2 text-[12.5px] font-semibold text-fg-2"><Sparkles className="h-3.5 w-3.5 text-pink-400" />Featured Boost — up to 3 players at an exact chance</div>
+        {(boosts || []).map(b => (
+          <div key={b.pid} className="mb-1.5 flex items-center gap-2 rounded-lg bg-white/[.04] px-2.5 py-1.5">
+            <span className="flex-1 truncate text-[12.5px] text-fg-1">{b.name} <span className="text-fg-3">{b.rating} OVR</span></span>
+            <Num value={b.pct} min={0.01} max={50} step={0.1} className="h-7 w-20 text-[12px]" onChange={v => setPct(b.pid, v)} /><span className="text-[11px] text-fg-3">%</span>
+            <button type="button" onClick={() => removeBoost(b.pid)} className="text-fg-3 hover:text-danger" aria-label="Remove boost"><X className="h-3.5 w-3.5" /></button>
+          </div>
+        ))}
+        {(boosts || []).length < 3 && (
+          <div className="relative">
+            <Text value={q} onChange={e => setQ(e.target.value)} placeholder="Search a player to boost…" className="h-8 text-[12.5px]" />
+            {results.length > 0 && (
+              <div className="absolute z-10 mt-1 w-full rounded-lg border border-line-strong bg-bg-1 shadow-xl">
+                {results.map(p => (
+                  <button key={p.pid} type="button" onClick={() => addBoost(p)} className="flex w-full items-center justify-between px-3 py-1.5 text-left text-[12.5px] hover:bg-white/5">
+                    <span>{p.first} {p.name}</span><span className="text-fg-3">{p.rating} OVR</span>
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-gold/25 bg-gold/[.06] px-3 py-2 text-[12.5px]">
+        <span className="text-fg-2">Pack price: <b className="text-fg-1">{fmt(price)}</b> · Average drop: <b className="text-fg-1">{fmt(ev)}</b></span>
+        <span className={rtpTone}>RTP: <b>{rtp == null ? "—" : `${rtp}%`}</b>{rtp != null && <span className="ml-1 text-fg-3">(site margin {(100 - rtp).toFixed(1)}%)</span>}</span>
+      </div>
     </div>
   );
 }
@@ -59,7 +121,7 @@ export function PacksSection({ L, save }) {
         right={<Btn tone="brand" icon={Plus} onClick={() => setCreate(true)}>Create new pack</Btn>}>
         <Table head={["", "Pack", "Tab", "Coins", "Points", "Limit", "Top odds", ""]} min={860}>
           {shop.map(p => {
-            const o = L.packs[p.id] || {}, top = packOdds(p.id).filter(([k]) => ["legend", "star", "featured", "gold84", "gold86", "gold85"].includes(k)).slice(0, 2);
+            const o = L.packs[p.id] || {}, top = packOdds(p.id).filter(([k]) => ["icon", "legend", "special", "featured", "topStars", "rareGold"].includes(k) || k.startsWith("p:")).slice(0, 2);
             return (
               <tr key={p.id}>
                 <td className="w-12"><PackVisual pack={p} w={34} particles={false} /></td>
@@ -68,7 +130,7 @@ export function PacksSection({ L, save }) {
                 <td className="num text-gold">{p.free ? "Free" : fmt(p.coins)}</td>
                 <td className="num text-emerald">{p.free ? "—" : fmt(p.points)}</td>
                 <td className="num text-fg-2">{p.perAccount || "∞"}</td>
-                <td className="text-[11.5px] text-fg-2">{top.map(([k, v]) => `${CATEGORIES[k].label} ${fmtPct(v)}`).join(" · ")}</td>
+                <td className="text-[11.5px] text-fg-2">{top.map(([k, v]) => `${categoryInfo(k).label} ${fmtPct(v)}`).join(" · ")}</td>
                 <td className="text-right"><Btn size="sm" onClick={() => setEdit(p.id)}>Edit</Btn>
                   {p.custom && <Btn size="sm" tone="danger" icon={Trash2} className="ml-1.5" onClick={() => save(c => ({ ...c, customPacks: c.customPacks.filter(x => x.id !== p.id) }))} aria-label="Delete pack" />}</td>
               </tr>
@@ -94,15 +156,16 @@ function PackEditor({ id, L, save, onClose }) {
   const [f, setF] = useState(null);
   if (p && (!f || f.id !== id)) {
     const o = L.packs[id] || {};
-    setF({ id, coins: p.coins, points: p.points, blurb: p.blurb, perAccount: p.perAccount || "", useOdds: !!(o.odds || custom), odds: o.odds || custom?.odds || oddsOf(id) });
+    setF({ id, coins: p.coins, points: p.points, blurb: p.blurb, perAccount: p.perAccount || "", useOdds: !!(o.dropRates || custom),
+      dropRates: o.dropRates || custom?.dropRates || bucketsOf(id), boosts: o.boosts || custom?.boosts || [] });
   }
   const apply = () => {
-    if (custom) save(c => ({ ...c, customPacks: c.customPacks.map(x => (x.id === id ? { ...x, coins: +f.coins, points: +f.points, blurb: f.blurb, perAccount: +f.perAccount || 0, odds: f.odds } : x)) }));
-    else save(c => ({ ...c, packs: { ...c.packs, [id]: { coins: +f.coins, points: +f.points, blurb: f.blurb, perAccount: f.perAccount === "" ? null : +f.perAccount, odds: f.useOdds ? f.odds : null } } }));
+    if (custom) save(c => ({ ...c, customPacks: c.customPacks.map(x => (x.id === id ? { ...x, coins: +f.coins, points: +f.points, blurb: f.blurb, perAccount: +f.perAccount || 0, dropRates: f.dropRates, boosts: f.boosts } : x)) }));
+    else save(c => ({ ...c, packs: { ...c.packs, [id]: { coins: +f.coins, points: +f.points, blurb: f.blurb, perAccount: f.perAccount === "" ? null : +f.perAccount, dropRates: f.useOdds ? f.dropRates : null, boosts: f.useOdds ? f.boosts : null } } }));
     onClose();
   };
   return (
-    <Dialog open={!!p && !!f} onClose={onClose} title={p ? `Edit · ${p.name}` : ""}>
+    <Dialog open={!!p && !!f} onClose={onClose} title={p ? `Edit · ${p.name}` : ""} width={820}>
       {p && f && (
         <div className="grid gap-5 md:grid-cols-[180px_1fr]">
           <div className="hidden justify-center md:flex"><PackVisual pack={p} w={170} /></div>
@@ -113,8 +176,8 @@ function PackEditor({ id, L, save, onClose }) {
               <Field label="Limit / account" hint="Empty = default"><Num value={f.perAccount} min={0} onChange={v => setF({ ...f, perAccount: v })} /></Field>
             </div>
             <Field label="Description"><Area value={f.blurb} maxLength={200} onChange={e => setF({ ...f, blurb: e.target.value })} /></Field>
-            {!custom && <Switch on={f.useOdds} onChange={v => setF({ ...f, useOdds: v })} label="Custom drop rates" desc="Off = the built-in slot tables (with their guarantees)." />}
-            {(f.useOdds || custom) && <OddsSliders odds={f.odds} onChange={odds => setF({ ...f, odds })} />}
+            {!custom && <Switch on={f.useOdds} onChange={v => setF({ ...f, useOdds: v })} label="Custom drop rates" desc="Off = the built-in slot table (with its guarantees)." />}
+            {(f.useOdds || custom) && <DropRateMatrix buckets={f.dropRates} boosts={f.boosts} onBuckets={v => setF({ ...f, dropRates: v })} onBoosts={v => setF({ ...f, boosts: v })} items={p.items} price={+f.coins} pick={!!p.pick} />}
             <div className="flex justify-end gap-2 pt-2"><Btn onClick={onClose}>Cancel</Btn><Btn tone="brand" icon={Check} onClick={apply}>Save · live</Btn></div>
           </div>
         </div>
@@ -124,13 +187,13 @@ function PackEditor({ id, L, save, onClose }) {
 }
 
 function PackCreator({ open, save, onClose }) {
-  const blank = { name: "", coins: 50000, points: 600, items: 6, tab: "promo", theme: "gold", perAccount: "", blurb: "", guarantee: "", odds: { gold: 20, weekly: 2, star: 3, legend: 0.5 } };
+  const blank = { name: "", coins: 50000, points: 600, items: 6, tab: "promo", theme: "gold", perAccount: "", blurb: "", guarantee: "", dropRates: { silver: 50, gold: 35, rareGold: 12, topStars: 2, special: 0.9, icon: 0.1 }, boosts: [] };
   const [f, setF] = useState(blank);
   const preview = { id: "__preview", name: f.name || "New Pack", theme: THEMES[f.theme].theme };
   const ok = f.name.trim().length >= 3 && f.items >= 1;
   const create = () => {
     const id = uid("custom");
-    save(c => ({ ...c, customPacks: [...(c.customPacks || []), { id, name: f.name.trim(), coins: +f.coins || 0, points: +f.points || 0, items: Math.min(12, Math.max(1, +f.items)), tab: f.tab, theme: f.theme, perAccount: +f.perAccount || 0, blurb: f.blurb.trim(), guarantee: f.guarantee.trim(), odds: f.odds }] }));
+    save(c => ({ ...c, customPacks: [...(c.customPacks || []), { id, name: f.name.trim(), coins: +f.coins || 0, points: +f.points || 0, items: Math.min(12, Math.max(1, +f.items)), tab: f.tab, theme: f.theme, perAccount: +f.perAccount || 0, blurb: f.blurb.trim(), guarantee: f.guarantee.trim(), dropRates: f.dropRates, boosts: f.boosts }] }));
     setF(blank); onClose();
   };
   return (
@@ -165,7 +228,7 @@ function PackCreator({ open, save, onClose }) {
             <Field label="Guarantee line"><Text value={f.guarantee} maxLength={40} placeholder="e.g. 1 rare player 84+" onChange={e => setF({ ...f, guarantee: e.target.value })} /></Field>
             <Field label="Description"><Text value={f.blurb} maxLength={160} placeholder="Short store text" onChange={e => setF({ ...f, blurb: e.target.value })} /></Field>
           </div>
-          <OddsSliders odds={f.odds} onChange={odds => setF({ ...f, odds })} />
+          <DropRateMatrix buckets={f.dropRates} boosts={f.boosts} onBuckets={v => setF({ ...f, dropRates: v })} onBoosts={v => setF({ ...f, boosts: v })} items={f.items} price={+f.coins} pick={false} />
           <div className="flex justify-end gap-2 pt-2"><Btn onClick={onClose}>Cancel</Btn><Btn tone="brand" icon={Plus} disabled={!ok} onClick={create}>Create pack</Btn></div>
         </div>
       </div>
@@ -176,7 +239,7 @@ function PackCreator({ open, save, onClose }) {
 function WeeklyPicker({ current, pinned, onSave }) {
   const [sel, setSel] = useState(current);
   const [q, setQ] = useState("");
-  const pool = DB.filter(p => p.tier === "star" || p.tier === "legend" || p.tier === "weekly" || (p.rare && p.rating >= 85))
+  const pool = DB.filter(p => p.tier === "star" || p.tier === "legend" || p.tier === "weekly" || p.tier === "eliteGold" || (p.rare && p.rating >= 85))
     .filter(p => !q || `${p.first} ${p.name}`.toLowerCase().includes(q.toLowerCase())).sort((a, b) => b.rating - a.rating);
   const toggle = id => setSel(s => (s.includes(id) ? s.filter(x => x !== id) : s.length >= 4 ? [...s.slice(1), id] : [...s, id]));
   return (
@@ -204,7 +267,7 @@ function WeeklyPicker({ current, pinned, onSave }) {
 // ---------------------------------------------------------------- 5. cards & SBC
 const POS = ["GK", "CB", "LB", "RB", "CDM", "CM", "CAM", "LW", "RW", "ST"];
 const STAT_KEYS = ["PAC", "SHO", "PAS", "DRI", "DEF", "PHY"];
-const TIER_OPTS = [["gold", "Rare Gold"], ["weekly", "Star of the Week"], ["star", "Season Star"], ["legend", "Legend"]];
+const TIER_OPTS = [["gold", "Rare Gold"], ["eliteGold", "Elite Gold (90-92)"], ["weekly", "Star of the Week"], ["star", "Season Star"], ["legend", "Legend / Icon"]];
 
 export function ContentSection({ L, save }) {
   return (
