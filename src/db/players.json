@@ -16,19 +16,19 @@
   "stats": [
    [
     "PAC",
-    90
+    93
    ],
    [
     "SHO",
-    94
+    96
    ],
    [
     "PAS",
-    83
+    86
    ],
    [
     "DRI",
-    88
+    93
    ],
    [
     "DEF",
@@ -36,7 +36,7 @@
    ],
    [
     "PHY",
-    88
+    91
    ]
   ],
   "real": true,
@@ -59,15 +59,15 @@
   "stats": [
    [
     "PAC",
-    91
+    92
    ],
    [
     "SHO",
-    99
+    96
    ],
    [
     "PAS",
-    86
+    82
    ],
    [
     "DRI",
@@ -75,11 +75,11 @@
    ],
    [
     "DEF",
-    48
+    49
    ],
    [
     "PHY",
-    89
+    91
    ]
   ],
   "real": true,
@@ -102,27 +102,27 @@
   "stats": [
    [
     "PAC",
-    99
+    96
    ],
    [
     "SHO",
-    91
+    83
    ],
    [
     "PAS",
-    84
+    90
    ],
    [
     "DRI",
-    97
+    94
    ],
    [
     "DEF",
-    48
+    50
    ],
    [
     "PHY",
-    71
+    81
    ]
   ],
   "real": true,
@@ -145,27 +145,27 @@
   "stats": [
    [
     "PAC",
-    81
+    89
    ],
    [
     "SHO",
-    81
+    88
    ],
    [
     "PAS",
-    96
+    98
    ],
    [
     "DRI",
-    85
+    93
    ],
    [
     "DEF",
-    85
+    81
    ],
    [
     "PHY",
-    84
+    82
    ]
   ],
   "real": true,
@@ -188,27 +188,27 @@
   "stats": [
    [
     "PAC",
-    88
+    86
    ],
    [
     "SHO",
-    94
+    90
    ],
    [
     "PAS",
-    99
+    91
    ],
    [
     "DRI",
-    92
+    95
    ],
    [
     "DEF",
-    58
+    63
    ],
    [
     "PHY",
-    75
+    79
    ]
   ],
   "real": true,
@@ -235,23 +235,23 @@
    ],
    [
     "SHO",
-    85
+    86
    ],
    [
     "PAS",
-    89
+    83
    ],
    [
     "DRI",
-    97
+    92
    ],
    [
     "DEF",
-    52
+    55
    ],
    [
     "PHY",
-    81
+    74
    ]
   ],
   "real": true,
@@ -278,23 +278,23 @@
    ],
    [
     "SHO",
-    91
+    90
    ],
    [
     "PAS",
-    83
+    77
    ],
    [
     "DRI",
-    90
+    88
    ],
    [
     "DEF",
-    44
+    49
    ],
    [
     "PHY",
-    90
+    93
    ]
   ],
   "real": true,
@@ -317,27 +317,27 @@
   "stats": [
    [
     "PAC",
-    83
+    84
    ],
    [
     "SHO",
-    78
+    74
    ],
    [
     "PAS",
-    87
+    93
    ],
    [
     "DRI",
-    85
+    91
    ],
    [
     "DEF",
-    89
+    90
    ],
    [
     "PHY",
-    90
+    89
    ]
   ],
   "real": true,
@@ -360,27 +360,27 @@
   "stats": [
    [
     "PAC",
-    81
+    78
    ],
    [
     "SHO",
-    58
+    56
    ],
    [
     "PAS",
-    77
+    75
    ],
    [
     "DRI",
-    70
+    73
    ],
    [
     "DEF",
-    93
+    89
    ],
    [
     "PHY",
-    88
+    87
    ]
   ],
   "real": true,
@@ -403,27 +403,27 @@
   "stats": [
    [
     "PAC",
-    90
+    95
    ],
    [
     "SHO",
-    81
+    84
    ],
    [
     "PAS",
-    77
+    84
    ],
    [
     "DRI",
-    92
+    86
    ],
    [
     "DEF",
-    51
+    47
    ],
    [
     "PHY",
-    72
+    73
    ]
   ],
   "real": true,
@@ -446,27 +446,27 @@
   "stats": [
    [
     "PAC",
-    93
+    92
    ],
    [
     "SHO",
-    79
+    82
    ],
    [
     "PAS",
-    77
+    76
    ],
    [
     "DRI",
-    87
+    91
    ],
    [
     "DEF",
-    48
+    44
    ],
    [
     "PHY",
-    68
+    72
    ]
   ],
   "real": true,
@@ -489,27 +489,27 @@
   "stats": [
    [
     "PAC",
-    84
+    83
    ],
    [
     "SHO",
-    88
+    78
    ],
    [
     "PAS",
-    84
+    92
    ],
    [
     "DRI",
-    89
+    92
    ],
    [
     "DEF",
-    51
+    56
    ],
    [
     "PHY",
-    69
+    70
    ]
   ],
   "real": true,
@@ -532,23 +532,23 @@
   "stats": [
    [
     "PAC",
-    80
+    83
    ],
    [
     "SHO",
-    78
+    79
    ],
    [
     "PAS",
-    82
+    85
    ],
    [
     "DRI",
-    80
+    88
    ],
    [
     "DEF",
-    73
+    78
    ],
    [
     "PHY",
@@ -575,7 +575,7 @@
   "stats": [
    [
     "PAC",
-    79
+    76
    ],
    [
     "SHO",
@@ -583,19 +583,19 @@
    ],
    [
     "PAS",
-    79
-   ],
-   [
-    "DRI",
-    75
-   ],
-   [
-    "DEF",
     85
    ],
    [
+    "DRI",
+    77
+   ],
+   [
+    "DEF",
+    87
+   ],
+   [
     "PHY",
-    90
+    83
    ]
   ],
   "real": true,
@@ -618,27 +618,27 @@
   "stats": [
    [
     "PAC",
-    75
+    74
    ],
    [
     "SHO",
-    52
+    56
    ],
    [
     "PAS",
-    76
+    74
    ],
    [
     "DRI",
-    69
+    67
    ],
    [
     "DEF",
-    91
+    90
    ],
    [
     "PHY",
-    91
+    84
    ]
   ],
   "real": true,
@@ -661,27 +661,27 @@
   "stats": [
    [
     "PAC",
-    86
+    77
    ],
    [
     "SHO",
-    80
+    82
    ],
    [
     "PAS",
-    87
+    85
    ],
    [
     "DRI",
-    90
+    82
    ],
    [
     "DEF",
-    58
+    50
    ],
    [
     "PHY",
-    73
+    74
    ]
   ],
   "real": true,
@@ -704,27 +704,27 @@
   "stats": [
    [
     "PAC",
-    80
+    76
    ],
    [
     "SHO",
-    78
+    85
    ],
    [
     "PAS",
-    91
-   ],
-   [
-    "DRI",
     86
    ],
    [
+    "DRI",
+    81
+   ],
+   [
     "DEF",
-    50
+    53
    ],
    [
     "PHY",
-    72
+    69
    ]
   ],
   "real": true,
@@ -747,23 +747,23 @@
   "stats": [
    [
     "PAC",
-    76
+    77
    ],
    [
     "SHO",
-    78
-   ],
-   [
-    "PAS",
     85
    ],
    [
+    "PAS",
+    83
+   ],
+   [
     "DRI",
-    82
+    83
    ],
    [
     "DEF",
-    53
+    49
    ],
    [
     "PHY",
@@ -790,23 +790,23 @@
   "stats": [
    [
     "DIV",
-    79
+    82
    ],
    [
     "HAN",
-    66
+    71
    ],
    [
     "KIC",
-    97
+    99
    ],
    [
     "REF",
-    86
+    88
    ],
    [
     "SPD",
-    58
+    65
    ],
    [
     "POS",
@@ -833,7 +833,7 @@
   "stats": [
    [
     "PAC",
-    86
+    88
    ],
    [
     "SHO",
@@ -841,19 +841,19 @@
    ],
    [
     "PAS",
-    77
+    72
    ],
    [
     "DRI",
-    83
+    79
    ],
    [
     "DEF",
-    37
+    35
    ],
    [
     "PHY",
-    78
+    86
    ]
   ],
   "real": true,
@@ -876,7 +876,7 @@
   "stats": [
    [
     "PAC",
-    84
+    90
    ],
    [
     "SHO",
@@ -884,19 +884,19 @@
    ],
    [
     "PAS",
-    83
+    77
    ],
    [
     "DRI",
-    76
+    77
    ],
    [
     "DEF",
-    84
+    77
    ],
    [
     "PHY",
-    81
+    75
    ]
   ],
   "real": true,
@@ -919,27 +919,27 @@
   "stats": [
    [
     "PAC",
-    85
+    81
    ],
    [
     "SHO",
-    58
+    60
    ],
    [
     "PAS",
-    76
+    78
    ],
    [
     "DRI",
-    75
+    79
    ],
    [
     "DEF",
-    83
+    81
    ],
    [
     "PHY",
-    71
+    76
    ]
   ],
   "real": true,
@@ -962,23 +962,23 @@
   "stats": [
    [
     "PAC",
-    84
-   ],
-   [
-    "SHO",
     78
    ],
    [
+    "SHO",
+    85
+   ],
+   [
     "PAS",
-    83
+    85
    ],
    [
     "DRI",
-    90
+    82
    ],
    [
     "DEF",
-    58
+    55
    ],
    [
     "PHY",
@@ -1005,27 +1005,27 @@
   "stats": [
    [
     "PAC",
-    83
+    84
    ],
    [
     "SHO",
-    86
+    81
    ],
    [
     "PAS",
-    92
+    88
    ],
    [
     "DRI",
-    91
+    83
    ],
    [
     "DEF",
-    53
+    54
    ],
    [
     "PHY",
-    69
+    75
    ]
   ],
   "real": true,
@@ -1048,27 +1048,27 @@
   "stats": [
    [
     "PAC",
-    90
+    86
    ],
    [
     "SHO",
-    94
+    93
    ],
    [
     "PAS",
-    78
+    80
    ],
    [
     "DRI",
-    79
+    82
    ],
    [
     "DEF",
-    44
+    37
    ],
    [
     "PHY",
-    81
+    84
    ]
   ],
   "real": true,
@@ -1091,11 +1091,11 @@
   "stats": [
    [
     "DIV",
-    87
+    86
    ],
    [
     "HAN",
-    72
+    66
    ],
    [
     "KIC",
@@ -1103,11 +1103,11 @@
    ],
    [
     "REF",
-    93
+    92
    ],
    [
     "SPD",
-    63
+    67
    ],
    [
     "POS",
@@ -1134,11 +1134,11 @@
   "stats": [
    [
     "DIV",
-    78
+    86
    ],
    [
     "HAN",
-    69
+    70
    ],
    [
     "KIC",
@@ -1146,11 +1146,11 @@
    ],
    [
     "REF",
-    88
+    85
    ],
    [
     "SPD",
-    61
+    64
    ],
    [
     "POS",
@@ -1177,7 +1177,7 @@
   "stats": [
    [
     "DIV",
-    84
+    88
    ],
    [
     "HAN",
@@ -1185,15 +1185,15 @@
    ],
    [
     "KIC",
-    98
+    99
    ],
    [
     "REF",
-    88
+    93
    ],
    [
     "SPD",
-    65
+    67
    ],
    [
     "POS",
@@ -1220,23 +1220,23 @@
   "stats": [
    [
     "DIV",
-    81
+    82
    ],
    [
     "HAN",
-    69
+    63
    ],
    [
     "KIC",
-    98
+    99
    ],
    [
     "REF",
-    87
+    84
    ],
    [
     "SPD",
-    65
+    60
    ],
    [
     "POS",
@@ -1263,7 +1263,7 @@
   "stats": [
    [
     "DIV",
-    82
+    81
    ],
    [
     "HAN",
@@ -1271,15 +1271,15 @@
    ],
    [
     "KIC",
-    98
+    99
    ],
    [
     "REF",
-    81
+    85
    ],
    [
     "SPD",
-    61
+    62
    ],
    [
     "POS",
@@ -1306,23 +1306,23 @@
   "stats": [
    [
     "DIV",
-    82
+    83
    ],
    [
     "HAN",
-    64
+    60
    ],
    [
     "KIC",
-    96
+    99
    ],
    [
     "REF",
-    81
+    86
    ],
    [
     "SPD",
-    60
+    64
    ],
    [
     "POS",
@@ -1349,27 +1349,27 @@
   "stats": [
    [
     "PAC",
-    76
+    75
    ],
    [
     "SHO",
-    56
+    55
    ],
    [
     "PAS",
-    68
-   ],
-   [
-    "DRI",
     71
    ],
    [
+    "DRI",
+    65
+   ],
+   [
     "DEF",
-    93
+    89
    ],
    [
     "PHY",
-    90
+    92
    ]
   ],
   "real": true,
@@ -1392,27 +1392,27 @@
   "stats": [
    [
     "PAC",
-    73
+    77
    ],
    [
     "SHO",
-    53
+    54
    ],
    [
     "PAS",
-    74
+    72
    ],
    [
     "DRI",
-    71
+    70
    ],
    [
     "DEF",
-    86
+    90
    ],
    [
     "PHY",
-    88
+    90
    ]
   ],
   "real": true,
@@ -1435,27 +1435,27 @@
   "stats": [
    [
     "PAC",
-    74
+    79
    ],
    [
     "SHO",
-    50
+    59
    ],
    [
     "PAS",
-    71
+    70
    ],
    [
     "DRI",
-    67
+    66
    ],
    [
     "DEF",
-    84
+    92
    ],
    [
     "PHY",
-    85
+    89
    ]
   ],
   "real": true,
@@ -1482,23 +1482,23 @@
    ],
    [
     "SHO",
-    54
+    56
    ],
    [
     "PAS",
-    75
+    70
    ],
    [
     "DRI",
-    69
+    64
    ],
    [
     "DEF",
-    89
+    87
    ],
    [
     "PHY",
-    85
+    82
    ]
   ],
   "real": true,
@@ -1521,27 +1521,27 @@
   "stats": [
    [
     "PAC",
-    70
+    75
    ],
    [
     "SHO",
-    57
+    54
    ],
    [
     "PAS",
-    74
+    66
    ],
    [
     "DRI",
-    64
+    66
    ],
    [
     "DEF",
-    87
+    82
    ],
    [
     "PHY",
-    87
+    88
    ]
   ],
   "real": true,
@@ -1564,19 +1564,19 @@
   "stats": [
    [
     "PAC",
-    73
+    74
    ],
    [
     "SHO",
-    48
+    49
    ],
    [
     "PAS",
-    71
+    67
    ],
    [
     "DRI",
-    67
+    68
    ],
    [
     "DEF",
@@ -1584,7 +1584,7 @@
    ],
    [
     "PHY",
-    85
+    88
    ]
   ],
   "real": true,
@@ -1607,15 +1607,15 @@
   "stats": [
    [
     "PAC",
-    87
+    85
    ],
    [
     "SHO",
-    68
+    64
    ],
    [
     "PAS",
-    83
+    81
    ],
    [
     "DRI",
@@ -1623,11 +1623,11 @@
    ],
    [
     "DEF",
-    87
+    84
    ],
    [
     "PHY",
-    79
+    74
    ]
   ],
   "real": true,
@@ -1654,19 +1654,19 @@
    ],
    [
     "SHO",
-    68
+    64
    ],
    [
     "PAS",
-    85
+    79
    ],
    [
     "DRI",
-    80
+    84
    ],
    [
     "DEF",
-    84
+    88
    ],
    [
     "PHY",
@@ -1693,11 +1693,11 @@
   "stats": [
    [
     "PAC",
-    85
+    83
    ],
    [
     "SHO",
-    59
+    61
    ],
    [
     "PAS",
@@ -1705,15 +1705,15 @@
    ],
    [
     "DRI",
-    79
+    80
    ],
    [
     "DEF",
-    77
+    79
    ],
    [
     "PHY",
-    77
+    74
    ]
   ],
   "real": true,
@@ -1736,27 +1736,27 @@
   "stats": [
    [
     "PAC",
-    89
+    88
    ],
    [
     "SHO",
-    60
+    57
    ],
    [
     "PAS",
-    79
+    75
    ],
    [
     "DRI",
-    80
+    84
    ],
    [
     "DEF",
-    80
+    83
    ],
    [
     "PHY",
-    77
+    74
    ]
   ],
   "real": true,
@@ -1779,27 +1779,27 @@
   "stats": [
    [
     "PAC",
-    71
-   ],
-   [
-    "SHO",
-    75
-   ],
-   [
-    "PAS",
-    89
-   ],
-   [
-    "DRI",
     78
    ],
    [
+    "SHO",
+    71
+   ],
+   [
+    "PAS",
+    83
+   ],
+   [
+    "DRI",
+    79
+   ],
+   [
     "DEF",
-    84
+    90
    ],
    [
     "PHY",
-    89
+    91
    ]
   ],
   "real": true,
@@ -1822,19 +1822,19 @@
   "stats": [
    [
     "PAC",
-    83
+    85
    ],
    [
     "SHO",
-    82
+    77
    ],
    [
     "PAS",
-    89
+    90
    ],
    [
     "DRI",
-    83
+    86
    ],
    [
     "DEF",
@@ -1842,7 +1842,7 @@
    ],
    [
     "PHY",
-    85
+    78
    ]
   ],
   "real": true,
@@ -1865,27 +1865,27 @@
   "stats": [
    [
     "PAC",
-    72
+    69
    ],
    [
     "SHO",
-    67
+    73
    ],
    [
     "PAS",
-    80
+    86
    ],
    [
     "DRI",
-    76
+    84
    ],
    [
     "DEF",
-    87
+    85
    ],
    [
     "PHY",
-    89
+    85
    ]
   ],
   "real": true,
@@ -1908,27 +1908,27 @@
   "stats": [
    [
     "PAC",
-    78
+    75
    ],
    [
     "SHO",
-    74
+    79
    ],
    [
     "PAS",
-    82
+    86
    ],
    [
     "DRI",
-    78
+    80
    ],
    [
     "DEF",
-    72
+    80
    ],
    [
     "PHY",
-    77
+    75
    ]
   ],
   "real": true,
@@ -1951,27 +1951,27 @@
   "stats": [
    [
     "PAC",
-    72
+    76
    ],
    [
     "SHO",
-    81
+    73
    ],
    [
     "PAS",
-    89
+    80
    ],
    [
     "DRI",
-    86
+    78
    ],
    [
     "DEF",
-    74
+    76
    ],
    [
     "PHY",
-    80
+    73
    ]
   ],
   "real": true,
@@ -1994,27 +1994,27 @@
   "stats": [
    [
     "PAC",
-    74
+    73
    ],
    [
     "SHO",
-    82
+    78
    ],
    [
     "PAS",
-    90
+    89
    ],
    [
     "DRI",
-    80
+    78
    ],
    [
     "DEF",
-    77
+    76
    ],
    [
     "PHY",
-    76
+    80
    ]
   ],
   "real": true,
@@ -2037,11 +2037,11 @@
   "stats": [
    [
     "PAC",
-    76
+    80
    ],
    [
     "SHO",
-    78
+    75
    ],
    [
     "PAS",
@@ -2049,15 +2049,15 @@
    ],
    [
     "DRI",
-    80
+    81
    ],
    [
     "DEF",
-    77
+    71
    ],
    [
     "PHY",
-    76
+    82
    ]
   ],
   "real": true,
@@ -2080,27 +2080,27 @@
   "stats": [
    [
     "PAC",
-    75
+    72
    ],
    [
     "SHO",
-    66
+    73
    ],
    [
     "PAS",
-    78
+    79
    ],
    [
     "DRI",
-    77
+    80
    ],
    [
     "DEF",
-    81
+    86
    ],
    [
     "PHY",
-    83
+    81
    ]
   ],
   "real": true,
@@ -2123,27 +2123,27 @@
   "stats": [
    [
     "PAC",
-    95
+    93
    ],
    [
     "SHO",
-    87
+    82
    ],
    [
     "PAS",
-    80
+    81
    ],
    [
     "DRI",
-    88
+    85
    ],
    [
     "DEF",
-    48
+    43
    ],
    [
     "PHY",
-    68
+    72
    ]
   ],
   "real": true,
@@ -2170,15 +2170,15 @@
    ],
    [
     "SHO",
-    89
+    86
    ],
    [
     "PAS",
-    75
+    74
    ],
    [
     "DRI",
-    88
+    82
    ],
    [
     "DEF",
@@ -2186,7 +2186,7 @@
    ],
    [
     "PHY",
-    79
+    88
    ]
   ],
   "real": true,
@@ -2209,27 +2209,27 @@
   "stats": [
    [
     "PAC",
-    85
+    91
    ],
    [
     "SHO",
-    79
+    78
    ],
    [
     "PAS",
-    81
+    84
    ],
    [
     "DRI",
-    85
+    92
    ],
    [
     "DEF",
-    50
+    44
    ],
    [
     "PHY",
-    74
+    69
    ]
   ],
   "real": true,
@@ -2252,27 +2252,27 @@
   "stats": [
    [
     "PAC",
-    85
+    88
    ],
    [
     "SHO",
-    83
+    82
    ],
    [
     "PAS",
-    83
+    86
    ],
    [
     "DRI",
-    91
+    90
    ],
    [
     "DEF",
-    45
+    51
    ],
    [
     "PHY",
-    74
+    68
    ]
   ],
   "real": true,
@@ -2295,27 +2295,27 @@
   "stats": [
    [
     "PAC",
-    87
+    88
    ],
    [
     "SHO",
-    84
+    86
    ],
    [
     "PAS",
-    78
+    74
    ],
    [
     "DRI",
-    79
+    82
    ],
    [
     "DEF",
-    39
+    35
    ],
    [
     "PHY",
-    82
+    79
    ]
   ],
   "real": true,
@@ -2338,27 +2338,27 @@
   "stats": [
    [
     "PAC",
-    87
-   ],
-   [
-    "SHO",
     88
    ],
    [
+    "SHO",
+    91
+   ],
+   [
     "PAS",
-    71
+    78
    ],
    [
     "DRI",
-    82
+    79
    ],
    [
     "DEF",
-    39
+    41
    ],
    [
     "PHY",
-    79
+    85
    ]
   ],
   "real": true,
@@ -2381,27 +2381,27 @@
   "stats": [
    [
     "PAC",
-    86
+    94
    ],
    [
     "SHO",
-    84
-   ],
-   [
-    "PAS",
     81
    ],
    [
+    "PAS",
+    85
+   ],
+   [
     "DRI",
-    86
+    90
    ],
    [
     "DEF",
-    49
+    51
    ],
    [
     "PHY",
-    69
+    74
    ]
   ],
   "real": true,
@@ -2424,27 +2424,27 @@
   "stats": [
    [
     "PAC",
-    90
+    86
    ],
    [
     "SHO",
-    75
+    83
    ],
    [
     "PAS",
-    80
+    81
    ],
    [
     "DRI",
-    85
+    87
    ],
    [
     "DEF",
-    47
+    43
    ],
    [
     "PHY",
-    73
+    68
    ]
   ],
   "real": true,
@@ -2467,27 +2467,27 @@
   "stats": [
    [
     "PAC",
-    81
-   ],
-   [
-    "SHO",
-    74
-   ],
-   [
-    "PAS",
-    74
-   ],
-   [
-    "DRI",
     89
    ],
    [
+    "SHO",
+    76
+   ],
+   [
+    "PAS",
+    80
+   ],
+   [
+    "DRI",
+    82
+   ],
+   [
     "DEF",
-    46
+    39
    ],
    [
     "PHY",
-    65
+    66
    ]
   ],
   "real": true,
@@ -2510,27 +2510,27 @@
   "stats": [
    [
     "PAC",
-    84
+    79
    ],
    [
     "SHO",
-    88
+    87
    ],
    [
     "PAS",
-    70
+    72
    ],
    [
     "DRI",
-    80
+    74
    ],
    [
     "DEF",
-    38
+    31
    ],
    [
     "PHY",
-    74
+    75
    ]
   ],
   "real": true,
@@ -2553,27 +2553,27 @@
   "stats": [
    [
     "PAC",
-    87
+    80
    ],
    [
     "SHO",
-    85
+    88
    ],
    [
     "PAS",
-    67
+    69
    ],
    [
     "DRI",
-    77
+    78
    ],
    [
     "DEF",
-    32
+    41
    ],
    [
     "PHY",
-    78
+    81
    ]
   ],
   "real": true,
@@ -2596,27 +2596,27 @@
   "stats": [
    [
     "PAC",
-    67
+    72
    ],
    [
     "SHO",
-    68
+    71
    ],
    [
     "PAS",
-    77
+    84
    ],
    [
     "DRI",
-    74
+    82
    ],
    [
     "DEF",
-    73
+    71
    ],
    [
     "PHY",
-    75
+    71
    ]
   ],
   "real": true,
@@ -2639,11 +2639,11 @@
   "stats": [
    [
     "PAC",
-    70
+    74
    ],
    [
     "SHO",
-    69
+    66
    ],
    [
     "PAS",
@@ -2651,15 +2651,15 @@
    ],
    [
     "DRI",
-    79
+    80
    ],
    [
     "DEF",
-    65
+    73
    ],
    [
     "PHY",
-    69
+    70
    ]
   ],
   "real": true,
@@ -2682,27 +2682,27 @@
   "stats": [
    [
     "PAC",
-    71
+    77
    ],
    [
     "SHO",
-    73
+    74
    ],
    [
     "PAS",
-    78
+    84
    ],
    [
     "DRI",
-    76
+    83
    ],
    [
     "DEF",
-    47
+    45
    ],
    [
     "PHY",
-    68
+    63
    ]
   ],
   "real": true,
@@ -2729,15 +2729,15 @@
    ],
    [
     "SHO",
-    83
+    79
    ],
    [
     "PAS",
-    61
+    62
    ],
    [
     "DRI",
-    74
+    70
    ],
    [
     "DEF",
@@ -2745,7 +2745,7 @@
    ],
    [
     "PHY",
-    71
+    74
    ]
   ],
   "real": true,
@@ -2768,19 +2768,19 @@
   "stats": [
    [
     "PAC",
-    78
+    74
    ],
    [
     "SHO",
-    77
+    71
    ],
    [
     "PAS",
-    81
+    82
    ],
    [
     "DRI",
-    80
+    79
    ],
    [
     "DEF",
@@ -2788,7 +2788,7 @@
    ],
    [
     "PHY",
-    66
+    63
    ]
   ],
   "real": true,
@@ -2811,15 +2811,15 @@
   "stats": [
    [
     "PAC",
-    69
+    75
    ],
    [
     "SHO",
-    74
+    75
    ],
    [
     "PAS",
-    82
+    86
    ],
    [
     "DRI",
@@ -2827,11 +2827,11 @@
    ],
    [
     "DEF",
-    72
+    76
    ],
    [
     "PHY",
-    77
+    72
    ]
   ],
   "real": true,
@@ -2854,27 +2854,27 @@
   "stats": [
    [
     "PAC",
-    73
+    69
    ],
    [
     "SHO",
-    70
+    66
    ],
    [
     "PAS",
-    81
+    82
    ],
    [
     "DRI",
-    81
+    80
    ],
    [
     "DEF",
-    73
+    69
    ],
    [
     "PHY",
-    70
+    72
    ]
   ],
   "real": true,
@@ -2901,23 +2901,23 @@
    ],
    [
     "SHO",
-    62
+    63
    ],
    [
     "PAS",
-    75
+    74
    ],
    [
     "DRI",
-    69
+    73
    ],
    [
     "DEF",
-    75
+    72
    ],
    [
     "PHY",
-    76
+    75
    ]
   ],
   "real": true,
@@ -2940,27 +2940,27 @@
   "stats": [
    [
     "PAC",
-    77
+    83
    ],
    [
     "SHO",
-    54
+    51
    ],
    [
     "PAS",
-    68
+    71
    ],
    [
     "DRI",
-    73
+    71
    ],
    [
     "DEF",
-    76
+    72
    ],
    [
     "PHY",
-    66
+    72
    ]
   ],
   "real": true,
@@ -2983,15 +2983,15 @@
   "stats": [
    [
     "PAC",
-    82
+    78
    ],
    [
     "SHO",
-    65
+    66
    ],
    [
     "PAS",
-    71
+    67
    ],
    [
     "DRI",
@@ -2999,11 +2999,11 @@
    ],
    [
     "DEF",
-    33
+    36
    ],
    [
     "PHY",
-    60
+    59
    ]
   ],
   "real": true,
@@ -3026,15 +3026,15 @@
   "stats": [
    [
     "PAC",
-    66
+    73
    ],
    [
     "SHO",
-    41
+    50
    ],
    [
     "PAS",
-    67
+    60
    ],
    [
     "DRI",
@@ -3042,11 +3042,11 @@
    ],
    [
     "DEF",
-    67
+    70
    ],
    [
     "PHY",
-    64
+    58
    ]
   ],
   "real": true,
@@ -3069,23 +3069,23 @@
   "stats": [
    [
     "PAC",
-    59
+    62
    ],
    [
     "SHO",
-    58
+    61
    ],
    [
     "PAS",
-    67
+    71
    ],
    [
     "DRI",
-    68
+    66
    ],
    [
     "DEF",
-    57
+    64
    ],
    [
     "PHY",
@@ -3116,23 +3116,23 @@
    ],
    [
     "SHO",
-    65
+    59
    ],
    [
     "PAS",
-    65
+    67
    ],
    [
     "DRI",
-    65
+    63
    ],
    [
     "DEF",
-    38
+    30
    ],
    [
     "PHY",
-    52
+    50
    ]
   ],
   "real": true,
@@ -3155,11 +3155,11 @@
   "stats": [
    [
     "PAC",
-    71
+    72
    ],
    [
     "SHO",
-    66
+    69
    ],
    [
     "PAS",
@@ -3175,7 +3175,7 @@
    ],
    [
     "PHY",
-    63
+    60
    ]
   ],
   "real": true,
@@ -3198,27 +3198,27 @@
   "stats": [
    [
     "PAC",
-    54
+    55
    ],
    [
     "SHO",
-    57
+    60
    ],
    [
     "PAS",
-    64
+    69
    ],
    [
     "DRI",
-    61
+    66
    ],
    [
     "DEF",
-    59
+    50
    ],
    [
     "PHY",
-    58
+    59
    ]
   ],
   "real": true,
@@ -3241,27 +3241,27 @@
   "stats": [
    [
     "PAC",
-    63
-   ],
-   [
-    "SHO",
-    59
-   ],
-   [
-    "PAS",
     65
    ],
    [
+    "SHO",
+    64
+   ],
+   [
+    "PAS",
+    69
+   ],
+   [
     "DRI",
-    67
+    68
    ],
    [
     "DEF",
-    30
+    37
    ],
    [
     "PHY",
-    52
+    55
    ]
   ],
   "real": true,
@@ -3284,7 +3284,7 @@
   "stats": [
    [
     "PAC",
-    63
+    59
    ],
    [
     "SHO",
@@ -3292,11 +3292,11 @@
    ],
    [
     "PAS",
-    54
+    56
    ],
    [
     "DRI",
-    60
+    61
    ],
    [
     "DEF",
@@ -3304,7 +3304,7 @@
    ],
    [
     "PHY",
-    59
+    63
    ]
   ],
   "real": true,
@@ -3327,19 +3327,19 @@
   "stats": [
    [
     "PAC",
-    68
+    67
    ],
    [
     "SHO",
-    58
+    53
    ],
    [
     "PAS",
-    56
+    54
    ],
    [
     "DRI",
-    60
+    64
    ],
    [
     "DEF",
@@ -3347,7 +3347,4393 @@
    ],
    [
     "PHY",
+    39
+   ]
+  ],
+  "real": true,
+  "icon": false
+ },
+ {
+  "pid": "z1-dani_carvajal",
+  "first": "Dani",
+  "name": "Carvajal",
+  "rating": 83,
+  "pos": "RB",
+  "tier": "gold",
+  "rare": false,
+  "nation": "n:spain",
+  "nationName": "Spain",
+  "club": "t:local-real-madrid",
+  "clubName": "Real Madrid",
+  "badge": null,
+  "cutout": null,
+  "stats": [
+   [
+    "PAC",
+    85
+   ],
+   [
+    "SHO",
+    65
+   ],
+   [
+    "PAS",
+    75
+   ],
+   [
+    "DRI",
+    82
+   ],
+   [
+    "DEF",
+    83
+   ],
+   [
+    "PHY",
+    76
+   ]
+  ],
+  "real": true,
+  "icon": false
+ },
+ {
+  "pid": "z1-eduardo_camavinga",
+  "first": "Eduardo",
+  "name": "Camavinga",
+  "rating": 83,
+  "pos": "CDM",
+  "tier": "gold",
+  "rare": false,
+  "nation": "n:france",
+  "nationName": "France",
+  "club": "t:local-real-madrid",
+  "clubName": "Real Madrid",
+  "badge": null,
+  "cutout": null,
+  "stats": [
+   [
+    "PAC",
+    70
+   ],
+   [
+    "SHO",
+    67
+   ],
+   [
+    "PAS",
+    87
+   ],
+   [
+    "DRI",
+    82
+   ],
+   [
+    "DEF",
+    85
+   ],
+   [
+    "PHY",
+    83
+   ]
+  ],
+  "real": true,
+  "icon": false
+ },
+ {
+  "pid": "z1-aurelien_tchouameni",
+  "first": "Aurelien",
+  "name": "Tchouameni",
+  "rating": 84,
+  "pos": "CDM",
+  "tier": "gold",
+  "rare": true,
+  "nation": "n:france",
+  "nationName": "France",
+  "club": "t:local-real-madrid",
+  "clubName": "Real Madrid",
+  "badge": null,
+  "cutout": null,
+  "stats": [
+   [
+    "PAC",
+    71
+   ],
+   [
+    "SHO",
+    68
+   ],
+   [
+    "PAS",
+    83
+   ],
+   [
+    "DRI",
+    79
+   ],
+   [
+    "DEF",
+    88
+   ],
+   [
+    "PHY",
+    82
+   ]
+  ],
+  "real": true,
+  "icon": false
+ },
+ {
+  "pid": "z1-andriy_lunin",
+  "first": "Andriy",
+  "name": "Lunin",
+  "rating": 79,
+  "pos": "GK",
+  "tier": "silver",
+  "rare": false,
+  "nation": "n:ukraine",
+  "nationName": "Ukraine",
+  "club": "t:local-real-madrid",
+  "clubName": "Real Madrid",
+  "badge": null,
+  "cutout": null,
+  "stats": [
+   [
+    "DIV",
+    81
+   ],
+   [
+    "HAN",
+    61
+   ],
+   [
+    "KIC",
+    93
+   ],
+   [
+    "REF",
+    80
+   ],
+   [
+    "SPD",
+    60
+   ],
+   [
+    "POS",
+    95
+   ]
+  ],
+  "real": true,
+  "icon": false
+ },
+ {
+  "pid": "z1-ferland_mendy",
+  "first": "Ferland",
+  "name": "Mendy",
+  "rating": 80,
+  "pos": "LB",
+  "tier": "gold",
+  "rare": false,
+  "nation": "n:france",
+  "nationName": "France",
+  "club": "t:local-real-madrid",
+  "clubName": "Real Madrid",
+  "badge": null,
+  "cutout": null,
+  "stats": [
+   [
+    "PAC",
+    78
+   ],
+   [
+    "SHO",
+    56
+   ],
+   [
+    "PAS",
+    73
+   ],
+   [
+    "DRI",
+    74
+   ],
+   [
+    "DEF",
+    79
+   ],
+   [
+    "PHY",
+    74
+   ]
+  ],
+  "real": true,
+  "icon": false
+ },
+ {
+  "pid": "z1-frenkie_de_jong",
+  "first": "Frenkie",
+  "name": "de Jong",
+  "rating": 85,
+  "pos": "CM",
+  "tier": "gold",
+  "rare": true,
+  "nation": "n:netherlands",
+  "nationName": "Netherlands",
+  "club": "t:local-barcelona",
+  "clubName": "Barcelona",
+  "badge": null,
+  "cutout": null,
+  "stats": [
+   [
+    "PAC",
+    75
+   ],
+   [
+    "SHO",
+    83
+   ],
+   [
+    "PAS",
+    83
+   ],
+   [
+    "DRI",
+    86
+   ],
+   [
+    "DEF",
+    82
+   ],
+   [
+    "PHY",
+    78
+   ]
+  ],
+  "real": true,
+  "icon": false
+ },
+ {
+  "pid": "z1-raphinha",
+  "first": "",
+  "name": "Raphinha",
+  "rating": 85,
+  "pos": "RW",
+  "tier": "gold",
+  "rare": true,
+  "nation": "n:brazil",
+  "nationName": "Brazil",
+  "club": "t:local-barcelona",
+  "clubName": "Barcelona",
+  "badge": null,
+  "cutout": null,
+  "stats": [
+   [
+    "PAC",
+    89
+   ],
+   [
+    "SHO",
+    78
+   ],
+   [
+    "PAS",
+    83
+   ],
+   [
+    "DRI",
+    85
+   ],
+   [
+    "DEF",
+    51
+   ],
+   [
+    "PHY",
+    73
+   ]
+  ],
+  "real": true,
+  "icon": false
+ },
+ {
+  "pid": "z1-ronald_araujo",
+  "first": "Ronald",
+  "name": "Araujo",
+  "rating": 83,
+  "pos": "CB",
+  "tier": "gold",
+  "rare": false,
+  "nation": "n:uruguay",
+  "nationName": "Uruguay",
+  "club": "t:local-barcelona",
+  "clubName": "Barcelona",
+  "badge": null,
+  "cutout": null,
+  "stats": [
+   [
+    "PAC",
+    76
+   ],
+   [
+    "SHO",
+    55
+   ],
+   [
+    "PAS",
+    74
+   ],
+   [
+    "DRI",
+    66
+   ],
+   [
+    "DEF",
+    84
+   ],
+   [
+    "PHY",
+    86
+   ]
+  ],
+  "real": true,
+  "icon": false
+ },
+ {
+  "pid": "z1-jules_kounde",
+  "first": "Jules",
+  "name": "Kounde",
+  "rating": 84,
+  "pos": "CB",
+  "tier": "gold",
+  "rare": true,
+  "nation": "n:france",
+  "nationName": "France",
+  "club": "t:local-barcelona",
+  "clubName": "Barcelona",
+  "badge": null,
+  "cutout": null,
+  "stats": [
+   [
+    "PAC",
+    80
+   ],
+   [
+    "SHO",
+    59
+   ],
+   [
+    "PAS",
+    75
+   ],
+   [
+    "DRI",
+    69
+   ],
+   [
+    "DEF",
+    92
+   ],
+   [
+    "PHY",
+    83
+   ]
+  ],
+  "real": true,
+  "icon": false
+ },
+ {
+  "pid": "z1-alejandro_balde",
+  "first": "Alejandro",
+  "name": "Balde",
+  "rating": 81,
+  "pos": "LB",
+  "tier": "gold",
+  "rare": false,
+  "nation": "n:spain",
+  "nationName": "Spain",
+  "club": "t:local-barcelona",
+  "clubName": "Barcelona",
+  "badge": null,
+  "cutout": null,
+  "stats": [
+   [
+    "PAC",
+    84
+   ],
+   [
+    "SHO",
+    57
+   ],
+   [
+    "PAS",
+    80
+   ],
+   [
+    "DRI",
+    83
+   ],
+   [
+    "DEF",
+    82
+   ],
+   [
+    "PHY",
+    78
+   ]
+  ],
+  "real": true,
+  "icon": false
+ },
+ {
+  "pid": "z1-bernardo_silva",
+  "first": "Bernardo",
+  "name": "Silva",
+  "rating": 87,
+  "pos": "CAM",
+  "tier": "star",
+  "rare": true,
+  "nation": "n:portugal",
+  "nationName": "Portugal",
+  "club": "t:local-manchester-city",
+  "clubName": "Manchester City",
+  "badge": null,
+  "cutout": null,
+  "stats": [
+   [
+    "PAC",
+    90
+   ],
+   [
+    "SHO",
+    83
+   ],
+   [
+    "PAS",
+    91
+   ],
+   [
+    "DRI",
+    91
+   ],
+   [
+    "DEF",
+    57
+   ],
+   [
+    "PHY",
+    73
+   ]
+  ],
+  "real": true,
+  "icon": false
+ },
+ {
+  "pid": "z1-mateo_kovacic",
+  "first": "Mateo",
+  "name": "Kovacic",
+  "rating": 81,
+  "pos": "CM",
+  "tier": "gold",
+  "rare": false,
+  "nation": "n:croatia",
+  "nationName": "Croatia",
+  "club": "t:local-manchester-city",
+  "clubName": "Manchester City",
+  "badge": null,
+  "cutout": null,
+  "stats": [
+   [
+    "PAC",
+    80
+   ],
+   [
+    "SHO",
+    74
+   ],
+   [
+    "PAS",
+    86
+   ],
+   [
+    "DRI",
+    85
+   ],
+   [
+    "DEF",
+    73
+   ],
+   [
+    "PHY",
+    75
+   ]
+  ],
+  "real": true,
+  "icon": false
+ },
+ {
+  "pid": "z1-nathan_ake",
+  "first": "Nathan",
+  "name": "Ake",
+  "rating": 81,
+  "pos": "CB",
+  "tier": "gold",
+  "rare": false,
+  "nation": "n:netherlands",
+  "nationName": "Netherlands",
+  "club": "t:local-manchester-city",
+  "clubName": "Manchester City",
+  "badge": null,
+  "cutout": null,
+  "stats": [
+   [
+    "PAC",
+    74
+   ],
+   [
+    "SHO",
+    50
+   ],
+   [
+    "PAS",
+    66
+   ],
+   [
+    "DRI",
+    67
+   ],
+   [
+    "DEF",
+    88
+   ],
+   [
+    "PHY",
+    87
+   ]
+  ],
+  "real": true,
+  "icon": false
+ },
+ {
+  "pid": "z1-jeremy_doku",
+  "first": "Jeremy",
+  "name": "Doku",
+  "rating": 83,
+  "pos": "LW",
+  "tier": "gold",
+  "rare": false,
+  "nation": "n:belgium",
+  "nationName": "Belgium",
+  "club": "t:local-manchester-city",
+  "clubName": "Manchester City",
+  "badge": null,
+  "cutout": null,
+  "stats": [
+   [
+    "PAC",
+    88
+   ],
+   [
+    "SHO",
+    82
+   ],
+   [
+    "PAS",
+    74
+   ],
+   [
+    "DRI",
+    87
+   ],
+   [
+    "DEF",
+    47
+   ],
+   [
+    "PHY",
+    67
+   ]
+  ],
+  "real": true,
+  "icon": false
+ },
+ {
+  "pid": "z1-lisandro_martinez",
+  "first": "Lisandro",
+  "name": "Martinez",
+  "rating": 82,
+  "pos": "CB",
+  "tier": "gold",
+  "rare": false,
+  "nation": "n:argentina",
+  "nationName": "Argentina",
+  "club": "t:local-manchester-united",
+  "clubName": "Manchester United",
+  "badge": null,
+  "cutout": null,
+  "stats": [
+   [
+    "PAC",
+    76
+   ],
+   [
+    "SHO",
+    54
+   ],
+   [
+    "PAS",
+    70
+   ],
+   [
+    "DRI",
+    70
+   ],
+   [
+    "DEF",
+    85
+   ],
+   [
+    "PHY",
+    81
+   ]
+  ],
+  "real": true,
+  "icon": false
+ },
+ {
+  "pid": "z1-rasmus_hojlund",
+  "first": "Rasmus",
+  "name": "Hojlund",
+  "rating": 79,
+  "pos": "ST",
+  "tier": "silver",
+  "rare": false,
+  "nation": "n:denmark",
+  "nationName": "Denmark",
+  "club": "t:local-manchester-united",
+  "clubName": "Manchester United",
+  "badge": null,
+  "cutout": null,
+  "stats": [
+   [
+    "PAC",
+    76
+   ],
+   [
+    "SHO",
+    85
+   ],
+   [
+    "PAS",
+    66
+   ],
+   [
+    "DRI",
+    78
+   ],
+   [
+    "DEF",
+    36
+   ],
+   [
+    "PHY",
+    73
+   ]
+  ],
+  "real": true,
+  "icon": false
+ },
+ {
+  "pid": "z1-noussair_mazraoui",
+  "first": "Noussair",
+  "name": "Mazraoui",
+  "rating": 79,
+  "pos": "RB",
+  "tier": "silver",
+  "rare": false,
+  "nation": "n:morocco",
+  "nationName": "Morocco",
+  "club": "t:local-manchester-united",
+  "clubName": "Manchester United",
+  "badge": null,
+  "cutout": null,
+  "stats": [
+   [
+    "PAC",
+    83
+   ],
+   [
+    "SHO",
+    56
+   ],
+   [
+    "PAS",
+    73
+   ],
+   [
+    "DRI",
+    73
+   ],
+   [
+    "DEF",
+    80
+   ],
+   [
+    "PHY",
+    78
+   ]
+  ],
+  "real": true,
+  "icon": false
+ },
+ {
+  "pid": "z1-diogo_dalot",
+  "first": "Diogo",
+  "name": "Dalot",
+  "rating": 79,
+  "pos": "RB",
+  "tier": "silver",
+  "rare": false,
+  "nation": "n:portugal",
+  "nationName": "Portugal",
+  "club": "t:local-manchester-united",
+  "clubName": "Manchester United",
+  "badge": null,
+  "cutout": null,
+  "stats": [
+   [
+    "PAC",
+    82
+   ],
+   [
+    "SHO",
+    55
+   ],
+   [
+    "PAS",
+    75
+   ],
+   [
+    "DRI",
+    75
+   ],
+   [
+    "DEF",
+    81
+   ],
+   [
+    "PHY",
+    68
+   ]
+  ],
+  "real": true,
+  "icon": false
+ },
+ {
+  "pid": "z1-mason_mount",
+  "first": "Mason",
+  "name": "Mount",
+  "rating": 78,
+  "pos": "CAM",
+  "tier": "silver",
+  "rare": false,
+  "nation": "n:england",
+  "nationName": "England",
+  "club": "t:local-manchester-united",
+  "clubName": "Manchester United",
+  "badge": null,
+  "cutout": null,
+  "stats": [
+   [
+    "PAC",
+    72
+   ],
+   [
+    "SHO",
+    71
+   ],
+   [
+    "PAS",
+    81
+   ],
+   [
+    "DRI",
+    81
+   ],
+   [
+    "DEF",
+    52
+   ],
+   [
+    "PHY",
+    69
+   ]
+  ],
+  "real": true,
+  "icon": false
+ },
+ {
+  "pid": "z1-andre_onana",
+  "first": "Andre",
+  "name": "Onana",
+  "rating": 81,
+  "pos": "GK",
+  "tier": "gold",
+  "rare": false,
+  "nation": "n:cameroon",
+  "nationName": "Cameroon",
+  "club": "t:local-manchester-united",
+  "clubName": "Manchester United",
+  "badge": null,
+  "cutout": null,
+  "stats": [
+   [
+    "DIV",
+    74
+   ],
+   [
+    "HAN",
+    64
+   ],
+   [
+    "KIC",
+    95
+   ],
+   [
+    "REF",
+    80
+   ],
+   [
+    "SPD",
+    62
+   ],
+   [
+    "POS",
+    99
+   ]
+  ],
+  "real": true,
+  "icon": false
+ },
+ {
+  "pid": "z1-ibrahima_konate",
+  "first": "Ibrahima",
+  "name": "Konate",
+  "rating": 83,
+  "pos": "CB",
+  "tier": "gold",
+  "rare": false,
+  "nation": "n:france",
+  "nationName": "France",
+  "club": "t:local-liverpool",
+  "clubName": "Liverpool",
+  "badge": null,
+  "cutout": null,
+  "stats": [
+   [
+    "PAC",
+    70
+   ],
+   [
+    "SHO",
+    54
+   ],
+   [
+    "PAS",
+    76
+   ],
+   [
+    "DRI",
+    72
+   ],
+   [
+    "DEF",
+    90
+   ],
+   [
+    "PHY",
+    83
+   ]
+  ],
+  "real": true,
+  "icon": false
+ },
+ {
+  "pid": "z1-andy_robertson",
+  "first": "Andy",
+  "name": "Robertson",
+  "rating": 83,
+  "pos": "LB",
+  "tier": "gold",
+  "rare": false,
+  "nation": "n:scotland",
+  "nationName": "Scotland",
+  "club": "t:local-liverpool",
+  "clubName": "Liverpool",
+  "badge": null,
+  "cutout": null,
+  "stats": [
+   [
+    "PAC",
+    85
+   ],
+   [
+    "SHO",
+    59
+   ],
+   [
+    "PAS",
+    82
+   ],
+   [
+    "DRI",
+    84
+   ],
+   [
+    "DEF",
+    81
+   ],
+   [
+    "PHY",
+    73
+   ]
+  ],
+  "real": true,
+  "icon": false
+ },
+ {
+  "pid": "z1-dominik_szoboszlai",
+  "first": "Dominik",
+  "name": "Szoboszlai",
+  "rating": 83,
+  "pos": "CM",
+  "tier": "gold",
+  "rare": false,
+  "nation": "n:hungary",
+  "nationName": "Hungary",
+  "club": "t:local-liverpool",
+  "clubName": "Liverpool",
+  "badge": null,
+  "cutout": null,
+  "stats": [
+   [
+    "PAC",
+    78
+   ],
+   [
+    "SHO",
+    74
+   ],
+   [
+    "PAS",
+    85
+   ],
+   [
+    "DRI",
+    79
+   ],
+   [
+    "DEF",
+    76
+   ],
+   [
+    "PHY",
+    80
+   ]
+  ],
+  "real": true,
+  "icon": false
+ },
+ {
+  "pid": "z1-ryan_gravenberch",
+  "first": "Ryan",
+  "name": "Gravenberch",
+  "rating": 82,
+  "pos": "CDM",
+  "tier": "gold",
+  "rare": false,
+  "nation": "n:netherlands",
+  "nationName": "Netherlands",
+  "club": "t:local-liverpool",
+  "clubName": "Liverpool",
+  "badge": null,
+  "cutout": null,
+  "stats": [
+   [
+    "PAC",
+    77
+   ],
+   [
+    "SHO",
+    67
+   ],
+   [
+    "PAS",
+    80
+   ],
+   [
+    "DRI",
+    74
+   ],
+   [
+    "DEF",
+    80
+   ],
+   [
+    "PHY",
+    86
+   ]
+  ],
+  "real": true,
+  "icon": false
+ },
+ {
+  "pid": "z1-luis_diaz",
+  "first": "Luis",
+  "name": "Diaz",
+  "rating": 83,
+  "pos": "LW",
+  "tier": "gold",
+  "rare": false,
+  "nation": "n:colombia",
+  "nationName": "Colombia",
+  "club": "t:local-bayern-munich",
+  "clubName": "Bayern Munich",
+  "badge": null,
+  "cutout": null,
+  "stats": [
+   [
+    "PAC",
+    92
+   ],
+   [
+    "SHO",
+    76
+   ],
+   [
+    "PAS",
+    79
+   ],
+   [
+    "DRI",
+    85
+   ],
+   [
+    "DEF",
+    42
+   ],
+   [
+    "PHY",
+    72
+   ]
+  ],
+  "real": true,
+  "icon": false
+ },
+ {
+  "pid": "z1-caoimhin_kelleher",
+  "first": "Caoimhin",
+  "name": "Kelleher",
+  "rating": 76,
+  "pos": "GK",
+  "tier": "silver",
+  "rare": false,
+  "nation": "n:ireland",
+  "nationName": "Ireland",
+  "club": "t:local-brentford",
+  "clubName": "Brentford",
+  "badge": null,
+  "cutout": null,
+  "stats": [
+   [
+    "DIV",
+    76
+   ],
+   [
+    "HAN",
+    60
+   ],
+   [
+    "KIC",
+    86
+   ],
+   [
+    "REF",
+    77
+   ],
+   [
+    "SPD",
+    48
+   ],
+   [
+    "POS",
+    97
+   ]
+  ],
+  "real": true,
+  "icon": false
+ },
+ {
+  "pid": "z1-gabriel_magalhaes",
+  "first": "Gabriel",
+  "name": "Magalhaes",
+  "rating": 84,
+  "pos": "CB",
+  "tier": "gold",
+  "rare": true,
+  "nation": "n:brazil",
+  "nationName": "Brazil",
+  "club": "t:local-arsenal",
+  "clubName": "Arsenal",
+  "badge": null,
+  "cutout": null,
+  "stats": [
+   [
+    "PAC",
+    76
+   ],
+   [
+    "SHO",
+    59
+   ],
+   [
+    "PAS",
+    73
+   ],
+   [
+    "DRI",
+    69
+   ],
+   [
+    "DEF",
+    88
+   ],
+   [
+    "PHY",
+    86
+   ]
+  ],
+  "real": true,
+  "icon": false
+ },
+ {
+  "pid": "z1-jurrien_timber",
+  "first": "Jurrien",
+  "name": "Timber",
+  "rating": 81,
+  "pos": "CB",
+  "tier": "gold",
+  "rare": false,
+  "nation": "n:netherlands",
+  "nationName": "Netherlands",
+  "club": "t:local-arsenal",
+  "clubName": "Arsenal",
+  "badge": null,
+  "cutout": null,
+  "stats": [
+   [
+    "PAC",
+    76
+   ],
+   [
+    "SHO",
+    50
+   ],
+   [
+    "PAS",
+    65
+   ],
+   [
+    "DRI",
+    69
+   ],
+   [
+    "DEF",
+    86
+   ],
+   [
+    "PHY",
+    82
+   ]
+  ],
+  "real": true,
+  "icon": false
+ },
+ {
+  "pid": "z1-leandro_trossard",
+  "first": "Leandro",
+  "name": "Trossard",
+  "rating": 80,
+  "pos": "LW",
+  "tier": "gold",
+  "rare": false,
+  "nation": "n:belgium",
+  "nationName": "Belgium",
+  "club": "t:local-arsenal",
+  "clubName": "Arsenal",
+  "badge": null,
+  "cutout": null,
+  "stats": [
+   [
+    "PAC",
+    89
+   ],
+   [
+    "SHO",
+    78
+   ],
+   [
+    "PAS",
+    76
+   ],
+   [
+    "DRI",
+    83
+   ],
+   [
+    "DEF",
+    42
+   ],
+   [
+    "PHY",
+    64
+   ]
+  ],
+  "real": true,
+  "icon": false
+ },
+ {
+  "pid": "z1-kai_havertz",
+  "first": "Kai",
+  "name": "Havertz",
+  "rating": 82,
+  "pos": "ST",
+  "tier": "gold",
+  "rare": false,
+  "nation": "n:germany",
+  "nationName": "Germany",
+  "club": "t:local-arsenal",
+  "clubName": "Arsenal",
+  "badge": null,
+  "cutout": null,
+  "stats": [
+   [
+    "PAC",
+    79
+   ],
+   [
+    "SHO",
+    90
+   ],
+   [
+    "PAS",
+    70
+   ],
+   [
+    "DRI",
+    76
+   ],
+   [
+    "DEF",
+    35
+   ],
+   [
+    "PHY",
+    79
+   ]
+  ],
+  "real": true,
+  "icon": false
+ },
+ {
+  "pid": "z1-mikel_merino",
+  "first": "Mikel",
+  "name": "Merino",
+  "rating": 80,
+  "pos": "CM",
+  "tier": "gold",
+  "rare": false,
+  "nation": "n:spain",
+  "nationName": "Spain",
+  "club": "t:local-arsenal",
+  "clubName": "Arsenal",
+  "badge": null,
+  "cutout": null,
+  "stats": [
+   [
+    "PAC",
+    70
+   ],
+   [
+    "SHO",
+    74
+   ],
+   [
+    "PAS",
+    84
+   ],
+   [
+    "DRI",
+    83
+   ],
+   [
+    "DEF",
+    77
+   ],
+   [
+    "PHY",
+    74
+   ]
+  ],
+  "real": true,
+  "icon": false
+ },
+ {
+  "pid": "z1-nicolas_jackson",
+  "first": "Nicolas",
+  "name": "Jackson",
+  "rating": 79,
+  "pos": "ST",
+  "tier": "silver",
+  "rare": false,
+  "nation": "n:senegal",
+  "nationName": "Senegal",
+  "club": "t:local-chelsea",
+  "clubName": "Chelsea",
+  "badge": null,
+  "cutout": null,
+  "stats": [
+   [
+    "PAC",
+    84
+   ],
+   [
+    "SHO",
+    77
+   ],
+   [
+    "PAS",
+    74
+   ],
+   [
+    "DRI",
+    81
+   ],
+   [
+    "DEF",
+    37
+   ],
+   [
+    "PHY",
+    75
+   ]
+  ],
+  "real": true,
+  "icon": false
+ },
+ {
+  "pid": "z1-marc_cucurella",
+  "first": "Marc",
+  "name": "Cucurella",
+  "rating": 80,
+  "pos": "LB",
+  "tier": "gold",
+  "rare": false,
+  "nation": "n:spain",
+  "nationName": "Spain",
+  "club": "t:local-chelsea",
+  "clubName": "Chelsea",
+  "badge": null,
+  "cutout": null,
+  "stats": [
+   [
+    "PAC",
+    78
+   ],
+   [
+    "SHO",
+    58
+   ],
+   [
+    "PAS",
+    74
+   ],
+   [
+    "DRI",
+    80
+   ],
+   [
+    "DEF",
+    83
+   ],
+   [
+    "PHY",
+    70
+   ]
+  ],
+  "real": true,
+  "icon": false
+ },
+ {
+  "pid": "z1-levi_colwill",
+  "first": "Levi",
+  "name": "Colwill",
+  "rating": 79,
+  "pos": "CB",
+  "tier": "silver",
+  "rare": false,
+  "nation": "n:england",
+  "nationName": "England",
+  "club": "t:local-chelsea",
+  "clubName": "Chelsea",
+  "badge": null,
+  "cutout": null,
+  "stats": [
+   [
+    "PAC",
+    75
+   ],
+   [
+    "SHO",
+    54
+   ],
+   [
+    "PAS",
+    64
+   ],
+   [
+    "DRI",
+    68
+   ],
+   [
+    "DEF",
+    85
+   ],
+   [
+    "PHY",
+    78
+   ]
+  ],
+  "real": true,
+  "icon": false
+ },
+ {
+  "pid": "z1-wesley_fofana",
+  "first": "Wesley",
+  "name": "Fofana",
+  "rating": 79,
+  "pos": "CB",
+  "tier": "silver",
+  "rare": false,
+  "nation": "n:france",
+  "nationName": "France",
+  "club": "t:local-chelsea",
+  "clubName": "Chelsea",
+  "badge": null,
+  "cutout": null,
+  "stats": [
+   [
+    "PAC",
+    67
+   ],
+   [
+    "SHO",
+    52
+   ],
+   [
+    "PAS",
+    64
+   ],
+   [
+    "DRI",
+    62
+   ],
+   [
+    "DEF",
+    83
+   ],
+   [
+    "PHY",
+    81
+   ]
+  ],
+  "real": true,
+  "icon": false
+ },
+ {
+  "pid": "z1-robert_sanchez",
+  "first": "Robert",
+  "name": "Sanchez",
+  "rating": 78,
+  "pos": "GK",
+  "tier": "silver",
+  "rare": false,
+  "nation": "n:spain",
+  "nationName": "Spain",
+  "club": "t:local-chelsea",
+  "clubName": "Chelsea",
+  "badge": null,
+  "cutout": null,
+  "stats": [
+   [
+    "DIV",
+    70
+   ],
+   [
+    "HAN",
+    58
+   ],
+   [
+    "KIC",
+    90
+   ],
+   [
+    "REF",
+    77
+   ],
+   [
+    "SPD",
+    53
+   ],
+   [
+    "POS",
+    95
+   ]
+  ],
+  "real": true,
+  "icon": false
+ },
+ {
+  "pid": "z1-manuel_neuer",
+  "first": "Manuel",
+  "name": "Neuer",
+  "rating": 86,
+  "pos": "GK",
+  "tier": "star",
+  "rare": true,
+  "nation": "n:germany",
+  "nationName": "Germany",
+  "club": "t:local-bayern-munich",
+  "clubName": "Bayern Munich",
+  "badge": null,
+  "cutout": null,
+  "stats": [
+   [
+    "DIV",
+    87
+   ],
+   [
+    "HAN",
+    69
+   ],
+   [
+    "KIC",
+    97
+   ],
+   [
+    "REF",
+    83
+   ],
+   [
+    "SPD",
+    58
+   ],
+   [
+    "POS",
+    99
+   ]
+  ],
+  "real": true,
+  "icon": false
+ },
+ {
+  "pid": "z1-dayot_upamecano",
+  "first": "Dayot",
+  "name": "Upamecano",
+  "rating": 83,
+  "pos": "CB",
+  "tier": "gold",
+  "rare": false,
+  "nation": "n:france",
+  "nationName": "France",
+  "club": "t:local-bayern-munich",
+  "clubName": "Bayern Munich",
+  "badge": null,
+  "cutout": null,
+  "stats": [
+   [
+    "PAC",
+    79
+   ],
+   [
+    "SHO",
+    55
+   ],
+   [
+    "PAS",
+    75
+   ],
+   [
+    "DRI",
+    68
+   ],
+   [
+    "DEF",
+    88
+   ],
+   [
+    "PHY",
+    90
+   ]
+  ],
+  "real": true,
+  "icon": false
+ },
+ {
+  "pid": "z1-kim_min-jae",
+  "first": "Kim",
+  "name": "Min-jae",
+  "rating": 83,
+  "pos": "CB",
+  "tier": "gold",
+  "rare": false,
+  "nation": "n:south korea",
+  "nationName": "South Korea",
+  "club": "t:local-bayern-munich",
+  "clubName": "Bayern Munich",
+  "badge": null,
+  "cutout": null,
+  "stats": [
+   [
+    "PAC",
+    76
+   ],
+   [
+    "SHO",
+    52
+   ],
+   [
+    "PAS",
+    74
+   ],
+   [
+    "DRI",
+    73
+   ],
+   [
+    "DEF",
+    82
+   ],
+   [
+    "PHY",
+    86
+   ]
+  ],
+  "real": true,
+  "icon": false
+ },
+ {
+  "pid": "z1-konrad_laimer",
+  "first": "Konrad",
+  "name": "Laimer",
+  "rating": 80,
+  "pos": "CM",
+  "tier": "gold",
+  "rare": false,
+  "nation": "n:austria",
+  "nationName": "Austria",
+  "club": "t:local-bayern-munich",
+  "clubName": "Bayern Munich",
+  "badge": null,
+  "cutout": null,
+  "stats": [
+   [
+    "PAC",
+    76
+   ],
+   [
+    "SHO",
+    70
+   ],
+   [
+    "PAS",
+    82
+   ],
+   [
+    "DRI",
+    82
+   ],
+   [
+    "DEF",
+    74
+   ],
+   [
+    "PHY",
+    74
+   ]
+  ],
+  "real": true,
+  "icon": false
+ },
+ {
+  "pid": "z1-michael_olise",
+  "first": "Michael",
+  "name": "Olise",
+  "rating": 84,
+  "pos": "RW",
+  "tier": "gold",
+  "rare": true,
+  "nation": "n:france",
+  "nationName": "France",
+  "club": "t:local-bayern-munich",
+  "clubName": "Bayern Munich",
+  "badge": null,
+  "cutout": null,
+  "stats": [
+   [
+    "PAC",
+    87
+   ],
+   [
+    "SHO",
+    76
+   ],
+   [
+    "PAS",
+    80
+   ],
+   [
+    "DRI",
+    83
+   ],
+   [
+    "DEF",
     44
+   ],
+   [
+    "PHY",
+    70
+   ]
+  ],
+  "real": true,
+  "icon": false
+ },
+ {
+  "pid": "z1-gregor_kobel",
+  "first": "Gregor",
+  "name": "Kobel",
+  "rating": 83,
+  "pos": "GK",
+  "tier": "gold",
+  "rare": false,
+  "nation": "n:switzerland",
+  "nationName": "Switzerland",
+  "club": "t:local-borussia-dortmund",
+  "clubName": "Borussia Dortmund",
+  "badge": null,
+  "cutout": null,
+  "stats": [
+   [
+    "DIV",
+    85
+   ],
+   [
+    "HAN",
+    68
+   ],
+   [
+    "KIC",
+    91
+   ],
+   [
+    "REF",
+    85
+   ],
+   [
+    "SPD",
+    62
+   ],
+   [
+    "POS",
+    99
+   ]
+  ],
+  "real": true,
+  "icon": false
+ },
+ {
+  "pid": "z1-nico_schlotterbeck",
+  "first": "Nico",
+  "name": "Schlotterbeck",
+  "rating": 81,
+  "pos": "CB",
+  "tier": "gold",
+  "rare": false,
+  "nation": "n:germany",
+  "nationName": "Germany",
+  "club": "t:local-borussia-dortmund",
+  "clubName": "Borussia Dortmund",
+  "badge": null,
+  "cutout": null,
+  "stats": [
+   [
+    "PAC",
+    70
+   ],
+   [
+    "SHO",
+    55
+   ],
+   [
+    "PAS",
+    67
+   ],
+   [
+    "DRI",
+    65
+   ],
+   [
+    "DEF",
+    84
+   ],
+   [
+    "PHY",
+    81
+   ]
+  ],
+  "real": true,
+  "icon": false
+ },
+ {
+  "pid": "z1-julian_brandt",
+  "first": "Julian",
+  "name": "Brandt",
+  "rating": 80,
+  "pos": "CAM",
+  "tier": "gold",
+  "rare": false,
+  "nation": "n:germany",
+  "nationName": "Germany",
+  "club": "t:local-borussia-dortmund",
+  "clubName": "Borussia Dortmund",
+  "badge": null,
+  "cutout": null,
+  "stats": [
+   [
+    "PAC",
+    80
+   ],
+   [
+    "SHO",
+    73
+   ],
+   [
+    "PAS",
+    79
+   ],
+   [
+    "DRI",
+    86
+   ],
+   [
+    "DEF",
+    46
+   ],
+   [
+    "PHY",
+    66
+   ]
+  ],
+  "real": true,
+  "icon": false
+ },
+ {
+  "pid": "z1-karim_adeyemi",
+  "first": "Karim",
+  "name": "Adeyemi",
+  "rating": 78,
+  "pos": "LW",
+  "tier": "silver",
+  "rare": false,
+  "nation": "n:germany",
+  "nationName": "Germany",
+  "club": "t:local-borussia-dortmund",
+  "clubName": "Borussia Dortmund",
+  "badge": null,
+  "cutout": null,
+  "stats": [
+   [
+    "PAC",
+    86
+   ],
+   [
+    "SHO",
+    71
+   ],
+   [
+    "PAS",
+    78
+   ],
+   [
+    "DRI",
+    85
+   ],
+   [
+    "DEF",
+    42
+   ],
+   [
+    "PHY",
+    63
+   ]
+  ],
+  "real": true,
+  "icon": false
+ },
+ {
+  "pid": "z1-serhou_guirassy",
+  "first": "Serhou",
+  "name": "Guirassy",
+  "rating": 81,
+  "pos": "ST",
+  "tier": "gold",
+  "rare": false,
+  "nation": "n:guinea",
+  "nationName": "Guinea",
+  "club": "t:local-borussia-dortmund",
+  "clubName": "Borussia Dortmund",
+  "badge": null,
+  "cutout": null,
+  "stats": [
+   [
+    "PAC",
+    78
+   ],
+   [
+    "SHO",
+    86
+   ],
+   [
+    "PAS",
+    70
+   ],
+   [
+    "DRI",
+    84
+   ],
+   [
+    "DEF",
+    34
+   ],
+   [
+    "PHY",
+    83
+   ]
+  ],
+  "real": true,
+  "icon": false
+ },
+ {
+  "pid": "z1-vitinha",
+  "first": "",
+  "name": "Vitinha",
+  "rating": 83,
+  "pos": "CM",
+  "tier": "gold",
+  "rare": false,
+  "nation": "n:portugal",
+  "nationName": "Portugal",
+  "club": "t:local-paris-saint-germain",
+  "clubName": "Paris Saint-Germain",
+  "badge": null,
+  "cutout": null,
+  "stats": [
+   [
+    "PAC",
+    74
+   ],
+   [
+    "SHO",
+    76
+   ],
+   [
+    "PAS",
+    85
+   ],
+   [
+    "DRI",
+    81
+   ],
+   [
+    "DEF",
+    72
+   ],
+   [
+    "PHY",
+    78
+   ]
+  ],
+  "real": true,
+  "icon": false
+ },
+ {
+  "pid": "z1-nuno_mendes",
+  "first": "Nuno",
+  "name": "Mendes",
+  "rating": 82,
+  "pos": "LB",
+  "tier": "gold",
+  "rare": false,
+  "nation": "n:portugal",
+  "nationName": "Portugal",
+  "club": "t:local-paris-saint-germain",
+  "clubName": "Paris Saint-Germain",
+  "badge": null,
+  "cutout": null,
+  "stats": [
+   [
+    "PAC",
+    82
+   ],
+   [
+    "SHO",
+    63
+   ],
+   [
+    "PAS",
+    75
+   ],
+   [
+    "DRI",
+    77
+   ],
+   [
+    "DEF",
+    85
+   ],
+   [
+    "PHY",
+    75
+   ]
+  ],
+  "real": true,
+  "icon": false
+ },
+ {
+  "pid": "z1-fabian_ruiz",
+  "first": "Fabian",
+  "name": "Ruiz",
+  "rating": 81,
+  "pos": "CM",
+  "tier": "gold",
+  "rare": false,
+  "nation": "n:spain",
+  "nationName": "Spain",
+  "club": "t:local-paris-saint-germain",
+  "clubName": "Paris Saint-Germain",
+  "badge": null,
+  "cutout": null,
+  "stats": [
+   [
+    "PAC",
+    78
+   ],
+   [
+    "SHO",
+    78
+   ],
+   [
+    "PAS",
+    80
+   ],
+   [
+    "DRI",
+    80
+   ],
+   [
+    "DEF",
+    68
+   ],
+   [
+    "PHY",
+    75
+   ]
+  ],
+  "real": true,
+  "icon": false
+ },
+ {
+  "pid": "z1-bradley_barcola",
+  "first": "Bradley",
+  "name": "Barcola",
+  "rating": 80,
+  "pos": "LW",
+  "tier": "gold",
+  "rare": false,
+  "nation": "n:france",
+  "nationName": "France",
+  "club": "t:local-paris-saint-germain",
+  "clubName": "Paris Saint-Germain",
+  "badge": null,
+  "cutout": null,
+  "stats": [
+   [
+    "PAC",
+    85
+   ],
+   [
+    "SHO",
+    79
+   ],
+   [
+    "PAS",
+    76
+   ],
+   [
+    "DRI",
+    78
+   ],
+   [
+    "DEF",
+    42
+   ],
+   [
+    "PHY",
+    65
+   ]
+  ],
+  "real": true,
+  "icon": false
+ },
+ {
+  "pid": "z1-goncalo_ramos",
+  "first": "Goncalo",
+  "name": "Ramos",
+  "rating": 81,
+  "pos": "ST",
+  "tier": "gold",
+  "rare": false,
+  "nation": "n:portugal",
+  "nationName": "Portugal",
+  "club": "t:local-paris-saint-germain",
+  "clubName": "Paris Saint-Germain",
+  "badge": null,
+  "cutout": null,
+  "stats": [
+   [
+    "PAC",
+    80
+   ],
+   [
+    "SHO",
+    83
+   ],
+   [
+    "PAS",
+    75
+   ],
+   [
+    "DRI",
+    84
+   ],
+   [
+    "DEF",
+    41
+   ],
+   [
+    "PHY",
+    81
+   ]
+  ],
+  "real": true,
+  "icon": false
+ },
+ {
+  "pid": "z1-alessandro_bastoni",
+  "first": "Alessandro",
+  "name": "Bastoni",
+  "rating": 86,
+  "pos": "CB",
+  "tier": "star",
+  "rare": true,
+  "nation": "n:italy",
+  "nationName": "Italy",
+  "club": "t:local-inter-milan",
+  "clubName": "Inter Milan",
+  "badge": null,
+  "cutout": null,
+  "stats": [
+   [
+    "PAC",
+    79
+   ],
+   [
+    "SHO",
+    60
+   ],
+   [
+    "PAS",
+    74
+   ],
+   [
+    "DRI",
+    74
+   ],
+   [
+    "DEF",
+    93
+   ],
+   [
+    "PHY",
+    94
+   ]
+  ],
+  "real": true,
+  "icon": false
+ },
+ {
+  "pid": "z1-federico_dimarco",
+  "first": "Federico",
+  "name": "Dimarco",
+  "rating": 83,
+  "pos": "LB",
+  "tier": "gold",
+  "rare": false,
+  "nation": "n:italy",
+  "nationName": "Italy",
+  "club": "t:local-inter-milan",
+  "clubName": "Inter Milan",
+  "badge": null,
+  "cutout": null,
+  "stats": [
+   [
+    "PAC",
+    90
+   ],
+   [
+    "SHO",
+    59
+   ],
+   [
+    "PAS",
+    80
+   ],
+   [
+    "DRI",
+    83
+   ],
+   [
+    "DEF",
+    84
+   ],
+   [
+    "PHY",
+    73
+   ]
+  ],
+  "real": true,
+  "icon": false
+ },
+ {
+  "pid": "z1-hakan_calhanoglu",
+  "first": "Hakan",
+  "name": "Calhanoglu",
+  "rating": 86,
+  "pos": "CDM",
+  "tier": "star",
+  "rare": true,
+  "nation": "n:turkey",
+  "nationName": "Turkey",
+  "club": "t:local-inter-milan",
+  "clubName": "Inter Milan",
+  "badge": null,
+  "cutout": null,
+  "stats": [
+   [
+    "PAC",
+    79
+   ],
+   [
+    "SHO",
+    77
+   ],
+   [
+    "PAS",
+    85
+   ],
+   [
+    "DRI",
+    81
+   ],
+   [
+    "DEF",
+    90
+   ],
+   [
+    "PHY",
+    84
+   ]
+  ],
+  "real": true,
+  "icon": false
+ },
+ {
+  "pid": "z1-yann_sommer",
+  "first": "Yann",
+  "name": "Sommer",
+  "rating": 82,
+  "pos": "GK",
+  "tier": "gold",
+  "rare": false,
+  "nation": "n:switzerland",
+  "nationName": "Switzerland",
+  "club": "t:local-inter-milan",
+  "clubName": "Inter Milan",
+  "badge": null,
+  "cutout": null,
+  "stats": [
+   [
+    "DIV",
+    76
+   ],
+   [
+    "HAN",
+    62
+   ],
+   [
+    "KIC",
+    99
+   ],
+   [
+    "REF",
+    86
+   ],
+   [
+    "SPD",
+    54
+   ],
+   [
+    "POS",
+    97
+   ]
+  ],
+  "real": true,
+  "icon": false
+ },
+ {
+  "pid": "z1-mike_maignan",
+  "first": "Mike",
+  "name": "Maignan",
+  "rating": 86,
+  "pos": "GK",
+  "tier": "star",
+  "rare": true,
+  "nation": "n:france",
+  "nationName": "France",
+  "club": "t:local-ac-milan",
+  "clubName": "AC Milan",
+  "badge": null,
+  "cutout": null,
+  "stats": [
+   [
+    "DIV",
+    83
+   ],
+   [
+    "HAN",
+    66
+   ],
+   [
+    "KIC",
+    99
+   ],
+   [
+    "REF",
+    89
+   ],
+   [
+    "SPD",
+    59
+   ],
+   [
+    "POS",
+    99
+   ]
+  ],
+  "real": true,
+  "icon": false
+ },
+ {
+  "pid": "z1-christian_pulisic",
+  "first": "Christian",
+  "name": "Pulisic",
+  "rating": 82,
+  "pos": "RW",
+  "tier": "gold",
+  "rare": false,
+  "nation": "n:united states",
+  "nationName": "United States",
+  "club": "t:local-ac-milan",
+  "clubName": "AC Milan",
+  "badge": null,
+  "cutout": null,
+  "stats": [
+   [
+    "PAC",
+    89
+   ],
+   [
+    "SHO",
+    75
+   ],
+   [
+    "PAS",
+    75
+   ],
+   [
+    "DRI",
+    81
+   ],
+   [
+    "DEF",
+    48
+   ],
+   [
+    "PHY",
+    69
+   ]
+  ],
+  "real": true,
+  "icon": false
+ },
+ {
+  "pid": "z1-tijjani_reijnders",
+  "first": "Tijjani",
+  "name": "Reijnders",
+  "rating": 83,
+  "pos": "CM",
+  "tier": "gold",
+  "rare": false,
+  "nation": "n:netherlands",
+  "nationName": "Netherlands",
+  "club": "t:local-ac-milan",
+  "clubName": "AC Milan",
+  "badge": null,
+  "cutout": null,
+  "stats": [
+   [
+    "PAC",
+    79
+   ],
+   [
+    "SHO",
+    77
+   ],
+   [
+    "PAS",
+    81
+   ],
+   [
+    "DRI",
+    82
+   ],
+   [
+    "DEF",
+    71
+   ],
+   [
+    "PHY",
+    76
+   ]
+  ],
+  "real": true,
+  "icon": false
+ },
+ {
+  "pid": "z1-scott_mctominay",
+  "first": "Scott",
+  "name": "McTominay",
+  "rating": 81,
+  "pos": "CM",
+  "tier": "gold",
+  "rare": false,
+  "nation": "n:scotland",
+  "nationName": "Scotland",
+  "club": "t:local-napoli",
+  "clubName": "Napoli",
+  "badge": null,
+  "cutout": null,
+  "stats": [
+   [
+    "PAC",
+    76
+   ],
+   [
+    "SHO",
+    78
+   ],
+   [
+    "PAS",
+    86
+   ],
+   [
+    "DRI",
+    84
+   ],
+   [
+    "DEF",
+    78
+   ],
+   [
+    "PHY",
+    73
+   ]
+  ],
+  "real": true,
+  "icon": false
+ },
+ {
+  "pid": "z1-alex_meret",
+  "first": "Alex",
+  "name": "Meret",
+  "rating": 79,
+  "pos": "GK",
+  "tier": "silver",
+  "rare": false,
+  "nation": "n:italy",
+  "nationName": "Italy",
+  "club": "t:local-napoli",
+  "clubName": "Napoli",
+  "badge": null,
+  "cutout": null,
+  "stats": [
+   [
+    "DIV",
+    80
+   ],
+   [
+    "HAN",
+    60
+   ],
+   [
+    "KIC",
+    92
+   ],
+   [
+    "REF",
+    85
+   ],
+   [
+    "SPD",
+    55
+   ],
+   [
+    "POS",
+    92
+   ]
+  ],
+  "real": true,
+  "icon": false
+ },
+ {
+  "pid": "z1-jan_oblak",
+  "first": "Jan",
+  "name": "Oblak",
+  "rating": 86,
+  "pos": "GK",
+  "tier": "star",
+  "rare": true,
+  "nation": "n:slovenia",
+  "nationName": "Slovenia",
+  "club": "t:local-atletico-madrid",
+  "clubName": "Atletico Madrid",
+  "badge": null,
+  "cutout": null,
+  "stats": [
+   [
+    "DIV",
+    85
+   ],
+   [
+    "HAN",
+    69
+   ],
+   [
+    "KIC",
+    99
+   ],
+   [
+    "REF",
+    91
+   ],
+   [
+    "SPD",
+    67
+   ],
+   [
+    "POS",
+    99
+   ]
+  ],
+  "real": true,
+  "icon": false
+ },
+ {
+  "pid": "z1-antoine_griezmann",
+  "first": "Antoine",
+  "name": "Griezmann",
+  "rating": 86,
+  "pos": "CAM",
+  "tier": "star",
+  "rare": true,
+  "nation": "n:france",
+  "nationName": "France",
+  "club": "t:local-atletico-madrid",
+  "clubName": "Atletico Madrid",
+  "badge": null,
+  "cutout": null,
+  "stats": [
+   [
+    "PAC",
+    81
+   ],
+   [
+    "SHO",
+    79
+   ],
+   [
+    "PAS",
+    88
+   ],
+   [
+    "DRI",
+    87
+   ],
+   [
+    "DEF",
+    51
+   ],
+   [
+    "PHY",
+    71
+   ]
+  ],
+  "real": true,
+  "icon": false
+ },
+ {
+  "pid": "z1-jose_gimenez",
+  "first": "Jose",
+  "name": "Gimenez",
+  "rating": 81,
+  "pos": "CB",
+  "tier": "gold",
+  "rare": false,
+  "nation": "n:uruguay",
+  "nationName": "Uruguay",
+  "club": "t:local-atletico-madrid",
+  "clubName": "Atletico Madrid",
+  "badge": null,
+  "cutout": null,
+  "stats": [
+   [
+    "PAC",
+    72
+   ],
+   [
+    "SHO",
+    54
+   ],
+   [
+    "PAS",
+    71
+   ],
+   [
+    "DRI",
+    64
+   ],
+   [
+    "DEF",
+    89
+   ],
+   [
+    "PHY",
+    83
+   ]
+  ],
+  "real": true,
+  "icon": false
+ },
+ {
+  "pid": "z1-jonathan_tah",
+  "first": "Jonathan",
+  "name": "Tah",
+  "rating": 82,
+  "pos": "CB",
+  "tier": "gold",
+  "rare": false,
+  "nation": "n:germany",
+  "nationName": "Germany",
+  "club": "t:local-bayer-leverkusen",
+  "clubName": "Bayer Leverkusen",
+  "badge": null,
+  "cutout": null,
+  "stats": [
+   [
+    "PAC",
+    71
+   ],
+   [
+    "SHO",
+    56
+   ],
+   [
+    "PAS",
+    70
+   ],
+   [
+    "DRI",
+    66
+   ],
+   [
+    "DEF",
+    86
+   ],
+   [
+    "PHY",
+    84
+   ]
+  ],
+  "real": true,
+  "icon": false
+ },
+ {
+  "pid": "z1-patrik_schick",
+  "first": "Patrik",
+  "name": "Schick",
+  "rating": 82,
+  "pos": "ST",
+  "tier": "gold",
+  "rare": false,
+  "nation": "n:czechia",
+  "nationName": "Czechia",
+  "club": "t:local-bayer-leverkusen",
+  "clubName": "Bayer Leverkusen",
+  "badge": null,
+  "cutout": null,
+  "stats": [
+   [
+    "PAC",
+    87
+   ],
+   [
+    "SHO",
+    85
+   ],
+   [
+    "PAS",
+    74
+   ],
+   [
+    "DRI",
+    84
+   ],
+   [
+    "DEF",
+    42
+   ],
+   [
+    "PHY",
+    77
+   ]
+  ],
+  "real": true,
+  "icon": false
+ },
+ {
+  "pid": "z1-dusan_vlahovic",
+  "first": "Dusan",
+  "name": "Vlahovic",
+  "rating": 83,
+  "pos": "ST",
+  "tier": "gold",
+  "rare": false,
+  "nation": "n:serbia",
+  "nationName": "Serbia",
+  "club": "t:local-juventus",
+  "clubName": "Juventus",
+  "badge": null,
+  "cutout": null,
+  "stats": [
+   [
+    "PAC",
+    88
+   ],
+   [
+    "SHO",
+    90
+   ],
+   [
+    "PAS",
+    76
+   ],
+   [
+    "DRI",
+    79
+   ],
+   [
+    "DEF",
+    33
+   ],
+   [
+    "PHY",
+    86
+   ]
+  ],
+  "real": true,
+  "icon": false
+ },
+ {
+  "pid": "z1-federico_gatti",
+  "first": "Federico",
+  "name": "Gatti",
+  "rating": 78,
+  "pos": "CB",
+  "tier": "silver",
+  "rare": false,
+  "nation": "n:italy",
+  "nationName": "Italy",
+  "club": "t:local-juventus",
+  "clubName": "Juventus",
+  "badge": null,
+  "cutout": null,
+  "stats": [
+   [
+    "PAC",
+    71
+   ],
+   [
+    "SHO",
+    49
+   ],
+   [
+    "PAS",
+    70
+   ],
+   [
+    "DRI",
+    68
+   ],
+   [
+    "DEF",
+    78
+   ],
+   [
+    "PHY",
+    82
+   ]
+  ],
+  "real": true,
+  "icon": false
+ },
+ {
+  "pid": "z1-khephren_thuram",
+  "first": "Khephren",
+  "name": "Thuram",
+  "rating": 80,
+  "pos": "CM",
+  "tier": "gold",
+  "rare": false,
+  "nation": "n:france",
+  "nationName": "France",
+  "club": "t:local-juventus",
+  "clubName": "Juventus",
+  "badge": null,
+  "cutout": null,
+  "stats": [
+   [
+    "PAC",
+    72
+   ],
+   [
+    "SHO",
+    73
+   ],
+   [
+    "PAS",
+    80
+   ],
+   [
+    "DRI",
+    81
+   ],
+   [
+    "DEF",
+    72
+   ],
+   [
+    "PHY",
+    76
+   ]
+  ],
+  "real": true,
+  "icon": false
+ },
+ {
+  "pid": "z1-michele_di_gregorio",
+  "first": "Michele",
+  "name": "Di Gregorio",
+  "rating": 78,
+  "pos": "GK",
+  "tier": "silver",
+  "rare": false,
+  "nation": "n:italy",
+  "nationName": "Italy",
+  "club": "t:local-juventus",
+  "clubName": "Juventus",
+  "badge": null,
+  "cutout": null,
+  "stats": [
+   [
+    "DIV",
+    72
+   ],
+   [
+    "HAN",
+    59
+   ],
+   [
+    "KIC",
+    89
+   ],
+   [
+    "REF",
+    76
+   ],
+   [
+    "SPD",
+    51
+   ],
+   [
+    "POS",
+    99
+   ]
+  ],
+  "real": true,
+  "icon": false
+ },
+ {
+  "pid": "z1-james_maddison",
+  "first": "James",
+  "name": "Maddison",
+  "rating": 82,
+  "pos": "CAM",
+  "tier": "gold",
+  "rare": false,
+  "nation": "n:england",
+  "nationName": "England",
+  "club": "t:local-tottenham-hotspur",
+  "clubName": "Tottenham Hotspur",
+  "badge": null,
+  "cutout": null,
+  "stats": [
+   [
+    "PAC",
+    81
+   ],
+   [
+    "SHO",
+    76
+   ],
+   [
+    "PAS",
+    85
+   ],
+   [
+    "DRI",
+    88
+   ],
+   [
+    "DEF",
+    56
+   ],
+   [
+    "PHY",
+    71
+   ]
+  ],
+  "real": true,
+  "icon": false
+ },
+ {
+  "pid": "z1-micky_van_de_ven",
+  "first": "Micky",
+  "name": "van de Ven",
+  "rating": 81,
+  "pos": "CB",
+  "tier": "gold",
+  "rare": false,
+  "nation": "n:netherlands",
+  "nationName": "Netherlands",
+  "club": "t:local-tottenham-hotspur",
+  "clubName": "Tottenham Hotspur",
+  "badge": null,
+  "cutout": null,
+  "stats": [
+   [
+    "PAC",
+    68
+   ],
+   [
+    "SHO",
+    55
+   ],
+   [
+    "PAS",
+    69
+   ],
+   [
+    "DRI",
+    67
+   ],
+   [
+    "DEF",
+    88
+   ],
+   [
+    "PHY",
+    85
+   ]
+  ],
+  "real": true,
+  "icon": false
+ },
+ {
+  "pid": "z1-guglielmo_vicario",
+  "first": "Guglielmo",
+  "name": "Vicario",
+  "rating": 80,
+  "pos": "GK",
+  "tier": "gold",
+  "rare": false,
+  "nation": "n:italy",
+  "nationName": "Italy",
+  "club": "t:local-tottenham-hotspur",
+  "clubName": "Tottenham Hotspur",
+  "badge": null,
+  "cutout": null,
+  "stats": [
+   [
+    "DIV",
+    78
+   ],
+   [
+    "HAN",
+    57
+   ],
+   [
+    "KIC",
+    95
+   ],
+   [
+    "REF",
+    77
+   ],
+   [
+    "SPD",
+    60
+   ],
+   [
+    "POS",
+    99
+   ]
+  ],
+  "real": true,
+  "icon": false
+ },
+ {
+  "pid": "z1-bruno_guimaraes",
+  "first": "Bruno",
+  "name": "Guimaraes",
+  "rating": 84,
+  "pos": "CDM",
+  "tier": "gold",
+  "rare": true,
+  "nation": "n:brazil",
+  "nationName": "Brazil",
+  "club": "t:local-newcastle-united",
+  "clubName": "Newcastle United",
+  "badge": null,
+  "cutout": null,
+  "stats": [
+   [
+    "PAC",
+    70
+   ],
+   [
+    "SHO",
+    75
+   ],
+   [
+    "PAS",
+    88
+   ],
+   [
+    "DRI",
+    81
+   ],
+   [
+    "DEF",
+    83
+   ],
+   [
+    "PHY",
+    90
+   ]
+  ],
+  "real": true,
+  "icon": false
+ },
+ {
+  "pid": "z1-sven_botman",
+  "first": "Sven",
+  "name": "Botman",
+  "rating": 81,
+  "pos": "CB",
+  "tier": "gold",
+  "rare": false,
+  "nation": "n:netherlands",
+  "nationName": "Netherlands",
+  "club": "t:local-newcastle-united",
+  "clubName": "Newcastle United",
+  "badge": null,
+  "cutout": null,
+  "stats": [
+   [
+    "PAC",
+    75
+   ],
+   [
+    "SHO",
+    48
+   ],
+   [
+    "PAS",
+    73
+   ],
+   [
+    "DRI",
+    69
+   ],
+   [
+    "DEF",
+    85
+   ],
+   [
+    "PHY",
+    87
+   ]
+  ],
+  "real": true,
+  "icon": false
+ },
+ {
+  "pid": "z1-nick_pope",
+  "first": "Nick",
+  "name": "Pope",
+  "rating": 81,
+  "pos": "GK",
+  "tier": "gold",
+  "rare": false,
+  "nation": "n:england",
+  "nationName": "England",
+  "club": "t:local-newcastle-united",
+  "clubName": "Newcastle United",
+  "badge": null,
+  "cutout": null,
+  "stats": [
+   [
+    "DIV",
+    76
+   ],
+   [
+    "HAN",
+    67
+   ],
+   [
+    "KIC",
+    93
+   ],
+   [
+    "REF",
+    84
+   ],
+   [
+    "SPD",
+    54
+   ],
+   [
+    "POS",
+    99
+   ]
+  ],
+  "real": true,
+  "icon": false
+ },
+ {
+  "pid": "z1-ollie_watkins",
+  "first": "Ollie",
+  "name": "Watkins",
+  "rating": 83,
+  "pos": "ST",
+  "tier": "gold",
+  "rare": false,
+  "nation": "n:england",
+  "nationName": "England",
+  "club": "t:local-aston-villa",
+  "clubName": "Aston Villa",
+  "badge": null,
+  "cutout": null,
+  "stats": [
+   [
+    "PAC",
+    83
+   ],
+   [
+    "SHO",
+    91
+   ],
+   [
+    "PAS",
+    76
+   ],
+   [
+    "DRI",
+    79
+   ],
+   [
+    "DEF",
+    38
+   ],
+   [
+    "PHY",
+    79
+   ]
+  ],
+  "real": true,
+  "icon": false
+ },
+ {
+  "pid": "z1-youri_tielemans",
+  "first": "Youri",
+  "name": "Tielemans",
+  "rating": 80,
+  "pos": "CM",
+  "tier": "gold",
+  "rare": false,
+  "nation": "n:belgium",
+  "nationName": "Belgium",
+  "club": "t:local-aston-villa",
+  "clubName": "Aston Villa",
+  "badge": null,
+  "cutout": null,
+  "stats": [
+   [
+    "PAC",
+    77
+   ],
+   [
+    "SHO",
+    74
+   ],
+   [
+    "PAS",
+    82
+   ],
+   [
+    "DRI",
+    75
+   ],
+   [
+    "DEF",
+    69
+   ],
+   [
+    "PHY",
+    74
+   ]
+  ],
+  "real": true,
+  "icon": false
+ },
+ {
+  "pid": "z1-ezri_konsa",
+  "first": "Ezri",
+  "name": "Konsa",
+  "rating": 79,
+  "pos": "CB",
+  "tier": "silver",
+  "rare": false,
+  "nation": "n:england",
+  "nationName": "England",
+  "club": "t:local-aston-villa",
+  "clubName": "Aston Villa",
+  "badge": null,
+  "cutout": null,
+  "stats": [
+   [
+    "PAC",
+    69
+   ],
+   [
+    "SHO",
+    47
+   ],
+   [
+    "PAS",
+    63
+   ],
+   [
+    "DRI",
+    64
+   ],
+   [
+    "DEF",
+    88
+   ],
+   [
+    "PHY",
+    82
+   ]
+  ],
+  "real": true,
+  "icon": false
+ },
+ {
+  "pid": "z1-kaoru_mitoma",
+  "first": "Kaoru",
+  "name": "Mitoma",
+  "rating": 81,
+  "pos": "LW",
+  "tier": "gold",
+  "rare": false,
+  "nation": "n:japan",
+  "nationName": "Japan",
+  "club": "t:local-brighton",
+  "clubName": "Brighton",
+  "badge": null,
+  "cutout": null,
+  "stats": [
+   [
+    "PAC",
+    88
+   ],
+   [
+    "SHO",
+    77
+   ],
+   [
+    "PAS",
+    81
+   ],
+   [
+    "DRI",
+    83
+   ],
+   [
+    "DEF",
+    42
+   ],
+   [
+    "PHY",
+    71
+   ]
+  ],
+  "real": true,
+  "icon": false
+ },
+ {
+  "pid": "z1-jan_paul_van_hecke",
+  "first": "Jan",
+  "name": "Paul van Hecke",
+  "rating": 77,
+  "pos": "CB",
+  "tier": "silver",
+  "rare": false,
+  "nation": "n:netherlands",
+  "nationName": "Netherlands",
+  "club": "t:local-brighton",
+  "clubName": "Brighton",
+  "badge": null,
+  "cutout": null,
+  "stats": [
+   [
+    "PAC",
+    65
+   ],
+   [
+    "SHO",
+    48
+   ],
+   [
+    "PAS",
+    62
+   ],
+   [
+    "DRI",
+    61
+   ],
+   [
+    "DEF",
+    83
+   ],
+   [
+    "PHY",
+    77
+   ]
+  ],
+  "real": true,
+  "icon": false
+ },
+ {
+  "pid": "z1-evanilson",
+  "first": "",
+  "name": "Evanilson",
+  "rating": 78,
+  "pos": "ST",
+  "tier": "silver",
+  "rare": false,
+  "nation": "n:brazil",
+  "nationName": "Brazil",
+  "club": "t:local-bournemouth",
+  "clubName": "Bournemouth",
+  "badge": null,
+  "cutout": null,
+  "stats": [
+   [
+    "PAC",
+    76
+   ],
+   [
+    "SHO",
+    85
+   ],
+   [
+    "PAS",
+    68
+   ],
+   [
+    "DRI",
+    72
+   ],
+   [
+    "DEF",
+    30
+   ],
+   [
+    "PHY",
+    79
+   ]
+  ],
+  "real": true,
+  "icon": false
+ },
+ {
+  "pid": "z1-eberechi_eze",
+  "first": "Eberechi",
+  "name": "Eze",
+  "rating": 82,
+  "pos": "CAM",
+  "tier": "gold",
+  "rare": false,
+  "nation": "n:england",
+  "nationName": "England",
+  "club": "t:local-crystal-palace",
+  "clubName": "Crystal Palace",
+  "badge": null,
+  "cutout": null,
+  "stats": [
+   [
+    "PAC",
+    80
+   ],
+   [
+    "SHO",
+    77
+   ],
+   [
+    "PAS",
+    85
+   ],
+   [
+    "DRI",
+    81
+   ],
+   [
+    "DEF",
+    56
+   ],
+   [
+    "PHY",
+    71
+   ]
+  ],
+  "real": true,
+  "icon": false
+ },
+ {
+  "pid": "z1-marc_guehi",
+  "first": "Marc",
+  "name": "Guehi",
+  "rating": 81,
+  "pos": "CB",
+  "tier": "gold",
+  "rare": false,
+  "nation": "n:england",
+  "nationName": "England",
+  "club": "t:local-crystal-palace",
+  "clubName": "Crystal Palace",
+  "badge": null,
+  "cutout": null,
+  "stats": [
+   [
+    "PAC",
+    71
+   ],
+   [
+    "SHO",
+    52
+   ],
+   [
+    "PAS",
+    65
+   ],
+   [
+    "DRI",
+    66
+   ],
+   [
+    "DEF",
+    87
+   ],
+   [
+    "PHY",
+    86
+   ]
+  ],
+  "real": true,
+  "icon": false
+ },
+ {
+  "pid": "z1-lucas_paqueta",
+  "first": "Lucas",
+  "name": "Paqueta",
+  "rating": 81,
+  "pos": "CAM",
+  "tier": "gold",
+  "rare": false,
+  "nation": "n:brazil",
+  "nationName": "Brazil",
+  "club": "t:local-west-ham-united",
+  "clubName": "West Ham United",
+  "badge": null,
+  "cutout": null,
+  "stats": [
+   [
+    "PAC",
+    78
+   ],
+   [
+    "SHO",
+    79
+   ],
+   [
+    "PAS",
+    79
+   ],
+   [
+    "DRI",
+    81
+   ],
+   [
+    "DEF",
+    48
+   ],
+   [
+    "PHY",
+    73
+   ]
+  ],
+  "real": true,
+  "icon": false
+ },
+ {
+  "pid": "z1-jarrod_bowen",
+  "first": "Jarrod",
+  "name": "Bowen",
+  "rating": 81,
+  "pos": "RW",
+  "tier": "gold",
+  "rare": false,
+  "nation": "n:england",
+  "nationName": "England",
+  "club": "t:local-west-ham-united",
+  "clubName": "West Ham United",
+  "badge": null,
+  "cutout": null,
+  "stats": [
+   [
+    "PAC",
+    83
+   ],
+   [
+    "SHO",
+    75
+   ],
+   [
+    "PAS",
+    75
+   ],
+   [
+    "DRI",
+    85
+   ],
+   [
+    "DEF",
+    45
+   ],
+   [
+    "PHY",
+    63
+   ]
+  ],
+  "real": true,
+  "icon": false
+ },
+ {
+  "pid": "z1-jordan_pickford",
+  "first": "Jordan",
+  "name": "Pickford",
+  "rating": 83,
+  "pos": "GK",
+  "tier": "gold",
+  "rare": false,
+  "nation": "n:england",
+  "nationName": "England",
+  "club": "t:local-everton",
+  "clubName": "Everton",
+  "badge": null,
+  "cutout": null,
+  "stats": [
+   [
+    "DIV",
+    80
+   ],
+   [
+    "HAN",
+    62
+   ],
+   [
+    "KIC",
+    92
+   ],
+   [
+    "REF",
+    89
+   ],
+   [
+    "SPD",
+    63
+   ],
+   [
+    "POS",
+    98
+   ]
+  ],
+  "real": true,
+  "icon": false
+ },
+ {
+  "pid": "z1-bernd_leno",
+  "first": "Bernd",
+  "name": "Leno",
+  "rating": 80,
+  "pos": "GK",
+  "tier": "gold",
+  "rare": false,
+  "nation": "n:germany",
+  "nationName": "Germany",
+  "club": "t:local-fulham",
+  "clubName": "Fulham",
+  "badge": null,
+  "cutout": null,
+  "stats": [
+   [
+    "DIV",
+    73
+   ],
+   [
+    "HAN",
+    63
+   ],
+   [
+    "KIC",
+    94
+   ],
+   [
+    "REF",
+    77
+   ],
+   [
+    "SPD",
+    59
+   ],
+   [
+    "POS",
+    99
+   ]
+  ],
+  "real": true,
+  "icon": false
+ },
+ {
+  "pid": "z1-matheus_cunha",
+  "first": "Matheus",
+  "name": "Cunha",
+  "rating": 80,
+  "pos": "ST",
+  "tier": "gold",
+  "rare": false,
+  "nation": "n:brazil",
+  "nationName": "Brazil",
+  "club": "t:local-wolverhampton-wanderers",
+  "clubName": "Wolverhampton Wanderers",
+  "badge": null,
+  "cutout": null,
+  "stats": [
+   [
+    "PAC",
+    81
+   ],
+   [
+    "SHO",
+    88
+   ],
+   [
+    "PAS",
+    75
+   ],
+   [
+    "DRI",
+    76
+   ],
+   [
+    "DEF",
+    32
+   ],
+   [
+    "PHY",
+    76
+   ]
+  ],
+  "real": true,
+  "icon": false
+ },
+ {
+  "pid": "z1-callum_mcgregor",
+  "first": "Callum",
+  "name": "McGregor",
+  "rating": 78,
+  "pos": "CM",
+  "tier": "silver",
+  "rare": false,
+  "nation": "n:scotland",
+  "nationName": "Scotland",
+  "club": "t:local-celtic",
+  "clubName": "Celtic",
+  "badge": null,
+  "cutout": null,
+  "stats": [
+   [
+    "PAC",
+    71
+   ],
+   [
+    "SHO",
+    77
+   ],
+   [
+    "PAS",
+    78
+   ],
+   [
+    "DRI",
+    79
+   ],
+   [
+    "DEF",
+    69
+   ],
+   [
+    "PHY",
+    70
+   ]
+  ],
+  "real": true,
+  "icon": false
+ },
+ {
+  "pid": "z1-mauro_icardi",
+  "first": "Mauro",
+  "name": "Icardi",
+  "rating": 80,
+  "pos": "ST",
+  "tier": "gold",
+  "rare": false,
+  "nation": "n:argentina",
+  "nationName": "Argentina",
+  "club": "t:local-galatasaray",
+  "clubName": "Galatasaray",
+  "badge": null,
+  "cutout": null,
+  "stats": [
+   [
+    "PAC",
+    78
+   ],
+   [
+    "SHO",
+    85
+   ],
+   [
+    "PAS",
+    67
+   ],
+   [
+    "DRI",
+    76
+   ],
+   [
+    "DEF",
+    36
+   ],
+   [
+    "PHY",
+    78
+   ]
+  ],
+  "real": true,
+  "icon": false
+ },
+ {
+  "pid": "z1-cristiano_ronaldo",
+  "first": "Cristiano",
+  "name": "Ronaldo",
+  "rating": 85,
+  "pos": "ST",
+  "tier": "gold",
+  "rare": true,
+  "nation": "n:portugal",
+  "nationName": "Portugal",
+  "club": "t:local-al-nassr",
+  "clubName": "Al Nassr",
+  "badge": null,
+  "cutout": null,
+  "stats": [
+   [
+    "PAC",
+    83
+   ],
+   [
+    "SHO",
+    89
+   ],
+   [
+    "PAS",
+    72
+   ],
+   [
+    "DRI",
+    84
+   ],
+   [
+    "DEF",
+    38
+   ],
+   [
+    "PHY",
+    84
+   ]
+  ],
+  "real": true,
+  "icon": false
+ },
+ {
+  "pid": "z1-karim_benzema",
+  "first": "Karim",
+  "name": "Benzema",
+  "rating": 83,
+  "pos": "ST",
+  "tier": "gold",
+  "rare": false,
+  "nation": "n:france",
+  "nationName": "France",
+  "club": "t:local-al-ittihad",
+  "clubName": "Al Ittihad",
+  "badge": null,
+  "cutout": null,
+  "stats": [
+   [
+    "PAC",
+    86
+   ],
+   [
+    "SHO",
+    83
+   ],
+   [
+    "PAS",
+    76
+   ],
+   [
+    "DRI",
+    82
+   ],
+   [
+    "DEF",
+    42
+   ],
+   [
+    "PHY",
+    83
+   ]
+  ],
+  "real": true,
+  "icon": false
+ },
+ {
+  "pid": "z1-sadio_mane",
+  "first": "Sadio",
+  "name": "Mane",
+  "rating": 80,
+  "pos": "LW",
+  "tier": "gold",
+  "rare": false,
+  "nation": "n:senegal",
+  "nationName": "Senegal",
+  "club": "t:local-al-nassr",
+  "clubName": "Al Nassr",
+  "badge": null,
+  "cutout": null,
+  "stats": [
+   [
+    "PAC",
+    82
+   ],
+   [
+    "SHO",
+    77
+   ],
+   [
+    "PAS",
+    74
+   ],
+   [
+    "DRI",
+    78
+   ],
+   [
+    "DEF",
+    38
+   ],
+   [
+    "PHY",
+    68
+   ]
+  ],
+  "real": true,
+  "icon": false
+ },
+ {
+  "pid": "z1-n'golo_kante",
+  "first": "N'Golo",
+  "name": "Kante",
+  "rating": 81,
+  "pos": "CDM",
+  "tier": "gold",
+  "rare": false,
+  "nation": "n:france",
+  "nationName": "France",
+  "club": "t:local-al-ittihad",
+  "clubName": "Al Ittihad",
+  "badge": null,
+  "cutout": null,
+  "stats": [
+   [
+    "PAC",
+    67
+   ],
+   [
+    "SHO",
+    66
+   ],
+   [
+    "PAS",
+    78
+   ],
+   [
+    "DRI",
+    79
+   ],
+   [
+    "DEF",
+    80
+   ],
+   [
+    "PHY",
+    86
+   ]
+  ],
+  "real": true,
+  "icon": false
+ },
+ {
+  "pid": "z1-riyad_mahrez",
+  "first": "Riyad",
+  "name": "Mahrez",
+  "rating": 79,
+  "pos": "RW",
+  "tier": "silver",
+  "rare": false,
+  "nation": "n:algeria",
+  "nationName": "Algeria",
+  "club": "t:local-al-ahli",
+  "clubName": "Al Ahli",
+  "badge": null,
+  "cutout": null,
+  "stats": [
+   [
+    "PAC",
+    86
+   ],
+   [
+    "SHO",
+    72
+   ],
+   [
+    "PAS",
+    77
+   ],
+   [
+    "DRI",
+    82
+   ],
+   [
+    "DEF",
+    43
+   ],
+   [
+    "PHY",
+    66
+   ]
+  ],
+  "real": true,
+  "icon": false
+ },
+ {
+  "pid": "z1-lionel_messi",
+  "first": "Lionel",
+  "name": "Messi",
+  "rating": 91,
+  "pos": "RW",
+  "tier": "eliteGold",
+  "rare": true,
+  "nation": "n:argentina",
+  "nationName": "Argentina",
+  "club": "t:local-inter-miami",
+  "clubName": "Inter Miami",
+  "badge": null,
+  "cutout": null,
+  "stats": [
+   [
+    "PAC",
+    92
+   ],
+   [
+    "SHO",
+    92
+   ],
+   [
+    "PAS",
+    83
+   ],
+   [
+    "DRI",
+    93
+   ],
+   [
+    "DEF",
+    52
+   ],
+   [
+    "PHY",
+    76
+   ]
+  ],
+  "real": true,
+  "icon": false
+ },
+ {
+  "pid": "z1-luis_suarez",
+  "first": "Luis",
+  "name": "Suarez",
+  "rating": 82,
+  "pos": "ST",
+  "tier": "gold",
+  "rare": false,
+  "nation": "n:uruguay",
+  "nationName": "Uruguay",
+  "club": "t:local-inter-miami",
+  "clubName": "Inter Miami",
+  "badge": null,
+  "cutout": null,
+  "stats": [
+   [
+    "PAC",
+    88
+   ],
+   [
+    "SHO",
+    83
+   ],
+   [
+    "PAS",
+    75
+   ],
+   [
+    "DRI",
+    76
+   ],
+   [
+    "DEF",
+    38
+   ],
+   [
+    "PHY",
+    80
+   ]
+  ],
+  "real": true,
+  "icon": false
+ },
+ {
+  "pid": "z1-sergio_busquets",
+  "first": "Sergio",
+  "name": "Busquets",
+  "rating": 78,
+  "pos": "CDM",
+  "tier": "silver",
+  "rare": false,
+  "nation": "n:spain",
+  "nationName": "Spain",
+  "club": "t:local-inter-miami",
+  "clubName": "Inter Miami",
+  "badge": null,
+  "cutout": null,
+  "stats": [
+   [
+    "PAC",
+    67
+   ],
+   [
+    "SHO",
+    70
+   ],
+   [
+    "PAS",
+    83
+   ],
+   [
+    "DRI",
+    70
+   ],
+   [
+    "DEF",
+    77
+   ],
+   [
+    "PHY",
+    76
+   ]
+  ],
+  "real": true,
+  "icon": false
+ },
+ {
+  "pid": "z1-neymar",
+  "first": "",
+  "name": "Neymar",
+  "rating": 86,
+  "pos": "LW",
+  "tier": "star",
+  "rare": true,
+  "nation": "n:brazil",
+  "nationName": "Brazil",
+  "club": "t:local-santos",
+  "clubName": "Santos",
+  "badge": null,
+  "cutout": null,
+  "stats": [
+   [
+    "PAC",
+    91
+   ],
+   [
+    "SHO",
+    78
+   ],
+   [
+    "PAS",
+    85
+   ],
+   [
+    "DRI",
+    93
+   ],
+   [
+    "DEF",
+    49
+   ],
+   [
+    "PHY",
+    70
+   ]
+  ],
+  "real": true,
+  "icon": false
+ },
+ {
+  "pid": "z1-hulk",
+  "first": "",
+  "name": "Hulk",
+  "rating": 78,
+  "pos": "ST",
+  "tier": "silver",
+  "rare": false,
+  "nation": "n:brazil",
+  "nationName": "Brazil",
+  "club": "t:local-atletico-mineiro",
+  "clubName": "Atletico Mineiro",
+  "badge": null,
+  "cutout": null,
+  "stats": [
+   [
+    "PAC",
+    84
+   ],
+   [
+    "SHO",
+    84
+   ],
+   [
+    "PAS",
+    67
+   ],
+   [
+    "DRI",
+    81
+   ],
+   [
+    "DEF",
+    33
+   ],
+   [
+    "PHY",
+    78
+   ]
+  ],
+  "real": true,
+  "icon": false
+ },
+ {
+  "pid": "z1-angel_di_maria",
+  "first": "Angel",
+  "name": "Di Maria",
+  "rating": 78,
+  "pos": "RW",
+  "tier": "silver",
+  "rare": false,
+  "nation": "n:argentina",
+  "nationName": "Argentina",
+  "club": "t:local-rosario-central",
+  "clubName": "Rosario Central",
+  "badge": null,
+  "cutout": null,
+  "stats": [
+   [
+    "PAC",
+    86
+   ],
+   [
+    "SHO",
+    74
+   ],
+   [
+    "PAS",
+    75
+   ],
+   [
+    "DRI",
+    83
+   ],
+   [
+    "DEF",
+    44
+   ],
+   [
+    "PHY",
+    66
+   ]
+  ],
+  "real": true,
+  "icon": false
+ },
+ {
+  "pid": "z1-takefusa_kubo",
+  "first": "Takefusa",
+  "name": "Kubo",
+  "rating": 82,
+  "pos": "RW",
+  "tier": "gold",
+  "rare": false,
+  "nation": "n:japan",
+  "nationName": "Japan",
+  "club": "t:local-real-sociedad",
+  "clubName": "Real Sociedad",
+  "badge": null,
+  "cutout": null,
+  "stats": [
+   [
+    "PAC",
+    91
+   ],
+   [
+    "SHO",
+    78
+   ],
+   [
+    "PAS",
+    80
+   ],
+   [
+    "DRI",
+    86
+   ],
+   [
+    "DEF",
+    48
+   ],
+   [
+    "PHY",
+    63
    ]
   ],
   "real": true,
@@ -3370,7 +7756,7 @@
   "stats": [
    [
     "PAC",
-    99
+    97
    ],
    [
     "SHO",
@@ -3378,19 +7764,19 @@
    ],
    [
     "PAS",
-    83
+    87
    ],
    [
     "DRI",
-    98
+    94
    ],
    [
     "DEF",
-    56
+    50
    ],
    [
     "PHY",
-    94
+    99
    ]
   ],
   "real": true,
@@ -3413,15 +7799,15 @@
   "stats": [
    [
     "PAC",
-    99
+    93
    ],
    [
     "SHO",
-    99
+    91
    ],
    [
     "PAS",
-    96
+    99
    ],
    [
     "DRI",
@@ -3429,11 +7815,11 @@
    ],
    [
     "DEF",
-    65
+    69
    ],
    [
     "PHY",
-    81
+    90
    ]
   ],
   "real": true,
@@ -3456,7 +7842,7 @@
   "stats": [
    [
     "PAC",
-    99
+    98
    ],
    [
     "SHO",
@@ -3464,19 +7850,19 @@
    ],
    [
     "PAS",
-    87
+    82
    ],
    [
     "DRI",
-    90
+    89
    ],
    [
     "DEF",
-    55
+    52
    ],
    [
     "PHY",
-    99
+    95
    ]
   ],
   "real": true,
@@ -3499,27 +7885,27 @@
   "stats": [
    [
     "PAC",
-    98
+    95
    ],
    [
     "SHO",
-    95
+    89
    ],
    [
     "PAS",
-    98
+    99
    ],
    [
     "DRI",
-    95
+    99
    ],
    [
     "DEF",
-    62
+    61
    ],
    [
     "PHY",
-    86
+    84
    ]
   ],
   "real": true,
@@ -3542,11 +7928,11 @@
   "stats": [
    [
     "PAC",
-    89
+    94
    ],
    [
     "SHO",
-    88
+    97
    ],
    [
     "PAS",
@@ -3554,15 +7940,15 @@
    ],
    [
     "DRI",
-    99
+    94
    ],
    [
     "DEF",
-    64
+    65
    ],
    [
     "PHY",
-    82
+    88
    ]
   ],
   "real": true,
@@ -3585,23 +7971,23 @@
   "stats": [
    [
     "PAC",
-    98
+    93
    ],
    [
     "SHO",
-    97
+    94
    ],
    [
     "PAS",
-    81
+    88
    ],
    [
     "DRI",
-    91
+    90
    ],
    [
     "DEF",
-    46
+    54
    ],
    [
     "PHY",
@@ -3628,15 +8014,15 @@
   "stats": [
    [
     "PAC",
-    91
+    86
    ],
    [
     "SHO",
-    63
+    60
    ],
    [
     "PAS",
-    81
+    80
    ],
    [
     "DRI",
@@ -3644,11 +8030,11 @@
    ],
    [
     "DEF",
-    99
+    96
    ],
    [
     "PHY",
-    95
+    92
    ]
   ],
   "real": true,
@@ -3671,23 +8057,23 @@
   "stats": [
    [
     "PAC",
-    95
+    98
    ],
    [
     "SHO",
-    99
+    92
    ],
    [
     "PAS",
-    79
+    84
    ],
    [
     "DRI",
-    93
+    90
    ],
    [
     "DEF",
-    51
+    47
    ],
    [
     "PHY",
@@ -3714,11 +8100,11 @@
   "stats": [
    [
     "DIV",
-    89
+    94
    ],
    [
     "HAN",
-    80
+    73
    ],
    [
     "KIC",
@@ -3726,11 +8112,11 @@
    ],
    [
     "REF",
-    92
+    95
    ],
    [
     "SPD",
-    71
+    67
    ],
    [
     "POS",
@@ -3757,27 +8143,27 @@
   "stats": [
    [
     "PAC",
-    93
-   ],
-   [
-    "SHO",
-    87
-   ],
-   [
-    "PAS",
-    91
-   ],
-   [
-    "DRI",
     95
    ],
    [
+    "SHO",
+    92
+   ],
+   [
+    "PAS",
+    84
+   ],
+   [
+    "DRI",
+    97
+   ],
+   [
     "DEF",
-    52
+    51
    ],
    [
     "PHY",
-    81
+    74
    ]
   ],
   "real": true,
@@ -3800,27 +8186,27 @@
   "stats": [
    [
     "PAC",
-    91
+    94
    ],
    [
     "SHO",
-    68
+    70
    ],
    [
     "PAS",
-    88
+    89
    ],
    [
     "DRI",
-    85
+    92
    ],
    [
     "DEF",
-    85
+    88
    ],
    [
     "PHY",
-    90
+    89
    ]
   ],
   "real": true,
@@ -3843,11 +8229,1258 @@
   "stats": [
    [
     "PAC",
+    94
+   ],
+   [
+    "SHO",
+    92
+   ],
+   [
+    "PAS",
+    94
+   ],
+   [
+    "DRI",
+    97
+   ],
+   [
+    "DEF",
+    67
+   ],
+   [
+    "PHY",
+    83
+   ]
+  ],
+  "real": true,
+  "icon": true
+ },
+ {
+  "pid": "z1-franz_beckenbauer",
+  "first": "Franz",
+  "name": "Beckenbauer",
+  "rating": 94,
+  "pos": "CB",
+  "tier": "legend",
+  "rare": true,
+  "nation": "n:germany",
+  "nationName": "Germany",
+  "club": "t:local-bayern-munich",
+  "clubName": "Bayern Munich",
+  "badge": null,
+  "cutout": null,
+  "stats": [
+   [
+    "PAC",
+    86
+   ],
+   [
+    "SHO",
+    66
+   ],
+   [
+    "PAS",
+    83
+   ],
+   [
+    "DRI",
+    83
+   ],
+   [
+    "DEF",
+    97
+   ],
+   [
+    "PHY",
+    93
+   ]
+  ],
+  "real": true,
+  "icon": true
+ },
+ {
+  "pid": "z1-michel_platini",
+  "first": "Michel",
+  "name": "Platini",
+  "rating": 94,
+  "pos": "CAM",
+  "tier": "legend",
+  "rare": true,
+  "nation": "n:france",
+  "nationName": "France",
+  "club": "t:local-juventus",
+  "clubName": "Juventus",
+  "badge": null,
+  "cutout": null,
+  "stats": [
+   [
+    "PAC",
     89
    ],
    [
     "SHO",
+    92
+   ],
+   [
+    "PAS",
+    94
+   ],
+   [
+    "DRI",
+    99
+   ],
+   [
+    "DEF",
+    63
+   ],
+   [
+    "PHY",
+    85
+   ]
+  ],
+  "real": true,
+  "icon": true
+ },
+ {
+  "pid": "z1-marco_van_basten",
+  "first": "Marco",
+  "name": "van Basten",
+  "rating": 94,
+  "pos": "ST",
+  "tier": "legend",
+  "rare": true,
+  "nation": "n:netherlands",
+  "nationName": "Netherlands",
+  "club": "t:local-ac-milan",
+  "clubName": "AC Milan",
+  "badge": null,
+  "cutout": null,
+  "stats": [
+   [
+    "PAC",
+    95
+   ],
+   [
+    "SHO",
     96
+   ],
+   [
+    "PAS",
+    82
+   ],
+   [
+    "DRI",
+    94
+   ],
+   [
+    "DEF",
+    52
+   ],
+   [
+    "PHY",
+    96
+   ]
+  ],
+  "real": true,
+  "icon": true
+ },
+ {
+  "pid": "z1-george_best",
+  "first": "George",
+  "name": "Best",
+  "rating": 92,
+  "pos": "RW",
+  "tier": "legend",
+  "rare": true,
+  "nation": "n:northern ireland",
+  "nationName": "Northern Ireland",
+  "club": "t:local-manchester-united",
+  "clubName": "Manchester United",
+  "badge": null,
+  "cutout": null,
+  "stats": [
+   [
+    "PAC",
+    93
+   ],
+   [
+    "SHO",
+    86
+   ],
+   [
+    "PAS",
+    90
+   ],
+   [
+    "DRI",
+    92
+   ],
+   [
+    "DEF",
+    52
+   ],
+   [
+    "PHY",
+    76
+   ]
+  ],
+  "real": true,
+  "icon": true
+ },
+ {
+  "pid": "z1-eusebio",
+  "first": "",
+  "name": "Eusebio",
+  "rating": 93,
+  "pos": "ST",
+  "tier": "legend",
+  "rare": true,
+  "nation": "n:portugal",
+  "nationName": "Portugal",
+  "club": "t:local-benfica",
+  "clubName": "Benfica",
+  "badge": null,
+  "cutout": null,
+  "stats": [
+   [
+    "PAC",
+    92
+   ],
+   [
+    "SHO",
+    96
+   ],
+   [
+    "PAS",
+    80
+   ],
+   [
+    "DRI",
+    89
+   ],
+   [
+    "DEF",
+    44
+   ],
+   [
+    "PHY",
+    91
+   ]
+  ],
+  "real": true,
+  "icon": true
+ },
+ {
+  "pid": "z1-alfredo_di_stefano",
+  "first": "Alfredo",
+  "name": "Di Stefano",
+  "rating": 95,
+  "pos": "ST",
+  "tier": "legend",
+  "rare": true,
+  "nation": "n:argentina",
+  "nationName": "Argentina",
+  "club": "t:local-real-madrid",
+  "clubName": "Real Madrid",
+  "badge": null,
+  "cutout": null,
+  "stats": [
+   [
+    "PAC",
+    94
+   ],
+   [
+    "SHO",
+    99
+   ],
+   [
+    "PAS",
+    83
+   ],
+   [
+    "DRI",
+    96
+   ],
+   [
+    "DEF",
+    53
+   ],
+   [
+    "PHY",
+    96
+   ]
+  ],
+  "real": true,
+  "icon": true
+ },
+ {
+  "pid": "z1-franco_baresi",
+  "first": "Franco",
+  "name": "Baresi",
+  "rating": 92,
+  "pos": "CB",
+  "tier": "legend",
+  "rare": true,
+  "nation": "n:italy",
+  "nationName": "Italy",
+  "club": "t:local-ac-milan",
+  "clubName": "AC Milan",
+  "badge": null,
+  "cutout": null,
+  "stats": [
+   [
+    "PAC",
+    80
+   ],
+   [
+    "SHO",
+    62
+   ],
+   [
+    "PAS",
+    80
+   ],
+   [
+    "DRI",
+    73
+   ],
+   [
+    "DEF",
+    99
+   ],
+   [
+    "PHY",
+    96
+   ]
+  ],
+  "real": true,
+  "icon": true
+ },
+ {
+  "pid": "z1-andrea_pirlo",
+  "first": "Andrea",
+  "name": "Pirlo",
+  "rating": 92,
+  "pos": "CM",
+  "tier": "legend",
+  "rare": true,
+  "nation": "n:italy",
+  "nationName": "Italy",
+  "club": "t:local-juventus",
+  "clubName": "Juventus",
+  "badge": null,
+  "cutout": null,
+  "stats": [
+   [
+    "PAC",
+    83
+   ],
+   [
+    "SHO",
+    87
+   ],
+   [
+    "PAS",
+    96
+   ],
+   [
+    "DRI",
+    92
+   ],
+   [
+    "DEF",
+    86
+   ],
+   [
+    "PHY",
+    89
+   ]
+  ],
+  "real": true,
+  "icon": true
+ },
+ {
+  "pid": "z1-xavi_hernandez",
+  "first": "Xavi",
+  "name": "Hernandez",
+  "rating": 93,
+  "pos": "CM",
+  "tier": "legend",
+  "rare": true,
+  "nation": "n:spain",
+  "nationName": "Spain",
+  "club": "t:local-barcelona",
+  "clubName": "Barcelona",
+  "badge": null,
+  "cutout": null,
+  "stats": [
+   [
+    "PAC",
+    92
+   ],
+   [
+    "SHO",
+    90
+   ],
+   [
+    "PAS",
+    99
+   ],
+   [
+    "DRI",
+    96
+   ],
+   [
+    "DEF",
+    81
+   ],
+   [
+    "PHY",
+    91
+   ]
+  ],
+  "real": true,
+  "icon": true
+ },
+ {
+  "pid": "z1-andres_iniesta",
+  "first": "Andres",
+  "name": "Iniesta",
+  "rating": 93,
+  "pos": "CAM",
+  "tier": "legend",
+  "rare": true,
+  "nation": "n:spain",
+  "nationName": "Spain",
+  "club": "t:local-barcelona",
+  "clubName": "Barcelona",
+  "badge": null,
+  "cutout": null,
+  "stats": [
+   [
+    "PAC",
+    87
+   ],
+   [
+    "SHO",
+    94
+   ],
+   [
+    "PAS",
+    96
+   ],
+   [
+    "DRI",
+    99
+   ],
+   [
+    "DEF",
+    65
+   ],
+   [
+    "PHY",
+    79
+   ]
+  ],
+  "real": true,
+  "icon": true
+ },
+ {
+  "pid": "z1-luis_figo",
+  "first": "Luis",
+  "name": "Figo",
+  "rating": 92,
+  "pos": "RW",
+  "tier": "legend",
+  "rare": true,
+  "nation": "n:portugal",
+  "nationName": "Portugal",
+  "club": "t:local-real-madrid",
+  "clubName": "Real Madrid",
+  "badge": null,
+  "cutout": null,
+  "stats": [
+   [
+    "PAC",
+    96
+   ],
+   [
+    "SHO",
+    91
+   ],
+   [
+    "PAS",
+    86
+   ],
+   [
+    "DRI",
+    91
+   ],
+   [
+    "DEF",
+    50
+   ],
+   [
+    "PHY",
+    74
+   ]
+  ],
+  "real": true,
+  "icon": true
+ },
+ {
+  "pid": "z1-rivaldo",
+  "first": "",
+  "name": "Rivaldo",
+  "rating": 92,
+  "pos": "CAM",
+  "tier": "legend",
+  "rare": true,
+  "nation": "n:brazil",
+  "nationName": "Brazil",
+  "club": "t:local-barcelona",
+  "clubName": "Barcelona",
+  "badge": null,
+  "cutout": null,
+  "stats": [
+   [
+    "PAC",
+    94
+   ],
+   [
+    "SHO",
+    88
+   ],
+   [
+    "PAS",
+    91
+   ],
+   [
+    "DRI",
+    91
+   ],
+   [
+    "DEF",
+    63
+   ],
+   [
+    "PHY",
+    84
+   ]
+  ],
+  "real": true,
+  "icon": true
+ },
+ {
+  "pid": "z1-samuel_etoo",
+  "first": "Samuel",
+  "name": "Etoo",
+  "rating": 92,
+  "pos": "ST",
+  "tier": "legend",
+  "rare": true,
+  "nation": "n:cameroon",
+  "nationName": "Cameroon",
+  "club": "t:local-barcelona",
+  "clubName": "Barcelona",
+  "badge": null,
+  "cutout": null,
+  "stats": [
+   [
+    "PAC",
+    91
+   ],
+   [
+    "SHO",
+    99
+   ],
+   [
+    "PAS",
+    85
+   ],
+   [
+    "DRI",
+    86
+   ],
+   [
+    "DEF",
+    45
+   ],
+   [
+    "PHY",
+    91
+   ]
+  ],
+  "real": true,
+  "icon": true
+ },
+ {
+  "pid": "z1-didier_drogba",
+  "first": "Didier",
+  "name": "Drogba",
+  "rating": 91,
+  "pos": "ST",
+  "tier": "legend",
+  "rare": true,
+  "nation": "n:ivory coast",
+  "nationName": "Ivory Coast",
+  "club": "t:local-chelsea",
+  "clubName": "Chelsea",
+  "badge": null,
+  "cutout": null,
+  "stats": [
+   [
+    "PAC",
+    95
+   ],
+   [
+    "SHO",
+    91
+   ],
+   [
+    "PAS",
+    77
+   ],
+   [
+    "DRI",
+    86
+   ],
+   [
+    "DEF",
+    46
+   ],
+   [
+    "PHY",
+    91
+   ]
+  ],
+  "real": true,
+  "icon": true
+ },
+ {
+  "pid": "z1-frank_lampard",
+  "first": "Frank",
+  "name": "Lampard",
+  "rating": 90,
+  "pos": "CM",
+  "tier": "legend",
+  "rare": true,
+  "nation": "n:england",
+  "nationName": "England",
+  "club": "t:local-chelsea",
+  "clubName": "Chelsea",
+  "badge": null,
+  "cutout": null,
+  "stats": [
+   [
+    "PAC",
+    80
+   ],
+   [
+    "SHO",
+    87
+   ],
+   [
+    "PAS",
+    95
+   ],
+   [
+    "DRI",
+    95
+   ],
+   [
+    "DEF",
+    86
+   ],
+   [
+    "PHY",
+    86
+   ]
+  ],
+  "real": true,
+  "icon": true
+ },
+ {
+  "pid": "z1-steven_gerrard",
+  "first": "Steven",
+  "name": "Gerrard",
+  "rating": 92,
+  "pos": "CM",
+  "tier": "legend",
+  "rare": true,
+  "nation": "n:england",
+  "nationName": "England",
+  "club": "t:local-liverpool",
+  "clubName": "Liverpool",
+  "badge": null,
+  "cutout": null,
+  "stats": [
+   [
+    "PAC",
+    90
+   ],
+   [
+    "SHO",
+    83
+   ],
+   [
+    "PAS",
+    96
+   ],
+   [
+    "DRI",
+    89
+   ],
+   [
+    "DEF",
+    89
+   ],
+   [
+    "PHY",
+    87
+   ]
+  ],
+  "real": true,
+  "icon": true
+ },
+ {
+  "pid": "z1-ryan_giggs",
+  "first": "Ryan",
+  "name": "Giggs",
+  "rating": 91,
+  "pos": "LW",
+  "tier": "legend",
+  "rare": true,
+  "nation": "n:wales",
+  "nationName": "Wales",
+  "club": "t:local-manchester-united",
+  "clubName": "Manchester United",
+  "badge": null,
+  "cutout": null,
+  "stats": [
+   [
+    "PAC",
+    97
+   ],
+   [
+    "SHO",
+    86
+   ],
+   [
+    "PAS",
+    91
+   ],
+   [
+    "DRI",
+    98
+   ],
+   [
+    "DEF",
+    50
+   ],
+   [
+    "PHY",
+    79
+   ]
+  ],
+  "real": true,
+  "icon": true
+ },
+ {
+  "pid": "z1-paul_scholes",
+  "first": "Paul",
+  "name": "Scholes",
+  "rating": 91,
+  "pos": "CM",
+  "tier": "legend",
+  "rare": true,
+  "nation": "n:england",
+  "nationName": "England",
+  "club": "t:local-manchester-united",
+  "clubName": "Manchester United",
+  "badge": null,
+  "cutout": null,
+  "stats": [
+   [
+    "PAC",
+    80
+   ],
+   [
+    "SHO",
+    83
+   ],
+   [
+    "PAS",
+    97
+   ],
+   [
+    "DRI",
+    88
+   ],
+   [
+    "DEF",
+    83
+   ],
+   [
+    "PHY",
+    88
+   ]
+  ],
+  "real": true,
+  "icon": true
+ },
+ {
+  "pid": "z1-gary_lineker",
+  "first": "Gary",
+  "name": "Lineker",
+  "rating": 89,
+  "pos": "ST",
+  "tier": "legend",
+  "rare": true,
+  "nation": "n:england",
+  "nationName": "England",
+  "club": "t:local-tottenham-hotspur",
+  "clubName": "Tottenham Hotspur",
+  "badge": null,
+  "cutout": null,
+  "stats": [
+   [
+    "PAC",
+    89
+   ],
+   [
+    "SHO",
+    91
+   ],
+   [
+    "PAS",
+    75
+   ],
+   [
+    "DRI",
+    86
+   ],
+   [
+    "DEF",
+    47
+   ],
+   [
+    "PHY",
+    88
+   ]
+  ],
+  "real": true,
+  "icon": true
+ },
+ {
+  "pid": "z1-alan_shearer",
+  "first": "Alan",
+  "name": "Shearer",
+  "rating": 91,
+  "pos": "ST",
+  "tier": "legend",
+  "rare": true,
+  "nation": "n:england",
+  "nationName": "England",
+  "club": "t:local-newcastle-united",
+  "clubName": "Newcastle United",
+  "badge": null,
+  "cutout": null,
+  "stats": [
+   [
+    "PAC",
+    90
+   ],
+   [
+    "SHO",
+    95
+   ],
+   [
+    "PAS",
+    82
+   ],
+   [
+    "DRI",
+    86
+   ],
+   [
+    "DEF",
+    43
+   ],
+   [
+    "PHY",
+    92
+   ]
+  ],
+  "real": true,
+  "icon": true
+ },
+ {
+  "pid": "z1-peter_schmeichel",
+  "first": "Peter",
+  "name": "Schmeichel",
+  "rating": 91,
+  "pos": "GK",
+  "tier": "legend",
+  "rare": true,
+  "nation": "n:denmark",
+  "nationName": "Denmark",
+  "club": "t:local-manchester-united",
+  "clubName": "Manchester United",
+  "badge": null,
+  "cutout": null,
+  "stats": [
+   [
+    "DIV",
+    87
+   ],
+   [
+    "HAN",
+    72
+   ],
+   [
+    "KIC",
+    99
+   ],
+   [
+    "REF",
+    90
+   ],
+   [
+    "SPD",
+    72
+   ],
+   [
+    "POS",
+    99
+   ]
+  ],
+  "real": true,
+  "icon": true
+ },
+ {
+  "pid": "z1-iker_casillas",
+  "first": "Iker",
+  "name": "Casillas",
+  "rating": 91,
+  "pos": "GK",
+  "tier": "legend",
+  "rare": true,
+  "nation": "n:spain",
+  "nationName": "Spain",
+  "club": "t:local-real-madrid",
+  "clubName": "Real Madrid",
+  "badge": null,
+  "cutout": null,
+  "stats": [
+   [
+    "DIV",
+    88
+   ],
+   [
+    "HAN",
+    73
+   ],
+   [
+    "KIC",
+    99
+   ],
+   [
+    "REF",
+    91
+   ],
+   [
+    "SPD",
+    72
+   ],
+   [
+    "POS",
+    99
+   ]
+  ],
+  "real": true,
+  "icon": true
+ },
+ {
+  "pid": "z1-gianluigi_buffon",
+  "first": "Gianluigi",
+  "name": "Buffon",
+  "rating": 93,
+  "pos": "GK",
+  "tier": "legend",
+  "rare": true,
+  "nation": "n:italy",
+  "nationName": "Italy",
+  "club": "t:local-juventus",
+  "clubName": "Juventus",
+  "badge": null,
+  "cutout": null,
+  "stats": [
+   [
+    "DIV",
+    88
+   ],
+   [
+    "HAN",
+    77
+   ],
+   [
+    "KIC",
+    99
+   ],
+   [
+    "REF",
+    91
+   ],
+   [
+    "SPD",
+    72
+   ],
+   [
+    "POS",
+    99
+   ]
+  ],
+  "real": true,
+  "icon": true
+ },
+ {
+  "pid": "z1-oliver_kahn",
+  "first": "Oliver",
+  "name": "Kahn",
+  "rating": 92,
+  "pos": "GK",
+  "tier": "legend",
+  "rare": true,
+  "nation": "n:germany",
+  "nationName": "Germany",
+  "club": "t:local-bayern-munich",
+  "clubName": "Bayern Munich",
+  "badge": null,
+  "cutout": null,
+  "stats": [
+   [
+    "DIV",
+    93
+   ],
+   [
+    "HAN",
+    74
+   ],
+   [
+    "KIC",
+    99
+   ],
+   [
+    "REF",
+    91
+   ],
+   [
+    "SPD",
+    71
+   ],
+   [
+    "POS",
+    99
+   ]
+  ],
+  "real": true,
+  "icon": true
+ },
+ {
+  "pid": "z1-fabio_cannavaro",
+  "first": "Fabio",
+  "name": "Cannavaro",
+  "rating": 90,
+  "pos": "CB",
+  "tier": "legend",
+  "rare": true,
+  "nation": "n:italy",
+  "nationName": "Italy",
+  "club": "t:local-real-madrid",
+  "clubName": "Real Madrid",
+  "badge": null,
+  "cutout": null,
+  "stats": [
+   [
+    "PAC",
+    80
+   ],
+   [
+    "SHO",
+    55
+   ],
+   [
+    "PAS",
+    73
+   ],
+   [
+    "DRI",
+    74
+   ],
+   [
+    "DEF",
+    91
+   ],
+   [
+    "PHY",
+    97
+   ]
+  ],
+  "real": true,
+  "icon": true
+ },
+ {
+  "pid": "z1-carles_puyol",
+  "first": "Carles",
+  "name": "Puyol",
+  "rating": 90,
+  "pos": "CB",
+  "tier": "legend",
+  "rare": true,
+  "nation": "n:spain",
+  "nationName": "Spain",
+  "club": "t:local-barcelona",
+  "clubName": "Barcelona",
+  "badge": null,
+  "cutout": null,
+  "stats": [
+   [
+    "PAC",
+    82
+   ],
+   [
+    "SHO",
+    59
+   ],
+   [
+    "PAS",
+    81
+   ],
+   [
+    "DRI",
+    77
+   ],
+   [
+    "DEF",
+    93
+   ],
+   [
+    "PHY",
+    93
+   ]
+  ],
+  "real": true,
+  "icon": true
+ },
+ {
+  "pid": "z1-patrick_vieira",
+  "first": "Patrick",
+  "name": "Vieira",
+  "rating": 90,
+  "pos": "CDM",
+  "tier": "legend",
+  "rare": true,
+  "nation": "n:france",
+  "nationName": "France",
+  "club": "t:local-arsenal",
+  "clubName": "Arsenal",
+  "badge": null,
+  "cutout": null,
+  "stats": [
+   [
+    "PAC",
+    76
+   ],
+   [
+    "SHO",
+    74
+   ],
+   [
+    "PAS",
+    89
+   ],
+   [
+    "DRI",
+    86
+   ],
+   [
+    "DEF",
+    94
+   ],
+   [
+    "PHY",
+    88
+   ]
+  ],
+  "real": true,
+  "icon": true
+ },
+ {
+  "pid": "z1-kaka",
+  "first": "",
+  "name": "Kaka",
+  "rating": 92,
+  "pos": "CAM",
+  "tier": "legend",
+  "rare": true,
+  "nation": "n:brazil",
+  "nationName": "Brazil",
+  "club": "t:local-ac-milan",
+  "clubName": "AC Milan",
+  "badge": null,
+  "cutout": null,
+  "stats": [
+   [
+    "PAC",
+    87
+   ],
+   [
+    "SHO",
+    88
+   ],
+   [
+    "PAS",
+    90
+   ],
+   [
+    "DRI",
+    96
+   ],
+   [
+    "DEF",
+    66
+   ],
+   [
+    "PHY",
+    80
+   ]
+  ],
+  "real": true,
+  "icon": true
+ },
+ {
+  "pid": "z1-garrincha",
+  "first": "",
+  "name": "Garrincha",
+  "rating": 93,
+  "pos": "RW",
+  "tier": "legend",
+  "rare": true,
+  "nation": "n:brazil",
+  "nationName": "Brazil",
+  "club": "t:local-botafogo",
+  "clubName": "Botafogo",
+  "badge": null,
+  "cutout": null,
+  "stats": [
+   [
+    "PAC",
+    96
+   ],
+   [
+    "SHO",
+    93
    ],
    [
     "PAS",
@@ -3859,11 +9492,54 @@
    ],
    [
     "DEF",
-    67
+    52
    ],
    [
     "PHY",
-    78
+    77
+   ]
+  ],
+  "real": true,
+  "icon": true
+ },
+ {
+  "pid": "z1-socrates",
+  "first": "",
+  "name": "Socrates",
+  "rating": 91,
+  "pos": "CAM",
+  "tier": "legend",
+  "rare": true,
+  "nation": "n:brazil",
+  "nationName": "Brazil",
+  "club": "t:local-corinthians",
+  "clubName": "Corinthians",
+  "badge": null,
+  "cutout": null,
+  "stats": [
+   [
+    "PAC",
+    85
+   ],
+   [
+    "SHO",
+    91
+   ],
+   [
+    "PAS",
+    91
+   ],
+   [
+    "DRI",
+    96
+   ],
+   [
+    "DEF",
+    58
+   ],
+   [
+    "PHY",
+    75
    ]
   ],
   "real": true,
