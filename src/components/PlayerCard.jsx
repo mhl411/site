@@ -1,4 +1,5 @@
 import { motion, useMotionTemplate, useMotionValue } from "framer-motion";
+import { Crown } from "lucide-react";
 import useTilt from "./useTilt.js";
 import { Flag, Crest } from "./Emblems.jsx";
 import PlayerAvatar, { looksFor } from "./PlayerAvatar.jsx";
@@ -10,7 +11,7 @@ const SHAPE = "polygon(9% 0, 38% 0, 42% 2.2%, 58% 2.2%, 62% 0, 91% 0, 100% 6%, 1
 
 // A player card. Designed at 300x440 and scaled to `w`. Layers sit at different depths for parallax.
 export default function PlayerCard({ p, w = 300, interactive = false, glow = true, className = "" }) {
-  const t = RARITY[p.tier], s = w / W;
+  const t = p.icon ? RARITY.icon : RARITY[p.tier], s = w / W;
   const tilt = useTilt({ baseY: 0, baseX: 0, max: 14 });
   const fx = useMotionValue(30), fy = useMotionValue(20), zero = useMotionValue(0);
   const gx = interactive ? tilt.gx : fx, gy = interactive ? tilt.gy : fy;
@@ -43,8 +44,9 @@ export default function PlayerCard({ p, w = 300, interactive = false, glow = tru
           <div className="absolute inset-x-0 bottom-0 h-[42%]" style={{ background: dark ? "linear-gradient(to top, rgba(5,8,30,.85), rgba(5,8,30,.35) 70%, transparent)" : "linear-gradient(to top, rgba(255,255,255,.35), transparent)" }} />
           <motion.div className="absolute inset-0" style={{ backgroundImage: glare, mixBlendMode: "overlay" }} />
         </div>
-        {/* edge neon line */}
+        {/* edge neon line (Icons get a quieter plain gold edge instead) */}
         {t.neon && <div className="absolute inset-0" style={{ clipPath: SHAPE, boxShadow: `inset 0 0 0 2px ${t.light}`, filter: `drop-shadow(0 0 6px ${t.light})` }} />}
+        {t.pearl && <div className="absolute inset-0" style={{ clipPath: SHAPE, boxShadow: `inset 0 0 0 2px ${t.light}` }} />}
 
         {/* player */}
         {p.cutout ? (
@@ -65,6 +67,7 @@ export default function PlayerCard({ p, w = 300, interactive = false, glow = tru
           <div className="font-display text-[68px] font-black leading-[.8]" style={{ textShadow: dark ? `0 0 16px ${t.light}` : "0 1px 0 rgba(255,255,255,.5)" }}>{p.rating}</div>
           <div className="mt-1 font-display text-[24px] font-bold uppercase leading-none tracking-wide">{p.pos}</div>
           <div className="my-2.5 h-[2px] w-11 rounded" style={{ background: sub }} />
+          {p.icon && <Crown className="mb-1.5 h-4 w-4" style={{ color: t.light }} strokeWidth={2.5} />}
           <Flag id={p.nation} label={p.nationName} className="w-[42px] drop-shadow" />
           <Crest id={p.club} src={p.badge} className="mt-2.5 h-[40px] w-[38px] drop-shadow" />
         </div>
@@ -89,7 +92,7 @@ export default function PlayerCard({ p, w = 300, interactive = false, glow = tru
           </div>
         </div>
         <div className="absolute inset-x-0 bottom-[12px] flex items-center justify-center gap-2 text-[9px] font-bold uppercase tracking-[.3em]" style={{ ...z(20), color: sub }}>
-          <span>{RARITY[p.tier].label}</span><span className="opacity-50">·</span><span className="max-w-[60%] truncate">{clubLabel(p)}</span>
+          <span>{p.icon ? "Icon" : RARITY[p.tier].label}</span><span className="opacity-50">·</span><span className="max-w-[60%] truncate">{clubLabel(p)}</span>
         </div>
       </motion.div>
     </div>

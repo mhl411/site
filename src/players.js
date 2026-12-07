@@ -1,6 +1,6 @@
-// Fictional player generator. Nations use real flags; every name and club is invented.
-const FIRST = ["Mateo","Luca","Kofi","Andrei","Tomas","Yuki","Rafael","Elias","Idris","Noah","Bruno","Sami","Viktor","Kai","Dario","Oskar","Thiago","Malik","Emil","Joel","Nico","Ilan","Arno","Tiago","Leon","Marek","Jonas","Ruben","Adem","Felix","Hugo","Ivo","Santi","Teo","Bas","Caio"];
-const LAST = ["Varela","Brandt","Moretti","Asante","Lindqvist","Duvall","Kowal","Hartvig","Navarro","Ferrante","Okafor","Silvan","Marchesi","Reyes","Novaro","Castell","Ivers","Delmont","Achterberg","Sorel","Quintana","Halvorsen","Benali","Rocha","Vidmar","Laurin","Esposti","Mensah","Torvik","Aldana","Kessler","Oyelaran","Brisco","Falk","Montiel","Szabor"];
+// Real-world nations (flags) and Z1's own club crest art, shared by every mode. Player
+// identities themselves all come from src/db/players.json or the live TheSportsDB fetch —
+// nothing here invents a player.
 
 // Flag specs: v = vertical stripes, h = horizontal (with weights), cross = nordic, gcross = centred cross, disc, brazil.
 export const NATIONS = [
@@ -65,11 +65,12 @@ export const RARITY = {
   weekly: { label: "Star of the Week", light: "#facc15", glow: "#facc15", metal: ["#4a4a4a", "#161616", "#050505", "#c9a227"], ink: "#fde68a", neon: true, dark: true, bolts: true, topGlow: "rgba(250,204,21,.22)" },
   star:   { label: "Season Star", light: "#22d3ee", glow: "#8b5cf6", metal: ["#bff6ff", "#2b7bff", "#1b0f55", "#a855f7"], ink: "#eef9ff", neon: true },
   legend: { label: "Legend", light: "#fde68a", glow: "#f472b6", metal: ["#fffdf2", "#f1dca0", "#8a6a2e", "#ffffff"], ink: "#2a1d05", neon: true },
+  // Icons: real legends of the game's history. Our own look (not a copy of any game's Icon
+  // card template) — a pale pearl-and-gold finish instead of the usual neon rarity edge.
+  icon:   { label: "Icon", light: "#caa355", glow: "#f3e3b5", metal: ["#fdf8ec", "#e9dcb0", "#8a6a2e", "#f6ecc9"], ink: "#4a3414", pearl: true },
 };
 
 const rnd = (a, b) => a + Math.random() * (b - a);
-const ri = (a, b) => Math.floor(rnd(a, b + 1));
-const pick = a => a[Math.floor(Math.random() * a.length)];
 const clamp = (v, a = 30, b = 99) => Math.max(a, Math.min(b, Math.round(v)));
 
 export function stats(pos, r) {
@@ -78,13 +79,6 @@ export function stats(pos, r) {
     RW: [5, -3, -4, 3, -38, -14], ST: [2, 3, -10, -2, -45, -2] }[pos];
   const k = pos === "GK" ? ["DIV", "HAN", "KIC", "REF", "SPD", "POS"] : ["PAC", "SHO", "PAS", "DRI", "DEF", "PHY"];
   return k.map((label, i) => [label, clamp(r + w[i] + rnd(-5, 5) + (pos === "GK" ? 22 : 0))]);
-}
-
-let n = 0;
-export function makePlayer(tier, min, max, extra = {}) {
-  const rating = ri(min, max), pos = pick(POSITIONS);
-  return { uid: `${Date.now().toString(36)}${(n++).toString(36)}${ri(0, 1e6).toString(36)}`, name: pick(LAST), first: pick(FIRST),
-    rating, pos, nation: pick(NATIONS).id, club: pick(CLUBS).id, tier, rare: !!extra.rare || tier === "star" || tier === "legend" || tier === "weekly", stats: stats(pos, rating), ...extra };
 }
 
 export const nationOf = id => NATIONS.find(x => x.id === id);

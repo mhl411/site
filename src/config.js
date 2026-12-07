@@ -1,11 +1,12 @@
 // Project-wide settings.
 
-// Where pack cards come from:
-//   "local"       – Z1's own fictional database (src/db/players.json). Works everywhere.
-//   "thesportsdb" – real players from TheSportsDB (names, nationality, club, club badge and the
-//                   transparent `strCutout` portrait), with Z1's own ratings from REAL_ROSTER.
+// Where pack cards come from — both are real players, never invented:
+//   "local"       – Z1's own offline database (src/db/players.json), built from REAL_ROSTER /
+//                   ICON_ROSTER by scripts/make-real-db.mjs. Works everywhere, no network.
+//   "thesportsdb" – the same roster fetched live from TheSportsDB (names, nationality, club,
+//                   club badge and the transparent `strCutout` portrait), with Z1's own ratings.
 // If the chosen source can't be reached (no network, blocked inside an embedded preview, rate
-// limit), the site quietly uses the local database instead.
+// limit), the site quietly uses the local database instead — still real players, just offline.
 export const PLAYER_SOURCE = "thesportsdb";
 
 // TheSportsDB v1 key. "123" is the public free key (30 requests a minute, 1 result per search).
@@ -96,6 +97,24 @@ export const REAL_ROSTER = [
   { q: "Ethan_Nwaneri", pos: "CAM", rating: 64 },
   { q: "Chido_Obi", pos: "ST", rating: 62 },
   { q: "Max_Dowman", pos: "RW", rating: 58 },
+];
+
+// Icons: real legends of the game's history (not current players). Same fetch path as
+// REAL_ROSTER (TheSportsDB), tagged `icon: true` so they form their own isolated pool —
+// the Legend Guarantee pack draws only from these, and they never drop anywhere else.
+export const ICON_ROSTER = [
+  { q: "Pele", pos: "ST", rating: 98 },
+  { q: "Diego_Maradona", pos: "CAM", rating: 97 },
+  { q: "Ronaldo_Nazario", pos: "ST", rating: 96 },
+  { q: "Zinedine_Zidane", pos: "CAM", rating: 96 },
+  { q: "Ronaldinho", pos: "CAM", rating: 95 },
+  { q: "Johan_Cruyff", pos: "ST", rating: 95 },
+  { q: "Paolo_Maldini", pos: "CB", rating: 94 },
+  { q: "Thierry_Henry", pos: "ST", rating: 94 },
+  { q: "Lev_Yashin", pos: "GK", rating: 94 },
+  { q: "David_Beckham", pos: "RW", rating: 92 },
+  { q: "Roberto_Carlos", pos: "LB", rating: 91 },
+  { q: "Ruud_Gullit", pos: "CAM", rating: 94 },
 ];
 
 // Live support chat across devices (Supabase). Leave both empty to keep chats in this browser only.

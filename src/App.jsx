@@ -69,10 +69,8 @@ export default function App() {
   // a moment to render, the Z1 loader shows (see RouteLoader)
   // player data: cached real players right away, then a background fetch; local DB on any failure
   const [playerSource, setPlayerSource] = useState(() => { const c = cachedPlayers(); if (c) setPool(c.players); return c?.source || "local"; });
-  // Real players must actually be in before anyone can pull from a pack — opening one before
-  // that would have nothing to draw but the fictional database, which no visitor should ever
-  // see. True as soon as loadPlayers has settled once, by whatever source it resolved to
-  // (so PLAYER_SOURCE "local" — fictional players on purpose — still works everywhere).
+  // Player data (live or offline, always real) must actually be in before anyone can pull from
+  // a pack. True as soon as loadPlayers has settled once, by whatever source it resolved to.
   const [playersReady, setPlayersReady] = useState(() => !!cachedPlayers() || PLAYER_SOURCE === "local");
   useEffect(() => { let on = true; loadPlayers(part => { if (on && part.length) { setPool(part); setPlayerSource("thesportsdb"); setPlayersReady(true); } }).then(r => { if (!on) return; setPool(r.players); setPlayerSource(r.source); setPlayersReady(true); }); return () => { on = false; }; }, []);
   const [switching, startSwitch] = useTransition();
@@ -589,8 +587,8 @@ export default function App() {
             <div className="font-display text-[20px] font-bold tracking-[.1em] text-fg-1">Z<span className="text-brand">1</span></div>
             <p className="mt-2 text-small text-fg-3">Z1 does not accept or pay out real money.</p>
             <p className="mt-2 text-[12px] text-fg-3">{playerSource === "thesportsdb"
-              ? <>Real player names, photos and club badges from <a href="https://www.thesportsdb.com" target="_blank" rel="noreferrer" className="link-underline hover:text-fg-2">TheSportsDB</a>. Ratings are Z1's own; promo and Legend cards are fictional.</>
-              : "Players and clubs are fictional (offline database)."}</p>
+              ? <>Real player names, photos and club badges from <a href="https://www.thesportsdb.com" target="_blank" rel="noreferrer" className="link-underline hover:text-fg-2">TheSportsDB</a>. Ratings are Z1's own.</>
+              : "Real players; names and ratings are Z1's own (offline database)."}</p>
             <span className="mt-3 flex flex-wrap gap-x-4 gap-y-1">
               <a href="#ui" className="link-underline text-small text-fg-3 hover:text-fg-2">Design system (UI kit)</a>
             </span>

@@ -1,6 +1,6 @@
 import { useId } from "react";
 
-// Vector waist-up portrait of a fictional player.
+// Vector waist-up portrait, used only as a stand-in when a real player has no photo available.
 // Props: skinTone 0-5, hairStyle, hairColor, beard, eyeColor, jerseyPrimaryColor, jerseySecondaryColor,
 // pattern (plain | stripes | hoops | sash | halves | pinstripe | chevron), collar (v | crew | polo), pose (crossed | celebrate | turn).
 

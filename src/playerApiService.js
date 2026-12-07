@@ -4,11 +4,11 @@
 //   - PLAYER_SOURCE "thesportsdb": fetches every REAL_ROSTER entry from TheSportsDB (player search,
 //     then the club for its badge), turns them into Z1 cards and caches the result in
 //     localStorage for PLAYER_CACHE_DAYS, so packs don't spend the rate limit.
-//   - Anything fails (offline, blocked by an embedded preview, 429, bad JSON): the local fictional
-//     database is used, with no error on screen.
+//   - Anything fails (offline, blocked by an embedded preview, 429, bad JSON): the local database
+//     is used instead, with no error on screen — still real players, just fetched offline.
 // Requests are sequential and spaced to stay under the free key's 30 requests a minute.
 import LOCAL from "./db/players.json";
-import { PLAYER_SOURCE, THESPORTSDB_KEY, PLAYER_CACHE_DAYS, REAL_ROSTER } from "./config.js";
+import { PLAYER_SOURCE, THESPORTSDB_KEY, PLAYER_CACHE_DAYS, REAL_ROSTER, ICON_ROSTER } from "./config.js";
 import { stats } from "./players.js";
 
 const CACHE_KEY = "pp_player_api_v1";
@@ -39,7 +39,7 @@ function readCache() {
 const writeCache = players => { try { localStorage.setItem(CACHE_KEY, JSON.stringify({ at: Date.now(), source: PLAYER_SOURCE, players })); } catch {} };
 
 // TheSportsDB player + team -> Z1 card shape (the same fields as src/db/players.json).
-function toCard(entry, pl, team) {
+function toCard(entry, pl, team, isIcon) {
   const parts = (pl.strPlayer || entry.q.replace(/_/g, " ")).split(" ");
   const name = parts.length > 1 ? parts.slice(1).join(" ") : parts[0], first = parts.length > 1 ? parts[0] : "";
   const nationName = pl.strNationality || "";
@@ -55,16 +55,16 @@ function toCard(entry, pl, team) {
     cutout: pl.strCutout || pl.strRender || pl.strThumb || null,
     stats: stats(entry.pos, entry.rating),
     real: true,
+    icon: !!isIcon,
   };
 }
 
-async function fromTheSportsDB(onProgress) {
-  const out = [], teams = new Map();
-  for (const entry of REAL_ROSTER) {
+async function fromRoster(list, isIcon, onProgress, out, teams) {
+  for (const entry of list) {
     // One player's request failing (timeout, a single rate-limited call, bad data) must not
     // abort the whole roster — skip just that player and keep going, so a shared free API key
-    // having an off moment still leaves most of the roster real instead of falling back to the
-    // fictional database entirely.
+    // having an off moment still leaves most of the roster fetched live instead of falling back
+    // to the offline database entirely.
     try {
       const data = await getJson(`${BASE}/searchplayers.php?p=${encodeURIComponent(entry.q)}`);
       const pl = (data?.player || []).find(x => /soccer/i.test(x.strSport || "")) || data?.player?.[0];
@@ -75,7 +75,7 @@ async function fromTheSportsDB(onProgress) {
         calls = 2;
       }
       if (pl) {
-        out.push(toCard(entry, pl, teams.get(pl.idTeam) || null));
+        out.push(toCard(entry, pl, teams.get(pl.idTeam) || null, isIcon));
         onProgress?.([...out]);              // packs can use the first real players right away
       }
       await sleep(GAP_MS * calls - (calls === 2 ? GAP_MS / 2 : 0));
@@ -84,6 +84,12 @@ async function fromTheSportsDB(onProgress) {
       await sleep(GAP_MS);
     }
   }
+}
+
+async function fromTheSportsDB(onProgress) {
+  const out = [], teams = new Map();
+  await fromRoster(REAL_ROSTER, false, onProgress, out, teams);
+  await fromRoster(ICON_ROSTER, true, onProgress, out, teams);
   return out;
 }
 
@@ -102,7 +108,7 @@ export async function loadPlayers(onProgress) {
     if (!players.length) return local();
     // Only cache a reasonably complete roster; a thin one (heavy rate-limiting) should retry
     // on the next visit instead of being stuck for a week.
-    if (players.length >= REAL_ROSTER.length * 0.5) writeCache(players);
+    if (players.length >= (REAL_ROSTER.length + ICON_ROSTER.length) * 0.5) writeCache(players);
     return { source: "thesportsdb", players };
   }
   return local();

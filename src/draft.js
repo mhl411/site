@@ -1,7 +1,7 @@
 // Football Draft: pay the entry, pick a formation, a captain, then 1 of 5 cards for each
 // slot, and play a 4-match knockout. Everything is demo coins; odds below are the real
 // ones the simulation uses.
-import { makePlayer, stats } from "./players.js";
+import { realLike } from "./odds.js";
 import { FORMATIONS, FITS_FOR, teamRating, chemistry } from "./sbc.js";
 
 export const DRAFT_COST = 150000;
@@ -23,14 +23,14 @@ export const REWARDS = [
 
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const shuffle = a => { const b = [...a]; for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
-const card = (tier, min, max, pos, extra = {}) => { const p = makePlayer(tier, min, max, extra); p.pos = pos; p.stats = stats(pos, p.rating); return p; };
+const card = (tier, min, max, poss, extra = {}) => realLike(min, max, poss, { ...extra, tier });
 
 export const formationChoices = () => shuffle(DRAFT_FORMATIONS);
 
 // Five captains, 94–97, Legends and Season Stars, on positions the formation uses.
 export function captainChoices(formation) {
-  const poss = [...new Set(FORMATIONS[formation].slots.map(s => pick(FITS_FOR(s.pos))))];
-  return Array.from({ length: 5 }, (_, i) => card(i % 2 ? "star" : "legend", 94, 97, pick(poss), { rare: true }));
+  const poss = [...new Set(FORMATIONS[formation].slots.map(s => FITS_FOR(s.pos)).flat())];
+  return Array.from({ length: 5 }, (_, i) => card(i % 2 ? "star" : "legend", 94, 97, poss, { rare: true }));
 }
 // Captain goes into the first free slot that fits him.
 export const captainSlot = (formation, p) => FORMATIONS[formation].slots.find(s => FITS_FOR(s.pos).includes(p.pos))?.id;
@@ -39,9 +39,9 @@ export const captainSlot = (formation, p) => FORMATIONS[formation].slots.find(s 
 // Star 86–91 (1 in 3 picks) or a Legend 89–93 (1 in 12).
 export function slotChoices(formation, slotId) {
   const s = FORMATIONS[formation].slots.find(x => x.id === slotId), poss = FITS_FOR(s.pos);
-  const out = Array.from({ length: 5 }, () => card("gold", 76, 86, pick(poss), { rare: Math.random() < 0.6 }));
-  if (Math.random() < 1 / 3) out[Math.floor(Math.random() * 5)] = card("star", 86, 91, pick(poss), { rare: true });
-  if (Math.random() < 1 / 12) out[Math.floor(Math.random() * 5)] = card("legend", 89, 93, pick(poss), { rare: true });
+  const out = Array.from({ length: 5 }, () => card("gold", 76, 86, poss, { rare: Math.random() < 0.6 }));
+  if (Math.random() < 1 / 3) out[Math.floor(Math.random() * 5)] = card("star", 86, 91, poss, { rare: true });
+  if (Math.random() < 1 / 12) out[Math.floor(Math.random() * 5)] = card("legend", 89, 93, poss, { rare: true });
   return out.sort((a, b) => b.rating - a.rating);
 }
 
@@ -76,8 +76,8 @@ export function winChance(ovr, chem, round) {
 export const BENCH = ["B1", "B2", "B3"];
 const BENCH_POS = ["ST", "LW", "RW", "CAM", "CM", "CDM", "CB", "LB", "RB"];
 export function benchChoices() {
-  const out = Array.from({ length: 5 }, () => card("gold", 78, 87, pick(BENCH_POS), { rare: Math.random() < 0.6 }));
-  if (Math.random() < 1 / 3) out[Math.floor(Math.random() * 5)] = card("star", 86, 90, pick(BENCH_POS), { rare: true });
+  const out = Array.from({ length: 5 }, () => card("gold", 78, 87, BENCH_POS, { rare: Math.random() < 0.6 }));
+  if (Math.random() < 1 / 3) out[Math.floor(Math.random() * 5)] = card("star", 86, 90, BENCH_POS, { rare: true });
   return out.sort((a, b) => b.rating - a.rating);
 }
 

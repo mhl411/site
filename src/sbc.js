@@ -1,8 +1,8 @@
 // Squad Challenges: build a squad from your club to the stated requirements, hand the
 // cards in and get a reward. Also the shared squad maths (formations, team rating,
 // chemistry, bricks), the demo market, the auto-fill assistant and ready-made solutions.
-import { makePlayer, stats, NATIONS, CLUBS, leagueOf } from "./players.js";
-import { livePool } from "./odds.js";
+import { stats, NATIONS, CLUBS, leagueOf } from "./players.js";
+import { livePool, realLike } from "./odds.js";
 import DB from "./db/players.json";
 const DB_CARDS = () => DB;
 
@@ -112,7 +112,8 @@ export function chemistry(formation, squad, bricks = {}) {
     const p = squad[s.id];
     if (!p || !fits(s.pos, p)) { per[s.id] = 0; continue; }
     const near = neighbours(formation, s.id).map(x => full[x]).filter(Boolean);
-    const club = near.some(q => q.club === p.club), nation = near.some(q => q.nation === p.nation), league = near.some(q => leagueOf(q.club) === leagueOf(p.club));
+    const myLeague = leagueOf(p.club);
+    const club = near.some(q => q.club === p.club), nation = near.some(q => q.nation === p.nation), league = !!myLeague && near.some(q => leagueOf(q.club) === myLeague);
     per[s.id] = Math.min(3, 1 + club + nation + league + (p.tier === "legend" ? 1 : 0));
   }
   const open = F.slots.filter(s => !bricks[s.id]).length;
@@ -120,7 +121,7 @@ export function chemistry(formation, squad, bricks = {}) {
 }
 
 // Link strength between two neighbours: how many of club / nation / league they share.
-export const linkStrength = (a, b) => (!a || !b ? -1 : (a.club === b.club) + (a.nation === b.nation) + (leagueOf(a.club) === leagueOf(b.club)));
+export const linkStrength = (a, b) => { if (!a || !b) return -1; const lg = leagueOf(a.club); return (a.club === b.club) + (a.nation === b.nation) + (!!lg && lg === leagueOf(b.club)); };
 
 // ---- market (demo coins) --------------------------------------------------------------
 export function marketPrice(p) {
@@ -143,50 +144,39 @@ export const BANDS = [
 export function marketOffers(formation, slotId, squad, bandId) {
   const F = FORMATIONS[formation], slot = F.slots.find(s => s.id === slotId), band = BANDS.find(b => b.id === bandId);
   const near = neighbours(formation, slotId).map(x => squad[x]).filter(Boolean);
+  const poss = FITS_FOR(slot.pos);
   return Array.from({ length: 6 }, (_, i) => {
-    const p = makePlayer(band.tier, band.min, band.max, { rare: band.rare });
     const ref = near[i % Math.max(1, near.length)];
-    const nation = (i === 0 || i === 1) && ref ? ref.nation : p.nation;
-    const club = (i === 0 || i === 2) && ref ? ref.club : p.club;
-    const q = { ...p, pos: slot.pos, nation, club, stats: stats(slot.pos, p.rating), bought: true, clubOnly: true };
+    // Offers 0/1 prefer a neighbour's nation, 0/2 a neighbour's club — real players keep their
+    // own true nation/club always; this only biases which real card is picked, for chemistry.
+    const prefer = ref && (i === 0 || i === 1) ? (c => c.nation === ref.nation) : ref && i === 2 ? (c => c.club === ref.club) : null;
+    const p = realLike(band.min, band.max, poss, { rare: band.rare, tier: band.tier, prefer });
+    const q = { ...p, pos: slot.pos, stats: stats(slot.pos, p.rating), bought: true, clubOnly: true };
     return { ...q, price: marketPrice(q) };
   }).sort((a, b) => a.price - b.price);
 }
 
 // ---- rewards ------------------------------------------------------------------------
-// hero/idol/hof are the three big guaranteed SBC rewards (ascending prestige). When real
-// players are loaded, each is the next-highest-rated real player instead of a fictional
-// identity; the fictional ones are only a fallback while the local database is in use.
+// hero/idol/hof are the three big guaranteed SBC rewards (ascending prestige): the
+// next-highest-rated real player in the database (live real players once loaded, else the
+// local database, which is itself real players — never an invented identity).
 const REWARD_KINDS = ["hero", "idol", "hof"];
-const FICTIONAL_REWARDS = {
-  hero: { first: "Dario", name: "Kessler", tier: "star", rating: 90, pos: "ST", nation: "DE", club: "hcf" },
-  idol: { first: "Iker", name: "Solano", tier: "legend", rating: 94, pos: "CAM", nation: "ES", club: "cel" },
-  hof: { first: "Teo", name: "Castell", tier: "legend", rating: 95, pos: "ST", nation: "AR", club: "mrs" },
-};
 const REWARD_RANK = { hof: 0, idol: 1, hero: 2 };
+let rc = 0;
+const ruid = () => `r${Date.now().toString(36)}${(rc++).toString(36)}`;
 function realReward(kind) {
-  const pool = livePool();
-  if (!pool?.length) return null;
+  const pool = livePool() || DB_CARDS();
   const top = [...pool].sort((a, b) => b.rating - a.rating);
   return top[REWARD_RANK[kind]] || top[0] || null;
 }
-const customCard = pid => { const p = DB_CARDS().find(x => x.pid === pid); return p && { first: p.first, name: p.name, tier: p.tier, rating: p.rating, pos: p.pos, nation: p.nation, club: p.club, pid: p.pid, photo: p.photo }; };
+const customCard = pid => DB_CARDS().find(x => x.pid === pid);
 export function rewardCard(kind) {
-  if (REWARD_KINDS.includes(kind)) {
-    const real = realReward(kind);
-    if (real) return { ...real, clubOnly: true, sbc: true };
-    const base = FICTIONAL_REWARDS[kind], p = makePlayer(base.tier, base.rating, base.rating, { rare: true });
-    return { ...p, ...base, stats: stats(base.pos, base.rating), clubOnly: true, sbc: true };
-  }
-  const c = customCard(kind); return { ...makePlayer(c.tier, c.rating, c.rating, { rare: true }), ...c, stats: stats(c.pos, c.rating), clubOnly: true, sbc: true };
+  if (REWARD_KINDS.includes(kind)) { const real = realReward(kind); return real && { ...real, uid: ruid(), clubOnly: true, sbc: true }; }
+  const c = customCard(kind); return c && { ...c, uid: ruid(), clubOnly: true, sbc: true };
 }
 export const rewardPreview = kind => {
-  if (REWARD_KINDS.includes(kind)) {
-    const real = realReward(kind);
-    if (real) return { ...real, uid: `preview-${kind}`, rare: true };
-    const b = FICTIONAL_REWARDS[kind]; return { ...b, uid: `preview-${kind}`, rare: true, stats: stats(b.pos, b.rating) };
-  }
-  const b = customCard(kind) || FICTIONAL_REWARDS.hero; return { ...b, uid: `preview-${kind}`, rare: true, stats: stats(b.pos, b.rating) };
+  if (REWARD_KINDS.includes(kind)) { const real = realReward(kind); return real && { ...real, uid: `preview-${kind}`, rare: true }; }
+  const c = customCard(kind); return c && { ...c, uid: `preview-${kind}`, rare: true };
 };
 
 // ---- challenges -----------------------------------------------------------------------
@@ -210,13 +200,15 @@ const R = {
   minEach: n => ({ id: "each", label: `Every player rated min. ${n}`, test: sq => ({ v: count(sq, p => p.rating >= n), t: Math.max(1, count(sq, () => true)) }) }),
 };
 
-// Bricks: locked ghost players placed by the challenge (fictional clubs and nations).
-const ghost = (pos, club, nation, rating = 84) => ({ uid: `brick-${pos}-${club}`, first: "", name: "Locked", rating, pos, club, nation, tier: "gold", rare: true, stats: stats(pos, rating), brick: true });
+// Bricks: locked ghost players placed by the challenge (not a named identity, just a filled
+// slot the challenge requires — nation uses the real "n:<country>" id, so a real player who
+// shares it still earns the nation-chemistry link).
+const ghost = (pos, club, nation, rating = 84) => ({ uid: `brick-${pos}-${club || "x"}`, first: "", name: "Locked", rating, pos, club, nation, tier: "gold", rare: true, stats: stats(pos, rating), brick: true });
 
 export const GROUPS = [
   {
-    id: "hof", name: "Hall of Fame: Teo Castell", accent: "#fde68a", final: "hof",
-    blurb: "Four squads, four rewards, and the 95 Legend at the end of the road.",
+    id: "hof", name: "Hall of Fame", accent: "#fde68a", final: "hof",
+    blurb: "Four squads, four rewards, and a 90+ rated star of the game at the end of the road.",
   },
 ];
 
@@ -233,7 +225,7 @@ export const CHALLENGES = [
     reward: { kind: "pack", pack: "sbc-mega", label: "Mega pack · 12 items, 3 rated 84+" }, req: [R.players(11), R.ovr(86), R.star(1)] },
   { id: "hof-4", group: "hof", stage: 4, name: "Elite", formation: "4-3-3", perAccount: 1, accent: "#fde68a",
     blurb: "The last step: an 88 rated squad.",
-    reward: { kind: "card", card: "hof", label: "Legend Teo Castell · 95 OVR" }, req: [R.players(11), R.ovr(88)] },
+    reward: { kind: "card", card: "hof", label: "A legend of the game" }, req: [R.players(11), R.ovr(88)] },
 
   // Upgrades
   { id: "up-81", section: "upgrades", name: "81+ Upgrade", formation: "pair", accent: "#fbbf24",
@@ -249,12 +241,12 @@ export const CHALLENGES = [
     reward: { kind: "pack", pack: "sbc-rare", coins: 50000, label: "Rare 84+ Player Pack + 50K coins" }, req: [R.players(5), R.ovr(81), R.rare(1)] },
   { id: "matchday-hero", section: "challenges", level: "Advanced", name: "Matchday Hero", formation: "4-3-3", perAccount: 1, refreshH: 72, accent: "#22d3ee",
     blurb: "Build around the locked Harbour City striker: real chemistry, two promo cards.",
-    bricks: { ST: ghost("ST", "hcf", "DE", 86) },
-    reward: { kind: "card", card: "hero", label: "Exclusive Season Star · 90 OVR" }, req: [R.players(10), R.ovr(84), R.star(2), R.chem(24)] },
+    bricks: { ST: ghost("ST", null, "n:germany", 86) },
+    reward: { kind: "card", card: "hero", label: "A top-rated star" }, req: [R.players(10), R.ovr(84), R.star(2), R.chem(24)] },
   { id: "nation-idol", section: "challenges", level: "Elite", name: "Pride of the Nation", formation: "4-3-3", perAccount: 1, accent: "#f472b6",
     blurb: "Top rating, promo cards and a national core. Two slots are locked.",
-    bricks: { LW: ghost("LW", "cel", "ES", 85), RW: ghost("RW", "vmu", "ES", 85) },
-    reward: { kind: "card", card: "idol", vipBadge: true, label: "Legend · 94 OVR + profile badge" }, req: [R.players(9), R.ovr(87), R.promo(3), R.nation(3), R.chem(22)] },
+    bricks: { LW: ghost("LW", null, "n:spain", 85), RW: ghost("RW", null, "n:spain", 85) },
+    reward: { kind: "card", card: "idol", vipBadge: true, label: "A legend of the game + profile badge" }, req: [R.players(9), R.ovr(87), R.promo(3), R.nation(3), R.chem(22)] },
 ];
 // Squad challenges made in the Admin panel: an 11-player squad with a minimum team rating and
 // chemistry; the reward is demo coins or one card from the database (90+ in the panel).
@@ -315,12 +307,9 @@ export function autoFill(ch, squad, pool, { order = "low", storageFirst = true, 
 }
 
 // ---- ready-made solutions ---------------------------------------------------------------
-// Presets made by Z1 (not by other users): each is a full squad of demo market cards
-// that meets the requirements. Cheapest rating mix first. Cards you already own with the
-// same position, nation and at least the rating are reused instead of bought.
-function rng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
-const FIRST = ["Rafa", "Jonah", "Milo", "Aron", "Ezra", "Luis", "Timo", "Pavel", "Omar", "Erik", "Sven", "Nuno"];
-const LAST = ["Ardent", "Bellamy", "Corvo", "Dresner", "Elling", "Faro", "Granat", "Hollis", "Ishida", "Jansen", "Kovac", "Lomas"];
+// Presets made by Z1 (not by other users): each is a full squad of real market cards that
+// meets the requirements. Cheapest rating mix first. Cards you already own with the same
+// position, nation and at least the rating are reused instead of bought.
 function cheapestMix(n, target, tier) {
   if (!target) return Array(n).fill(tier === "silver" ? 68 : 78);
   let best = null;
@@ -337,23 +326,23 @@ export function solutions(ch) {
   const target = ch.req.find(r => r.id === "ovr")?.test({}, { ovr: 0 }).t || 0;
   const low = ch.req.some(r => r.id === "low"), stars = ch.req.find(r => r.id === "star" || r.id === "promo")?.test({}, {}).t || 0;
   const rareGold = ch.req.some(r => r.id === "rareGold");
-  const brick = Object.values(bricks)[0];
   const presets = [
     { id: "budget", label: "Budget build", mix: "cheap" },
     { id: "chem", label: "Max chemistry build", mix: "flat" },
   ];
-  return presets.map((pr, pi) => {
-    const rand = rng(ch.id.length * 977 + pi * 131);
-    const nation = brick?.nation || ["DE", "FR", "ES"][pi], club = brick?.club || ["hcf", "vmu"][pi];
+  return presets.map(pr => {
     const ratings = (pr.mix === "flat" ? Array(n).fill(target || (low ? 68 : 82)) : cheapestMix(n, target, low ? "silver" : "gold")).sort((a, b) => b - a);
-    const squad = {};
+    const squad = {}; let anchor = null;
     slots.forEach((s, i) => {
       let rating = ratings[i], tier = low ? "silver" : "gold", rare = !low && (rating >= 81 || rareGold);
       if (i < stars) { tier = "star"; rating = Math.max(rating, 86); rare = true; }
       if (rareGold) rating = Math.max(rating, 79);
-      const p = { uid: `tpl-${ch.id}-${pr.id}-${s.id}`, first: FIRST[Math.floor(rand() * FIRST.length)], name: LAST[Math.floor(rand() * LAST.length)],
-        rating, pos: s.pos, nation, club: pr.id === "chem" ? club : (i % 2 ? club : CLUBS.find(c => leagueOf(c.id) === leagueOf(club) && c.id !== club).id),
-        tier, rare, stats: stats(s.pos, rating), bought: true, clubOnly: true };
+      // The "chem" preset biases each pick toward sharing a nation or club with the first
+      // player chosen, so the squad can actually show chemistry — never an invented identity.
+      const prefer = pr.id === "chem" && anchor ? (c => c.nation === anchor.nation || c.club === anchor.club) : null;
+      const base = realLike(rating - 1, rating + 2, FITS_FOR(s.pos), { tier, rare, prefer });
+      if (pr.id === "chem" && !anchor) anchor = base;
+      const p = { ...base, uid: `tpl-${ch.id}-${pr.id}-${s.id}`, rating: base.rating, stats: stats(s.pos, base.rating), bought: true, clubOnly: true };
       squad[s.id] = { ...p, price: marketPrice(p) };
     });
     const ev = evaluate(ch, squad);
@@ -364,7 +353,7 @@ export function solutions(ch) {
 export function planSolution(ch, sol, pool, keep = {}) {
   const used = new Set(Object.values(keep).filter(Boolean).map(p => p.uid)), plan = {}, buy = [];
   for (const [slot, want] of Object.entries(sol.squad)) {
-    const own = pool.find(p => !used.has(p.uid) && !p.protected && p.pos === want.pos && p.nation === want.nation && leagueOf(p.club) === leagueOf(want.club) && p.rating >= want.rating && p.tier === want.tier);
+    const own = pool.find(p => !used.has(p.uid) && !p.protected && p.pos === want.pos && p.nation === want.nation && p.rating >= want.rating && p.tier === want.tier);
     if (own) { plan[slot] = own; used.add(own.uid); }
     else { const fresh = { ...want, uid: `${want.uid}-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}` }; plan[slot] = fresh; buy.push(fresh); }
   }

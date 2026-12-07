@@ -6,7 +6,7 @@ import DB from "./db/players.json";
 // playerApiService when they load. A slot with no match in the pool uses the local database.
 let POOL = DB;
 export const setPool = players => { POOL = players?.length ? players : DB; featWeek = -1; };
-// The live real-player pool, or null while still on the local fictional database.
+// The live real-player pool from TheSportsDB, or null while still on the offline real database.
 export const livePool = () => (POOL !== DB ? POOL : null);
 
 // Stars of the Week: 4 Season Star cards from the local database, chosen by the week
@@ -19,12 +19,9 @@ export const weekEndsAt = (t = Date.now()) => MONDAY0 + (weekIndex(t) + 1) * WEE
 let PINNED = null;
 export function weeklyFeatured(t = Date.now()) {
   if (PINNED?.length) { const pinned = PINNED.map(id => DB.find(p => p.pid === id)).filter(Boolean); if (pinned.length) return pinned.sort((a, b) => b.rating - a.rating); }
-  const live = POOL !== DB ? POOL : null;
-  const source = live || DB;
+  const source = poolNow();
   let stars = source.filter(p => p.tier === "star");
-  // Once real players have loaded, never drop back to the fictional database, even if
-  // (briefly, before the full roster is in) no real player has exactly the "star" tier.
-  if (live && !stars.length) stars = [...live].sort((a, b) => b.rating - a.rating).slice(0, 8);
+  if (!stars.length) stars = [...source].sort((a, b) => b.rating - a.rating).slice(0, 8);
   const w = weekIndex(t), out = [];
   // stable per-week shuffle: order by a hash of (pid, week)
   const h = str => { let x = 2166136261 ^ w; for (let i = 0; i < str.length; i++) x = Math.imul(x ^ str.charCodeAt(i), 16777619); return x >>> 0; };
@@ -38,10 +35,10 @@ export const refreshPool = pinned => { PINNED = pinned || null; featWeek = -1; }
 // Cards made in the Admin panel (pid c_…) also drop when real players fill the pool.
 const poolNow = () => (POOL === DB ? DB : POOL.concat(DB.filter(p => p.custom)));
 export const poolSource = () => (POOL === DB ? "local" : "api");
-import { makePlayer } from "./players.js";
 
 export const CATEGORIES = {
-  legend:     { label: "Legend", note: "Rated 91–96", color: "#fde68a", pool: p => p.tier === "legend" },
+  icon:       { label: "Icon", note: "Legends of the game, 91–98", color: "#eab308", pool: p => p.icon === true },
+  legend:     { label: "Legend", note: "Rated 91–96", color: "#fde68a", pool: p => p.tier === "legend" && !p.icon },
   star:       { label: "Season Star (promo)", note: "Rated 86–93", color: "#22d3ee", pool: p => p.tier === "star" },
   gold84:     { label: "Rare Gold 84+", color: "#fcd34d", pool: p => p.tier === "gold" && p.rare && p.rating >= 84 },
   gold81:     { label: "Rare Gold 81+", color: "#fcd34d", pool: p => p.tier === "gold" && p.rare && p.rating >= 81 },
@@ -50,16 +47,16 @@ export const CATEGORIES = {
   gold85:     { label: "Rare Gold 85+", color: "#fde047", pool: p => p.tier === "gold" && p.rare && p.rating >= 85 },
   goldRare:   { label: "Rare Gold 79–83", color: "#fbbf24", pool: p => p.tier === "gold" && p.rare && p.rating < 84 },
   gold:       { label: "Gold 75–80", color: "#e5b62c", pool: p => p.tier === "gold" && !p.rare },
-  silverRare: { label: "Rare Silver", color: "#e2e8f0", pool: p => p.tier === "silver" && p.rare, make: () => makePlayer("silver", 68, 74, { rare: true }) },
-  silver:     { label: "Silver 65–74", color: "#94a3b8", pool: p => p.tier === "silver" && !p.rare, make: () => makePlayer("silver", 65, 74) },
-  bronzeRare: { label: "Rare Bronze", color: "#fb923c", pool: p => p.tier === "bronze" && p.rare, make: () => makePlayer("bronze", 58, 64, { rare: true }) },
-  bronze:     { label: "Bronze", color: "#c06a33", pool: p => p.tier === "bronze" && !p.rare, make: () => makePlayer("bronze", 50, 64) },
+  silverRare: { label: "Rare Silver", color: "#e2e8f0", pool: p => p.tier === "silver" && p.rare },
+  silver:     { label: "Silver 65–74", color: "#94a3b8", pool: p => p.tier === "silver" && !p.rare },
+  bronzeRare: { label: "Rare Bronze", color: "#fb923c", pool: p => p.tier === "bronze" && p.rare },
+  bronze:     { label: "Bronze", color: "#c06a33", pool: p => p.tier === "bronze" && !p.rare },
 };
 
 const rep = (n, slot) => Array.from({ length: n }, () => slot);
 export const SLOTS = {
   "season-stars":     [{ star: 98.2, legend: 1.8 }, ...rep(2, { gold84: 100 }), ...rep(9, { gold: 70, goldRare: 28, star: 1.6, legend: .4 })],
-  "legend-guarantee": [{ legend: 100 }, ...rep(2, { gold84: 88, star: 12 })],
+  "legend-guarantee": rep(3, { icon: 100 }),
   "matchday":         [{ featured: 100 }, { gold84: 60, goldRare: 40 }, ...rep(5, { gold: 80, goldRare: 19, star: 1 })],
   "bronze":           rep(12, { bronze: 92, bronzeRare: 8 }),
   "gold-rare":        rep(12, { goldRare: 75, gold84: 23.5, star: 1.5 }),
@@ -109,21 +106,18 @@ export function bestOfPack(id) {
   if (bestCache.has(id)) return bestCache.get(id);
   const slots = SLOTS[id], cats = new Set();
   slots?.forEach(s => Object.keys(s).forEach(k => cats.add(k)));
-  const live = livePool();
   let topRank = -1, candidates = [];
   for (const k of cats) {
     const c = CATEGORIES[k];
     if (!c?.pool) continue;
-    // Once real players have loaded, never fall back to the fictional database — if this exact
-    // category has no real match, a lower-ranked real card still beats an invented one.
-    const src = live ? poolNow().filter(c.pool) : DB.filter(c.pool);
+    const src = poolNow().filter(c.pool);
     for (const p of src) {
-      const r = RANK[p.tier];
+      const r = p.icon ? RANK.legend + 1 : RANK[p.tier];
       if (r > topRank) { topRank = r; candidates = [p]; }
       else if (r === topRank) candidates.push(p);
     }
   }
-  if (!candidates.length && live) candidates = [...poolNow()].sort((a, b) => RANK[b.tier] - RANK[a.tier] || b.rating - a.rating);
+  if (!candidates.length) candidates = [...poolNow()].sort((a, b) => RANK[b.tier] - RANK[a.tier] || b.rating - a.rating);
   const seen = new Set();
   candidates = candidates.filter(p => (seen.has(p.pid) ? false : (seen.add(p.pid), true))).sort((a, b) => b.rating - a.rating);
   const ceiling = candidates[0]?.rating ?? 0;
@@ -134,30 +128,45 @@ export function bestOfPack(id) {
 }
 
 const uid = () => `${Date.now().toString(36)}${(u++).toString(36)}${Math.floor(Math.random() * 1e6).toString(36)}`;
+// Every card drawn is a real player, never invented: a category with no exact match just
+// borrows the next closest real card from the whole pool instead of making one up.
 export function openPack(id) {
   const picked = new Set();
-  const live = livePool();
   const out = SLOTS[id].map(slot => {
     const c = CATEGORIES[weighted(slot)];
-    let pool;
-    if (live) {
-      // Real players have loaded: never invent a fictional card again, even if this exact
-      // category has no match — fall back to any other real player before that.
-      const real = c.pool ? poolNow().filter(c.pool) : [];
-      pool = real.length ? real : poolNow();
-    } else {
-      // Nothing real has loaded yet (first seconds on the site, or a genuinely offline visit):
-      // the local fictional database fills in so a pack is never empty.
-      const localMatches = c.pool ? DB.filter(c.pool) : [];
-      pool = localMatches.length ? localMatches : (c.make ? [c.make()] : DB);
-    }
-    if (!pool.length) return { ...c.make(), uid: uid() };
+    const matched = c.pool ? poolNow().filter(c.pool) : [];
+    const pool = matched.length ? matched : poolNow();
     const fresh = pool.filter(p => !picked.has(p.pid));
     const p = (fresh.length ? fresh : pool)[Math.floor(Math.random() * (fresh.length ? fresh : pool).length)];
     picked.add(p.pid);
     return { ...p, uid: uid() };
   });
   return out.sort((a, b) => RANK[b.tier] - RANK[a.tier] || b.rating - a.rating || b.rare - a.rare);
+}
+
+// Draws a real player close to a rating band — used wherever a mode needs to fill a slot
+// (Draft offers, SBC market/ready-made squads) without ever inventing a new identity.
+// `posOptions` is a position or list of acceptable positions (optional); `extra.prefer` is
+// an optional predicate to bias the pick (e.g. "shares a nation with this neighbour") without
+// ever overriding a real player's own true nation/club. `extra.tier`/`extra.rare` only relabel
+// the card for this game mode's own rarity system, same as the rest of the site already does.
+export function realLike(min, max, posOptions, extra = {}) {
+  const base = poolNow();
+  const posSet = posOptions ? new Set([].concat(posOptions)) : null;
+  const inRange = p => p.rating >= min && p.rating <= max;
+  let cands = base.filter(p => inRange(p) && (!posSet || posSet.has(p.pos)));
+  if (!cands.length) cands = base.filter(inRange);
+  if (!cands.length) cands = posSet ? base.filter(p => posSet.has(p.pos)) : base;
+  if (!cands.length) cands = base;
+  if (extra.prefer) { const pref = cands.filter(extra.prefer); if (pref.length) cands = pref; }
+  const mid = (min + max) / 2;
+  cands = [...cands].sort((a, b) => Math.abs(a.rating - mid) - Math.abs(b.rating - mid));
+  const near = cands.filter(p => Math.abs(p.rating - cands[0].rating) <= 2);
+  const p = (near.length ? near[Math.floor(Math.random() * near.length)] : cands[0]) || base[0];
+  const out = { ...p, uid: uid() };
+  if (extra.rare !== undefined) out.rare = extra.rare;
+  if (extra.tier) out.tier = extra.tier;
+  return out;
 }
 
 // Quick-sell value in demo coins: by rarity, then 20% more (Legends 15%) per rating point.

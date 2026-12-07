@@ -11,7 +11,7 @@ import { cardKey, isWalkout, sellValue } from "../odds.js";
 import BuyButtons from "../components/BuyButtons.jsx";
 import { CoinIcon } from "../components/Icons.jsx";
 import { fmt } from "../data.js";
-import { Shirt, Archive } from "lucide-react";
+import { Shirt, Archive, Crown } from "lucide-react";
 
 // Pack opening, "obsidian" edition: black space, LED light, studio light, typography.
 //
@@ -111,6 +111,10 @@ function ObsidianCard({ p, glow, w, start, sm }) {
   const at = n => ({ delay: start + n * T.step });
   const show = (n, extra = {}) => ({ initial: { opacity: 0, ...extra.from }, animate: { opacity: 1, x: 0, y: 0, scale: 1 }, transition: { ...at(n), duration: 0.9, ease: EASE } });
   const stats = p.stats || [];
+  // Icons get a pale pearl-and-gold face instead of the dark obsidian one, with dark ink text.
+  const isIcon = p.icon === true;
+  const ink = isIcon ? "#4a3414" : "#ffffff";
+  const inkSoft = isIcon ? "rgba(74,52,20,.55)" : "rgba(255,255,255,.55)";
   return (
     <motion.div className="relative" style={{ width: w, height: h, perspective: 1200 }} {...handlers}
       onPointerEnter={e => e.pointerType !== "touch" && setHover(true)} onPointerLeave={e => { handlers.onPointerLeave(e); setHover(false); }}>
@@ -120,8 +124,13 @@ function ObsidianCard({ p, glow, w, start, sm }) {
         <svg viewBox={`0 0 ${w} ${h}`} className="absolute inset-0 h-full w-full overflow-visible" aria-hidden="true">
           <defs>
             <linearGradient id={`obs-face-${gid}`} x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0" stopColor={glow} stopOpacity=".9" /><stop offset=".35" stopColor={glow} stopOpacity=".5" />
-              <stop offset=".7" stopColor="#1a1408" /><stop offset="1" stopColor="#0a0804" />
+              {isIcon ? (<>
+                <stop offset="0" stopColor="#fbf7ec" /><stop offset=".4" stopColor="#f0e6ce" />
+                <stop offset=".75" stopColor="#e7d8ae" /><stop offset="1" stopColor="#d8c083" />
+              </>) : (<>
+                <stop offset="0" stopColor={glow} stopOpacity=".9" /><stop offset=".35" stopColor={glow} stopOpacity=".5" />
+                <stop offset=".7" stopColor="#1a1408" /><stop offset="1" stopColor="#0a0804" />
+              </>)}
             </linearGradient>
             {sm && <filter id="obs-edge" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="3.2" /></filter>}
           </defs>
@@ -129,9 +138,9 @@ function ObsidianCard({ p, glow, w, start, sm }) {
               phones get a plain, unfiltered wider stroke instead of the blurred glow edge. */}
           <path d={path} fill="none" stroke={glow} strokeWidth={sm ? 3 : 1.5} opacity={sm ? ".55" : ".7"} filter={sm ? "url(#obs-edge)" : undefined} />
           <path d={path} fill={`url(#obs-face-${gid})`} />
-          <path d={path} fill="#000" opacity=".28" />
+          <path d={path} fill={isIcon ? "#fff" : "#000"} opacity={isIcon ? ".1" : ".28"} />
           <path d={path} fill="none" stroke={glow} strokeWidth="1" />
-          <path d={`M${w * 0.08} 1 H${w * 0.92}`} stroke="#fff" strokeOpacity=".22" strokeWidth="1" />
+          <path d={`M${w * 0.08} 1 H${w * 0.92}`} stroke={isIcon ? "#4a3414" : "#fff"} strokeOpacity=".22" strokeWidth="1" />
         </svg>
         <div className="absolute inset-0 overflow-hidden" style={{ clipPath: `path("${path}")` }}>
           {/* studio glint crossing the surface, then following the pointer */}
@@ -145,15 +154,16 @@ function ObsidianCard({ p, glow, w, start, sm }) {
             {...show(4, { from: { y: 14 * s, scale: 0.97 } })}>
             <div style={{ maskImage: "linear-gradient(180deg,#000 45%,transparent 80%)", WebkitMaskImage: "linear-gradient(180deg,#000 45%,transparent 80%)" }}>
               {p.cutout
-                ? <img src={p.cutout} alt="" draggable={false} className="w-full" style={{ filter: `brightness(.55) contrast(1.1) drop-shadow(0 0 1px ${glow}) drop-shadow(0 0 8px ${glow}66)` }} />
+                ? <img src={p.cutout} alt="" draggable={false} className="w-full" style={{ filter: isIcon ? `brightness(.95) contrast(1.05) drop-shadow(0 0 1px ${glow}) drop-shadow(0 0 8px ${glow}66)` : `brightness(.55) contrast(1.1) drop-shadow(0 0 1px ${glow}) drop-shadow(0 0 8px ${glow}66)` }} />
                 : <PlayerAvatar {...looksFor(p, clubOf(p.club))} pose="crossed" rim={glow} className="w-full" style={{ filter: `brightness(.62) saturate(.5) drop-shadow(0 0 1px ${glow}) drop-shadow(0 0 8px ${glow}66)` }} />}
             </div>
           </motion.div>
 
           {/* left column: 3. rating + position, 1. flag, 2. crest */}
           <div className="absolute flex flex-col items-start" style={{ left: 26 * s, top: 30 * s }}>
-            <motion.div className="font-sans font-extralight leading-[.85] text-white" style={{ fontSize: 66 * s, letterSpacing: "-.02em" }} {...show(2, { from: { y: 6 } })}>{p.rating}</motion.div>
-            <motion.div className="mt-1 font-sans font-medium uppercase" style={{ fontSize: 13 * s, letterSpacing: ".3em", color: glow }} {...show(2, { from: { y: 6 } })}>{p.pos}</motion.div>
+            <motion.div className="font-sans font-extralight leading-[.85]" style={{ fontSize: 66 * s, letterSpacing: "-.02em", color: ink }} {...show(2, { from: { y: 6 } })}>{p.rating}</motion.div>
+            <motion.div className="mt-1 font-sans font-medium uppercase" style={{ fontSize: 13 * s, letterSpacing: ".3em", color: isIcon ? "#9c7a34" : glow }} {...show(2, { from: { y: 6 } })}>{p.pos}</motion.div>
+            {isIcon && <motion.div className="mt-2" {...show(2, { from: { y: 6 } })}><Crown style={{ width: 20 * s, height: 20 * s, color: "#b38a3f" }} strokeWidth={2.5} /></motion.div>}
             <motion.div className="mt-4" style={{ width: 30 * s }} {...show(0, { from: { scale: 1.3 } })}>
               <Flag id={p.nation} label={p.nationName} className="w-full rounded-[2px]" />
             </motion.div>
@@ -164,15 +174,15 @@ function ObsidianCard({ p, glow, w, start, sm }) {
 
           {/* 4. name and stats */}
           <div className="absolute inset-x-0 flex flex-col items-center" style={{ top: 234 * s }}>
-            <motion.div className="text-center font-sans uppercase text-white/55" style={{ fontSize: 9.5 * s, letterSpacing: ".42em" }} {...show(3, { from: { y: 6 } })}>{p.first}</motion.div>
-            <motion.div className="mt-1 max-w-[88%] overflow-hidden text-ellipsis whitespace-nowrap text-center font-sans font-medium uppercase text-white" style={{ fontSize: 19 * s, letterSpacing: ".22em" }} {...show(3, { from: { y: 6 } })}>{p.name}</motion.div>
+            <motion.div className="text-center font-sans uppercase" style={{ fontSize: 9.5 * s, letterSpacing: ".42em", color: inkSoft }} {...show(3, { from: { y: 6 } })}>{p.first}</motion.div>
+            <motion.div className="mt-1 max-w-[88%] overflow-hidden text-ellipsis whitespace-nowrap text-center font-sans font-medium uppercase" style={{ fontSize: 19 * s, letterSpacing: ".22em", color: ink }} {...show(3, { from: { y: 6 } })}>{p.name}</motion.div>
             <motion.div className="my-2.5 h-px" style={{ width: 150 * s, background: `linear-gradient(90deg, transparent, ${glow}, transparent)` }}
               initial={{ scaleX: 0, opacity: 0 }} animate={{ scaleX: 1, opacity: 1 }} transition={{ ...at(3), duration: 0.9, ease: EASE }} />
-            <motion.div className="grid grid-flow-col grid-rows-3 gap-y-1" style={{ columnGap: 40 * s }} {...show(3, { from: { y: 8 } })}>
+            <motion.div className="grid grid-flow-col grid-rows-3 gap-y-1" style={{ columnGap: 40 * s, color: ink }} {...show(3, { from: { y: 8 } })}>
               {stats.map(([k, v]) => (
                 <div key={k} className="flex items-baseline justify-between gap-3" style={{ width: 66 * s }}>
-                  <span className="font-sans font-medium text-white/45" style={{ fontSize: 9.5 * s, letterSpacing: ".22em" }}>{k}</span>
-                  <span className="num font-sans font-light text-white" style={{ fontSize: 15 * s }}>{v}</span>
+                  <span className="font-sans font-medium" style={{ fontSize: 9.5 * s, letterSpacing: ".22em", color: inkSoft }}>{k}</span>
+                  <span className="num font-sans font-light" style={{ fontSize: 15 * s, color: ink }}>{v}</span>
                 </div>
               ))}
             </motion.div>
