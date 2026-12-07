@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Swords, Crown, Trophy, Ticket, Play, Flag, Goal, Shield, ChevronRight, X, Zap, Users, Star, Dices } from "lucide-react";
+import { Swords, Crown, Trophy, Ticket, Play, Flag, Goal, Shield, ChevronRight, X, Zap, Users, Star, Dices, FastForward } from "lucide-react";
 import Pitch from "./Pitch.jsx";
 import DraftMatch from "./DraftMatch.jsx";
 import PlayerCard from "./PlayerCard.jsx";
@@ -13,7 +13,7 @@ import { fmt, fmtShort, packById } from "../data.js";
 import { FORMATIONS } from "../sbc.js";
 import { sfx } from "../sfx.js";
 import {
-  DRAFT_COST, ROUNDS, REWARDS, formationChoices, captainChoices, captainSlot, slotChoices, squadStats, winChance, opponentName, BENCH, benchChoices,
+  DRAFT_COST, ROUNDS, REWARDS, formationChoices, captainChoices, captainSlot, slotChoices, squadStats, winChance, opponentName, BENCH, benchChoices, simulateMatch,
 } from "../draft.js";
 
 // Football Draft. The run is saved in the parent state (s.draft) after every step, so a
@@ -354,6 +354,22 @@ function Bracket({ d, onSave, onClaim, onMatch }) {
     onSave({ ...d, results, phase: done ? "done" : "bracket" });
     setLive(false);
   };
+  // For anyone who'd rather not sit through the interactive knockout: resolves every
+  // remaining round at once with the same model behind the pre-match win%, straight to
+  // either elimination or the champion screen.
+  const simulateRest = () => {
+    let results = [...d.results], r = round, eliminated = false;
+    while (r < 4) {
+      const res = simulateMatch(d.ovr, d.chem, r);
+      results = [...results, { ...res, opp: d.opps[r] }];
+      onMatch?.(res);
+      r++;
+      if (!res.win) { eliminated = true; break; }
+    }
+    if (eliminated) sfx.lose(); else sfx.fanfare(true);
+    onSave({ ...d, results, phase: eliminated || results.length === 4 ? "done" : "bracket" });
+    setLive(false);
+  };
 
   return (
     <div className="grid gap-4 xl:grid-cols-[190px_minmax(0,860px)_190px] xl:justify-center">
@@ -386,7 +402,10 @@ function Bracket({ d, onSave, onClaim, onMatch }) {
               <span>Your XI <span className="text-gold">{d.ovr}</span></span><span className="text-fg-3">vs</span><span>{d.opps[round]} <span className="text-fg-2">{ROUNDS[round].opp}</span></span>
             </div>
             <div className="text-small text-fg-3">Estimated win chance <b className="text-fg-1">{Math.round(winChance(d.ovr, d.chem, round) * 100)}%</b> · you decide the key moments</div>
-            <Button variant="emerald" size="lg" magnetic icon={<Play />} onClick={() => setLive(true)}>Kick off</Button>
+            <div className="flex flex-wrap items-center justify-center gap-2.5">
+              <Button variant="emerald" size="lg" magnetic icon={<Play />} onClick={() => setLive(true)}>Kick off</Button>
+              <Button variant="ghost" size="lg" icon={<FastForward />} onClick={simulateRest}>Simulate to the end</Button>
+            </div>
           </div>
         )}
       </Card>

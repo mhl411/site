@@ -120,3 +120,20 @@ export function pickScorer(list) { const w = list.map(p => ATTACK_WEIGHT[p.pos] 
 export const penaltyGoal = (zone, keeper) => Math.random() < (zone === keeper ? 0.25 : 0.8);
 const OPP_NAMES = ["Harbor City", "Northvale", "Costa Azul", "Atletico Lumen", "Union Sterling", "Dynamo Kestrel", "Sporting Ardea", "Olympia Rhein"];
 export const opponentName = round => OPP_NAMES[(round * 3 + Math.floor(Math.random() * 2)) % OPP_NAMES.length];
+
+// Instant match result for players who'd rather skip the interactive knockout — same model
+// as winChance's own internal simulation (same goal rates, same fixed key-moment picks:
+// placed shot, hard tackle), so a simulated result stays consistent with the win% already
+// shown before kickoff, it is just not played out move by move.
+export function simulateMatch(ovr, chem, round) {
+  const e = edgeOf(ovr, chem, round);
+  let us = 0, them = 0;
+  for (let m = 1; m <= 90; m++) { if (Math.random() < goalRate(e, "us", m > 45)) us++; if (Math.random() < goalRate(e, "them")) them++; }
+  const att = () => { if (Math.random() < momentChance(ATTACK_OPTS[0], e)) us++; else if (Math.random() < ATTACK_OPTS[0].counter) them++; };
+  att();
+  if (Math.random() >= momentChance(DEFENSE_OPTS[0], e)) them++;
+  if (Math.random() < 0.5) att(); else if (Math.random() >= momentChance(DEFENSE_OPTS[0], e)) them++;
+  let pens = false, win;
+  if (us === them) { pens = true; win = Math.random() < 0.617; if (win) us++; } else win = us > them;
+  return { win, us, them, pens };
+}
