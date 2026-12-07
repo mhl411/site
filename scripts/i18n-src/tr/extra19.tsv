@@ -1,0 +1,597 @@
+Promo	Промо	Promo	Promo	Promo	Promo
+Classic	Классика	Classic	Classic	Classic	Classic
+For you	Для вас	For you	For you	For you	For you
+Lightning	Молния	Lightning	Lightning	Lightning	Lightning
+Silver (< 80 OVR)	Серебро (< 80 OVR)	Silver (< 80 OVR)	Silver (< 80 OVR)	Silver (< 80 OVR)	Silver (< 80 OVR)
+Gold (80–84 OVR)	Золото (80–84 OVR)	Gold (80–84 OVR)	Gold (80–84 OVR)	Gold (80–84 OVR)	Gold (80–84 OVR)
+Rare Gold (85–89 OVR)	Редкое золото (85–89 OVR)	Rare Gold (85–89 OVR)	Rare Gold (85–89 OVR)	Rare Gold (85–89 OVR)	Rare Gold (85–89 OVR)
+Top Stars (90–92 OVR)	Топ-звёзды (90–92 OVR)	Top Stars (90–92 OVR)	Top Stars (90–92 OVR)	Top Stars (90–92 OVR)	Top Stars (90–92 OVR)
+Special (Star of the Week / Promo)	Специальные (Звезда недели / Промо)	Special (Star of the Week / Promo)	Special (Star of the Week / Promo)	Special (Star of the Week / Promo)	Special (Star of the Week / Promo)
+Icons (91+)	Иконы (91+)	Icons (91+)	Icons (91+)	Icons (91+)	Icons (91+)
+Close	Закрыть	Close	Close	Close	Close
+Drop Rate Matrix	Матрица шансов выпадения	Drop Rate Matrix	Drop Rate Matrix	Drop Rate Matrix	Drop Rate Matrix
+% total	% всего	% total	% total	% total	% total
+Normalize to 100%	Нормализовать до 100%	Normalize to 100%	Normalize to 100%	Normalize to 100%	Normalize to 100%
+Featured Boost — up to 3 players at an exact chance	Избранный буст — до 3 игроков с точным шансом	Featured Boost — up to 3 players at an exact chance	Featured Boost — up to 3 players at an exact chance	Featured Boost — up to 3 players at an exact chance	Featured Boost — up to 3 players at an exact chance
+OVR	OVR	OVR	OVR	OVR	OVR
+Remove boost	Убрать буст	Remove boost	Remove boost	Remove boost	Remove boost
+Search a player to boost…	Найти игрока для буста…	Search a player to boost…	Search a player to boost…	Search a player to boost…	Search a player to boost…
+Pack price:	Цена набора:	Pack price:	Pack price:	Pack price:	Pack price:
+· Average drop:	· Средний дроп:	· Average drop:	· Average drop:	· Average drop:	· Average drop:
+RTP:	RTP:	RTP:	RTP:	RTP:	RTP:
+(site margin	(маржа сайта	(site margin	(site margin	(site margin	(site margin
+Store packs	Наборы магазина	Store packs	Store packs	Store packs	Store packs
+Price, description, purchase limit and drop rates. Changes show in the store and its odds modal at once.	Цена, описание, лимит покупки и шансы выпадения. Изменения сразу отображаются в магазине и в окне шансов.	Price, description, purchase limit and drop rates. Changes show in the store and its odds modal at once.	Price, description, purchase limit and drop rates. Changes show in the store and its odds modal at once.	Price, description, purchase limit and drop rates. Changes show in the store and its odds modal at once.	Price, description, purchase limit and drop rates. Changes show in the store and its odds modal at once.
+Create new pack	Создать новый набор	Create new pack	Create new pack	Create new pack	Create new pack
+Pack	Набор	Pack	Pack	Pack	Pack
+Tab	Вкладка	Tab	Tab	Tab	Tab
+Coins	Монеты	Coins	Coins	Coins	Coins
+Points	Очки	Points	Points	Points	Points
+Limit	Лимит	Limit	Limit	Limit	Limit
+Top odds	Лучшие шансы	Top odds	Top odds	Top odds	Top odds
+New	Новый	New	New	New	New
+Custom odds	Свои шансы	Custom odds	Custom odds	Custom odds	Custom odds
+Free	Бесплатно	Free	Free	Free	Free
+Edit	Изменить	Edit	Edit	Edit	Edit
+Delete pack	Удалить набор	Delete pack	Delete pack	Delete pack	Delete pack
+Stars of the Week banner	Баннер «Звёзды недели»	Stars of the Week banner	Stars of the Week banner	Stars of the Week banner	Stars of the Week banner
+Back to weekly rotation	Вернуться к недельной ротации	Back to weekly rotation	Back to weekly rotation	Back to weekly rotation	Back to weekly rotation
+Weekly rotation	Недельная ротация	Weekly rotation	Weekly rotation	Weekly rotation	Weekly rotation
+Edit · {0}	Изменить · {0}	Edit · {0}	Edit · {0}	Edit · {0}	Edit · {0}
+Price · coins	Цена · монеты	Price · coins	Price · coins	Price · coins	Price · coins
+Price · points	Цена · очки	Price · points	Price · points	Price · points	Price · points
+Limit / account	Лимит / аккаунт	Limit / account	Limit / account	Limit / account	Limit / account
+Empty = default	Пусто = по умолчанию	Empty = default	Empty = default	Empty = default	Empty = default
+Description	Описание	Description	Description	Description	Description
+This pack has an active Pack Builder / Player Odds matrix — it draws from that, not these buckets. Clear it in "Pack Builder / Player Odds" → Reset to pack defaults to use buckets again.	У этого набора активна матрица «Конструктор наборов / Шансы игроков» — он использует её, а не эти группы. Сбросьте её в разделе «Конструктор наборов / Шансы игроков» → «Сбросить к значениям набора по умолчанию», чтобы снова использовать группы.	This pack has an active Pack Builder / Player Odds matrix — it draws from that, not these buckets. Clear it in "Pack Builder / Player Odds" → Reset to pack defaults to use buckets again.	This pack has an active Pack Builder / Player Odds matrix — it draws from that, not these buckets. Clear it in "Pack Builder / Player Odds" → Reset to pack defaults to use buckets again.	This pack has an active Pack Builder / Player Odds matrix — it draws from that, not these buckets. Clear it in "Pack Builder / Player Odds" → Reset to pack defaults to use buckets again.	This pack has an active Pack Builder / Player Odds matrix — it draws from that, not these buckets. Clear it in "Pack Builder / Player Odds" → Reset to pack defaults to use buckets again.
+Custom drop rates	Свои шансы выпадения	Custom drop rates	Custom drop rates	Custom drop rates	Custom drop rates
+Off = the built-in slot table (with its guarantees).	Выкл. = встроенная таблица слотов (со своими гарантиями).	Off = the built-in slot table (with its guarantees).	Off = the built-in slot table (with its guarantees).	Off = the built-in slot table (with its guarantees).	Off = the built-in slot table (with its guarantees).
+Cancel	Отмена	Cancel	Cancel	Cancel	Cancel
+Save · live	Сохранить · на сайте	Save · live	Save · live	Save · live	Save · live
+New Pack	Новый набор	New Pack	New Pack	New Pack	New Pack
+Create a new pack	Создать новый набор	Create a new pack	Create a new pack	Create a new pack	Create a new pack
+Theme preview. The pack shows in the store tab you choose as soon as you create it.	Предпросмотр темы. Набор появится на выбранной вкладке магазина сразу после создания.	Theme preview. The pack shows in the store tab you choose as soon as you create it.	Theme preview. The pack shows in the store tab you choose as soon as you create it.	Theme preview. The pack shows in the store tab you choose as soon as you create it.	Theme preview. The pack shows in the store tab you choose as soon as you create it.
+Pack name	Название набора	Pack name	Pack name	Pack name	Pack name
+e.g. Derby Day Heroes	например, Derby Day Heroes	e.g. Derby Day Heroes	e.g. Derby Day Heroes	e.g. Derby Day Heroes	e.g. Derby Day Heroes
+Store tab	Вкладка магазина	Store tab	Store tab	Store tab	Store tab
+Items (1–12)	Карты (1–12)	Items (1–12)	Items (1–12)	Items (1–12)	Items (1–12)
+Colour theme	Цветовая тема	Colour theme	Colour theme	Colour theme	Colour theme
+linear-gradient(135deg, {0}, {1})	linear-gradient(135deg, {0}, {1})	linear-gradient(135deg, {0}, {1})	linear-gradient(135deg, {0}, {1})	linear-gradient(135deg, {0}, {1})	linear-gradient(135deg, {0}, {1})
+Guarantee line	Строка гарантии	Guarantee line	Guarantee line	Guarantee line	Guarantee line
+e.g. 1 rare player 84+	например, 1 редкий игрок 84+	e.g. 1 rare player 84+	e.g. 1 rare player 84+	e.g. 1 rare player 84+	e.g. 1 rare player 84+
+Short store text	Краткое описание в магазине	Short store text	Short store text	Short store text	Short store text
+Create pack	Создать набор	Create pack	Create pack	Create pack	Create pack
+Search card	Поиск карты	Search card	Search card	Search card	Search card
+/4 selected	/4 выбрано	/4 selected	/4 selected	/4 selected	/4 selected
+· pinned by admin	· закреплено админом	· pinned by admin	· pinned by admin	· pinned by admin	· pinned by admin
+Show on banner	Показать на баннере	Show on banner	Show on banner	Show on banner	Show on banner
+GK	GK	GK	GK	GK	GK
+CB	CB	CB	CB	CB	CB
+LB	LB	LB	LB	LB	LB
+RB	RB	RB	RB	RB	RB
+CDM	CDM	CDM	CDM	CDM	CDM
+CM	CM	CM	CM	CM	CM
+CAM	CAM	CAM	CAM	CAM	CAM
+LW	LW	LW	LW	LW	LW
+RW	RW	RW	RW	RW	RW
+ST	ST	ST	ST	ST	ST
+PAC	PAC	PAC	PAC	PAC	PAC
+SHO	SHO	SHO	SHO	SHO	SHO
+PAS	PAS	PAS	PAS	PAS	PAS
+DRI	DRI	DRI	DRI	DRI	DRI
+DEF	DEF	DEF	DEF	DEF	DEF
+PHY	PHY	PHY	PHY	PHY	PHY
+Rare Gold	Редкое золото	Rare Gold	Rare Gold	Rare Gold	Rare Gold
+Elite Gold (90-92)	Элитное золото (90-92)	Elite Gold (90-92)	Elite Gold (90-92)	Elite Gold (90-92)	Elite Gold (90-92)
+Star of the Week	Звезда недели	Star of the Week	Star of the Week	Star of the Week	Star of the Week
+Season Star	Звезда сезона	Season Star	Season Star	Season Star	Season Star
+Legend / Icon	Легенда / Икона	Legend / Icon	Legend / Icon	Legend / Icon	Legend / Icon
+DIV	DIV	DIV	DIV	DIV	DIV
+HAN	HAN	HAN	HAN	HAN	HAN
+KIC	KIC	KIC	KIC	KIC	KIC
+REF	REF	REF	REF	REF	REF
+SPD	SPD	SPD	SPD	SPD	SPD
+POS	POS	POS	POS	POS	POS
+Player	Игрок	Player	Player	Player	Player
+Add a player card	Добавить карту игрока	Add a player card	Add a player card	Add a player card	Add a player card
+The card joins the site's database at once: packs of its rarity, the Draft, Evolution Rush and the SBC market.	Карта сразу попадает в базу сайта: в наборы своей редкости, в Драфт, в Evolution Rush и на рынок SBC.	The card joins the site's database at once: packs of its rarity, the Draft, Evolution Rush and the SBC market.	The card joins the site's database at once: packs of its rarity, the Draft, Evolution Rush and the SBC market.	The card joins the site's database at once: packs of its rarity, the Draft, Evolution Rush and the SBC market.	The card joins the site's database at once: packs of its rarity, the Draft, Evolution Rush and the SBC market.
+First name	Имя	First name	First name	First name	First name
+Last name	Фамилия	Last name	Last name	Last name	Last name
+Position	Позиция	Position	Position	Position	Position
+Rarity	Редкость	Rarity	Rarity	Rarity	Rarity
+Nation	Страна	Nation	Nation	Nation	Nation
+Club	Клуб	Club	Club	Club	Club
+Market value	Рыночная стоимость	Market value	Market value	Market value	Market value
+Auto: {0}	Авто: {0}	Auto: {0}	Auto: {0}	Auto: {0}	Auto: {0}
+Auto stats from OVR	Автохарактеристики по OVR	Auto stats from OVR	Auto stats from OVR	Auto stats from OVR	Auto stats from OVR
+Add to database	Добавить в базу	Add to database	Add to database	Add to database	Add to database
+Cards added here (	Добавленные здесь карты (	Cards added here (	Cards added here (	Cards added here (	Cards added here (
+Delete {0}	Удалить {0}	Delete {0}	Delete {0}	Delete {0}	Delete {0}
+{0} {1} {2} · {3} OVR	{0} {1} {2} · {3} OVR	{0} {1} {2} · {3} OVR	{0} {1} {2} · {3} OVR	{0} {1} {2} · {3} OVR	{0} {1} {2} · {3} OVR
+Card	Карта	Card	Card	Card	Card
+Create a squad challenge (SBC)	Создать командное задание (SBC)	Create a squad challenge (SBC)	Create a squad challenge (SBC)	Create a squad challenge (SBC)	Create a squad challenge (SBC)
+Shows in Challenges → Challenges right away. The requirements are checked by the same squad builder as the built-in ones.	Сразу появляется в разделе «Задания → Задания». Требования проверяются тем же конструктором состава, что и встроенные задания.	Shows in Challenges → Challenges right away. The requirements are checked by the same squad builder as the built-in ones.	Shows in Challenges → Challenges right away. The requirements are checked by the same squad builder as the built-in ones.	Shows in Challenges → Challenges right away. The requirements are checked by the same squad builder as the built-in ones.	Shows in Challenges → Challenges right away. The requirements are checked by the same squad builder as the built-in ones.
+Challenge name	Название задания	Challenge name	Challenge name	Challenge name	Challenge name
+e.g. Derby Day	например, Derby Day	e.g. Derby Day	e.g. Derby Day	e.g. Derby Day	e.g. Derby Day
+Formation	Схема	Formation	Formation	Formation	Formation
+Min. team rating (OVR)	Мин. рейтинг команды (OVR)	Min. team rating (OVR)	Min. team rating (OVR)	Min. team rating (OVR)	Min. team rating (OVR)
+Min. chemistry	Мин. химия	Min. chemistry	Min. chemistry	Min. chemistry	Min. chemistry
+0 = no chemistry rule	0 = без правила по химии	0 = no chemistry rule	0 = no chemistry rule	0 = no chemistry rule	0 = no chemistry rule
+Reward	Награда	Reward	Reward	Reward	Reward
+Demo coins	Демо-монеты	Demo coins	Demo coins	Demo coins	Demo coins
+A 90+ card	Карта 90+	A 90+ card	A 90+ card	A 90+ card	A 90+ card
+Repeat	Повтор	Repeat	Repeat	Repeat	Repeat
+Once per account	Раз на аккаунт	Once per account	Once per account	Once per account	Once per account
+Repeatable ∞	Без ограничений ∞	Repeatable ∞	Repeatable ∞	Repeatable ∞	Repeatable ∞
+Publish challenge	Опубликовать задание	Publish challenge	Publish challenge	Publish challenge	Publish challenge
+Challenge	Задание	Challenge	Challenge	Challenge	Challenge
+Requirements	Требования	Requirements	Requirements	Requirements	Requirements
+Admin	Админ	Admin	Admin	Admin	Admin
+Built-in	Встроенное	Built-in	Built-in	Built-in	Built-in
+Delete	Удалить	Delete	Delete	Delete	Delete
+% off in the Coin Shop	% скидки в магазине монет	% off in the Coin Shop	% off in the Coin Shop	% off in the Coin Shop	% off in the Coin Shop
+Coins to the balance	Монеты на баланс	Coins to the balance	Coins to the balance	Coins to the balance	Coins to the balance
+Free Draft ticket	Бесплатный билет Драфта	Free Draft ticket	Free Draft ticket	Free Draft ticket	Free Draft ticket
+Free wheel spin	Бесплатное вращение колеса	Free wheel spin	Free wheel spin	Free wheel spin	Free wheel spin
+GOAL	GOAL	GOAL	GOAL	GOAL	GOAL
+KICK	KICK	KICK	KICK	KICK	KICK
+DERBY	DERBY	DERBY	DERBY	DERBY	DERBY
+VIP	VIP	VIP	VIP	VIP	VIP
+MATCH	MATCH	MATCH	MATCH	MATCH	MATCH
+PITCH	PITCH	PITCH	PITCH	PITCH	PITCH
+LEGEND	LEGEND	LEGEND	LEGEND	LEGEND	LEGEND
+WIN	WIN	WIN	WIN	WIN	WIN
+BOOST	BOOST	BOOST	BOOST	BOOST	BOOST
+STAR	STAR	STAR	STAR	STAR	STAR
+GOLD	GOLD	GOLD	GOLD	GOLD	GOLD
+PLUS	PLUS	PLUS	PLUS	PLUS	PLUS
+RUSH	RUSH	RUSH	RUSH	RUSH	RUSH
+4–16 letters or digits.	4–16 букв или цифр.	4–16 letters or digits.	4–16 letters or digits.	4–16 letters or digits.	4–16 letters or digits.
+START	START	START	START	START	START
+LUCKY5	LUCKY5	LUCKY5	LUCKY5	LUCKY5	LUCKY5
+SPIN10	SPIN10	SPIN10	SPIN10	SPIN10	SPIN10
+VIP20	VIP20	VIP20	VIP20	VIP20	VIP20
+CUP10	CUP10	CUP10	CUP10	CUP10	CUP10
+This code already exists.	Такой код уже существует.	This code already exists.	This code already exists.	This code already exists.	This code already exists.
+Discount %	Скидка %	Discount %	Discount %	Discount %	Discount %
+Tickets	Билеты	Tickets	Tickets	Tickets	Tickets
+Spins	Вращения	Spins	Spins	Spins	Spins
++{0} coins	+{0} монет	+{0} coins	+{0} coins	+{0} coins	+{0} coins
+{0} Draft ticket{1}	{0} билет{1} Драфта	{0} Draft ticket{1}	{0} Draft ticket{1}	{0} Draft ticket{1}	{0} Draft ticket{1}
+{0} wheel spin{1}	{0} вращение{1} колеса	{0} wheel spin{1}	{0} wheel spin{1}	{0} wheel spin{1}	{0} wheel spin{1}
+New promo code	Новый промокод	New promo code	New promo code	New promo code	New promo code
+Code	Код	Code	Code	Code	Code
+FC26VIP	FC26VIP	FC26VIP	FC26VIP	FC26VIP	FC26VIP
+Generate a random code	Сгенерировать случайный код	Generate a random code	Generate a random code	Generate a random code	Generate a random code
+Reward type	Тип награды	Reward type	Reward type	Reward type	Reward type
+Activations	Активации	Activations	Activations	Activations	Activations
+0 = unlimited	0 = без ограничений	0 = unlimited	0 = unlimited	0 = unlimited	0 = unlimited
+Valid (days)	Срок действия (дней)	Valid (days)	Valid (days)	Valid (days)	Valid (days)
+0 = no end	0 = без окончания	0 = no end	0 = no end	0 = no end	0 = no end
+Create code	Создать код	Create code	Create code	Create code	Create code
+Promo codes	Промокоды	Promo codes	Promo codes	Promo codes	Promo codes
+Built-in codes (START, LUCKY5, SPIN10, VIP20, CUP10) stay as they are.	Встроенные коды (START, LUCKY5, SPIN10, VIP20, CUP10) остаются без изменений.	Built-in codes (START, LUCKY5, SPIN10, VIP20, CUP10) stay as they are.	Built-in codes (START, LUCKY5, SPIN10, VIP20, CUP10) stay as they are.	Built-in codes (START, LUCKY5, SPIN10, VIP20, CUP10) stay as they are.	Built-in codes (START, LUCKY5, SPIN10, VIP20, CUP10) stay as they are.
+Used	Использовано	Used	Used	Used	Used
+Expires	Истекает	Expires	Expires	Expires	Expires
+Status	Статус	Status	Status	Status	Status
+No codes yet.	Пока нет кодов.	No codes yet.	No codes yet.	No codes yet.	No codes yet.
+Copy code	Скопировать код	Copy code	Copy code	Copy code	Copy code
+No end	Без окончания	No end	No end	No end	No end
+Off	Выкл.	Off	Off	Off	Off
+Expired	Истёк	Expired	Expired	Expired	Expired
+Used up	Исчерпан	Used up	Used up	Used up	Used up
+Active	Активен	Active	Active	Active	Active
+Deactivate	Деактивировать	Deactivate	Deactivate	Deactivate	Deactivate
+Activate	Активировать	Activate	Activate	Activate	Activate
+Delete code	Удалить код	Delete code	Delete code	Delete code	Delete code
+Deposit	Депозит	Deposit	Deposit	Deposit	Deposit
+Bonus	Бонус	Bonus	Bonus	Bonus	Bonus
+Welcome bonus	Приветственный бонус	Welcome bonus	Welcome bonus	Welcome bonus	Welcome bonus
+Bet	Ставка	Bet	Bet	Bet	Bet
+Win	Выигрыш	Win	Win	Win	Win
+Withdrawal	Вывод	Withdrawal	Withdrawal	Withdrawal	Withdrawal
+Race prize	Приз гонки	Race prize	Race prize	Race prize	Race prize
+{0}-activity.{1}	{0}-activity.{1}	{0}-activity.{1}	{0}-activity.{1}	{0}-activity.{1}	{0}-activity.{1}
+Activity log · {0}	Журнал активности · {0}	Activity log · {0}	Activity log · {0}	Activity log · {0}	Activity log · {0}
+Total steps	Всего действий	Total steps	Total steps	Total steps	Total steps
+Favorite section	Любимый раздел	Favorite section	Favorite section	Favorite section	Favorite section
+Last seen	Был(а) в сети	Last seen	Last seen	Last seen	Last seen
+All categories	Все категории	All categories	All categories	All categories	All categories
+.json	.json	.json	.json	.json	.json
+.txt	.txt	.txt	.txt	.txt	.txt
+This browser only — a real backend would keep the full cross-device history.	Только этот браузер — реальный бэкенд хранил бы полную историю по всем устройствам.	This browser only — a real backend would keep the full cross-device history.	This browser only — a real backend would keep the full cross-device history.	This browser only — a real backend would keep the full cross-device history.	This browser only — a real backend would keep the full cross-device history.
+No activity recorded for this filter yet.	Для этого фильтра пока нет записанной активности.	No activity recorded for this filter yet.	No activity recorded for this filter yet.	No activity recorded for this filter yet.	No activity recorded for this filter yet.
+{0}{1} coins ({2} balance) for {3}{4}	{0}{1} монет ({2} баланс) для {3}{4}	{0}{1} coins ({2} balance) for {3}{4}	{0}{1} coins ({2} balance) for {3}{4}	{0}{1} coins ({2} balance) for {3}{4}	{0}{1} coins ({2} balance) for {3}{4}
+(credited at their next sign-in here)	(будет зачислено при следующем входе здесь)	(credited at their next sign-in here)	(credited at their next sign-in here)	(credited at their next sign-in here)	(credited at their next sign-in here)
+Portal accounts	Аккаунты портала	Portal accounts	Portal accounts	Portal accounts	Portal accounts
+Accounts registered on the portal in this browser. Main/Bonus balances are a last-synced snapshot from that account's own browser — this demo has no real server wallet to read live. Coins credited here go to that account's wallet: at once for the signed-in account, otherwise at its next sign-in.	Аккаунты, зарегистрированные на портале в этом браузере. Баланс «Основной/Бонусный» — это снимок последней синхронизации из браузера самого аккаунта: у этой демо-версии нет настоящего серверного кошелька для чтения в реальном времени. Монеты, начисленные здесь, попадают в кошелёк аккаунта: сразу — если он сейчас в сети, иначе — при следующем входе.	Accounts registered on the portal in this browser. Main/Bonus balances are a last-synced snapshot from that account's own browser — this demo has no real server wallet to read live. Coins credited here go to that account's wallet: at once for the signed-in account, otherwise at its next sign-in.	Accounts registered on the portal in this browser. Main/Bonus balances are a last-synced snapshot from that account's own browser — this demo has no real server wallet to read live. Coins credited here go to that account's wallet: at once for the signed-in account, otherwise at its next sign-in.	Accounts registered on the portal in this browser. Main/Bonus balances are a last-synced snapshot from that account's own browser — this demo has no real server wallet to read live. Coins credited here go to that account's wallet: at once for the signed-in account, otherwise at its next sign-in.	Accounts registered on the portal in this browser. Main/Bonus balances are a last-synced snapshot from that account's own browser — this demo has no real server wallet to read live. Coins credited here go to that account's wallet: at once for the signed-in account, otherwise at its next sign-in.
+Search nickname, email or Telegram	Поиск по нику, email или Telegram	Search nickname, email or Telegram	Search nickname, email or Telegram	Search nickname, email or Telegram	Search nickname, email or Telegram
+User	Пользователь	User	User	User	User
+Contact	Контакт	Contact	Contact	Contact	Contact
+Registered	Зарегистрирован	Registered	Registered	Registered	Registered
+Main balance	Основной баланс	Main balance	Main balance	Main balance	Main balance
+Bonus balance	Бонусный баланс	Bonus balance	Bonus balance	Bonus balance	Bonus balance
+Amount	Сумма	Amount	Amount	Amount	Amount
+Actions	Действия	Actions	Actions	Actions	Actions
+No accounts found.	Аккаунты не найдены.	No accounts found.	No accounts found.	No accounts found.	No accounts found.
+You	Вы	You	You	You	You
+Email / password	Email / пароль	Email / password	Email / password	Email / password	Email / password
+OAuth · {0}	OAuth · {0}	OAuth · {0}	OAuth · {0}	OAuth · {0}	OAuth · {0}
+Verified	Подтверждён	Verified	Verified	Verified	Verified
+Unverified	Не подтверждён	Unverified	Unverified	Unverified	Unverified
+Auto	Авто	Auto	Auto	Auto	Auto
+Banned	Заблокирован	Banned	Banned	Banned	Banned
+Pending	В ожидании	Pending	Pending	Pending	Pending
+withdrawable	выводимый	withdrawable	withdrawable	withdrawable	withdrawable
+site-only	только на сайте	site-only	site-only	site-only	site-only
++ Main	+ Основной	+ Main	+ Main	+ Main	+ Main
+Remove from main	Снять с основного	Remove from main	Remove from main	Remove from main	Remove from main
++ Bonus	+ Бонусный	+ Bonus	+ Bonus	+ Bonus	+ Bonus
+Remove from bonus	Снять с бонусного	Remove from bonus	Remove from bonus	Remove from bonus	Remove from bonus
+Ledger	Журнал операций	Ledger	Ledger	Ledger	Ledger
+Activity log	Журнал активности	Activity log	Activity log	Activity log	Activity log
+Reset password	Сбросить пароль	Reset password	Reset password	Reset password	Reset password
+Unban	Разблокировать	Unban	Unban	Unban	Unban
+Ban	Заблокировать	Ban	Ban	Ban	Ban
+Temporary password	Временный пароль	Temporary password	Temporary password	Temporary password	Temporary password
+New password for	Новый пароль для	New password for	New password for	New password for	New password for
+. It is shown only once; the old password no longer works.	. Он показывается только один раз; старый пароль больше не работает.	. It is shown only once; the old password no longer works.	. It is shown only once; the old password no longer works.	. It is shown only once; the old password no longer works.	. It is shown only once; the old password no longer works.
+Copy	Копировать	Copy	Copy	Copy	Copy
+Done	Готово	Done	Done	Done	Done
+Transaction ledger · {0}	Журнал транзакций · {0}	Transaction ledger · {0}	Transaction ledger · {0}	Transaction ledger · {0}	Transaction ledger · {0}
+Transaction ledger	Журнал транзакций	Transaction ledger	Transaction ledger	Transaction ledger	Transaction ledger
+Last	Последние	Last	Last	Last	Last
+transactions this account's own browser has synced (most recent first). Immutable: nothing here can be edited, only appended to by new activity.	транзакции, синхронизированные браузером этого аккаунта (сначала новые). Неизменяемый журнал: здесь ничего нельзя отредактировать, можно только дополнить новой активностью.	transactions this account's own browser has synced (most recent first). Immutable: nothing here can be edited, only appended to by new activity.	transactions this account's own browser has synced (most recent first). Immutable: nothing here can be edited, only appended to by new activity.	transactions this account's own browser has synced (most recent first). Immutable: nothing here can be edited, only appended to by new activity.	transactions this account's own browser has synced (most recent first). Immutable: nothing here can be edited, only appended to by new activity.
+No synced transactions yet.	Пока нет синхронизированных транзакций.	No synced transactions yet.	No synced transactions yet.	No synced transactions yet.	No synced transactions yet.
+Main	Основной	Main	Main	Main	Main
+bal.	баланс.	bal.	bal.	bal.	bal.
+Overview & Live Metrics	Обзор и метрики в реальном времени	Overview & Live Metrics	Overview & Live Metrics	Overview & Live Metrics	Overview & Live Metrics
+Overview	Обзор	Overview	Overview	Overview	Overview
+Orders & Rates	Заказы и тарифы	Orders & Rates	Orders & Rates	Orders & Rates	Orders & Rates
+Orders	Заказы	Orders	Orders	Orders	Orders
+Game Economy & RTP	Экономика игр и RTP	Game Economy & RTP	Game Economy & RTP	Game Economy & RTP	Game Economy & RTP
+Economy	Экономика	Economy	Economy	Economy	Economy
+Pack & Store Builder	Конструктор наборов и магазина	Pack & Store Builder	Pack & Store Builder	Pack & Store Builder	Pack & Store Builder
+Packs	Наборы	Packs	Packs	Packs	Packs
+Pack Builder / Player Odds	Конструктор наборов / Шансы игроков	Pack Builder / Player Odds	Pack Builder / Player Odds	Pack Builder / Player Odds	Pack Builder / Player Odds
+Player Odds	Шансы игроков	Player Odds	Player Odds	Player Odds	Player Odds
+Cards & SBC Creator	Карты и конструктор SBC	Cards & SBC Creator	Cards & SBC Creator	Cards & SBC Creator	Cards & SBC Creator
+Content	Контент	Content	Content	Content	Content
+Promo Codes	Промокоды	Promo Codes	Promo Codes	Promo Codes	Promo Codes
+Promos	Промо	Promos	Promos	Promos	Promos
+Football Draft	Футбольный Драфт	Football Draft	Football Draft	Football Draft	Football Draft
+Draft	Драфт	Draft	Draft	Draft	Draft
+Turnover Race & Prizes	Гонка оборота и призы	Turnover Race & Prizes	Turnover Race & Prizes	Turnover Race & Prizes	Turnover Race & Prizes
+Race	Гонка	Race	Race	Race	Race
+Users & Balances	Пользователи и балансы	Users & Balances	Users & Balances	Users & Balances	Users & Balances
+Users	Пользователи	Users	Users	Users	Users
+Support (Live Chat)	Поддержка (чат)	Support (Live Chat)	Support (Live Chat)	Support (Live Chat)	Support (Live Chat)
+Support	Поддержка	Support	Support	Support	Support
+Reports & Security	Отчёты и безопасность	Reports & Security	Reports & Security	Reports & Security	Reports & Security
+Security	Безопасность	Security	Security	Security	Security
+Admin panel	Админ-панель	Admin panel	Admin panel	Admin panel	Admin panel
+LiveOps Console	LiveOps-консоль	LiveOps Console	LiveOps Console	LiveOps Console	LiveOps Console
+Close menu	Закрыть меню	Close menu	Close menu	Close menu	Close menu
+Low payout reserve	Низкий резерв выплат	Low payout reserve	Low payout reserve	Low payout reserve	Low payout reserve
+Prize pool	Призовой фонд	Prize pool	Prize pool	Prize pool	Prize pool
+is within 10% of the	находится в пределах 10% от	is within 10% of the	is within 10% of the	is within 10% of the	is within 10% of the
+floor.	минимума.	floor.	floor.	floor.	floor.
+Role: ADMIN	Роль: АДМИН	Role: ADMIN	Role: ADMIN	Role: ADMIN	Role: ADMIN
+Back to site	Назад на сайт	Back to site	Back to site	Back to site	Back to site
+Open menu	Открыть меню	Open menu	Open menu	Open menu	Open menu
+Admin panel · section	Админ-панель · раздел	Admin panel · section	Admin panel · section	Admin panel · section	Admin panel · section
+of	из	of	of	of	of
+Saved · live on site	Сохранено · на сайте	Saved · live on site	Saved · live on site	Saved · live on site	Saved · live on site
+Live sync on	Синхронизация включена	Live sync on	Live sync on	Live sync on	Live sync on
+Demo LiveOps console: all numbers are Z1 demo coins and points in this browser. Settings are stored in localStorage and the admin role is checked on the client, so a production build must move both to a server (Supabase / Firebase) with real role checks.	Демо-консоль LiveOps: все числа — это демо-монеты и очки Z1 в этом браузере. Настройки хранятся в localStorage, а роль администратора проверяется на клиенте, поэтому в продакшене оба механизма нужно перенести на сервер (Supabase / Firebase) с настоящей проверкой ролей.	Demo LiveOps console: all numbers are Z1 demo coins and points in this browser. Settings are stored in localStorage and the admin role is checked on the client, so a production build must move both to a server (Supabase / Firebase) with real role checks.	Demo LiveOps console: all numbers are Z1 demo coins and points in this browser. Settings are stored in localStorage and the admin role is checked on the client, so a production build must move both to a server (Supabase / Firebase) with real role checks.	Demo LiveOps console: all numbers are Z1 demo coins and points in this browser. Settings are stored in localStorage and the admin role is checked on the client, so a production build must move both to a server (Supabase / Firebase) with real role checks.	Demo LiveOps console: all numbers are Z1 demo coins and points in this browser. Settings are stored in localStorage and the admin role is checked on the client, so a production build must move both to a server (Supabase / Firebase) with real role checks.
+Arcade	Аркада	Arcade	Arcade	Arcade	Arcade
+Coin turnover · 7 days	Оборот монет · 7 дней	Coin turnover · 7 days	Coin turnover · 7 days	Coin turnover · 7 days	Coin turnover · 7 days
+Today {0} demo coins	Сегодня {0} демо-монет	Today {0} demo coins	Today {0} demo coins	Today {0} demo coins	Today {0} demo coins
+Platform margin · 7 days	Маржа платформы · 7 дней	Platform margin · 7 days	Platform margin · 7 days	Platform margin · 7 days	Platform margin · 7 days
+Packs + Draft entries + arcade stakes − payouts	Наборы + взносы Драфта + ставки аркады − выплаты	Packs + Draft entries + arcade stakes − payouts	Packs + Draft entries + arcade stakes − payouts	Packs + Draft entries + arcade stakes − payouts	Packs + Draft entries + arcade stakes − payouts
+Online now	Сейчас в сети	Online now	Online now	Online now	Online now
+Open site tabs in this browser — {0} registered accounts	Открытые вкладки сайта в этом браузере — {0} зарегистрированных аккаунтов	Open site tabs in this browser — {0} registered accounts	Open site tabs in this browser — {0} registered accounts	Open site tabs in this browser — {0} registered accounts	Open site tabs in this browser — {0} registered accounts
+Orders created	Создано заказов	Orders created	Orders created	Orders created	Orders created
+{0} waiting — {1} in the last 7 days	{0} в ожидании — {1} за последние 7 дней	{0} waiting — {1} in the last 7 days	{0} waiting — {1} in the last 7 days	{0} waiting — {1} in the last 7 days	{0} waiting — {1} in the last 7 days
+Coin turnover, last 7 days	Оборот монет за последние 7 дней	Coin turnover, last 7 days	Coin turnover, last 7 days	Coin turnover, last 7 days	Coin turnover, last 7 days
+Demo coins spent on packs, arcade stakes, Draft entries and credited Coin Shop orders.	Демо-монеты, потраченные на наборы, ставки аркады, взносы Драфта, и зачисленные заказы магазина монет.	Demo coins spent on packs, arcade stakes, Draft entries and credited Coin Shop orders.	Demo coins spent on packs, arcade stakes, Draft entries and credited Coin Shop orders.	Demo coins spent on packs, arcade stakes, Draft entries and credited Coin Shop orders.	Demo coins spent on packs, arcade stakes, Draft entries and credited Coin Shop orders.
+Reset stats	Сбросить статистику	Reset stats	Reset stats	Reset stats	Reset stats
+Margin {0}	Маржа {0}	Margin {0}	Margin {0}	Margin {0}	Margin {0}
+Today	Сегодня	Today	Today	Today	Today
+Turnover	Оборот	Turnover	Turnover	Turnover	Turnover
+Margin	Маржа	Margin	Margin	Margin	Margin
+Mode popularity	Популярность режимов	Mode popularity	Mode popularity	Mode popularity	Mode popularity
+Packs opened, arcade rounds and Draft runs in the last 7 days.	Открытые наборы, раунды аркады и забеги Драфта за последние 7 дней.	Packs opened, arcade rounds and Draft runs in the last 7 days.	Packs opened, arcade rounds and Draft runs in the last 7 days.	Packs opened, arcade rounds and Draft runs in the last 7 days.	Packs opened, arcade rounds and Draft runs in the last 7 days.
+No activity recorded yet. Open a pack or play an arcade round and it shows here.	Пока нет записанной активности. Откройте набор или сыграйте раунд в аркаде — и это появится здесь.	No activity recorded yet. Open a pack or play an arcade round and it shows here.	No activity recorded yet. Open a pack or play an arcade round and it shows here.	No activity recorded yet. Open a pack or play an arcade round and it shows here.	No activity recorded yet. Open a pack or play an arcade round and it shows here.
+Global switches	Глобальные переключатели	Global switches	Global switches	Global switches	Global switches
+One click, live on every open tab of the site.	Один клик — сразу на всех открытых вкладках сайта.	One click, live on every open tab of the site.	One click, live on every open tab of the site.	One click, live on every open tab of the site.	One click, live on every open tab of the site.
+Happy hour · +20% bonus	Счастливый час · +20% бонус	Happy hour · +20% bonus	Happy hour · +20% bonus	Happy hour · +20% bonus	Happy hour · +20% bonus
++20% coins on every Coin Shop order and a banner in the header.	+20% монет на каждый заказ в магазине монет и баннер в шапке.	+20% coins on every Coin Shop order and a banner in the header.	+20% coins on every Coin Shop order and a banner in the header.	+20% coins on every Coin Shop order and a banner in the header.	+20% coins on every Coin Shop order and a banner in the header.
+Maintenance mode	Режим техработ	Maintenance mode	Maintenance mode	Maintenance mode	Maintenance mode
+Visitors see the maintenance screen. Admins keep access.	Посетители видят экран техработ. У админов доступ сохраняется.	Visitors see the maintenance screen. Admins keep access.	Visitors see the maintenance screen. Admins keep access.	Visitors see the maintenance screen. Admins keep access.	Visitors see the maintenance screen. Admins keep access.
+Live pop-up notifications	Всплывающие уведомления в реальном времени	Live pop-up notifications	Live pop-up notifications	Live pop-up notifications	Live pop-up notifications
+The visitor's own pulls, wins and credited orders, bottom left.	Собственные открытия, выигрыши и зачисленные заказы посетителя, внизу слева.	The visitor's own pulls, wins and credited orders, bottom left.	The visitor's own pulls, wins and credited orders, bottom left.	The visitor's own pulls, wins and credited orders, bottom left.	The visitor's own pulls, wins and credited orders, bottom left.
+PlayStation 4/5	PlayStation 4/5	PlayStation 4/5	PlayStation 4/5	PlayStation 4/5	PlayStation 4/5
+Xbox	Xbox	Xbox	Xbox	Xbox	Xbox
+PC	PC	PC	PC	PC	PC
+All orders	Все заказы	All orders	All orders	All orders	All orders
+Search ID, nickname, platform	Поиск по ID, нику, платформе	Search ID, nickname, platform	Search ID, nickname, platform	Search ID, nickname, platform	Search ID, nickname, platform
+Order	Заказ	Order	Order	Order	Order
+Platform	Платформа	Platform	Platform	Platform	Platform
+Delivery	Доставка	Delivery	Delivery	Delivery	Delivery
+Price	Цена	Price	Price	Price	Price
+Created	Создан	Created	Created	Created	Created
+No orders yet. Orders created in the Coin Shop show here.	Пока нет заказов. Заказы, созданные в магазине монет, отображаются здесь.	No orders yet. Orders created in the Coin Shop show here.	No orders yet. Orders created in the Coin Shop show here.	No orders yet. Orders created in the Coin Shop show here.	No orders yet. Orders created in the Coin Shop show here.
+guest	гость	guest	guest	guest	guest
+{0} · priority	{0} · приоритет	{0} · priority	{0} · priority	{0} · priority	{0} · priority
+pts	очк.	pts	pts	pts	pts
+Credited	Зачислено	Credited	Credited	Credited	Credited
+Refunded	Возвращено	Refunded	Refunded	Refunded	Refunded
+Manual	Вручную	Manual	Manual	Manual	Manual
+Base rates	Базовые тарифы	Base rates	Base rates	Base rates	Base rates
+Points per 100K coins in the Coin Shop calculator, by platform.	Очки за 100K монет в калькуляторе магазина монет, по платформам.	Points per 100K coins in the Coin Shop calculator, by platform.	Points per 100K coins in the Coin Shop calculator, by platform.	Points per 100K coins in the Coin Shop calculator, by platform.	Points per 100K coins in the Coin Shop calculator, by platform.
+Default {0} pts	По умолчанию {0} очк.	Default {0} pts	Default {0} pts	Default {0} pts	Default {0} pts
+Reset rates	Сбросить тарифы	Reset rates	Reset rates	Reset rates	Reset rates
+Bonus wheel & order flow	Бонусное колесо и обработка заказов	Bonus wheel & order flow	Bonus wheel & order flow	Bonus wheel & order flow	Bonus wheel & order flow
+When an order unlocks a free wheel spin, and how orders move.	Когда заказ открывает бесплатное вращение колеса, и как заказы проходят по стадиям.	When an order unlocks a free wheel spin, and how orders move.	When an order unlocks a free wheel spin, and how orders move.	When an order unlocks a free wheel spin, and how orders move.	When an order unlocks a free wheel spin, and how orders move.
+Free spin from (K coins)	Бесплатное вращение от (тыс. монет)	Free spin from (K coins)	Free spin from (K coins)	Free spin from (K coins)	Free spin from (K coins)
+Now: orders from {0} coins. Default 1,000K.	Сейчас: заказы от {0} монет. По умолчанию 1 000К.	Now: orders from {0} coins. Default 1,000K.	Now: orders from {0} coins. Default 1,000K.	Now: orders from {0} coins. Default 1,000K.	Now: orders from {0} coins. Default 1,000K.
+Auto-complete new orders	Автозавершение новых заказов	Auto-complete new orders	Auto-complete new orders	Auto-complete new orders	Auto-complete new orders
+New orders go through the stages by themselves in seconds.	Новые заказы сами проходят все стадии за секунды.	New orders go through the stages by themselves in seconds.	New orders go through the stages by themselves in seconds.	New orders go through the stages by themselves in seconds.	New orders go through the stages by themselves in seconds.
+New orders wait as Pending until you move them here.	Новые заказы ждут в статусе «В ожидании», пока вы не переместите их сюда.	New orders wait as Pending until you move them here.	New orders wait as Pending until you move them here.	New orders wait as Pending until you move them here.	New orders wait as Pending until you move them here.
+Penalty Shootout	Серия пенальти	Penalty Shootout	Penalty Shootout	Penalty Shootout	Penalty Shootout
+Crossbar Challenge	Удар по перекладине	Crossbar Challenge	Crossbar Challenge	Crossbar Challenge	Crossbar Challenge
+Net x{0} @ {1}% · Crossbar x{2} @ {3}%	Сетка x{0} @ {1}% · Перекладина x{2} @ {3}%	Net x{0} @ {1}% · Crossbar x{2} @ {3}%	Net x{0} @ {1}% · Crossbar x{2} @ {3}%	Net x{0} @ {1}% · Crossbar x{2} @ {3}%	Net x{0} @ {1}% · Crossbar x{2} @ {3}%
+Pitch Plinko	Плинко на поле	Pitch Plinko	Pitch Plinko	Pitch Plinko	Pitch Plinko
+Pockets {0}	Лунки {0}	Pockets {0}	Pockets {0}	Pockets {0}	Pockets {0}
+Evolution Rush	Evolution Rush	Evolution Rush	Evolution Rush	Evolution Rush	Evolution Rush
+Whistle {0} / (1 − r) · {1}% at once	Свисток {0} / (1 − r) · {1}% сразу	Whistle {0} / (1 − r) · {1}% at once	Whistle {0} / (1 − r) · {1}% at once	Whistle {0} / (1 − r) · {1}% at once	Whistle {0} / (1 − r) · {1}% at once
+Card Upgrader	Прокачка карт	Card Upgrader	Card Upgrader	Card Upgrader	Card Upgrader
+Chance scaling target {0}% · same "outcome-first" draw as the other games	Целевой коэффициент шанса {0}% · тот же принцип «сначала исход», что и в других играх	Chance scaling target {0}% · same "outcome-first" draw as the other games	Chance scaling target {0}% · same "outcome-first" draw as the other games	Chance scaling target {0}% · same "outcome-first" draw as the other games	Chance scaling target {0}% · same "outcome-first" draw as the other games
+Playing…	Идёт игра…	Playing…	Playing…	Playing…	Playing…
+Test 200,000 rounds	Тест 200 000 раундов	Test 200,000 rounds	Test 200,000 rounds	Test 200,000 rounds	Test 200,000 rounds
+Measured	Измерено	Measured	Measured	Measured	Measured
+vs target	против цели	vs target	vs target	vs target	vs target
+stake.{0}	stake.{0}	stake.{0}	stake.{0}	stake.{0}	stake.{0}
+paid.{0}	paid.{0}	paid.{0}	paid.{0}	paid.{0}	paid.{0}
+Arcade: stakes − payouts	Аркада: ставки − выплаты	Arcade: stakes − payouts	Arcade: stakes − payouts	Arcade: stakes − payouts	Arcade: stakes − payouts
+Draft: entry fees − coin rewards	Драфт: взносы − монетные награды	Draft: entry fees − coin rewards	Draft: entry fees − coin rewards	Draft: entry fees − coin rewards	Draft: entry fees − coin rewards
+SBC: cards handed in (market value) − coin rewards	SBC: сданные карты (по рыночной стоимости) − монетные награды	SBC: cards handed in (market value) − coin rewards	SBC: cards handed in (market value) − coin rewards	SBC: cards handed in (market value) − coin rewards	SBC: cards handed in (market value) − coin rewards
+Packs: coin sales − quick-sell payouts	Наборы: продажи за монеты − выплаты за быструю продажу	Packs: coin sales − quick-sell payouts	Packs: coin sales − quick-sell payouts	Packs: coin sales − quick-sell payouts	Packs: coin sales − quick-sell payouts
+Net platform profit	Чистая прибыль платформы	Net platform profit	Net platform profit	Net platform profit	Net platform profit
+All time{0}, in demo coins, from what was really played in this browser.	За всё время{0}, в демо-монетах, по реально сыгранному в этом браузере.	All time{0}, in demo coins, from what was really played in this browser.	All time{0}, in demo coins, from what was really played in this browser.	All time{0}, in demo coins, from what was really played in this browser.	All time{0}, in demo coins, from what was really played in this browser.
+since {0}	с {0}	since {0}	since {0}	since {0}	since {0}
+Reset	Сбросить	Reset	Reset	Reset	Reset
+coins kept by the site (negative = players are ahead)	монеты, оставшиеся у сайта (отрицательное значение = игроки в плюсе)	coins kept by the site (negative = players are ahead)	coins kept by the site (negative = players are ahead)	coins kept by the site (negative = players are ahead)	coins kept by the site (negative = players are ahead)
+Real RTP = payouts / stakes	Реальный RTP = выплаты / ставки	Real RTP = payouts / stakes	Real RTP = payouts / stakes	Real RTP = payouts / stakes	Real RTP = payouts / stakes
+Game	Игра	Game	Game	Game	Game
+Staked	Поставлено	Staked	Staked	Staked	Staked
+Paid out	Выплачено	Paid out	Paid out	Paid out	Paid out
+Real RTP	Реальный RTP	Real RTP	Real RTP	Real RTP	Real RTP
+Set RTP	Задать RTP	Set RTP	Set RTP	Set RTP	Set RTP
+With few rounds the real RTP swings a lot; it settles toward the set value after thousands of rounds.	При малом числе раундов реальный RTP сильно колеблется; он стабилизируется около заданного значения после тысяч раундов.	With few rounds the real RTP swings a lot; it settles toward the set value after thousands of rounds.	With few rounds the real RTP swings a lot; it settles toward the set value after thousands of rounds.	With few rounds the real RTP swings a lot; it settles toward the set value after thousands of rounds.	With few rounds the real RTP swings a lot; it settles toward the set value after thousands of rounds.
+Stake limited	Ставка ограничена	Stake limited	Stake limited	Stake limited	Stake limited
+Round cap shown	Показан лимит раунда	Round cap shown	Round cap shown	Round cap shown	Round cap shown
+all stakes	все ставки	all stakes	all stakes	all stakes	all stakes
+Prize Pool Bank	Банк призового фонда	Prize Pool Bank	Prize Pool Bank	Prize Pool Bank	Prize Pool Bank
+Reset pool	Сбросить фонд	Reset pool	Reset pool	Reset pool	Reset pool
+currentPrizePool · free above floor:	currentPrizePool · свободно сверх минимума:	currentPrizePool · free above floor:	currentPrizePool · free above floor:	currentPrizePool · free above floor:	currentPrizePool · free above floor:
+Pool health	Состояние фонда	Pool health	Pool health	Pool health	Pool health
+linear-gradient(90deg, hsl(0 80% 55%), hsl({0} 75% 50%))	linear-gradient(90deg, hsl(0 80% 55%), hsl({0} 75% 50%))	linear-gradient(90deg, hsl(0 80% 55%), hsl({0} 75% 50%))	linear-gradient(90deg, hsl(0 80% 55%), hsl({0} 75% 50%))	linear-gradient(90deg, hsl(0 80% 55%), hsl({0} 75% 50%))	linear-gradient(90deg, hsl(0 80% 55%), hsl({0} 75% 50%))
+100% = the pool can pay the top win of any game at the top stake (250K).	100% = фонд может выплатить максимальный выигрыш любой игры при максимальной ставке (250K).	100% = the pool can pay the top win of any game at the top stake (250K).	100% = the pool can pay the top win of any game at the top stake (250K).	100% = the pool can pay the top win of any game at the top stake (250K).	100% = the pool can pay the top win of any game at the top stake (250K).
+Top up (coins)	Пополнить (монеты)	Top up (coins)	Top up (coins)	Top up (coins)	Top up (coins)
+Add to pool	Добавить в фонд	Add to pool	Add to pool	Add to pool	Add to pool
+minReserveFloor (N)	minReserveFloor (N)	minReserveFloor (N)	minReserveFloor (N)	minReserveFloor (N)	minReserveFloor (N)
+The pool never pays a round whose top win would take it under this.	Фонд никогда не выплатит раунд, если максимальный выигрыш опустит его ниже этого значения.	The pool never pays a round whose top win would take it under this.	The pool never pays a round whose top win would take it under this.	The pool never pays a round whose top win would take it under this.	The pool never pays a round whose top win would take it under this.
+Pool contribution (rest = profit)	Вклад в фонд (остальное = прибыль)	Pool contribution (rest = profit)	Pool contribution (rest = profit)	Pool contribution (rest = profit)	Pool contribution (rest = profit)
+Stakes the pool could cover in full	Ставки, которые фонд может покрыть полностью	Stakes the pool could cover in full	Stakes the pool could cover in full	Stakes the pool could cover in full	Stakes the pool could cover in full
+Penalty:	Пенальти:	Penalty:	Penalty:	Penalty:	Penalty:
+Crossbar:	Перекладина:	Crossbar:	Crossbar:	Crossbar:	Crossbar:
+Plinko:	Плинко:	Plinko:	Plinko:	Plinko:	Plinko:
+Evolution (25K):	Evolution (25K):	Evolution (25K):	Evolution (25K):	Evolution (25K):	Evolution (25K):
+max x	макс. x	max x	max x	max x	max x
+Risk Guard log	Журнал Risk Guard	Risk Guard log	Risk Guard log	Risk Guard log	Risk Guard log
+Last 20 times the pool limit was applied in admin test mode before a round (a lower stake or Evolution's round cap). Nothing here was taken from a round already in play.	Последние 20 случаев, когда лимит фонда применялся в режиме админ-теста перед раундом (сниженная ставка или лимит раунда в Evolution). Ничего из этого не было изменено уже во время раунда.	Last 20 times the pool limit was applied in admin test mode before a round (a lower stake or Evolution's round cap). Nothing here was taken from a round already in play.	Last 20 times the pool limit was applied in admin test mode before a round (a lower stake or Evolution's round cap). Nothing here was taken from a round already in play.	Last 20 times the pool limit was applied in admin test mode before a round (a lower stake or Evolution's round cap). Nothing here was taken from a round already in play.	Last 20 times the pool limit was applied in admin test mode before a round (a lower stake or Evolution's round cap). Nothing here was taken from a round already in play.
+Clear log	Очистить журнал	Clear log	Clear log	Clear log	Clear log
+Total limits applied:	Всего применено ограничений:	Total limits applied:	Total limits applied:	Total limits applied:	Total limits applied:
+Bankroll protected (top wins not offered):	Защищён банкролл (максимальные выигрыши не предложены):	Bankroll protected (top wins not offered):	Bankroll protected (top wins not offered):	Bankroll protected (top wins not offered):	Bankroll protected (top wins not offered):
+coins	монет	coins	coins	coins	coins
+Time	Время	Time	Time	Time	Time
+Asked	Запрошено	Asked	Asked	Asked	Asked
+Offered	Предложено	Offered	Offered	Offered	Offered
+Type	Тип	Type	Type	Type	Type
+Reason	Причина	Reason	Reason	Reason	Reason
+No limits applied yet.	Пока нет применённых ограничений.	No limits applied yet.	No limits applied yet.	No limits applied yet.	No limits applied yet.
+RTP engine	Движок RTP	RTP engine	RTP engine	RTP engine	RTP engine
+Defaults	По умолчанию	Defaults	Defaults	Defaults	Defaults
+Formula:	Формула:	Formula:	Formula:	Formula:	Formula:
+No simulator here: the Upgrader draws its chance directly from this target every round (it isn't approximated from a payout table like the other three), so there's nothing to measure against.	Здесь нет симулятора: «Прокачка карт» берёт свой шанс напрямую из этой цели в каждом раунде (а не приближённо, по таблице выплат, как остальные три игры), поэтому сравнивать не с чем.	No simulator here: the Upgrader draws its chance directly from this target every round (it isn't approximated from a payout table like the other three), so there's nothing to measure against.	No simulator here: the Upgrader draws its chance directly from this target every round (it isn't approximated from a payout table like the other three), so there's nothing to measure against.	No simulator here: the Upgrader draws its chance directly from this target every round (it isn't approximated from a payout table like the other three), so there's nothing to measure against.	No simulator here: the Upgrader draws its chance directly from this target every round (it isn't approximated from a payout table like the other three), so there's nothing to measure against.
+Set every game's RTP to {0}%	Задать RTP {0}% для всех игр	Set every game's RTP to {0}%	Set every game's RTP to {0}%	Set every game's RTP to {0}%	Set every game's RTP to {0}%
+Apply this RTP to all games	Применить этот RTP ко всем играм	Apply this RTP to all games	Apply this RTP to all games	Apply this RTP to all games	Apply this RTP to all games
+Sets Penalty, Crossbar, Plinko, Evolution Rush and the Card Upgrader to the same value in one click.	Устанавливает одно значение для «Пенальти», «Перекладины», «Плинко», Evolution Rush и «Прокачки карт» одним кликом.	Sets Penalty, Crossbar, Plinko, Evolution Rush and the Card Upgrader to the same value in one click.	Sets Penalty, Crossbar, Plinko, Evolution Rush and the Card Upgrader to the same value in one click.	Sets Penalty, Crossbar, Plinko, Evolution Rush and the Card Upgrader to the same value in one click.	Sets Penalty, Crossbar, Plinko, Evolution Rush and the Card Upgrader to the same value in one click.
+Penalty: scoring chance per zone. Crossbar: the zones keep their size on screen; the runner's speed in each zone changes how much of every sweep it spends there. Plinko: pocket chances (its lowest pocket pays x0.2, so it starts at 20%; now	Пенальти: шанс забить по зоне. Перекладина: зоны сохраняют свой размер на экране; скорость бегунка в каждой зоне меняет то, сколько времени он проводит там за один проход. Плинко: шансы лунок (самая низкая лунка платит x0.2, поэтому старт — 20%; сейчас	Penalty: scoring chance per zone. Crossbar: the zones keep their size on screen; the runner's speed in each zone changes how much of every sweep it spends there. Plinko: pocket chances (its lowest pocket pays x0.2, so it starts at 20%; now	Penalty: scoring chance per zone. Crossbar: the zones keep their size on screen; the runner's speed in each zone changes how much of every sweep it spends there. Plinko: pocket chances (its lowest pocket pays x0.2, so it starts at 20%; now	Penalty: scoring chance per zone. Crossbar: the zones keep their size on screen; the runner's speed in each zone changes how much of every sweep it spends there. Plinko: pocket chances (its lowest pocket pays x0.2, so it starts at 20%; now	Penalty: scoring chance per zone. Crossbar: the zones keep their size on screen; the runner's speed in each zone changes how much of every sweep it spends there. Plinko: pocket chances (its lowest pocket pays x0.2, so it starts at 20%; now
+%). Evolution Rush: how long rounds run. Card Upgrader: scales the chance shown before every spin.	%). Evolution Rush: как долго идут раунды. Прокачка карт: масштабирует шанс, показанный перед каждым вращением.	%). Evolution Rush: how long rounds run. Card Upgrader: scales the chance shown before every spin.	%). Evolution Rush: how long rounds run. Card Upgrader: scales the chance shown before every spin.	%). Evolution Rush: how long rounds run. Card Upgrader: scales the chance shown before every spin.	%). Evolution Rush: how long rounds run. Card Upgrader: scales the chance shown before every spin.
+Wallet & wagering	Кошелёк и отыгрыш	Wallet & wagering	Wallet & wagering	Wallet & wagering	Wallet & wagering
+Controls the demo-economy welcome bonus and how fast bonus money unlocks to a withdrawable main balance. No real payments or real withdrawals exist — this only governs the site's own simulated coins.	Управляет приветственным бонусом демо-экономики и скоростью разблокировки бонусных денег в выводимый основной баланс. Реальных платежей и выводов не существует — это касается только симулированных монет сайта.	Controls the demo-economy welcome bonus and how fast bonus money unlocks to a withdrawable main balance. No real payments or real withdrawals exist — this only governs the site's own simulated coins.	Controls the demo-economy welcome bonus and how fast bonus money unlocks to a withdrawable main balance. No real payments or real withdrawals exist — this only governs the site's own simulated coins.	Controls the demo-economy welcome bonus and how fast bonus money unlocks to a withdrawable main balance. No real payments or real withdrawals exist — this only governs the site's own simulated coins.	Controls the demo-economy welcome bonus and how fast bonus money unlocks to a withdrawable main balance. No real payments or real withdrawals exist — this only governs the site's own simulated coins.
+Welcome bonus (coins)	Приветственный бонус (монеты)	Welcome bonus (coins)	Welcome bonus (coins)	Welcome bonus (coins)	Welcome bonus (coins)
+Credited once at sign-up	Начисляется один раз при регистрации	Credited once at sign-up	Credited once at sign-up	Credited once at sign-up	Credited once at sign-up
+Welcome bonus goes to	Приветственный бонус зачисляется на	Welcome bonus goes to	Welcome bonus goes to	Welcome bonus goes to	Welcome bonus goes to
+Bonus wallet (site-only, locks until wagered)	Бонусный кошелёк (только на сайте, заблокирован до отыгрыша)	Bonus wallet (site-only, locks until wagered)	Bonus wallet (site-only, locks until wagered)	Bonus wallet (site-only, locks until wagered)	Bonus wallet (site-only, locks until wagered)
+Main wallet (withdrawable immediately)	Основной кошелёк (доступен к выводу сразу)	Main wallet (withdrawable immediately)	Main wallet (withdrawable immediately)	Main wallet (withdrawable immediately)	Main wallet (withdrawable immediately)
+Wager multiplier	Множитель отыгрыша	Wager multiplier	Wager multiplier	Wager multiplier	Wager multiplier
+A bonus-wallet win stays locked in the bonus wallet until the player has wagered	Выигрыш в бонусном кошельке остаётся заблокированным, пока игрок не отыграет	A bonus-wallet win stays locked in the bonus wallet until the player has wagered	A bonus-wallet win stays locked in the bonus wallet until the player has wagered	A bonus-wallet win stays locked in the bonus wallet until the player has wagered	A bonus-wallet win stays locked in the bonus wallet until the player has wagered
+× the bonus amount; it then converts to the withdrawable main wallet.	× суммы бонуса; после этого он переводится в выводимый основной кошелёк.	× the bonus amount; it then converts to the withdrawable main wallet.	× the bonus amount; it then converts to the withdrawable main wallet.	× the bonus amount; it then converts to the withdrawable main wallet.	× the bonus amount; it then converts to the withdrawable main wallet.
+Anti-drain (hot streak cooldown)	Защита от слива (охлаждение при полосе удачи)	Anti-drain (hot streak cooldown)	Anti-drain (hot streak cooldown)	Anti-drain (hot streak cooldown)	Anti-drain (hot streak cooldown)
+Once a session is this far ahead, jackpot chances ease down. It is shown to the player while active, so the odds they see stay true.	Как только сессия выходит в такой плюс, шансы на джекпот снижаются. Это видно игроку, пока действует, поэтому показанные шансы всегда верны.	Once a session is this far ahead, jackpot chances ease down. It is shown to the player while active, so the odds they see stay true.	Once a session is this far ahead, jackpot chances ease down. It is shown to the player while active, so the odds they see stay true.	Once a session is this far ahead, jackpot chances ease down. It is shown to the player while active, so the odds they see stay true.	Once a session is this far ahead, jackpot chances ease down. It is shown to the player while active, so the odds they see stay true.
+Starts at session profit (coins)	Начинается при прибыли сессии (монеты)	Starts at session profit (coins)	Starts at session profit (coins)	Starts at session profit (coins)	Starts at session profit (coins)
+Full effect at {0}	Полный эффект при {0}	Full effect at {0}	Full effect at {0}	Full effect at {0}	Full effect at {0}
+Jackpot chance cut	Снижение шанса джекпота	Jackpot chance cut	Jackpot chance cut	Jackpot chance cut	Jackpot chance cut
+Bonus wheel sectors	Секторы бонусного колеса	Bonus wheel sectors	Bonus wheel sectors	Bonus wheel sectors	Bonus wheel sectors
+Save wheel	Сохранить колесо	Save wheel	Save wheel	Save wheel	Save wheel
+Sector	Сектор	Sector	Sector	Sector	Sector
+Label	Подпись	Label	Label	Label	Label
+Caption	Описание	Caption	Caption	Caption	Caption
+Weight	Вес	Weight	Weight	Weight	Weight
+Chance	Шанс	Chance	Chance	Chance	Chance
+promo code	промокод	promo code	promo code	promo code	promo code
+Entry & stage prizes	Взнос и призы за стадии	Entry & stage prizes	Entry & stage prizes	Entry & stage prizes	Entry & stage prizes
+Changes apply to every Draft run on the site immediately — unlike the arcade RTP sliders, this isn't an admin-only test mode.	Изменения сразу применяются ко всем забегам Драфта на сайте — в отличие от ползунков RTP аркады, это не режим теста только для админов.	Changes apply to every Draft run on the site immediately — unlike the arcade RTP sliders, this isn't an admin-only test mode.	Changes apply to every Draft run on the site immediately — unlike the arcade RTP sliders, this isn't an admin-only test mode.	Changes apply to every Draft run on the site immediately — unlike the arcade RTP sliders, this isn't an admin-only test mode.	Changes apply to every Draft run on the site immediately — unlike the arcade RTP sliders, this isn't an admin-only test mode.
+Reset Draft economy to defaults	Сбросить экономику Драфта к значениям по умолчанию	Reset Draft economy to defaults	Reset Draft economy to defaults	Reset Draft economy to defaults	Reset Draft economy to defaults
+Entry cost (coins)	Стоимость входа (монеты)	Entry cost (coins)	Entry cost (coins)	Entry cost (coins)	Entry cost (coins)
+Default 150,000	По умолчанию 150 000	Default 150,000	Default 150,000	Default 150,000	Default 150,000
+Set Draft entry cost to {0}	Задать стоимость входа в Драфт {0}	Set Draft entry cost to {0}	Set Draft entry cost to {0}	Set Draft entry cost to {0}	Set Draft entry cost to {0}
+Prize after {0} win{1}	Приз после {0} побед{1}	Prize after {0} win{1}	Prize after {0} win{1}	Prize after {0} win{1}	Prize after {0} win{1}
+Consolation	Утешительный приз	Consolation	Consolation	Consolation	Consolation
+Prize after {0} wins	Приз после {0} побед	Prize after {0} wins	Prize after {0} wins	Prize after {0} wins	Prize after {0} wins
+Trophy run — full clear	Трофейный забег — полное прохождение	Trophy run — full clear	Trophy run — full clear	Trophy run — full clear	Trophy run — full clear
+Draft Win Modifier	Модификатор побед в Драфте	Draft Win Modifier	Draft Win Modifier	Draft Win Modifier	Draft Win Modifier
+Scales the player's effective team strength before it's compared to each round's opponent rating — 100% is the balanced default; above raises match win chances, below lowers them. Never touches the fixed key-moment percentages the player sees before choosing a shot or a tackle.	Масштабирует эффективную силу команды игрока перед сравнением с рейтингом соперника в каждом раунде — 100% — сбалансированное значение по умолчанию; выше — повышает шансы на победу в матче, ниже — снижает их. Никогда не затрагивает фиксированные проценты ключевых моментов, которые игрок видит перед выбором удара или отбора.	Scales the player's effective team strength before it's compared to each round's opponent rating — 100% is the balanced default; above raises match win chances, below lowers them. Never touches the fixed key-moment percentages the player sees before choosing a shot or a tackle.	Scales the player's effective team strength before it's compared to each round's opponent rating — 100% is the balanced default; above raises match win chances, below lowers them. Never touches the fixed key-moment percentages the player sees before choosing a shot or a tackle.	Scales the player's effective team strength before it's compared to each round's opponent rating — 100% is the balanced default; above raises match win chances, below lowers them. Never touches the fixed key-moment percentages the player sees before choosing a shot or a tackle.	Scales the player's effective team strength before it's compared to each round's opponent rating — 100% is the balanced default; above raises match win chances, below lowers them. Never touches the fixed key-moment percentages the player sees before choosing a shot or a tackle.
+Draft history	История Драфта	Draft history	Draft history	Draft history	Draft history
+Every Draft run finished on this browser (most recent first). Demo-architecture note: there is no server, so this is this browser's own record, not every player's across every device.	Все завершённые забеги Драфта в этом браузере (сначала новые). Примечание по демо-архитектуре: сервера нет, поэтому это запись только этого браузера, а не всех игроков на всех устройствах.	Every Draft run finished on this browser (most recent first). Demo-architecture note: there is no server, so this is this browser's own record, not every player's across every device.	Every Draft run finished on this browser (most recent first). Demo-architecture note: there is no server, so this is this browser's own record, not every player's across every device.	Every Draft run finished on this browser (most recent first). Demo-architecture note: there is no server, so this is this browser's own record, not every player's across every device.	Every Draft run finished on this browser (most recent first). Demo-architecture note: there is no server, so this is this browser's own record, not every player's across every device.
+Refresh	Обновить	Refresh	Refresh	Refresh	Refresh
+Squad OVR	OVR состава	Squad OVR	Squad OVR	Squad OVR	Squad OVR
+Chemistry	Химия	Chemistry	Chemistry	Chemistry	Chemistry
+Stage reached	Достигнутая стадия	Stage reached	Stage reached	Stage reached	Stage reached
+Prize	Приз	Prize	Prize	Prize	Prize
+When	Когда	When	When	When	When
+No Draft runs recorded yet.	Пока нет записанных забегов Драфта.	No Draft runs recorded yet.	No Draft runs recorded yet.	No Draft runs recorded yet.	No Draft runs recorded yet.
+Guest	Гость	Guest	Guest	Guest	Guest
+Bronze	Бронза	Bronze	Bronze	Bronze	Bronze
+Bronze (rare)	Бронза (редкая)	Bronze (rare)	Bronze (rare)	Bronze (rare)	Bronze (rare)
+Silver	Серебро	Silver	Silver	Silver	Silver
+Silver (rare)	Серебро (редкое)	Silver (rare)	Silver (rare)	Silver (rare)	Silver (rare)
+Gold	Золото	Gold	Gold	Gold	Gold
+Gold (rare)	Золото (редкое)	Gold (rare)	Gold (rare)	Gold (rare)	Gold (rare)
+Elite Gold	Элитное золото	Elite Gold	Elite Gold	Elite Gold	Elite Gold
+Legend	Легенда	Legend	Legend	Legend	Legend
+All	Все	All	All	All	All
+Silver / Bronze	Серебро / Бронза	Silver / Bronze	Silver / Bronze	Silver / Bronze	Silver / Bronze
+Icon	Икона	Icon	Icon	Icon	Icon
+An exact drop chance for every player in the database, set pack by pack. As soon as one player here has a chance above 0%, this pack draws purely from this matrix instead of its bucket-based drop rates.	Точный шанс выпадения для каждого игрока в базе, настраиваемый отдельно для каждого набора. Как только у одного игрока здесь шанс становится выше 0%, этот набор начинает использовать только эту матрицу вместо шансов по группам.	An exact drop chance for every player in the database, set pack by pack. As soon as one player here has a chance above 0%, this pack draws purely from this matrix instead of its bucket-based drop rates.	An exact drop chance for every player in the database, set pack by pack. As soon as one player here has a chance above 0%, this pack draws purely from this matrix instead of its bucket-based drop rates.	An exact drop chance for every player in the database, set pack by pack. As soon as one player here has a chance above 0%, this pack draws purely from this matrix instead of its bucket-based drop rates.	An exact drop chance for every player in the database, set pack by pack. As soon as one player here has a chance above 0%, this pack draws purely from this matrix instead of its bucket-based drop rates.
+Items	Карты	Items	Items	Items	Items
+Active players	Активные игроки	Active players	Active players	Active players	Active players
+Sum of chances	Сумма шансов	Sum of chances	Sum of chances	Sum of chances	Sum of chances
+No matrix set — using bucket drop rates	Матрица не задана — используются шансы по группам	No matrix set — using bucket drop rates	No matrix set — using bucket drop rates	No matrix set — using bucket drop rates	No matrix set — using bucket drop rates
+Matrix RTP {0}%	RTP матрицы {0}%	Matrix RTP {0}%	Matrix RTP {0}%	Matrix RTP {0}%	Matrix RTP {0}%
+Auto-normalize to 100%	Автонормализация до 100%	Auto-normalize to 100%	Auto-normalize to 100%	Auto-normalize to 100%	Auto-normalize to 100%
+Reset to pack defaults	Сбросить к значениям набора по умолчанию	Reset to pack defaults	Reset to pack defaults	Reset to pack defaults	Reset to pack defaults
+Opening…	Открытие…	Opening…	Opening…	Opening…	Opening…
+Run 1,000 openings	Запустить 1000 открытий	Run 1,000 openings	Run 1,000 openings	Run 1,000 openings	Run 1,000 openings
+simulated openings of	симулированных открытий	simulated openings of	simulated openings of	simulated openings of	simulated openings of
+— real RTP	— реальный RTP	— real RTP	— real RTP	— real RTP	— real RTP
+(avg. value	(сред. стоимость	(avg. value	(avg. value	(avg. value	(avg. value
+All players	Все игроки	All players	All players	All players	All players
+Search, filter, and set each player's exact chance in this pack.	Ищите, фильтруйте и задавайте точный шанс каждого игрока в этом наборе.	Search, filter, and set each player's exact chance in this pack.	Search, filter, and set each player's exact chance in this pack.	Search, filter, and set each player's exact chance in this pack.	Search, filter, and set each player's exact chance in this pack.
+Search name…	Поиск по имени…	Search name…	Search name…	Search name…	Search name…
+All positions	Все позиции	All positions	All positions	All positions	All positions
+Active in this pack only	Только активные в этом наборе	Active in this pack only	Active in this pack only	Active in this pack only	Active in this pack only
+Zero everyone (0%)	Обнулить всех (0%)	Zero everyone (0%)	Zero everyone (0%)	Zero everyone (0%)	Zero everyone (0%)
+Fill with defaults (equal share)	Заполнить по умолчанию (равные доли)	Fill with defaults (equal share)	Fill with defaults (equal share)	Fill with defaults (equal share)	Fill with defaults (equal share)
+Transfer / copy to:	Перенести / скопировать в:	Transfer / copy to:	Transfer / copy to:	Transfer / copy to:	Transfer / copy to:
+shown	показано	shown	shown	shown	shown
+No players match these filters.	Под эти фильтры не подходит ни один игрок.	No players match these filters.	No players match these filters.	No players match these filters.	No players match these filters.
+{0} quick-sell price	{0} цена быстрой продажи	{0} quick-sell price	{0} quick-sell price	{0} quick-sell price	{0} quick-sell price
+{0} drop chance	{0} шанс выпадения	{0} drop chance	{0} drop chance	{0} drop chance	{0} drop chance
+{0} drop chance %	{0} шанс выпадения %	{0} drop chance %	{0} drop chance %	{0} drop chance %	{0} drop chance %
+Jackpot card: worth {0}, contributes {1} to RTP	Джекпот-карта: стоит {0}, вносит {1} в RTP	Jackpot card: worth {0}, contributes {1} to RTP	Jackpot card: worth {0}, contributes {1} to RTP	Jackpot card: worth {0}, contributes {1} to RTP	Jackpot card: worth {0}, contributes {1} to RTP
+Cheap filler: worth {0}	Дешёвый наполнитель: стоит {0}	Cheap filler: worth {0}	Cheap filler: worth {0}	Cheap filler: worth {0}	Cheap filler: worth {0}
+Remove {0} from this pack	Убрать {0} из этого набора	Remove {0} from this pack	Remove {0} from this pack	Remove {0} from this pack	Remove {0} from this pack
+Remove from this pack	Убрать из этого набора	Remove from this pack	Remove from this pack	Remove from this pack	Remove from this pack
+Move	Переместить	Move	Move	Move	Move
+{0} coins queued for {1} (credited at their next sign-in here) · marked as given for this season.	{0} монет в очереди для {1} (будет зачислено при следующем входе здесь) · отмечено как выданное за этот сезон.	{0} coins queued for {1} (credited at their next sign-in here) · marked as given for this season.	{0} coins queued for {1} (credited at their next sign-in here) · marked as given for this season.	{0} coins queued for {1} (credited at their next sign-in here) · marked as given for this season.	{0} coins queued for {1} (credited at their next sign-in here) · marked as given for this season.
+Race snapshots cleared — the Top 10 starts fresh for the new weekly cycle.	Снимки гонки очищены — топ-10 начинается заново для нового недельного цикла.	Race snapshots cleared — the Top 10 starts fresh for the new weekly cycle.	Race snapshots cleared — the Top 10 starts fresh for the new weekly cycle.	Race snapshots cleared — the Top 10 starts fresh for the new weekly cycle.	Race snapshots cleared — the Top 10 starts fresh for the new weekly cycle.
+Top 10 · this week's Turnover Race	Топ-10 · гонка оборота этой недели	Top 10 · this week's Turnover Race	Top 10 · this week's Turnover Race	Top 10 · this week's Turnover Race	Top 10 · this week's Turnover Race
+Ranked by XP (demo coin turnover across Coin Shop orders, packs, Draft entries and Arcade stakes), from each account's last-synced snapshot.	Ранжирование по XP (оборот демо-монет через заказы магазина монет, наборы, взносы Драфта и ставки аркады), по последнему синхронизированному снимку каждого аккаунта.	Ranked by XP (demo coin turnover across Coin Shop orders, packs, Draft entries and Arcade stakes), from each account's last-synced snapshot.	Ranked by XP (demo coin turnover across Coin Shop orders, packs, Draft entries and Arcade stakes), from each account's last-synced snapshot.	Ranked by XP (demo coin turnover across Coin Shop orders, packs, Draft entries and Arcade stakes), from each account's last-synced snapshot.	Ranked by XP (demo coin turnover across Coin Shop orders, packs, Draft entries and Arcade stakes), from each account's last-synced snapshot.
+Reset season (new weekly cycle)	Сбросить сезон (новый недельный цикл)	Reset season (new weekly cycle)	Reset season (new weekly cycle)	Reset season (new weekly cycle)	Reset season (new weekly cycle)
+Rank	Место	Rank	Rank	Rank	Rank
+XP	XP	XP	XP	XP	XP
+Shop	Магазин	Shop	Shop	Shop	Shop
+Action	Действие	Action	Action	Action	Action
+No synced Race activity for this season yet. It fills in as registered accounts play with the site open.	Пока нет синхронизированной активности гонки за этот сезон. Данные появляются по мере игры зарегистрированных аккаунтов при открытом сайте.	No synced Race activity for this season yet. It fills in as registered accounts play with the site open.	No synced Race activity for this season yet. It fills in as registered accounts play with the site open.	No synced Race activity for this season yet. It fills in as registered accounts play with the site open.	No synced Race activity for this season yet. It fills in as registered accounts play with the site open.
+Prize given	Приз выдан	Prize given	Prize given	Prize given	Prize given
+Give reward	Выдать награду	Give reward	Give reward	Give reward	Give reward
+{0} wins in a row	{0} побед подряд	{0} wins in a row	{0} wins in a row	{0} wins in a row	{0} wins in a row
++{0}% in the last hour	+{0}% за последний час	+{0}% in the last hour	+{0}% in the last hour	+{0}% in the last hour	+{0}% in the last hour
+z1-liveops-config-{0}.json	z1-liveops-config-{0}.json	z1-liveops-config-{0}.json	z1-liveops-config-{0}.json	z1-liveops-config-{0}.json	z1-liveops-config-{0}.json
+not an object	not an object	not an object	not an object	not an object	not an object
+Config imported and applied live.	Конфигурация импортирована и применена сразу.	Config imported and applied live.	Config imported and applied live.	Config imported and applied live.	Config imported and applied live.
+That file isn't a valid Z1 LiveOps config — nothing was changed.	Этот файл не является корректной конфигурацией Z1 LiveOps — ничего не изменено.	That file isn't a valid Z1 LiveOps config — nothing was changed.	That file isn't a valid Z1 LiveOps config — nothing was changed.	That file isn't a valid Z1 LiveOps config — nothing was changed.	That file isn't a valid Z1 LiveOps config — nothing was changed.
+Suspicious activity radar	Радар подозрительной активности	Suspicious activity radar	Suspicious activity radar	Suspicious activity radar	Suspicious activity radar
+Flags accounts with a win streak over 5 in a row, or a synced balance that grew more than 500% within an hour. A lead to check, not proof of anything — this demo has no server-side detection.	Отмечает аккаунты с серией побед более 5 подряд или с синхронизированным балансом, выросшим более чем на 500% за час. Повод проверить, а не доказательство — у этой демо-версии нет серверного обнаружения.	Flags accounts with a win streak over 5 in a row, or a synced balance that grew more than 500% within an hour. A lead to check, not proof of anything — this demo has no server-side detection.	Flags accounts with a win streak over 5 in a row, or a synced balance that grew more than 500% within an hour. A lead to check, not proof of anything — this demo has no server-side detection.	Flags accounts with a win streak over 5 in a row, or a synced balance that grew more than 500% within an hour. A lead to check, not proof of anything — this demo has no server-side detection.	Flags accounts with a win streak over 5 in a row, or a synced balance that grew more than 500% within an hour. A lead to check, not proof of anything — this demo has no server-side detection.
+Nothing flagged right now.	Сейчас ничего не отмечено.	Nothing flagged right now.	Nothing flagged right now.	Nothing flagged right now.	Nothing flagged right now.
+Account	Аккаунт	Account	Account	Account	Account
+Flag	Отметка	Flag	Flag	Flag	Flag
+Detail	Подробности	Detail	Detail	Detail	Detail
+Admin audit log	Журнал аудита админа	Admin audit log	Admin audit log	Admin audit log	Admin audit log
+Every tracked change made in this panel (RTP, pack odds, prize payouts, balance edits, promos), most recent first.	Все отслеживаемые изменения в этой панели (RTP, шансы наборов, выплаты призов, изменения баланса, промо), сначала новые.	Every tracked change made in this panel (RTP, pack odds, prize payouts, balance edits, promos), most recent first.	Every tracked change made in this panel (RTP, pack odds, prize payouts, balance edits, promos), most recent first.	Every tracked change made in this panel (RTP, pack odds, prize payouts, balance edits, promos), most recent first.	Every tracked change made in this panel (RTP, pack odds, prize payouts, balance edits, promos), most recent first.
+No admin actions logged yet.	Пока нет записанных действий админа.	No admin actions logged yet.	No admin actions logged yet.	No admin actions logged yet.	No admin actions logged yet.
+Backup & restore	Резервная копия и восстановление	Backup & restore	Backup & restore	Backup & restore	Backup & restore
+The whole LiveOps config — packs, player odds, custom players/SBCs, economy settings — as one JSON file.	Вся конфигурация LiveOps — наборы, шансы игроков, свои игроки/SBC, настройки экономики — одним JSON-файлом.	The whole LiveOps config — packs, player odds, custom players/SBCs, economy settings — as one JSON file.	The whole LiveOps config — packs, player odds, custom players/SBCs, economy settings — as one JSON file.	The whole LiveOps config — packs, player odds, custom players/SBCs, economy settings — as one JSON file.	The whole LiveOps config — packs, player odds, custom players/SBCs, economy settings — as one JSON file.
+Download config (.json)	Скачать конфигурацию (.json)	Download config (.json)	Download config (.json)	Download config (.json)	Download config (.json)
+Load config	Загрузить конфигурацию	Load config	Load config	Load config	Load config
+Hello! We're checking your order, please wait 5 minutes	Здравствуйте! Проверяем ваш заказ, подождите 5 минут	Hello! We're checking your order, please wait 5 minutes	Hello! We're checking your order, please wait 5 minutes	Hello! We're checking your order, please wait 5 minutes	Hello! We're checking your order, please wait 5 minutes
+The coins have been credited to your account!	Монеты зачислены на ваш аккаунт!	The coins have been credited to your account!	The coins have been credited to your account!	The coins have been credited to your account!	The coins have been credited to your account!
+Could you please tell me your order number?	Подскажите, пожалуйста, номер вашего заказа?	Could you please tell me your order number?	Could you please tell me your order number?	Could you please tell me your order number?	Could you please tell me your order number?
+Awaiting reply	Ожидает ответа	Awaiting reply	Awaiting reply	Awaiting reply	Awaiting reply
+Closed	Закрыт	Closed	Closed	Closed	Closed
++{0} bonus coins were credited to you for the wait.	Вам начислено +{0} бонусных монет за ожидание.	+{0} bonus coins were credited to you for the wait.	+{0} bonus coins were credited to you for the wait.	+{0} bonus coins were credited to you for the wait.	+{0} bonus coins were credited to you for the wait.
++{0} credited to {1}	+{0} зачислено {1}	+{0} credited to {1}	+{0} credited to {1}	+{0} credited to {1}	+{0} credited to {1}
+Bonus failed: {0}	Ошибка начисления бонуса: {0}	Bonus failed: {0}	Bonus failed: {0}	Bonus failed: {0}	Bonus failed: {0}
+Support server unreachable, retrying…	Сервер поддержки недоступен, повтор…	Support server unreachable, retrying…	Support server unreachable, retrying…	Support server unreachable, retrying…	Support server unreachable, retrying…
+Connected to the support server · chats from every device	Подключено к серверу поддержки · чаты со всех устройств	Connected to the support server · chats from every device	Connected to the support server · chats from every device	Connected to the support server · chats from every device	Connected to the support server · chats from every device
+Connecting…	Подключение…	Connecting…	Connecting…	Connecting…	Connecting…
+Sign out of the desk	Выйти из панели поддержки	Sign out of the desk	Sign out of the desk	Sign out of the desk	Sign out of the desk
+Search name, ticket or text	Поиск по имени, тикету или тексту	Search name, ticket or text	Search name, ticket or text	Search name, ticket or text	Search name, ticket or text
+No conversations yet. They appear here when a visitor writes in the support chat (bottom right of the site).	Пока нет диалогов. Они появляются здесь, когда посетитель пишет в чат поддержки (внизу справа на сайте).	No conversations yet. They appear here when a visitor writes in the support chat (bottom right of the site).	No conversations yet. They appear here when a visitor writes in the support chat (bottom right of the site).	No conversations yet. They appear here when a visitor writes in the support chat (bottom right of the site).	No conversations yet. They appear here when a visitor writes in the support chat (bottom right of the site).
+No conversations yet. Open the site in another tab and write in the support chat (bottom right).	Пока нет диалогов. Откройте сайт в другой вкладке и напишите в чат поддержки (внизу справа).	No conversations yet. Open the site in another tab and write in the support chat (bottom right).	No conversations yet. Open the site in another tab and write in the support chat (bottom right).	No conversations yet. Open the site in another tab and write in the support chat (bottom right).	No conversations yet. Open the site in another tab and write in the support chat (bottom right).
+Personal manager	Личный менеджер	Personal manager	Personal manager	Personal manager	Personal manager
+You:	Вы:	You:	You:	You:	You:
+Solved	Решено	Solved	Solved	Solved	Solved
+Open	Открыт	Open	Open	Open	Open
+Avg. first reply:	Среднее время первого ответа:	Avg. first reply:	Avg. first reply:	Avg. first reply:	Avg. first reply:
+{0} min	{0} мин	{0} min	{0} min	{0} min	{0} min
+no data yet	данных пока нет	no data yet	no data yet	no data yet	no data yet
+· shown to visitors	· видно посетителям	· shown to visitors	· shown to visitors	· shown to visitors	· shown to visitors
+Pick a conversation	Выберите диалог	Pick a conversation	Pick a conversation	Pick a conversation	Pick a conversation
+Started	Начат	Started	Started	Started	Started
+Reopen	Переоткрыть	Reopen	Reopen	Reopen	Reopen
+Close ticket (solved)	Закрыть тикет (решено)	Close ticket (solved)	Close ticket (solved)	Close ticket (solved)	Close ticket (solved)
+Auto-greeting	Автоприветствие	Auto-greeting	Auto-greeting	Auto-greeting	Auto-greeting
+Operator	Оператор	Operator	Operator	Operator	Operator
+· seen	· просмотрено	· seen	· seen	· seen	· seen
+Send now	Отправить сейчас	Send now	Send now	Send now	Send now
+Macro language	Язык макросов	Macro language	Macro language	Macro language	Macro language
+Type a reply… (Enter to send, Shift+Enter for a new line)	Введите ответ… (Enter — отправить, Shift+Enter — новая строка)	Type a reply… (Enter to send, Shift+Enter for a new line)	Type a reply… (Enter to send, Shift+Enter for a new line)	Type a reply… (Enter to send, Shift+Enter for a new line)	Type a reply… (Enter to send, Shift+Enter for a new line)
+Send reply	Отправить ответ	Send reply	Send reply	Send reply	Send reply
+Guest (not signed in)	Гость (не авторизован)	Guest (not signed in)	Guest (not signed in)	Guest (not signed in)	Guest (not signed in)
+Registered account	Зарегистрированный аккаунт	Registered account	Registered account	Registered account	Registered account
+Coin balance	Баланс монет	Coin balance	Coin balance	Coin balance	Coin balance
+Last order	Последний заказ	Last order	Last order	Last order	Last order
+Balance and orders as the visitor's browser reported them with their last message.	Баланс и заказы, переданные браузером посетителя вместе с его последним сообщением.	Balance and orders as the visitor's browser reported them with their last message.	Balance and orders as the visitor's browser reported them with their last message.	Balance and orders as the visitor's browser reported them with their last message.	Balance and orders as the visitor's browser reported them with their last message.
+Balance and orders are this browser's wallet (demo storage).	Баланс и заказы — это кошелёк данного браузера (демо-хранилище).	Balance and orders are this browser's wallet (demo storage).	Balance and orders are this browser's wallet (demo storage).	Balance and orders are this browser's wallet (demo storage).	Balance and orders are this browser's wallet (demo storage).
+Recent orders	Последние заказы	Recent orders	Recent orders	Recent orders	Recent orders
+No orders.	Нет заказов.	No orders.	No orders.	No orders.	No orders.
++{0} already credited	+{0} уже зачислено	+{0} already credited	+{0} already credited	+{0} already credited	+{0} already credited
+Credit +{0} bonus coins for the wait	Начислить +{0} бонусных монет за ожидание	Credit +{0} bonus coins for the wait	Credit +{0} bonus coins for the wait	Credit +{0} bonus coins for the wait	Credit +{0} bonus coins for the wait
+Credited by the visitor's own browser the next time the site is open there (demo wallets live in the browser). The visitor sees a note in the chat.	Будет зачислено браузером посетителя при следующем открытии сайта там (демо-кошельки хранятся в браузере). Посетитель увидит сообщение в чате.	Credited by the visitor's own browser the next time the site is open there (demo wallets live in the browser). The visitor sees a note in the chat.	Credited by the visitor's own browser the next time the site is open there (demo wallets live in the browser). The visitor sees a note in the chat.	Credited by the visitor's own browser the next time the site is open there (demo wallets live in the browser). The visitor sees a note in the chat.	Credited by the visitor's own browser the next time the site is open there (demo wallets live in the browser). The visitor sees a note in the chat.
+Operator key	Ключ оператора	Operator key	Operator key	Operator key	Operator key
+The support chat runs on Supabase. Enter the operator key once on this device. Get it in Supabase → SQL Editor:	Чат поддержки работает на Supabase. Введите ключ оператора один раз на этом устройстве. Получить его можно в Supabase → SQL Editor:	The support chat runs on Supabase. Enter the operator key once on this device. Get it in Supabase → SQL Editor:	The support chat runs on Supabase. Enter the operator key once on this device. Get it in Supabase → SQL Editor:	The support chat runs on Supabase. Enter the operator key once on this device. Get it in Supabase → SQL Editor:	The support chat runs on Supabase. Enter the operator key once on this device. Get it in Supabase → SQL Editor:
+select admin_key from support_config;	select admin_key from support_config;	select admin_key from support_config;	select admin_key from support_config;	select admin_key from support_config;	select admin_key from support_config;
+That key was not accepted.	Этот ключ не принят.	That key was not accepted.	That key was not accepted.	That key was not accepted.	That key was not accepted.
+Open the Support Desk	Открыть панель поддержки	Open the Support Desk	Open the Support Desk	Open the Support Desk	Open the Support Desk
+This account has no admin rights.	У этого аккаунта нет прав администратора.	This account has no admin rights.	This account has no admin rights.	This account has no admin rights.	This account has no admin rights.
+Admin sign-in	Вход для админа	Admin sign-in	Admin sign-in	Admin sign-in	Admin sign-in
+Signed in as	Вы вошли как	Signed in as	Signed in as	Signed in as	Signed in as
+, which is not an admin account.	, а это не аккаунт администратора.	, which is not an admin account.	, which is not an admin account.	, which is not an admin account.	, which is not an admin account.
+Nickname or email	Никнейм или email	Nickname or email	Nickname or email	Nickname or email	Nickname or email
+Password	Пароль	Password	Password	Password	Password
+Signing in…	Вход…	Signing in…	Signing in…	Signing in…	Signing in…
+Sign in	Войти	Sign in	Sign in	Sign in	Sign in
+← Back to the site	← Назад на сайт	← Back to the site	← Back to the site	← Back to the site	← Back to the site
+Mon	Пн	Mon	Mon	Mon	Mon
+Tue	Вт	Tue	Tue	Tue	Tue
+Wed	Ср	Wed	Wed	Wed	Wed
+Thu	Чт	Thu	Thu	Thu	Thu
+Fri	Пт	Fri	Fri	Fri	Fri
+Sat	Сб	Sat	Sat	Sat	Sat
+Sun	Вс	Sun	Sun	Sun	Sun

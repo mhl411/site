@@ -178,8 +178,8 @@ function Overview({ L, save, s }) {
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <Kpi icon={Coins} label="Coin turnover · 7 days" value={fmtK(sum("turnover"))} sub={`Today ${fmtK(days[6].turnover)} demo coins`} tone="gold" />
         <Kpi icon={TrendingUp} label="Platform margin · 7 days" value={fmtK(sum("margin"))} sub="Packs + Draft entries + arcade stakes − payouts" tone="emerald" delay={0.05} />
-        <Kpi icon={MonitorSmartphone} label="Online now" value={openTabs()} sub={`Open site tabs in this browser · ${users.filter(u => u.verified).length} registered accounts`} tone="info" delay={0.1} />
-        <Kpi icon={Receipt} label="Orders created" value={orders.length} sub={`${pending} waiting · ${sum("orders")} in the last 7 days`} delay={0.15} />
+        <Kpi icon={MonitorSmartphone} label="Online now" value={openTabs()} sub={`Open site tabs in this browser — ${users.filter(u => u.verified).length} registered accounts`} tone="info" delay={0.1} />
+        <Kpi icon={Receipt} label="Orders created" value={orders.length} sub={`${pending} waiting — ${sum("orders")} in the last 7 days`} delay={0.15} />
       </div>
 
       <div className="grid gap-5 xl:grid-cols-[1.6fr_1fr]">

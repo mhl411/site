@@ -7,6 +7,7 @@ import { MotionConfig } from "framer-motion";
 import { initPerfMode } from "../motion.js";
 import { initLive } from "../live.js";
 import { ensureAdmin, useAuth, isAdmin, backend, signInAdminLocal } from "../auth.js";
+import { setPageLang } from "../domI18n.js";
 import AdminPanel from "./AdminPanel.jsx";
 import LogoMark from "../components/LogoMark.jsx";
 import "../index.css";
@@ -14,6 +15,10 @@ import "../index.css";
 initPerfMode();
 initLive();
 ensureAdmin();
+// The admin console is Russian-only (the admin's own working language); unlike the public
+// site it has no language switcher and doesn't read/write pp_lang.
+document.documentElement.lang = "ru";
+setPageLang("ru");
 
 const KEY = "pp_store_v3";
 const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } };
