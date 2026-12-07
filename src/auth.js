@@ -75,6 +75,25 @@ export async function pullWalletRemote() {
     return (rows && rows[0] && rows[0].data) || null;
   } catch { return null; }
 }
+// Same push/pull pattern as the wallet above, for everything else in a SITE account's per-browser
+// state (owned cards, SBC storage/progress, squad, order/exchange history, Turnover Race record,
+// pack-open counters, …) — see supabase/club_data.sql for the exact same honesty/security notes.
+export async function pushClubDataRemote(data) {
+  if (!REMOTE) return;
+  try {
+    const sess = await freshToken(); if (!sess) return;
+    await sbRest(`/club_data?on_conflict=user_id`, { method: "POST", token: sess.access_token, prefer: "resolution=merge-duplicates,return=minimal",
+      body: { user_id: sess.id, data, updated_at: new Date().toISOString() } });
+  } catch {}
+}
+export async function pullClubDataRemote() {
+  if (!REMOTE) return null;
+  try {
+    const sess = await freshToken(); if (!sess) return null;
+    const rows = await sbRest(`/club_data?user_id=eq.${sess.id}&select=data`, { token: sess.access_token });
+    return (rows && rows[0] && rows[0].data) || null;
+  } catch { return null; }
+}
 const toSession = j => ({ access_token: j.access_token, refresh_token: j.refresh_token, expires_at: Date.now() + (j.expires_in || 3600) * 1000, id: j.user?.id, email: j.user?.email });
 async function freshToken() {
   const s = readSb(); if (!s) return null;

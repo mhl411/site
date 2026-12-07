@@ -50,7 +50,7 @@ import { REF_PCT } from "./components/Loyalty.jsx";
 import { hubOf, squadOf, squadOvr, addResult, arcadeResult, addSold, spendRecovery, recoveryLeft, placeInSbc, inSquad, sbcUids } from "./club.js";
 import LinkAccounts from "./components/LinkAccounts.jsx";
 import Modal from "./components/Modal.jsx";
-import { useAuth, tierOf, WELCOME_BONUS, DAILY_BONUS, canClaimDaily, isAdmin, consumeEmailLink, pendingEmailLink, confirmEmailLink, currentUserId, pullWalletRemote } from "./auth.js";
+import { useAuth, tierOf, WELCOME_BONUS, DAILY_BONUS, canClaimDaily, isAdmin, consumeEmailLink, pendingEmailLink, confirmEmailLink, currentUserId, pullWalletRemote, pushClubDataRemote, pullClubDataRemote } from "./auth.js";
 import { createPortal } from "react-dom";
 import { useLive, usePromo, findPromo, setAdminView } from "./live.js";
 import * as bls from "./backendLedgerService.js";
@@ -140,16 +140,17 @@ export default function App() {
     setToast({ kind: "topup", currency: "coins", gain: wb.amount, label: `Welcome bonus credited to your ${wb.wallet === "main" ? "balance" : "bonus balance"} — good luck in packs and games!` });
   };
   // Before granting a brand-new scope's welcome bonus, check whether this account already has a
-  // wallet snapshot on Supabase (supabase/wallet.sql) from a different browser/device — if so,
-  // this is a RETURNING account that simply hasn't been seen on THIS browser yet, so its wallet is
-  // adopted instead of starting over at zero. Silent no-op (falls through to the welcome bonus, as
-  // before this existed) if there's no snapshot, it's offline, or not yet migrated.
+  // wallet and/or club-data snapshot on Supabase (supabase/wallet.sql, supabase/club_data.sql)
+  // from a different browser/device — if either exists, this is a RETURNING account that simply
+  // hasn't been seen on THIS browser yet, so its wallet/cards/history are adopted instead of
+  // starting over empty. Silent no-op (falls through to the welcome bonus, as before this existed)
+  // if there's no snapshot at all, it's offline, or not yet migrated.
   const adoptRemoteWalletOrGrantBonus = uid => {
     let cancelled = false;
-    pullWalletRemote().then(remote => {
+    Promise.all([pullWalletRemote(), pullClubDataRemote()]).then(([wallet, club]) => {
       if (cancelled) return;
-      if (remote) {
-        setS(v => ({ ...v, mainBalance: remote.mainBalance, bonusBalance: remote.bonusBalance, ledger: remote.ledger, wager: remote.wager, coins: (remote.mainBalance || 0) + (remote.bonusBalance || 0) }));
+      if (wallet || club) {
+        setS(v => ({ ...v, ...(club || {}), ...(wallet ? { mainBalance: wallet.mainBalance, bonusBalance: wallet.bonusBalance, ledger: wallet.ledger, wager: wallet.wager, coins: (wallet.mainBalance || 0) + (wallet.bonusBalance || 0) } : {}) }));
         auth.update(cu => ({ ...cu, welcomeBonusClaimed: true }));
       } else grantWelcomeBonus(uid);
     });
@@ -444,6 +445,15 @@ export default function App() {
     auth.syncWallet(user.id, { mainBalance: s.mainBalance ?? s.coins ?? 0, bonusBalance: s.bonusBalance || 0, ledgerTail: (s.ledger || []).slice(0, 30),
       wallet: { mainBalance: s.mainBalance ?? s.coins ?? 0, bonusBalance: s.bonusBalance || 0, ledger: s.ledger || [], wager: s.wager || { target: 0, progress: 0 } } });
   }, [user?.id, s.mainBalance, s.bonusBalance, s.ledger]);
+  // Pushes everything else in `s` (owned cards, SBC storage/progress, squad, history, …) to
+  // Supabase too — see supabase/club_data.sql — debounced by 1.5s so a burst of quick changes (a
+  // pack opening's reveal sequence, SBC auto-fill) sends one request instead of dozens.
+  useEffect(() => {
+    if (!user) return;
+    const { mainBalance, bonusBalance, ledger, wager, coins, ...club } = s;
+    const t = setTimeout(() => pushClubDataRemote(club), 1500);
+    return () => clearTimeout(t);
+  }, [user?.id, s]);
   // Same "last synced" pattern for the Turnover Race (Admin's prize tab) and this account's
   // activity log tail (Admin's per-user Activity Log) — see auth.js's syncRace/syncActivity.
   useEffect(() => {
