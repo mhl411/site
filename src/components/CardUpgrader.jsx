@@ -2,11 +2,13 @@
 // EA-FC-style "Football Reactor" for it. Honest outcome-first round: the chance shown is the
 // exact chance resolveGameRound uses, and the needle's stop angle is decided before it spins.
 import { useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { motion, AnimatePresence, animate as fmAnimate } from "framer-motion";
-import { Wand2, Coins, Shirt, Search, X, ArrowLeftRight, Sparkles, ShieldQuestion, Check } from "lucide-react";
+import { Wand2, Coins, Shirt, Search, X, ArrowLeftRight, Sparkles, ShieldQuestion, Check, Zap, ShieldCheck } from "lucide-react";
 import PlayerCard from "./PlayerCard.jsx";
 import { PlayButton, TopUpButton } from "./ArcadeButton.jsx";
 import { CoinIcon } from "./Icons.jsx";
+import { emitActivity } from "./Engage.jsx";
 import { fmt } from "../data.js";
 import { sfx } from "../sfx.js";
 import { RARITY } from "../players.js";
@@ -225,7 +227,90 @@ function TargetTile({ p, chance, selected, onClick }) {
   );
 }
 
-export default function CardUpgrader({ coins, history = [], players = [], protectedIds = [], excludeUids, onSpend, onTakeCard, onGiveCard, onRecord, onAddDemo, onBusy }) {
+// ---- a handful of gold sparks bursting out from behind the won card, WAAPI-driven (no per-frame
+// React state), matching the project's established compositor-friendly-animation rule ----
+function Sparks({ color }) {
+  const specs = useMemo(() => Array.from({ length: 14 }, (_, i) => {
+    const a = (i / 14) * Math.PI * 2 + Math.random() * 0.4;
+    const d = 90 + Math.random() * 70;
+    return { id: i, x: Math.cos(a) * d, y: Math.sin(a) * d, delay: Math.random() * 0.25, size: 3 + Math.random() * 3 };
+  }), []);
+  const ref = el => {
+    if (!el || !el.animate) return;
+    specs.forEach((s, i) => {
+      const node = el.children[i]; if (!node) return;
+      node.animate(
+        [{ transform: "translate(0,0) scale(0)", opacity: 0 }, { transform: `translate(${s.x * 0.4}px,${s.y * 0.4}px) scale(1)`, opacity: 1, offset: .35 }, { transform: `translate(${s.x}px,${s.y}px) scale(.3)`, opacity: 0 }],
+        { duration: 900, delay: s.delay * 1000, easing: "cubic-bezier(.2,.8,.3,1)", fill: "forwards" }
+      );
+    });
+  };
+  return (
+    <div ref={ref} className="pointer-events-none absolute left-1/2 top-1/2 h-0 w-0">
+      {specs.map(s => (
+        <span key={s.id} className="absolute rounded-full" style={{ width: s.size, height: s.size, marginLeft: -s.size / 2, marginTop: -s.size / 2, background: color, boxShadow: `0 0 6px ${color}` }} />
+      ))}
+    </div>
+  );
+}
+
+// ---- reward modal: appears the instant the pointer lands in the green zone on a win. Closeable
+// only via its own buttons (no backdrop click) so a winning card can never be lost by accident. ----
+function UpgradeSuccessModal({ card, canContinue, sellPrice, onSendToClub, onContinue, onQuickSell }) {
+  const t = RARITY[card.icon ? "legend" : card.tier] || RARITY.gold;
+  // Lock page scroll while the reward is up, and render into document.body via a portal so a
+  // `fixed` position is always relative to the viewport, never clipped or offset by an ancestor
+  // with its own transform (several Framer Motion wrappers upstream have one).
+  useEffect(() => {
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => { document.body.style.overflow = prev; };
+  }, []);
+  if (typeof document === "undefined") return null;
+  return createPortal(
+    <AnimatePresence>
+      <motion.div className="fixed inset-0 z-[90] flex items-center justify-center p-4 backdrop-blur-md"
+        style={{ background: "rgba(0,0,0,.75)" }}
+        initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+        <motion.div
+          initial={{ opacity: 0, scale: .75, y: 40 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: .8, y: 20 }}
+          transition={{ type: "spring", stiffness: 260, damping: 20 }}
+          className="relative flex w-full max-w-sm flex-col items-center rounded-2xl border p-5 text-center"
+          style={{ borderColor: `${t.light}55`, background: "linear-gradient(180deg,#141821,#0a0c12)", boxShadow: `0 0 0 1px ${t.light}33, 0 0 60px -10px ${t.glow || t.light}` }}>
+          <Sparks color={t.glow || t.light} />
+
+          <div className="relative z-10 mb-3 flex items-center gap-1.5 rounded-full border px-3 py-1 text-[11px] font-black uppercase tracking-[.15em]"
+            style={{ borderColor: `${t.light}66`, background: `${t.light}1a`, color: t.light }}>
+            <Check className="h-3.5 w-3.5" strokeWidth={3} /> Upgrade success!
+          </div>
+
+          <div className="relative z-10">
+            <PlayerCard p={card} w={168} glow />
+          </div>
+
+          <div className="relative z-10 mt-4 flex w-full flex-col gap-2">
+            <button onClick={onSendToClub}
+              className="flex items-center justify-center gap-2 rounded-xl bg-emerald-500 px-4 py-3 text-sm font-black uppercase tracking-wide text-black shadow-[0_8px_24px_-8px_rgba(16,185,129,.7)] transition hover:bg-emerald-400">
+              <ShieldCheck className="h-4 w-4" /> Send to My Club
+            </button>
+            <button onClick={onContinue} disabled={!canContinue}
+              className="flex items-center justify-center gap-2 rounded-xl border px-4 py-3 text-sm font-black uppercase tracking-wide transition disabled:cursor-not-allowed disabled:opacity-35"
+              style={{ borderColor: "#a855f766", background: "linear-gradient(90deg,#7c3aed33,#f59e0b26)", color: "#e9d5ff" }}>
+              <Zap className="h-4 w-4 text-amber-300" /> Continue upgrading this card
+            </button>
+            <button onClick={onQuickSell}
+              className="flex items-center justify-center gap-2 rounded-xl border border-white/10 bg-black/40 px-4 py-3 text-sm font-black uppercase tracking-wide text-slate-200 transition hover:bg-black/60">
+              <CoinIcon className="h-4 w-4 text-amber-300" /> Quick sell for {short(sellPrice)} coins
+            </button>
+          </div>
+        </motion.div>
+      </motion.div>
+    </AnimatePresence>,
+    document.body,
+  );
+}
+
+export default function CardUpgrader({ coins, history = [], players = [], protectedIds = [], excludeUids, onSpend, onTakeCard, onGiveCard, onWin, onRecord, onAddDemo, onBusy }) {
   const prot = useMemo(() => new Set(protectedIds), [protectedIds]);
   const excl = useMemo(() => new Set(excludeUids || []), [excludeUids]);
   const eligible = useMemo(() => players.filter(p => !prot.has(p.uid) && !excl.has(p.uid)).sort((a, b) => b.rating - a.rating), [players, prot, excl]);
@@ -244,9 +329,14 @@ export default function CardUpgrader({ coins, history = [], players = [], protec
   // Upgrade, before the pointer even starts moving.
   const [lockedRound, setLockedRound] = useState(null);
   const [rotTarget, setRotTarget] = useState(0), [rotDuration, setRotDuration] = useState(0);
+  // A card just won, held here (not yet added to the club) while its reward modal is open, and a
+  // card staged as this round's input by "Continue upgrading this card" — never actually owned,
+  // so start() must not try to take it out of the club.
+  const [wonCard, setWonCard] = useState(null);
+  const [virtualCard, setVirtualCard] = useState(null);
   const flashRef = useRef(null), edgeRef = useRef(0), crossRef = useRef(0), resettingRef = useRef(false), pendingRef = useRef(null);
 
-  const inputCard = cardUid ? eligible.find(p => p.uid === cardUid) : null;
+  const inputCard = virtualCard || (cardUid ? eligible.find(p => p.uid === cardUid) : null);
   const inputCardValue = inputCard ? sellValue(inputCard) : 0;
   const coinPart = coinSlider;
   const inputValue = inputCardValue + coinPart;
@@ -332,8 +422,9 @@ export default function CardUpgrader({ coins, history = [], players = [], protec
     onBusy?.(false);
     setOutcome(p.res.success ? "success" : "fail");
     if (p.res.success) {
-      const { _price, ...tCard } = p.target;
-      onGiveCard({ ...tCard, uid: `upg${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`, clubOnly: true, upgraded: true });
+      // hold the win here instead of handing it to the club right away — the reward modal lets
+      // the player send it to the club, stake it again, or quick-sell it instead
+      setWonCard(p.target);
       sfx.crowd(); sfx.fanfare(p.mult >= 5);
     } else sfx.lose();
     onRecord({ game: "upgrade", stake: Math.round(p.inputValue), score: `${p.target.rating} ${p.target.name} · ${(p.chance * 100).toFixed(1)}% · ${p.res.success ? "SUCCESS" : "FAIL"}`, mult: p.res.success ? p.mult : 0, payout: p.res.success ? Math.round(p.targetValue) : 0, at: Date.now() });
@@ -346,9 +437,10 @@ export default function CardUpgrader({ coins, history = [], players = [], protec
     setLockedRound({ chance, mult, rollMode });
     setRipple(r => r + 1);
     const card = inputCard, coinSpend = coinPart;
-    if (card) onTakeCard(card.uid);
+    if (card && !virtualCard) onTakeCard(card.uid);
     if (coinSpend > 0) onSpend(coinSpend);
     setCardUid(null);
+    setVirtualCard(null);
     onBusy?.(true);
     sfx.whistle();
     const res = await resolveGameRound("upgrade", 0, { chance });
@@ -371,6 +463,42 @@ export default function CardUpgrader({ coins, history = [], players = [], protec
       setRotDuration(4.5);
       setRotTarget(SPIN_LAPS + angle);
     }));
+  };
+
+  // the cheapest reachable card still above the given card's own value — null once it's already
+  // the priciest thing in the whole catalog, which disables "Continue upgrading this card"
+  const nextTargetFor = card => {
+    const val = sellValue(card);
+    return catalog.filter(p => p.pid !== card.pid && p._price >= val * MIN_UPGRADE_RATIO && rawChanceFor(p._price, val) >= CHANCE_MIN)
+      .sort((a, b) => a._price - b._price)[0] || null;
+  };
+
+  const sendWonToClub = () => {
+    if (!wonCard) return;
+    const { _price, ...tCard } = wonCard;
+    onGiveCard({ ...tCard, uid: `upg${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`, clubOnly: true, upgraded: true });
+    setWonCard(null);
+  };
+
+  const continueWithWon = () => {
+    if (!wonCard) return;
+    const next = nextTargetFor(wonCard);
+    if (!next) return;
+    const { _price, ...card } = wonCard;
+    setVirtualCard(card);
+    setTab("card");
+    setCoinSlider(0);
+    setTargetPid(next.pid);
+    setWonCard(null);
+  };
+
+  const quickSellWon = () => {
+    if (!wonCard) return;
+    const price = Math.round(wonCard._price ?? sellValue(wonCard));
+    onWin?.(price);
+    emitActivity({ kind: "arcade", text: `Quick-sold ${wonCard.rating} ${wonCard.name} for ${fmt(price)} coins.` });
+    sfx.coin();
+    setWonCard(null);
   };
 
   return (
@@ -396,7 +524,7 @@ export default function CardUpgrader({ coins, history = [], players = [], protec
             <div className="mt-3 h-[420px] max-h-[480px] overflow-y-auto pr-1">
               <div className="grid grid-cols-2 gap-3.5 p-3">
                 {eligible.slice(0, 48).map(p => (
-                  <button key={p.uid} onClick={() => setCardUid(cardUid === p.uid ? null : p.uid)} aria-pressed={cardUid === p.uid}
+                  <button key={p.uid} onClick={() => { setVirtualCard(null); setCardUid(cardUid === p.uid ? null : p.uid); }} aria-pressed={!virtualCard && cardUid === p.uid}
                     className={`rounded-lg p-1 transition ${cardUid === p.uid ? "bg-emerald-400/20 ring-2 ring-emerald-400" : "hover:bg-white/5"}`}>
                     <PlayerCard p={p} w={140} glow={false} />
                     <div className="text-center text-[11px] font-bold text-amber-200">{short(sellValue(p))}</div>
@@ -509,6 +637,11 @@ export default function CardUpgrader({ coins, history = [], players = [], protec
           )}
         </div>
       </div>
+
+      {wonCard && (
+        <UpgradeSuccessModal card={wonCard} canContinue={!!nextTargetFor(wonCard)} sellPrice={wonCard._price ?? sellValue(wonCard)}
+          onSendToClub={sendWonToClub} onContinue={continueWithWon} onQuickSell={quickSellWon} />
+      )}
     </section>
   );
 }
