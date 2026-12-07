@@ -6,30 +6,66 @@
 //
 // Required secret (set once, never in client code or this repo):
 //   supabase secrets set RESEND_API_KEY=<your Resend API key>
+// SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are provided automatically by the Supabase Edge
+// Functions runtime — nothing to set for those.
 //
-// This project has no real backend, so there is no way to verify server-side that the caller is
-// actually an admin — the same "demo only" limitation as every other client-side admin check
-// here. This function only ever sends TO the address already on an existing account (looked up
-// nowhere here — the caller supplies it), so at worst it can be used to re-send this one fixed
-// template to an arbitrary address; it cannot read or change any data. Keep it that narrow if you
-// extend it.
+// Security notes (this project has no real backend, so admin status itself is still a client-side
+// flag — the same "demo only" limitation as every other admin check here; a real caller-is-admin
+// check would need the admin account to actually sign in through Supabase Auth with a
+// profiles.role = 'admin' row, which the demo admin login deliberately does not do):
+//   - Origin is restricted to this project's own deployed site and artifact, not "*", so a random
+//     webpage's browser JS cannot call this.
+//   - The recipient must be the email of a real, already-registered Supabase Auth user (looked up
+//     server-side with the service role key) — the caller cannot send this template to an
+//     arbitrary address off the internet, only to one of this project's own registered accounts.
+//   - This does not stop a caller who already has the public anon key (visible in this site's own
+//     JS bundle, like any client-side key) from sending this one fixed template to another
+//     registered user; it only narrows the blast radius from "anyone on the internet" to "this
+//     project's own users". Closing that fully needs real server-side admin auth, which this demo
+//     does not have yet.
 
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
+const SUPABASE_URL = (Deno.env.get("SUPABASE_URL") || "").replace(/\/$/, "");
+const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
 const FROM = "Z1 Orders <noreply@z0ne.store>";
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
-const cors = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, apikey, content-type",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
-};
+const ALLOWED_ORIGINS = new Set([
+  "https://mhl411.github.io",
+  "https://claude.ai",
+  "https://claude.site",
+]);
+
+function corsFor(req: Request) {
+  const origin = req.headers.get("origin") || "";
+  const allow = ALLOWED_ORIGINS.has(origin) ? origin : "null";
+  return {
+    "Access-Control-Allow-Origin": allow,
+    "Access-Control-Allow-Headers": "authorization, apikey, content-type",
+    "Access-Control-Allow-Methods": "POST, OPTIONS",
+    Vary: "Origin",
+  };
+}
 
 function escapeHtml(s: string) {
   return s.replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c] as string));
 }
 
+async function isRegisteredEmail(email: string): Promise<boolean> {
+  if (!SUPABASE_URL || !SERVICE_KEY) return false;
+  const r = await fetch(`${SUPABASE_URL}/auth/v1/admin/users?email=${encodeURIComponent(email)}`, {
+    headers: { apikey: SERVICE_KEY, Authorization: `Bearer ${SERVICE_KEY}` },
+  });
+  if (!r.ok) return false;
+  const data = await r.json().catch(() => null);
+  const users = Array.isArray(data) ? data : data?.users;
+  return Array.isArray(users) && users.some((u: { email?: string }) => (u.email || "").toLowerCase() === email.toLowerCase());
+}
+
 Deno.serve(async req => {
+  const cors = corsFor(req);
   if (req.method === "OPTIONS") return new Response(null, { headers: cors });
+  if (cors["Access-Control-Allow-Origin"] === "null") return new Response(JSON.stringify({ ok: false, error: "Origin not allowed" }), { status: 403, headers: { ...cors, "Content-Type": "application/json" } });
   if (req.method !== "POST") return new Response("Method not allowed", { status: 405, headers: cors });
   if (!RESEND_API_KEY) return new Response(JSON.stringify({ ok: false, error: "RESEND_API_KEY is not set" }), { status: 500, headers: { ...cors, "Content-Type": "application/json" } });
 
@@ -41,6 +77,10 @@ Deno.serve(async req => {
   const errorMessage = (body.errorMessage || "").trim().slice(0, 2000);
   if (!EMAIL_RE.test(userEmail)) return new Response(JSON.stringify({ ok: false, error: "No valid email for this account" }), { status: 400, headers: { ...cors, "Content-Type": "application/json" } });
   if (!orderId || !errorMessage) return new Response(JSON.stringify({ ok: false, error: "orderId and errorMessage are required" }), { status: 400, headers: { ...cors, "Content-Type": "application/json" } });
+
+  if (!(await isRegisteredEmail(userEmail))) {
+    return new Response(JSON.stringify({ ok: false, error: "Recipient is not a registered account" }), { status: 403, headers: { ...cors, "Content-Type": "application/json" } });
+  }
 
   const html = `
     <div style="font-family:Arial,Helvetica,sans-serif;max-width:480px;margin:auto;padding:24px;color:#0b0f1a">
