@@ -1,8 +1,8 @@
 // Card Upgrader Lab: stake a club card and/or coins, pick a pricier target card, and spin an
 // EA-FC-style "Football Reactor" for it. Honest outcome-first round: the chance shown is the
 // exact chance resolveGameRound uses, and the needle's stop angle is decided before it spins.
-import { useEffect, useMemo, useRef, useState } from "react";
-import { motion, AnimatePresence, useMotionValue, useTransform, animate as fmAnimate } from "framer-motion";
+import { useMemo, useRef, useState } from "react";
+import { motion, AnimatePresence } from "framer-motion";
 import { Wand2, Coins, Shirt, Search, X, ArrowLeftRight, Sparkles, ShieldQuestion, Check } from "lucide-react";
 import PlayerCard from "./PlayerCard.jsx";
 import { PlayButton, TopUpButton } from "./ArcadeButton.jsx";
@@ -31,7 +31,9 @@ const MULT_FILTERS = [
   { id: "icon", label: "ICON", icon: true },
 ];
 const short = n => (n >= 1e6 ? `${+(n / 1e6).toFixed(2)}M` : n >= 1000 ? `${+(n / 1000).toFixed(1)}K` : `${n}`);
-const EASE = [0.11, 0.78, 0.16, 1];
+// cinematic slowdown: fast launch, long drifting stop over the last 2 of 5 laps
+const SPIN_EASE = [0.12, 0.85, 0.22, 1];
+const SPIN_LAPS = 1800; // 5 full rotations before the final resting angle
 
 function targetCatalog() {
   const src = livePool() || DB;
@@ -48,16 +50,14 @@ const arcPath = (cx, cy, r, start, end) => {
 const pentagon = (cx, cy, r, rot) => Array.from({ length: 5 }, (_, i) => polar(cx, cy, r, rot + i * 72)).map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(" ");
 
 // ---- Football Reactor: carbon bezel + radar ticks + pitch geometry + glowing arc + laser needle ----
-function Reactor({ chance, rollMode, ready, spinning, outcome, rot, onFlashRef }) {
+function Reactor({ chance, mult, rollMode, ready, outcome, rotTarget, rotDuration, onUpdate, onComplete, onFlashRef }) {
   const pct = Math.round(chance * 1000) / 10;
   const arcDeg = ready ? chance * 360 : 0;
   const start = rollMode === "under" ? 0 : 360 - arcDeg;
   const end = rollMode === "under" ? arcDeg : 360;
   const d = ready ? arcPath(150, 150, 118, start, end) : null;
-  const tf = useTransform(rot, v => `rotate(${v}deg)`);
-  const tf1 = useTransform(rot, v => `rotate(${v - 5}deg)`);
-  const tf2 = useTransform(rot, v => `rotate(${v - 11}deg)`);
   const gOrigin = { transformOrigin: "150px 150px", transformBox: "view-box" };
+  const transition = { duration: rotDuration, ease: SPIN_EASE };
 
   return (
     <div className="relative mx-auto grid h-[260px] w-[260px] place-items-center sm:h-[300px] sm:w-[300px]">
@@ -107,26 +107,31 @@ function Reactor({ chance, rollMode, ready, spinning, outcome, rot, onFlashRef }
           </circle>
         </>)}
 
-        {/* needle + comet trail */}
-        <motion.g style={{ transform: tf2, ...gOrigin }} opacity=".16">
-          <path d="M150 28 L158 54 L150 46 L142 54 Z" fill="#F59E0B" />
+        {/* needle (orbits a transparent inset-0 layer, pivoting exactly on the drum's centre) + comet trail,
+            all driven by the SAME rotate target so the trail genuinely lags a beat behind */}
+        <motion.g style={gOrigin} opacity=".16" animate={{ rotate: rotTarget }} transition={{ ...transition, delay: rotDuration ? 0.1 : 0 }}>
+          <path d="M150 22 L159 51 L150 42 L141 51 Z" fill="#F59E0B" />
         </motion.g>
-        <motion.g style={{ transform: tf1, ...gOrigin }} opacity=".3">
-          <path d="M150 24 L159 52 L150 44 L141 52 Z" fill="#fde68a" />
+        <motion.g style={gOrigin} opacity=".32" animate={{ rotate: rotTarget }} transition={{ ...transition, delay: rotDuration ? 0.05 : 0 }}>
+          <path d="M150 20 L159.5 50 L150 41 L140.5 50 Z" fill="#fde68a" />
         </motion.g>
-        <motion.g style={{ transform: tf, ...gOrigin }}>
-          <line x1="150" y1="150" x2="150" y2="30" stroke="#fff" strokeOpacity=".55" strokeWidth="1.2" filter="url(#cuGlowSoft)" />
-          <path d="M150 18 L160 50 L150 40 L140 50 Z" fill="#fff8e1" stroke="#F59E0B" strokeWidth="1.5" filter="url(#cuGlow)" />
+        <motion.g style={gOrigin} animate={{ rotate: rotTarget }} transition={transition} onUpdate={onUpdate} onAnimationComplete={onComplete}>
+          <line x1="150" y1="150" x2="150" y2="34" stroke="#fff" strokeOpacity=".55" strokeWidth="1.2" filter="url(#cuGlowSoft)" />
+          <path d="M150 16 L160 49 L150 39 L140 49 Z" fill="#fff8e1" stroke="#F59E0B" strokeWidth="1.5" filter="url(#cuGlow)" />
         </motion.g>
         <circle cx="150" cy="150" r="7" fill="#fff" filter="url(#cuGlow)" />
         <circle cx="150" cy="150" r="3" fill="#0b0d14" />
       </svg>
 
-      <div className="relative text-center">
-        <div className="font-display text-[2.6rem] font-black italic leading-none text-white sm:text-5xl" style={{ color: outcome ? (outcome === "success" ? "#19f5a6" : "#f43f5e") : undefined, textShadow: outcome ? "0 0 22px currentColor" : "0 0 18px rgba(16,185,129,.35)" }}>
-          {outcome === "success" ? "WON" : outcome === "fail" ? "LOST" : ready ? `${pct.toFixed(2)}%` : "—"}
+      {/* fixed, never-rotating glass readout: always legible, win chance + multiplier */}
+      <div className="relative z-20 grid h-28 w-28 place-items-center rounded-full border border-white/10 bg-black/65 text-center shadow-[0_0_30px_rgba(0,0,0,.65)] backdrop-blur-sm sm:h-32 sm:w-32">
+        <div>
+          <div className="font-display text-3xl font-black italic leading-none text-white sm:text-4xl" style={{ color: outcome ? (outcome === "success" ? "#19f5a6" : "#f43f5e") : undefined, textShadow: outcome ? "0 0 22px currentColor" : "0 0 18px rgba(16,185,129,.35)" }}>
+            {outcome === "success" ? "WON" : outcome === "fail" ? "LOST" : ready ? `${pct.toFixed(2)}%` : "—"}
+          </div>
+          {!outcome && <div className="mt-0.5 text-[9px] font-semibold uppercase tracking-[.2em] text-slate-400">chance</div>}
+          <div className="mt-1 text-xs font-bold text-amber-200">x{mult ? mult.toFixed(2) : "—"}</div>
         </div>
-        {!outcome && <div className="mt-0.5 text-[11px] font-semibold uppercase tracking-[.25em] text-slate-400">success chance</div>}
       </div>
     </div>
   );
@@ -203,8 +208,8 @@ export default function CardUpgrader({ coins, history = [], players = [], protec
   const [targetPid, setTargetPid] = useState(null);
   const [spinning, setSpinning] = useState(false), [outcome, setOutcome] = useState(null);
   const [ripple, setRipple] = useState(0);
-  const rot = useMotionValue(0);
-  const totalSpinRef = useRef(0), flashRef = useRef(null), crossRef = useRef(0);
+  const [rotTarget, setRotTarget] = useState(0), [rotDuration, setRotDuration] = useState(0);
+  const flashRef = useRef(null), edgeRef = useRef(0), crossRef = useRef(0), resettingRef = useRef(false), pendingRef = useRef(null);
 
   const inputCard = cardUid ? eligible.find(p => p.uid === cardUid) : null;
   const inputCardValue = inputCard ? sellValue(inputCard) : 0;
@@ -241,6 +246,30 @@ export default function CardUpgrader({ coins, history = [], players = [], protec
     flashRef.current.animate([{ opacity: 0 }, { opacity: .85 }, { opacity: 0 }], { duration: 260, easing: "ease-out" });
   };
 
+  // called on every frame of the real spin only (the instant reset-to-0 jump is skipped via resettingRef)
+  const handleUpdate = latest => {
+    if (resettingRef.current) return;
+    const v = latest.rotate ?? 0;
+    const n = Math.floor((v - edgeRef.current) / 360);
+    if (n !== crossRef.current) { crossRef.current = n; flash(); }
+  };
+  // fires once per animate() cycle — including the instant snap back to 0deg, which we ignore
+  const handleComplete = () => {
+    if (resettingRef.current) return;
+    const p = pendingRef.current; if (!p) return;
+    pendingRef.current = null;
+    setSpinning(false);
+    onBusy?.(false);
+    setOutcome(p.res.success ? "success" : "fail");
+    if (p.res.success) {
+      const { _price, ...tCard } = p.target;
+      onGiveCard({ ...tCard, uid: `upg${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`, clubOnly: true, upgraded: true });
+      sfx.crowd(); sfx.fanfare(p.mult >= 5);
+    } else sfx.lose();
+    onRecord({ game: "upgrade", stake: Math.round(p.inputValue), score: `${p.target.rating} ${p.target.name} · ${(p.chance * 100).toFixed(1)}% · ${p.res.success ? "SUCCESS" : "FAIL"}`, mult: p.res.success ? p.mult : 0, payout: p.res.success ? Math.round(p.targetValue) : 0, at: Date.now() });
+    setTargetPid(null);
+  };
+
   const start = async () => {
     if (!canStart) return;
     setOutcome(null);
@@ -253,31 +282,24 @@ export default function CardUpgrader({ coins, history = [], players = [], protec
     sfx.whistle();
     const res = await resolveGameRound("upgrade", 0, { chance });
     const arc = chance * 360;
+    // the final resting angle, inside the honest zone on a win and outside it on a loss
     const angle = rollMode === "under"
       ? (res.success ? Math.random() * arc : arc + Math.random() * (360 - arc))
       : (res.success ? (360 - arc) + Math.random() * arc : Math.random() * (360 - arc));
-    const from = totalSpinRef.current;
-    const to = from + 360 * 4 + ((angle - (from % 360)) + 360) % 360;
-    totalSpinRef.current = to;
-    const edge = rollMode === "under" ? arc : 360 - arc;
-    crossRef.current = Math.floor((from - edge) / 360);
+    edgeRef.current = rollMode === "under" ? arc : 360 - arc;
+    crossRef.current = 0;
+    pendingRef.current = { res, target, mult, inputValue, targetValue, chance };
     setSpinning(true);
-    fmAnimate(rot, to, {
-      duration: 3.2, ease: EASE,
-      onUpdate: v => { const n = Math.floor((v - edge) / 360); if (n !== crossRef.current) { crossRef.current = n; flash(); } },
-      onComplete: () => {
-        setSpinning(false);
-        onBusy?.(false);
-        setOutcome(res.success ? "success" : "fail");
-        if (res.success) {
-          const { _price, ...tCard } = target;
-          onGiveCard({ ...tCard, uid: `upg${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`, clubOnly: true, upgraded: true });
-          sfx.crowd(); sfx.fanfare(mult >= 5);
-        } else sfx.lose();
-        onRecord({ game: "upgrade", stake: Math.round(inputValue), score: `${target.rating} ${target.name} · ${(chance * 100).toFixed(1)}% · ${res.success ? "SUCCESS" : "FAIL"}`, mult: res.success ? mult : 0, payout: res.success ? Math.round(targetValue) : 0, at: Date.now() });
-        setTargetPid(null);
-      },
-    });
+    // snap the needle back to 0deg with no transition, then — once that paints — launch the real
+    // 5-lap cinematic spin, so the player always sees the whole orbit from a clean start
+    resettingRef.current = true;
+    setRotDuration(0);
+    setRotTarget(0);
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      resettingRef.current = false;
+      setRotDuration(4.5);
+      setRotTarget(SPIN_LAPS + angle);
+    }));
   };
 
   return (
@@ -343,7 +365,7 @@ export default function CardUpgrader({ coins, history = [], players = [], protec
           <ArrowLeftRight className="h-3 w-3" />Roll {rollMode === "under" ? "Under" : "Over"}
         </button>
         <div className="relative z-10">
-          <Reactor chance={chance} rollMode={rollMode} ready={ready} spinning={spinning} outcome={outcome} rot={rot} onFlashRef={flashRef} />
+          <Reactor chance={chance} mult={mult} rollMode={rollMode} ready={ready} outcome={outcome} rotTarget={rotTarget} rotDuration={rotDuration} onUpdate={handleUpdate} onComplete={handleComplete} onFlashRef={flashRef} />
           <AnimatePresence>
             {ripple > 0 && (
               <motion.div key={ripple} className="pointer-events-none absolute inset-0 m-auto h-24 w-24 rounded-full border-2 border-emerald-300/70"
@@ -351,7 +373,6 @@ export default function CardUpgrader({ coins, history = [], players = [], protec
             )}
           </AnimatePresence>
         </div>
-        <div className="relative z-10 text-center text-xs text-slate-400">multiplier <span className="font-bold text-amber-200">x{mult ? mult.toFixed(2) : "—"}</span></div>
         {spinning ? (
           <PlayButton size="md" tone="mint" icon={Wand2} disabled label="Spinning…" hint="Deciding the result" />
         ) : !target || inputValue <= 0 ? (

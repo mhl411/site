@@ -49,20 +49,22 @@ export default function PlayerCard({ p, w = 300, interactive = false, glow = tru
         {t.neon && <div className="card-edge-glow absolute inset-0" style={{ clipPath: SHAPE, boxShadow: `inset 0 0 0 2px ${t.light}`, filter: `drop-shadow(0 0 6px ${t.light})` }} />}
         {t.pearl && <div className="absolute inset-0" style={{ clipPath: SHAPE, boxShadow: `inset 0 0 0 2px ${t.light}` }} />}
 
-        {/* player */}
-        {p.cutout ? (
-          // real player: transparent cut-out portrait, fading out at the bottom into the card
-          <div className="absolute right-[-6px] top-[14px] h-[258px] w-[226px]" style={z(28)}>
-            <div className="absolute inset-0 -z-10" style={{ background: `radial-gradient(55% 55% at 58% 38%, ${dark ? t.light + "33" : "rgba(255,255,255,.65)"}, transparent 72%)` }} />
-            <img src={p.cutout} alt="" loading="lazy" decoding="async" draggable={false}
-              className="h-full w-full object-contain object-bottom drop-shadow-[0_12px_14px_rgba(0,0,0,.45)]"
-              style={{ maskImage: "linear-gradient(to bottom, black 75%, transparent 100%)", WebkitMaskImage: "linear-gradient(to bottom, black 75%, transparent 100%)" }} />
-          </div>
-        ) : (
-          <div className="absolute right-[-14px] top-[10px] w-[242px]" style={z(28)}>
-            <PlayerSilhouette {...looksFor(p, clubOf(p.club))} rim={t.neon ? t.light : null} className="w-full drop-shadow-[0_10px_12px_rgba(0,0,0,.4)]" />
-          </div>
-        )}
+        {/* player — clipped strictly to the card's own shape so a portrait can never spill past an edge */}
+        <div className="absolute inset-0 overflow-hidden" style={{ clipPath: SHAPE, ...z(28) }}>
+          {p.cutout ? (
+            // real player: transparent cut-out portrait, fading out at the bottom into the card
+            <>
+              <div className="absolute right-0 top-0 h-[68%] w-[68%] -z-10" style={{ background: `radial-gradient(55% 55% at 58% 38%, ${dark ? t.light + "33" : "rgba(255,255,255,.65)"}, transparent 72%)` }} />
+              <img src={p.cutout} alt="" loading="lazy" decoding="async" draggable={false}
+                className="absolute right-0 top-0 h-[68%] w-[68%] object-contain object-bottom pt-2 drop-shadow-[0_12px_14px_rgba(0,0,0,.45)]"
+                style={{ maskImage: "linear-gradient(to bottom, black 70%, transparent 100%)", WebkitMaskImage: "linear-gradient(to bottom, black 70%, transparent 100%)" }} />
+            </>
+          ) : (
+            <PlayerSilhouette {...looksFor(p, clubOf(p.club))} rim={t.neon ? t.light : null}
+              className="absolute right-0 top-0 h-[68%] w-[68%] object-contain object-bottom pt-2 drop-shadow-[0_10px_12px_rgba(0,0,0,.4)]"
+              style={{ maskImage: "linear-gradient(to bottom, black 70%, transparent 100%)", WebkitMaskImage: "linear-gradient(to bottom, black 70%, transparent 100%)" }} />
+          )}
+        </div>
         {/* rating column */}
         <div className="absolute left-[24px] top-[30px] flex w-[66px] flex-col items-center" style={{ ...z(44), color: ink }}>
           <div className="font-display text-[68px] font-black leading-[.8]" style={{ textShadow: dark ? `0 0 16px ${t.light}` : "0 1px 0 rgba(255,255,255,.5)" }}>{p.rating}</div>
