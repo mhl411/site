@@ -4,8 +4,19 @@ import DB from "./db/players.json";
 
 // The card pool packs draw from. Starts as the local database; App swaps in real players from
 // playerApiService when they load. A slot with no match in the pool uses the local database.
+//
+// Only a card with a real photo (TheSportsDB's cutout/render/thumb) ever enters the live pool —
+// a roster entry the API couldn't find a photo for is dropped rather than drawn with the
+// illustrated stand-in face. The one unavoidable exception is the fully offline local database
+// (src/db/players.json), which has no photos at all because it is built with no network call;
+// it is used only when the live fetch itself has nothing yet (startup) or fails outright.
+export const hasFace = p => !!p.cutout;
 let POOL = DB;
-export const setPool = players => { POOL = players?.length ? players : DB; featWeek = -1; };
+export const setPool = players => {
+  const live = (players || []).filter(hasFace);
+  POOL = live.length ? live : (players?.length ? players : DB);
+  featWeek = -1;
+};
 // The live real-player pool from TheSportsDB, or null while still on the offline real database.
 export const livePool = () => (POOL !== DB ? POOL : null);
 
@@ -144,18 +155,35 @@ export function bestOfPack(id) {
 }
 
 const uid = () => `${Date.now().toString(36)}${(u++).toString(36)}${Math.floor(Math.random() * 1e6).toString(36)}`;
-// The pool a slot key draws from: a built-in category, with a local-database fallback so a
-// Legend/Icon slot never hands out an ordinary card just because the live API hasn't loaded
-// that one yet — or, for an Admin "Featured Boost" key ("p:<pid>"), that one exact player.
+// Roughly where each bucket sits on the OVR scale — used only to pick the closest real-photo
+// substitute when a category has no photo of its own (see poolFor), so a cheap bucket with no
+// photo still substitutes a cheap real card instead of a random expensive one, and a top bucket
+// still reaches for the highest-rated real card it can find.
+const BAND_MID = { bronze: 55, bronzeRare: 60, silver: 70, silverRare: 75, gold: 82, rareGold: 85, special: 87, featured: 88, topStars: 91, icon: 95, legend: 95 };
+// The pool a slot key draws from: a built-in category (real-photo cards only — see setPool),
+// or, for an Admin "Featured Boost" key ("p:<pid>"), that one exact player.
 function poolFor(key) {
+  const live = poolNow();
   if (key.startsWith("p:")) {
-    const pid = key.slice(2), p = poolNow().find(x => x.pid === pid) || DB.find(x => x.pid === pid);
+    const pid = key.slice(2), p = live.find(x => x.pid === pid) || DB.find(x => x.pid === pid);
     return p ? [p] : [];
   }
   const c = CATEGORIES[key];
-  const matched = c?.pool ? poolNow().filter(c.pool) : [];
-  const localMatch = matched.length ? [] : (c?.pool ? DB.filter(c.pool) : []);
-  return matched.length ? matched : (localMatch.length ? localMatch : poolNow());
+  const matched = c?.pool ? live.filter(c.pool) : [];
+  if (matched.length) return matched;
+  // No live (real-photo) card matches this exact category. If the live pool has anything at
+  // all, use the real-photo cards closest to this category's own OVR band — a real face in a
+  // nearby rating beats a cartoon face in the right one, and keeps a cheap pack's economics
+  // from being wrecked by substituting a random expensive star for a missing cheap filler.
+  // Only once the live pool itself is empty (fully offline) does the local database apply.
+  if (live !== DB && live.length) {
+    const mid = BAND_MID[key] ?? 78;
+    const sorted = [...live].sort((a, b) => Math.abs(a.rating - mid) - Math.abs(b.rating - mid));
+    return sorted.slice(0, Math.max(5, Math.ceil(live.length * 0.15)));
+  }
+  if (live !== DB && live.length) return live;
+  const localMatch = c?.pool ? DB.filter(c.pool) : [];
+  return localMatch.length ? localMatch : live;
 }
 // Every card drawn is a real player, never invented: a category with no exact match just
 // borrows the next closest real card from the whole pool instead of making one up.
