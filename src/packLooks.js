@@ -7,7 +7,7 @@ export const LOOKS = {
   "gold-rare": {
     kicker: "Elite", title: ["Gold", "Rare"], badge: "12 Rare", emblem: "ball", shape: "shield",
     main: "radial-gradient(120% 70% at 30% 20%, #fff3b0 0%, #f6c443 22%, #b97d0d 48%, #f2b833 66%, #6b4204 100%)",
-    lower: "carbon", lowerTint: "rgba(255,170,40,.10)", crimp: "#7a5208",
+    lower: "carbon", lowerTint: "rgba(255,180,60,.5)", crimp: "#7a5208",
     neon: "#ffb020", ray: "#ffd56a", text: GOLD_TEXT, metal: ["#fff6cf", "#e9b531", "#7a4d05", "#ffe38c"], holo: .15, glow: "#ffae1a",
   },
   "pick-86": {
@@ -19,7 +19,7 @@ export const LOOKS = {
   "premium-gold": {
     kicker: "Squad", title: ["Premium", "Gold"], badge: "1 Rare", emblem: "star", shape: "shield",
     main: "radial-gradient(120% 70% at 30% 20%, #fffbe8 0%, #f1d78a 25%, #a7822e 50%, #e8cd7d 70%, #5f4a1a 100%)",
-    lower: "carbon", lowerTint: "rgba(220,220,230,.06)", crimp: "#6c5a2a",
+    lower: "carbon", lowerTint: "rgba(244,212,122,.45)", crimp: "#6c5a2a",
     neon: "#f4e4a6", ray: "#fff2c2", text: GOLD_TEXT, metal: ["#ffffff", "#d7dbe2", "#6b7280", "#f4e4a6"], holo: .12, glow: "#f0d27a",
   },
   "bronze": {
