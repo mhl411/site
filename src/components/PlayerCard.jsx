@@ -49,15 +49,20 @@ export default function PlayerCard({ p, w = 300, interactive = false, glow = tru
         {t.neon && <div className="card-edge-glow absolute inset-0" style={{ clipPath: SHAPE, boxShadow: `inset 0 0 0 2px ${t.light}`, filter: `drop-shadow(0 0 6px ${t.light})` }} />}
         {t.pearl && <div className="absolute inset-0" style={{ clipPath: SHAPE, boxShadow: `inset 0 0 0 2px ${t.light}` }} />}
 
-        {/* player — clipped strictly to the card's own shape so a portrait can never spill past an edge */}
+        {/* player — clipped strictly to the card's own shape so a portrait can never spill past an edge.
+            The portrait box must carry no CSS `transform` of its own: this card sits in a
+            transform-style:preserve-3d context (for the tilt effect), and inside a 3D context a
+            transformed descendant can render outside an ancestor's overflow-hidden/clip-path entirely,
+            in Chromium, however the clip is structured. So "zoom into the photo, crop the padding" is
+            done with object-fit:cover (no transform) instead of object-contain + CSS scale(). */}
         <div className="absolute inset-0 overflow-hidden" style={{ clipPath: SHAPE, ...z(28) }}>
           {p.cutout ? (
             // real player: transparent cut-out portrait, fading out at the bottom into the card
             <>
               <div className="absolute right-0 top-0 h-[68%] w-[68%] -z-10" style={{ background: `radial-gradient(40% 40% at 58% 42%, ${dark ? t.light + "2a" : "rgba(255,255,255,.4)"}, transparent 70%)` }} />
               <img src={p.cutout} alt="" loading="lazy" decoding="async" draggable={false}
-                className="absolute right-0 top-0 h-[68%] w-[68%] object-contain object-bottom pt-2 drop-shadow-[0_12px_14px_rgba(0,0,0,.5)]"
-                style={{ maskImage: "radial-gradient(58% 78% at 50% 42%, black 55%, transparent 96%)", WebkitMaskImage: "radial-gradient(58% 78% at 50% 42%, black 55%, transparent 96%)", filter: "contrast(1.08) saturate(1.1)", transform: "scale(1.32)", transformOrigin: "center bottom" }} />
+                className="absolute right-0 top-0 h-[68%] w-[68%] object-cover object-bottom pt-2 drop-shadow-[0_12px_14px_rgba(0,0,0,.5)]"
+                style={{ maskImage: "radial-gradient(58% 78% at 50% 42%, black 55%, transparent 96%)", WebkitMaskImage: "radial-gradient(58% 78% at 50% 42%, black 55%, transparent 96%)", filter: "contrast(1.08) saturate(1.1)" }} />
             </>
           ) : (
             <PlayerSilhouette {...looksFor(p, clubOf(p.club))} rim={t.neon ? t.light : null}
