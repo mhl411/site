@@ -229,13 +229,20 @@ export function realLike(min, max, posOptions, extra = {}) {
   const base = poolNow();
   const posSet = posOptions ? new Set([].concat(posOptions)) : null;
   const inRange = p => p.rating >= min && p.rating <= max;
-  let cands = base.filter(p => inRange(p) && (!posSet || posSet.has(p.pos)));
+  // `exclude`: pids already drafted/offered elsewhere — the same footballer never appears
+  // twice among the choices offered at once. Excluding comes first at every widening step
+  // (position+rating, then rating only, then position only, then the whole pool), so a
+  // thin position/rating band never falls back to repeating an already-offered player —
+  // only once excluding would leave the *entire* database empty does a repeat happen.
+  const notEx = p => !extra.exclude?.size || !extra.exclude.has(p.pid);
+  let cands = base.filter(p => inRange(p) && (!posSet || posSet.has(p.pos)) && notEx(p));
+  if (!cands.length) cands = base.filter(p => inRange(p) && notEx(p));
+  if (!cands.length) cands = base.filter(p => (!posSet || posSet.has(p.pos)) && notEx(p));
+  if (!cands.length) cands = base.filter(notEx);
+  if (!cands.length) cands = base.filter(p => inRange(p) && (!posSet || posSet.has(p.pos)));
   if (!cands.length) cands = base.filter(inRange);
   if (!cands.length) cands = posSet ? base.filter(p => posSet.has(p.pos)) : base;
   if (!cands.length) cands = base;
-  // `exclude`: pids already drafted/offered elsewhere — the same footballer never appears
-  // twice in one draft. Falls back to the unfiltered pool if excluding would leave nothing.
-  if (extra.exclude?.size) { const left = cands.filter(p => !extra.exclude.has(p.pid)); if (left.length) cands = left; }
   if (extra.prefer) { const pref = cands.filter(extra.prefer); if (pref.length) cands = pref; }
   const mid = (min + max) / 2;
   cands = [...cands].sort((a, b) => Math.abs(a.rating - mid) - Math.abs(b.rating - mid));
