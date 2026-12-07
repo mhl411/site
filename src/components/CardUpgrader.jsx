@@ -60,7 +60,7 @@ function Reactor({ chance, mult, rollMode, ready, outcome, rotTarget, rotDuratio
   const arcDeg = ready ? chance * 360 : 0;
   const start = rollMode === "under" ? 0 : 360 - arcDeg;
   const end = rollMode === "under" ? arcDeg : 360;
-  const d = ready ? arcPath(150, 150, 118, start, end) : null;
+  const d = ready ? arcPath(150, 150, 108, start, end) : null;
   const gOrigin = { transformOrigin: "150px 150px", transformBox: "view-box" };
   const transition = { duration: rotDuration, ease: SPIN_EASE };
   const lowOdds = chance < 0.15;
@@ -109,18 +109,18 @@ function Reactor({ chance, mult, rollMode, ready, outcome, rotTarget, rotDuratio
         {/* 36 radar ticks, 12 pulsing mini-indicators, outside the progress track */}
         {Array.from({ length: 36 }, (_, i) => {
           const deg = i * 10, big = i % 3 === 0;
-          const [x1, y1] = polar(150, 150, big ? 134 : 138, deg), [x2, y2] = polar(150, 150, 142, deg);
+          const [x1, y1] = polar(150, 150, big ? 126 : 130, deg), [x2, y2] = polar(150, 150, 134, deg);
           return <line key={i} x1={x1} y1={y1} x2={x2} y2={y2} stroke={big ? "#F59E0B" : "#4b5160"} strokeOpacity={big ? 0.85 : 0.5} strokeWidth={big ? 2 : 1} />;
         })}
 
         {/* pitch geometry inside the drum */}
-        <circle cx="150" cy="150" r="100" fill="url(#cuCore)" />
+        <circle cx="150" cy="150" r="95" fill="url(#cuCore)" />
         <circle cx="150" cy="150" r="66" fill="none" stroke="#fff" strokeOpacity=".09" strokeWidth="1.5" />
         <circle cx="150" cy="150" r="1.8" fill="#fff" opacity=".2" />
         {[0, 120, 240].map(rot0 => <polygon key={rot0} points={pentagon(150, 150, 42, rot0)} fill="none" stroke="#10B981" strokeOpacity=".16" strokeWidth="1" />)}
 
         {/* progress track: dark inactive ring, with the win-zone arc drawn bright over it */}
-        <circle cx="150" cy="150" r="118" fill="none" stroke="#1E293B" strokeWidth="18" />
+        <circle cx="150" cy="150" r="108" fill="none" stroke="#1E293B" strokeWidth="18" />
         {d && (<>
           <path id="cuArcPath" d={d} fill="none" stroke={lowOdds ? "#F59E0B" : "#10B981"} strokeWidth="18" strokeLinecap="round" filter="url(#cuGlow)" />
           <circle r="4.2" fill="#fff" filter="url(#cuGlowSoft)">
@@ -132,7 +132,7 @@ function Reactor({ chance, mult, rollMode, ready, outcome, rotTarget, rotDuratio
             tip pointing straight in toward the centre so it reads exactly where it lands on the
             arc. One rotating group pivoting exactly on the drum's centre. */}
         <motion.g style={gOrigin} animate={{ rotate: rotTarget }} transition={transition} onUpdate={onUpdate} onAnimationComplete={onComplete}>
-          <polygon points="139.7,2.4 160.3,2.4 150,28" fill="#ffffff" filter="url(#cuGlowWhite)" />
+          <polygon points="139.6,18.4 160.4,18.4 150,37" fill="#ffffff" filter="url(#cuGlowWhite)" />
         </motion.g>
       </svg>
 
