@@ -60,9 +60,9 @@ function Reactor({ chance, mult, rollMode, ready, outcome, rotTarget, rotDuratio
   const transition = { duration: rotDuration, ease: SPIN_EASE };
 
   return (
-    <div className="relative mx-auto grid h-[300px] w-[300px] place-items-center sm:h-[360px] sm:w-[360px]">
+    <div className="relative mx-auto grid h-[260px] w-[260px] place-items-center sm:h-[300px] sm:w-[300px]">
       <div ref={onFlashRef} className="pointer-events-none absolute inset-0 rounded-full opacity-0" style={{ background: "radial-gradient(closest-side, rgba(255,255,255,.55), transparent 70%)" }} />
-      <svg viewBox="-40 -40 380 380" className="absolute inset-0 h-full w-full overflow-visible">
+      <svg viewBox="0 0 300 300" className="absolute inset-0 h-full w-full overflow-visible">
         <defs>
           <radialGradient id="cuBezel" cx="50%" cy="38%" r="65%">
             <stop offset="0" stopColor="#30333d" /><stop offset=".55" stopColor="#15171d" /><stop offset="1" stopColor="#07080b" />
@@ -107,21 +107,11 @@ function Reactor({ chance, mult, rollMode, ready, outcome, rotTarget, rotDuratio
           </circle>
         </>)}
 
-        {/* needle — full-length: the tip clears the bezel and sweeps the orbit above the drum, not inside
-            it. Orbits a transparent inset-0 layer, pivoting exactly on the drum's centre, + comet trail,
-            all driven by the SAME rotate target so the trail genuinely lags a beat behind */}
-        <motion.g style={gOrigin} opacity=".16" animate={{ rotate: rotTarget }} transition={{ ...transition, delay: rotDuration ? 0.1 : 0 }}>
-          <path d="M150 -31 L163 10 L150 -3 L137 10 Z" fill="#F59E0B" />
-        </motion.g>
-        <motion.g style={gOrigin} opacity=".32" animate={{ rotate: rotTarget }} transition={{ ...transition, delay: rotDuration ? 0.05 : 0 }}>
-          <path d="M150 -34 L163.5 8 L150 -4.5 L136.5 8 Z" fill="#fde68a" />
-        </motion.g>
+        {/* orbital ticker marker — a compact triangle that rides the rim, CSGORoll/Key-Drop style,
+            no needle/spoke from the centre. One rotating group pivoting exactly on the drum's centre. */}
         <motion.g style={gOrigin} animate={{ rotate: rotTarget }} transition={transition} onUpdate={onUpdate} onAnimationComplete={onComplete}>
-          <line x1="150" y1="150" x2="150" y2="-15" stroke="#fff" strokeOpacity=".55" strokeWidth="1.4" filter="url(#cuGlowSoft)" />
-          <path d="M150 -40 L164 7 L150 -7 L136 7 Z" fill="#fff8e1" stroke="#F59E0B" strokeWidth="1.8" filter="url(#cuGlow)" />
+          <polygon points="143,16 157,16 150,30" fill="#fff8e1" stroke="#F59E0B" strokeWidth="1.5" filter="url(#cuGlow)" />
         </motion.g>
-        <circle cx="150" cy="150" r="7" fill="#fff" filter="url(#cuGlow)" />
-        <circle cx="150" cy="150" r="3" fill="#0b0d14" />
       </svg>
 
       {/* fixed, never-rotating glass readout: always legible, win chance + multiplier */}
