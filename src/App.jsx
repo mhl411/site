@@ -50,7 +50,7 @@ import { REF_PCT } from "./components/Loyalty.jsx";
 import { hubOf, squadOf, squadOvr, addResult, arcadeResult, addSold, spendRecovery, recoveryLeft, placeInSbc, inSquad, sbcUids } from "./club.js";
 import LinkAccounts from "./components/LinkAccounts.jsx";
 import Modal from "./components/Modal.jsx";
-import { useAuth, tierOf, WELCOME_BONUS, DAILY_BONUS, canClaimDaily, isAdmin, consumeEmailLink, pendingEmailLink, confirmEmailLink, currentUserId } from "./auth.js";
+import { useAuth, tierOf, WELCOME_BONUS, DAILY_BONUS, canClaimDaily, isAdmin, consumeEmailLink, pendingEmailLink, confirmEmailLink, currentUserId, pullWalletRemote } from "./auth.js";
 import { createPortal } from "react-dom";
 import { useLive, usePromo, findPromo, setAdminView } from "./live.js";
 import * as bls from "./backendLedgerService.js";
@@ -139,8 +139,24 @@ export default function App() {
     auth.update(cu => ({ ...cu, welcomeBonusClaimed: true }));
     setToast({ kind: "topup", currency: "coins", gain: wb.amount, label: `Welcome bonus credited to your ${wb.wallet === "main" ? "balance" : "bonus balance"} — good luck in packs and games!` });
   };
+  // Before granting a brand-new scope's welcome bonus, check whether this account already has a
+  // wallet snapshot on Supabase (supabase/wallet.sql) from a different browser/device — if so,
+  // this is a RETURNING account that simply hasn't been seen on THIS browser yet, so its wallet is
+  // adopted instead of starting over at zero. Silent no-op (falls through to the welcome bonus, as
+  // before this existed) if there's no snapshot, it's offline, or not yet migrated.
+  const adoptRemoteWalletOrGrantBonus = uid => {
+    let cancelled = false;
+    pullWalletRemote().then(remote => {
+      if (cancelled) return;
+      if (remote) {
+        setS(v => ({ ...v, mainBalance: remote.mainBalance, bonusBalance: remote.bonusBalance, ledger: remote.ledger, wager: remote.wager, coins: (remote.mainBalance || 0) + (remote.bonusBalance || 0) }));
+        auth.update(cu => ({ ...cu, welcomeBonusClaimed: true }));
+      } else grantWelcomeBonus(uid);
+    });
+    return () => { cancelled = true; };
+  };
   useEffect(() => {
-    if (freshAtEntry.current && user && !user.welcomeBonusClaimed) grantWelcomeBonus(user.id);
+    if (freshAtEntry.current && user && !user.welcomeBonusClaimed) return adoptRemoteWalletOrGrantBonus(user.id);
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     const next = user?.id || "guest";
@@ -150,8 +166,9 @@ export default function App() {
     setScope(next);
     // A brand-new account's very first scope load: no later "isNew" signal is trustworthy here
     // (this effect, not the sign-in handler, is what actually owns the switch to this scope), so
-    // the welcome bonus is credited right here, gated on the account's own claimed flag.
-    if (!own && user && !user.welcomeBonusClaimed) grantWelcomeBonus(user.id);
+    // the welcome bonus is credited right here, gated on the account's own claimed flag — unless a
+    // remote wallet snapshot shows this account already played on another browser/device.
+    if (!own && user && !user.welcomeBonusClaimed) return adoptRemoteWalletOrGrantBonus(user.id);
   }, [user?.id]);
   // Orders are global (every account's, visible as such to the Admin panel), never part of the
   // per-account blob above, and never cleared by a sign-out/sign-in — see src/orders.js.
@@ -424,7 +441,8 @@ export default function App() {
   // server-side wallet to read live.
   useEffect(() => {
     if (!user) return;
-    auth.syncWallet(user.id, { mainBalance: s.mainBalance ?? s.coins ?? 0, bonusBalance: s.bonusBalance || 0, ledgerTail: (s.ledger || []).slice(0, 30) });
+    auth.syncWallet(user.id, { mainBalance: s.mainBalance ?? s.coins ?? 0, bonusBalance: s.bonusBalance || 0, ledgerTail: (s.ledger || []).slice(0, 30),
+      wallet: { mainBalance: s.mainBalance ?? s.coins ?? 0, bonusBalance: s.bonusBalance || 0, ledger: s.ledger || [], wager: s.wager || { target: 0, progress: 0 } } });
   }, [user?.id, s.mainBalance, s.bonusBalance, s.ledger]);
   // Same "last synced" pattern for the Turnover Race (Admin's prize tab) and this account's
   // activity log tail (Admin's per-user Activity Log) — see auth.js's syncRace/syncActivity.

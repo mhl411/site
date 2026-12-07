@@ -20,8 +20,12 @@ import { SUPPORT_SUPABASE } from "./config.js";
 // password/email changes go through real Supabase Auth, and each account gets one row in
 // public.profiles (see supabase/profiles.sql) — a real, server-side registration record. The
 // richer gameplay fields on a Profile below are still cached in this browser's "portal_users_db"
-// (keyed by the Supabase user id) and mirrored to profiles on update(); the demo coin/points
-// wallet, club and orders stay per-browser for now (a separate, bigger step). Admin's user list
+// (keyed by the Supabase user id) and mirrored to profiles on update(); orders (supabase/orders.sql)
+// and the wallet (supabase/wallet.sql, pushWalletRemote/pullWalletRemote below) now follow the
+// account to another browser/device too — see each file's own comment for exactly what "follows"
+// means (a synced snapshot, not a server-authoritative balance). Club data (cards, SBC, squad) and
+// the Admin panel's own live config still stay per-browser for now (separate, bigger steps).
+// Admin's user list
 // (ban / grant coins / reset password) still only manages the local demo roster: a service-role
 // key can't safely live in a browser, so that needs its own server piece if you want it later.
 const SB_URL = (SUPPORT_SUPABASE.url || "").replace(/\/$/, ""), SB_KEY = SUPPORT_SUPABASE.anonKey || "";
@@ -41,11 +45,35 @@ async function sbAuthUser(token, body) {
   if (!r.ok) throw new Error(j.error_description || j.msg || "Request failed.");
   return j;
 }
-async function sbRest(path, { method = "GET", body, token } = {}) {
-  const r = await fetch(`${SB_URL}/rest/v1${path}`, { method, headers: { "Content-Type": "application/json", apikey: SB_KEY, Authorization: `Bearer ${token || SB_KEY}`, Prefer: "return=representation" }, body: body ? JSON.stringify(body) : undefined });
+async function sbRest(path, { method = "GET", body, token, prefer } = {}) {
+  const r = await fetch(`${SB_URL}/rest/v1${path}`, { method, headers: { "Content-Type": "application/json", apikey: SB_KEY, Authorization: `Bearer ${token || SB_KEY}`, Prefer: prefer || "return=representation" }, body: body ? JSON.stringify(body) : undefined });
+  if (r.status === 204) return null;
   const j = await r.json().catch(() => null);
   if (!r.ok) throw new Error((j && (j.message || j.msg)) || "Request failed.");
   return j;
+}
+// Pushes the signed-in SITE account's own wallet (src/backendLedgerService.js's shape) to its
+// Supabase row — see supabase/wallet.sql. A snapshot, not a server-authoritative ledger: every
+// mutation still happens locally first, exactly as before; this just carries the result to
+// whatever browser/device that account next signs into. Fire-and-forget: a failure (offline, not
+// yet migrated) is swallowed, since the local wallet stays authoritative for this browser either way.
+export async function pushWalletRemote(wallet) {
+  if (!REMOTE) return;
+  try {
+    const sess = await freshToken(); if (!sess) return;
+    await sbRest(`/wallets?on_conflict=user_id`, { method: "POST", token: sess.access_token, prefer: "resolution=merge-duplicates,return=minimal",
+      body: { user_id: sess.id, data: wallet, updated_at: new Date().toISOString() } });
+  } catch {}
+}
+// Pulls the signed-in SITE account's own wallet snapshot from Supabase, or null if there isn't
+// one yet (brand-new account, offline, not migrated) — the caller decides what "no snapshot" means.
+export async function pullWalletRemote() {
+  if (!REMOTE) return null;
+  try {
+    const sess = await freshToken(); if (!sess) return null;
+    const rows = await sbRest(`/wallets?user_id=eq.${sess.id}&select=data`, { token: sess.access_token });
+    return (rows && rows[0] && rows[0].data) || null;
+  } catch { return null; }
 }
 const toSession = j => ({ access_token: j.access_token, refresh_token: j.refresh_token, expires_at: Date.now() + (j.expires_in || 3600) * 1000, id: j.user?.id, email: j.user?.email });
 async function freshToken() {
@@ -453,11 +481,16 @@ export const backend = {
   // so it is always a "last synced" snapshot, never a live balance the admin can trust blindly.
   // Keeps a short rolling history too (up to 6 points), which is all the Admin panel's anomaly
   // radar has to go on: a real backend would watch this server-side instead.
-  syncWallet(id, { mainBalance, bonusBalance, ledgerTail }) {
+  syncWallet(id, { mainBalance, bonusBalance, ledgerTail, wallet }) {
     this.adminPatch(id, u => {
       const hist = [...(u.wallet?.history || []), { at: Date.now(), total: mainBalance + bonusBalance }].slice(-6);
       return { ...u, wallet: { mainBalance, bonusBalance, ledgerTail, syncedAt: Date.now(), history: hist } };
     });
+    // Also pushes the FULL wallet (mainBalance/bonusBalance/ledger/wager) to this account's own
+    // Supabase row, so it follows the account to the next browser/device it signs into — see
+    // pushWalletRemote above and supabase/wallet.sql. Only when the caller passes the full shape;
+    // syncRace/syncActivity-style callers that only have the summary fields skip this.
+    if (wallet) pushWalletRemote(wallet);
   },
   // Pushes this browser's own copy of the account's Turnover Race standing (cup.js's record),
   // so the Admin panel's prize tab has something real to rank — same "last synced" honesty note.
