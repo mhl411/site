@@ -18,12 +18,12 @@ export const PLAYER_CACHE_DAYS = 7;
 // Real players to fetch. `q` is the TheSportsDB search name (spaces as underscores).
 // Ratings and positions here are Z1's own numbers, not taken from any game.
 export const REAL_ROSTER = [
-  { q: "Erling_Haaland", pos: "ST", rating: 88 },
-  { q: "Kylian_Mbappe", pos: "ST", rating: 88 },
-  { q: "Mohamed_Salah", pos: "RW", rating: 87 },
+  { q: "Erling_Haaland", pos: "ST", rating: 92 },
+  { q: "Kylian_Mbappe", pos: "ST", rating: 91 },
+  { q: "Mohamed_Salah", pos: "RW", rating: 90 },
   { q: "Kevin_De_Bruyne", pos: "CM", rating: 86 },
-  { q: "Jude_Bellingham", pos: "CAM", rating: 87 },
-  { q: "Vinicius_Junior", pos: "LW", rating: 87 },
+  { q: "Jude_Bellingham", pos: "CAM", rating: 90 },
+  { q: "Vinicius_Junior", pos: "LW", rating: 89 },
   { q: "Harry_Kane", pos: "ST", rating: 87 },
   { q: "Rodri", pos: "CDM", rating: 87 },
   { q: "Virgil_van_Dijk", pos: "CB", rating: 86 },

@@ -24,6 +24,25 @@ export const NATIONS = [
   { id: "BR", name: "Brazil", f: { brazil: true } },
 ];
 
+// Flags for real players (from TheSportsDB's `strNationality`, e.g. "Egypt"), keyed by lowercase
+// name. Reuses NATIONS' flags where the name matches, plus the extra countries the real roster
+// needs. Approximate (stripes/crosses only, no emblems) — same simplification as NATIONS above.
+export const REAL_FLAGS = {
+  ...Object.fromEntries(NATIONS.map(n => [n.name.toLowerCase(), n.f])),
+  egypt: { h: ["#ce1126", "#ffffff", "#000000"] },
+  portugal: { v: ["#046a38", "#da020e"] },
+  morocco: { disc: ["#c1272d", "#006233"] },
+  canada: { v: ["#ff0000", "#ffffff", "#ff0000"] },
+  croatia: { h: ["#ff0000", "#ffffff", "#171796"] },
+  uruguay: { h: ["#0038a8", "#ffffff"] },
+  ecuador: { h: ["#ffd100", "#0052a5", "#ef3340"], w: [2, 1, 1] },
+  switzerland: { gcross: ["#d52b1e", "#ffffff"] },
+  "south korea": { disc: ["#ffffff", "#c60c30"] },
+  georgia: { gcross: ["#ffffff", "#ff0000"] },
+  turkey: { disc: ["#e30a17", "#ffffff"] },
+  scotland: { v: ["#0065bd"] },
+};
+
 // Invented clubs: colours, crest shape and monogram.
 export const CLUBS = [
   { id: "hcf", name: "Harbour City", mono: "HC", c1: "#0e3a8a", c2: "#f5c518", shape: "shield", kit: "stripes", collar: "v" },

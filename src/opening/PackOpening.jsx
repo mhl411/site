@@ -30,7 +30,7 @@ import { Shirt, Archive } from "lucide-react";
 // ease [0.16, 1, 0.3, 1]. Everything animated is opacity or transform.
 export const EASE = [0.16, 1, 0.3, 1];
 const T = { led: 0, project: 1.2, card: 2.4, fill: 3.5, step: 0.35, done: 5.3 };
-const GLOW = { gold: "#F59E0B", weekly: "#F59E0B", bronze: "#F59E0B", star: "#38BDF8", legend: "#F8FAFC", silver: "#F8FAFC" };
+const GLOW = { gold: "#F59E0B", weekly: "#F59E0B", bronze: "#F59E0B", star: "#FBBF24", legend: "#FDE68A", silver: "#F5D78E" };
 const COLS = 16, ROWS = 10;
 const COLS_SM = 10, ROWS_SM = 6; // phones: a quarter of the dots, still reads as the flag
 const SPRING = { type: "spring", stiffness: 260, damping: 20 };
@@ -102,7 +102,7 @@ const shieldPath = (w, h) => {
 
 // The black monolith card and its contents.
 function ObsidianCard({ p, glow, w, start, sm }) {
-  const h = Math.round(w * 1.48), path = shieldPath(w, h);
+  const h = Math.round(w * 1.42), path = shieldPath(w, h);
   const { rx, ry, gx, gy, handlers } = useTilt({ baseY: 0, baseX: 0, max: 9 });
   const [hover, setHover] = useState(false);
   const glint = useMotionTemplate`radial-gradient(60% 45% at ${gx}% ${gy}%, rgba(255,255,255,.10), transparent 70%)`;
@@ -153,7 +153,7 @@ function ObsidianCard({ p, glow, w, start, sm }) {
               <Flag id={p.nation} label={p.nationName} className="w-full rounded-[2px]" />
             </motion.div>
             <motion.div className="mt-3" style={{ width: 28 * s }} {...show(1, { from: { scale: 1.3 } })}>
-              <Crest id={p.club} src={p.badge} className="w-full" style={{ filter: "grayscale(1) brightness(1.5)" }} />
+              <Crest id={p.club} src={p.badge} className="w-full" style={{ filter: "drop-shadow(0 2px 4px rgba(0,0,0,.5))" }} />
             </motion.div>
           </div>
 
@@ -214,7 +214,7 @@ function Backdrop({ glow, lit, phone }) {
       )}
       {/* two coloured orbs drifting */}
       <div className="obs-orb-a absolute left-[8%] top-[12%] h-[55vmin] w-[55vmin] rounded-full" style={{ background: `radial-gradient(closest-side, ${glow}33, transparent 70%)` }} />
-      <div className="obs-orb-b absolute bottom-[4%] right-[6%] h-[60vmin] w-[60vmin] rounded-full" style={{ background: "radial-gradient(closest-side, rgba(99,102,241,.22), transparent 70%)" }} />
+      <div className="obs-orb-b absolute bottom-[4%] right-[6%] h-[60vmin] w-[60vmin] rounded-full" style={{ background: `radial-gradient(closest-side, ${glow}22, transparent 70%)` }} />
       <div className="absolute inset-0" style={{ background: "radial-gradient(120% 90% at 50% 50%, transparent 55%, rgba(0,0,0,.65))" }} />
     </motion.div>
   );
@@ -307,7 +307,7 @@ export default function PackOpening({ pack, players, clubKeys, onFinish, preview
                   style={{ background: `linear-gradient(180deg, ${glow}00, ${glow}22 40%, transparent 90%)`, clipPath: "polygon(42% 0, 58% 0, 100% 100%, 0 100%)" }}
                   initial={{ scaleY: 0, opacity: 0 }} animate={{ scaleY: 1, opacity: 1 }} transition={{ duration: 0.8, ease: EASE }} />
                 <motion.div className="relative w-[74px] sm:w-[90px]" initial={{ opacity: 0, y: 14, scale: 0.94 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ delay: 0.15, duration: 0.9, ease: EASE }}>
-                  <Crest id={best.club} src={best.badge} className="w-full" style={{ filter: "grayscale(1) brightness(1.7) contrast(.9)" }} />
+                  <Crest id={best.club} src={best.badge} className="w-full" style={{ filter: "drop-shadow(0 3px 6px rgba(0,0,0,.55))" }} />
                 </motion.div>
                 <motion.div className="relative mt-5 font-sans font-extralight uppercase text-white" style={{ fontSize: sm ? 56 : 42, letterSpacing: "0.3em", paddingLeft: "0.3em" }}
                   initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.35, duration: 0.9, ease: EASE }}>{best.pos}</motion.div>

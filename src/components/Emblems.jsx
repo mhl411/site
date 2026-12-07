@@ -1,11 +1,13 @@
 import { useId } from "react";
-import { nationOf, clubOf } from "../players.js";
+import { nationOf, clubOf, REAL_FLAGS } from "../players.js";
 
 // Flag drawn from a small spec (see NATIONS). 3:2 ratio.
 export function Flag({ id, label, className = "", style }) {
   const cid = useId();
-  // real-player nation (from the API): a neutral plate with a three-letter code
-  if (!nationOf(id) && (label || id?.startsWith?.("n:"))) {
+  // real-player nation (from the API): use its real flag when we have one, else a neutral
+  // plate with a three-letter code
+  const realFlag = !nationOf(id) && id?.startsWith?.("n:") ? REAL_FLAGS[id.slice(2)] : null;
+  if (!nationOf(id) && !realFlag && (label || id?.startsWith?.("n:"))) {
     const code = (label || id.slice(2)).replace(/[^a-z]/gi, "").slice(0, 3).toUpperCase();
     return (
       <svg viewBox="0 0 60 40" className={className} style={style}>
@@ -14,7 +16,7 @@ export function Flag({ id, label, className = "", style }) {
       </svg>
     );
   }
-  const f = nationOf(id)?.f || { h: ["#666", "#999"] };
+  const f = nationOf(id)?.f || realFlag || { h: ["#666", "#999"] };
   let body;
   if (f.v) body = f.v.map((c, i) => <rect key={i} x={(i * 60) / f.v.length} y="0" width={60 / f.v.length + .5} height="40" fill={c} />);
   else if (f.h) {
