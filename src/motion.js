@@ -237,8 +237,18 @@ function measureFrames(ms = 3000, budget = 20) {
   setTimeout(() => requestAnimationFrame(step), 800);
 }
 
+// A touch-primary, narrow-screen device is a phone: tighter GPU/memory budget than the
+// desktop/tablet this site is mostly tuned on, and the class of device that was crashing
+// on heavy layered effects (blur, mix-blend-mode, many glowing cards at once). Phones
+// start on "low" immediately, before the first paint, instead of waiting to measure
+// dropped frames — by the time a measurement would catch it, the crash already happened.
+function isPhoneClass() {
+  try { return window.matchMedia("(pointer: coarse) and (max-width: 820px)").matches; } catch { return false; }
+}
+
 export function initPerfMode() {
   const s = getPerfSetting();
+  if (s === "auto" && isPhoneClass()) { applyPerf("low"); return; }
   applyPerf(s === "low" ? "low" : "high");
   if (s === "auto") measureFrames();
 }

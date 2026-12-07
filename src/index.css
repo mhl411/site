@@ -206,6 +206,13 @@
   /* Pause decorative loops when they are off screen or in low-performance mode. */
   .loop-paused, .loop-paused * { animation-play-state: paused !important; }
   html[data-perf="low"] .decor-loop { animation: none !important; }
+
+  /* PlayerCard's glow/glare/holo layers (filter: blur, mix-blend-mode) are the single heaviest
+     per-card cost, and the card renders dozens at once (squads, store grids, pack summaries) —
+     each layer forces its own GPU compositing pass, which is what was crashing phones. Drop them
+     to a flat, filter-free fallback in low-performance mode; the card itself is unaffected. */
+  html[data-perf="low"] .card-glow { filter: none !important; opacity: .18; }
+  html[data-perf="low"] .card-blend, html[data-perf="low"] .card-edge-glow { display: none !important; }
 }
 
 /* ------------------------------------------------------------- background */

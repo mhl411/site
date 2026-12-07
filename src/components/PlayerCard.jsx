@@ -23,7 +23,7 @@ export default function PlayerCard({ p, w = 300, interactive = false, glow = tru
   return (
     <div className={className} style={{ width: w, height: H * s, perspective: 1100 }} {...(interactive ? tilt.handlers : {})}>
       <motion.div style={{ width: W, height: H, scale: s, originX: 0, originY: 0, rotateX: interactive ? tilt.rx : zero, rotateY: interactive ? tilt.ry : zero, transformStyle: "preserve-3d" }} className="relative">
-        {glow && <div className="absolute -inset-6 rounded-[40px] opacity-70 blur-2xl" style={{ background: `radial-gradient(closest-side, ${t.glow}, transparent)` }} />}
+        {glow && <div className="card-glow absolute -inset-6 rounded-[40px] opacity-70 blur-2xl" style={{ background: `radial-gradient(closest-side, ${t.glow}, transparent)` }} />}
         {/* frame + metal */}
         <div className="absolute inset-0" style={{ clipPath: SHAPE, background: `linear-gradient(160deg, ${m3}, ${m1} 40%, ${m2})` }} />
         <div className="absolute inset-[5px] overflow-hidden" style={{ clipPath: SHAPE, background: `linear-gradient(155deg, ${m0} 0%, ${m1} 34%, ${m2} 72%, ${m3} 100%)` }}>
@@ -31,7 +31,7 @@ export default function PlayerCard({ p, w = 300, interactive = false, glow = tru
           <div className="absolute inset-0" style={{ background: "repeating-linear-gradient(115deg, rgba(255,255,255,.08) 0 2px, transparent 2px 14px)" }} />
           {t.neon && !t.bolts && <div className="decor-loop absolute inset-[-50%] animate-spin-slower" style={{ background: "repeating-conic-gradient(from 0deg at 62% 38%, rgba(255,255,255,.2) 0 5deg, transparent 5deg 15deg)" }} />}
           <div className="absolute inset-x-0 top-0 h-[64%]" style={{ background: `radial-gradient(70% 70% at 64% 40%, ${dark ? (t.topGlow || t.light + "88") : "rgba(255,255,255,.55)"}, transparent 70%)` }} />
-          {t.neon && !t.bolts && <motion.div className="absolute inset-0 mix-blend-color-dodge" style={{ backgroundImage: holo }} />}
+          {t.neon && !t.bolts && <motion.div className="card-blend absolute inset-0 mix-blend-color-dodge" style={{ backgroundImage: holo }} />}
           {t.bolts && (
             <svg viewBox="0 0 290 430" className="absolute inset-0 h-full w-full" aria-hidden="true">
               <g fill="none" stroke={t.light} strokeLinejoin="round" strokeLinecap="round">
@@ -42,10 +42,10 @@ export default function PlayerCard({ p, w = 300, interactive = false, glow = tru
             </svg>
           )}
           <div className="absolute inset-x-0 bottom-0 h-[42%]" style={{ background: dark ? "linear-gradient(to top, rgba(5,8,30,.85), rgba(5,8,30,.35) 70%, transparent)" : "linear-gradient(to top, rgba(255,255,255,.35), transparent)" }} />
-          <motion.div className="absolute inset-0" style={{ backgroundImage: glare, mixBlendMode: "overlay" }} />
+          <motion.div className="card-blend absolute inset-0" style={{ backgroundImage: glare, mixBlendMode: "overlay" }} />
         </div>
         {/* edge neon line (Icons get a quieter plain gold edge instead) */}
-        {t.neon && <div className="absolute inset-0" style={{ clipPath: SHAPE, boxShadow: `inset 0 0 0 2px ${t.light}`, filter: `drop-shadow(0 0 6px ${t.light})` }} />}
+        {t.neon && <div className="card-edge-glow absolute inset-0" style={{ clipPath: SHAPE, boxShadow: `inset 0 0 0 2px ${t.light}`, filter: `drop-shadow(0 0 6px ${t.light})` }} />}
         {t.pearl && <div className="absolute inset-0" style={{ clipPath: SHAPE, boxShadow: `inset 0 0 0 2px ${t.light}` }} />}
 
         {/* player */}
