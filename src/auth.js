@@ -302,7 +302,7 @@ export const backend = {
       if (purpose === "reset") { const j = await sbAuth("/verify", { type: "recovery", email: challengeId, token: code }); writeSb(toSession(j)); return { resetToken: "remote" }; }
       const j = await sbAuth("/verify", { type: "signup", email: challengeId, token: code });
       const sess = toSession(j); writeSb(sess);
-      const u = await hydrateProfile(sess, nickname);
+      const { user: u } = await hydrateProfile(sess, nickname);
       const db = read(); startSession(db, u, remember); write(db);
       return { user: u, isNew: true };
     }
@@ -334,7 +334,7 @@ export const backend = {
         throw new Error("Wrong email or password.");
       }
       const sess = toSession(j); writeSb(sess);
-      const u = await hydrateProfile(sess);
+      const { user: u } = await hydrateProfile(sess);
       if (u.banned) { writeSb(null); throw new Error("This account is blocked. Contact support."); }
       const db = read(); startSession(db, u, remember); write(db);
       return { user: u, isNew: false };
@@ -364,7 +364,7 @@ export const backend = {
     if (REMOTE) {
       const sess = readSb(); if (!sess) throw new Error("The reset link expired. Start again.");
       await sbAuthUser(sess.access_token, { password });
-      const u = await hydrateProfile(sess);
+      const { user: u } = await hydrateProfile(sess);
       const db = read(); startSession(db, u, true); write(db);
       return { user: u, isNew: false };
     }
