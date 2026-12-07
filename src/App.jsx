@@ -165,7 +165,7 @@ export default function App() {
     const used = Math.min(d.bonusUsed || 0, s.bonus || 0);
     setS(v => ({ ...(fromBalance ? withdrawMain(v, user?.id || "guest", d.coins) : v), ...(fromBalance ? {} : { points: v.points - d.price }), bonus: Math.max(0, (v.bonus || 0) - used),
       bonusLog: used ? [{ id: d.id + "s", t: Date.now(), kind: "spent", amount: used, ref: d.id }, ...(v.bonusLog || [])].slice(0, 40) : v.bonusLog,
-      orders: [{ ...d, ...(note ? { note } : {}), dest: fromBalance ? "game" : (opt.dest === "game" ? "game" : "balance"), fromBalance, ...((fromBalance || opt.dest === "game") ? { gameId: opt.gameId, gameEmail: opt.gameEmail } : {}), user: user?.nickname || null, rank: tier.name, cashbackPct: user ? tier.cashback || 0 : 0, ...(tier.priority && user ? { priority: true } : {}), ...(L.autoOrders ? {} : { status: "pending" }), created: Date.now(), credited: false }, ...(v.orders || [])].slice(0, 30) }));
+      orders: [{ ...d, ...(note ? { note } : {}), dest: fromBalance ? "game" : (opt.dest === "game" ? "game" : "balance"), fromBalance, ...((fromBalance || opt.dest === "game") ? { gameId: opt.gameId, gameEmail: opt.gameEmail } : {}), user: user?.nickname || null, userId: user?.id || null, rank: tier.name, cashbackPct: user ? tier.cashback || 0 : 0, ...(tier.priority && user ? { priority: true } : {}), ...(L.autoOrders ? {} : { status: "pending" }), created: Date.now(), credited: false }, ...(v.orders || [])].slice(0, 30) }));
     if (d.eventBonus && !L.happyHour) setEvent(e => saveEvent({ ...e, used: true }));
     if (d.promo && findPromo(d.promo)) usePromo(d.promo);
     track("order", { coins: d.total });
@@ -334,6 +334,11 @@ export default function App() {
   }, [s.cup?.season]);
   // ---- accounts ----
   const auth = useAuth(), user = auth.user;
+  // Orders this account owns with an operator message the player hasn't opened yet (header bell).
+  const myIssues = user ? orders.filter(o => o.userId === user.id && o.issue && !o.issue.seen) : [];
+  const ackIssues = () => { if (!myIssues.length) return; setS(v => ({ ...v, orders: (v.orders || []).map(o => (o.issue && !o.issue.seen && o.userId === user.id ? { ...o, issue: { ...o.issue, seen: true } } : o)) })); };
+  // Player fixes/resends a flagged order: it goes back to the New queue as a fresh pending order.
+  const resubmitOrder = id => { setS(v => ({ ...v, orders: (v.orders || []).map(o => (o.id === id ? { ...o, status: "pending", issue: { ...o.issue, resolved: true } } : o)) })); setToast({ kind: "topup", currency: "coins", gain: 0, label: "Order resent — the Z1 team will take another look" }); logUserAction(user?.id, "orders", `Resent order after a fix: ${id}`, {}); };
   // Guests see a zero balance everywhere it's merely displayed (the wallet itself still lives in
   // this browser's storage, unchanged, so signing back into the same account restores it).
   const viewCoins = user ? s.coins : 0, viewPoints = user ? s.points : 0;
@@ -489,6 +494,7 @@ export default function App() {
       <Header top={<EventBar event={event} now={evNow} onActivate={activateEvent} happy={L.happyHour} />} view={view} setView={setView} coins={viewCoins} points={viewPoints} badges={badges} user={user}
         onTopUp={() => requireAccount(() => setTopUp(true))}
         onClaimBonus={() => setAuthAsk({ reason: null })}
+        issueOrders={myIssues} onOpenIssue={() => { ackIssues(); openDash("orders"); }}
         account={<ProfileWidget user={user} volume={volume} coins={s.coins} bonus={s.bonus || 0} club={{ name: hub.name, crest: hub.crest, ovr: hubOvr }} onSignIn={() => setAuthAsk({ reason: null })} onOpen={openDash} onDaily={claimDaily} onSignOut={() => auth.signOut()} onAdmin={() => openAdmin()} />} />
 
       {L.maintenance && isAdmin(user) && (
@@ -594,7 +600,7 @@ export default function App() {
             <motion.div key="club" variants={page} initial="hidden" animate="show" exit="exit">
               <ClubHub s={s} hub={hub} onHub={onHub} user={user} update={auth.update} tab={dashTab} setTab={setDashTab} orders={orders} volume={volume} now={Date.now()} onInspect={setInspect} onRecover={recover}
                 clubProps={{ owned: s.owned, players: s.players, storage: s.storage || [], protectedIds: s.protected || [], onProtect: toggleProtect, onOpen: open, onSell: sell, onStorageToClub: storageToClub, onSellStorage: sellStorage, onInspect: setInspect }}
-                onRepeat={user ? repeatOrder : null}
+                onRepeat={user ? repeatOrder : null} onFixResubmit={resubmitOrder}
                 onReferralDemo={() => { const n = 1000000 * REF_PCT / 100; auth.update(u => ({ ...u, referral: { ...u.referral, invited: u.referral.invited + 1, earned: u.referral.earned + n } })); setS(v => ({ ...v, bonus: (v.bonus || 0) + n, bonusLog: [{ id: `r${Date.now()}`, t: Date.now(), kind: "referral", amount: n, ref: "demo" }, ...(v.bonusLog || [])].slice(0, 40) })); setToast({ kind: "topup", currency: "coins", gain: n, label: "Referral bonus" }); }}
                 onSignIn={() => setAuthAsk({ reason: null })} onSignOut={() => { auth.signOut(); setDashTab("squad"); }} onSbc={onSbc} onEvolve={onEvolve} />
             </motion.div>

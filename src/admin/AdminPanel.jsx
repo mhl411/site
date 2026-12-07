@@ -7,21 +7,21 @@ import { motion, AnimatePresence } from "framer-motion";
 import {
   LayoutDashboard, ClipboardList, SlidersHorizontal, Package, UserPlus, TicketPercent, Users, ArrowLeft, Sparkles, Wrench, BellRing,
   Coins, TrendingUp, MonitorSmartphone, Receipt, RotateCcw, Gamepad2, Monitor, Gamepad, Disc3, ShieldAlert, Zap, Radio, Menu, X, PiggyBank, AlertTriangle, Plus, Headset, Target, Wallet,
-  Swords, Trophy, ShieldCheck,
+  Swords, Trophy, ShieldCheck, Check, MessageSquareWarning, Send, Loader2,
 } from "lucide-react";
 import SupportDesk, { waitingCount } from "./SupportDesk.jsx";
 import { useTickets, useOperatorHeartbeat } from "../support.js";
 import { useLive, setLive, DEFAULTS, DEFAULT_RATES } from "../live.js";
 import { lastDays, openTabs, resetMetrics, readLedger, resetLedger } from "../metrics.js";
-import { ADMIN_STATUS, statusOf } from "../orders.js";
+import { ADMIN_STATUS, statusOf, ISSUE_TEMPLATES, sendOrderIssueEmail } from "../orders.js";
 import { ARCADE_ECONOMY_CONFIG as AC, rtpOf, PLINKO_RTP, simulateRtp, plinkoChance, RTP_MIN, RTP_MAX } from "../arcadeEconomy.js";
 import { PRIZES } from "../components/BonusWheel.jsx";
 import { backend } from "../auth.js";
 import { fmt } from "../data.js";
 import LogoMark from "../components/LogoMark.jsx";
-import { Panel, Switch, Field, Num, Select, Slider, Btn, Pill, Table, Text, fmtK } from "./kit.jsx";
+import { Panel, Switch, Field, Num, Select, Slider, Btn, Pill, Table, Text, Area, fmtK } from "./kit.jsx";
 import { useBank, setBank, BANK_DEFAULTS, health, lowReserve, maxStake, evoCap, free } from "../bank.js";
-import { PacksSection, ContentSection, PromosSection, UsersSection } from "./AdminCatalog.jsx";
+import { PacksSection, ContentSection, PromosSection, UsersSection, Dialog } from "./AdminCatalog.jsx";
 import PlayerDropMatrix from "./PlayerDropMatrix.jsx";
 import DraftControl from "./DraftControl.jsx";
 import RacePrizes from "./RacePrizes.jsx";
@@ -233,46 +233,77 @@ function Overview({ L, save, s }) {
 
 // ---------------------------------------------------------------- 2. orders & rates
 const PLAT = [{ id: "ps", label: "PlayStation 4/5", icon: Gamepad2 }, { id: "xbox", label: "Xbox", icon: Gamepad }, { id: "pc", label: "PC", icon: Monitor }];
-const STATUS_TONE = { pending: "gold", processing: "info", completed: "emerald", cancelled: "danger" };
+const STATUS_TONE = { pending: "gold", processing: "info", completed: "emerald", error: "danger", cancelled: "danger" };
+// The 5 operator queues. "pending"/"processing"/"completed"/"cancelled" are the same ids the
+// rest of the app already uses for an order (statusOf/ADMIN_STATUS in orders.js); "error" is new.
+const ORDER_TABS = [
+  { id: "pending", label: "Новые" },
+  { id: "processing", label: "Подтвержденные / В работе" },
+  { id: "completed", label: "Завершенные" },
+  { id: "error", label: "С ошибкой" },
+  { id: "cancelled", label: "Отклоненные" },
+];
 
 function OrdersSection({ L, save, s, setS, onToast }) {
   useTick(1000);
   const orders = s.orders || [];
   const [q, setQ] = useState("");
+  const [tab, setTab] = useState("pending");
+  const [issueFor, setIssueFor] = useState(null);
   // Elite / Legend VIP orders (priority queue) come first while they are still open.
   const open = o => !o.credited && statusOf(o) !== "cancelled" && statusOf(o) !== "completed";
-  const list = orders.filter(o => !q || `${o.id} ${o.user || ""} ${o.platform}`.toLowerCase().includes(q.toLowerCase()))
+  const byTab = o => statusOf(o) === tab;
+  const counts = Object.fromEntries(ORDER_TABS.map(t => [t.id, orders.filter(o => statusOf(o) === t.id).length]));
+  const list = orders.filter(byTab).filter(o => !q || `${o.id} ${o.user || ""} ${o.platform}`.toLowerCase().includes(q.toLowerCase()))
     .map((o, i) => ({ o, i })).sort((a, b) => (open(b.o) && b.o.priority) - (open(a.o) && a.o.priority) || a.i - b.i).map(x => x.o);
-  const setStatus = (id, status) => setS(v => {
+  // One place for every status change: applies the refund that "Rejected" always carries, and
+  // (when `issue` is given) attaches the operator's message for the player's order history.
+  const setStatus = (id, status, issue = null) => setS(v => {
     const o = (v.orders || []).find(x => x.id === id); if (!o || o.credited) return v;
     const refund = status === "cancelled" && !o.refunded ? o.price || 0 : 0;
     const back = refund && o.bonusUsed ? o.bonusUsed : 0;
     return { ...v, points: v.points + refund, bonus: (v.bonus || 0) + back,
       bonusLog: back ? [{ id: id + "b", t: Date.now(), kind: "refund", amount: back, ref: id }, ...(v.bonusLog || [])].slice(0, 40) : v.bonusLog,
-      orders: v.orders.map(x => (x.id === id ? { ...x, status, ...(refund ? { refunded: true } : {}) } : x)) };
+      orders: v.orders.map(x => (x.id === id ? { ...x, status, ...(refund ? { refunded: true } : {}), ...(issue ? { issue } : {}) } : x)) };
   });
+  const quickSet = (o, status, label) => { setStatus(o.id, status); onToast?.(`${o.id}: ${label}`); logAdminAction(`Заказ ${o.id} → ${label}`); };
   return (
     <div className="space-y-5">
-      <Panel title="All orders" icon={ClipboardList} desc="Status changes show at once in the order tracker and in the user's account. Completed credits the coins; Cancelled refunds the points."
-        right={<div className="flex w-full flex-wrap items-center gap-2 sm:w-auto"><Text placeholder="Search ID, nickname, platform" value={q} onChange={e => setQ(e.target.value)} className="sm:w-64" /></div>}>
-        <Table head={["Order", "User", "Platform", "Coins", "Delivery", "Price", "Created", "Status"]} empty={list.length ? null : "No orders yet. Orders created in the Coin Shop show here."} min={900}>
+      <Panel title="Все заказы" icon={ClipboardList} desc="Изменения статуса сразу отражаются в трекере заказов игрока и в Клубе → История заявок. «Завершён» зачисляет монеты; «Отклонён» возвращает баллы."
+        right={<div className="flex w-full flex-wrap items-center gap-2 sm:w-auto"><Text placeholder="Поиск по ID, нику, платформе" value={q} onChange={e => setQ(e.target.value)} className="sm:w-64" /></div>}>
+        <div className="-mx-1 mb-4 flex gap-1.5 overflow-x-auto px-1 pb-1">
+          {ORDER_TABS.map(t => (
+            <button key={t.id} type="button" onClick={() => setTab(t.id)}
+              className={`relative flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3 py-1.5 text-[12.5px] font-bold transition-colors ${tab === t.id ? "border-brand/50 bg-brand/15 text-brand" : "border-line text-fg-2 hover:bg-white/5"}`}>
+              {t.id === "pending" && counts.pending > 0 && <span className="relative mr-0.5 flex h-1.5 w-1.5"><span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-gold opacity-75" /><span className="relative h-1.5 w-1.5 rounded-full bg-gold" /></span>}
+              {t.id === "completed" && <Check className="h-3.5 w-3.5 text-emerald" />}
+              {t.label}
+              <span className={`ml-1 rounded-full px-1.5 py-0.5 text-[10.5px] ${tab === t.id ? "bg-brand/25" : "bg-white/10"}`}>{counts[t.id] || 0}</span>
+            </button>
+          ))}
+        </div>
+        <Table head={["Заказ", "Пользователь", "Платформа", "Монеты", "Цена", "Создан", "Статус", "Действия"]} empty={list.length ? null : "В этой очереди нет заказов."} min={960}>
           {list.map(o => {
             const st = statusOf(o);
             return (
               <tr key={o.id}>
                 <td className="num font-mono text-[12.5px] font-semibold">{o.id}</td>
-                <td>{o.user ? <b className="text-fg-1">{o.user}</b> : <span className="text-fg-3">guest</span>}{o.rank && o.rank !== "Starter" && <div className="mt-0.5 flex items-center gap-1"><Pill tone={o.priority ? "gold" : "info"}>{o.priority ? `${o.rank} · priority` : o.rank}</Pill></div>}</td>
+                <td>{o.user ? <b className="text-fg-1">{o.user}</b> : <span className="text-fg-3">гость</span>}{o.rank && o.rank !== "Starter" && <div className="mt-0.5 flex items-center gap-1"><Pill tone={o.priority ? "gold" : "info"}>{o.priority ? `${o.rank} · приоритет` : o.rank}</Pill></div>}</td>
                 <td className="text-fg-2">{o.platform}</td>
                 <td className="num font-semibold text-gold">{fmt(o.total)}</td>
-                <td className="text-fg-2">{o.modeLabel}</td>
-                <td className="num text-fg-2">{fmt(o.price)} pts</td>
+                <td className="num text-fg-2">{fmt(o.price)} баллов</td>
                 <td className="whitespace-nowrap text-fg-3">{new Date(o.created).toLocaleString([], { dateStyle: "short", timeStyle: "short" })}</td>
                 <td>
-                  <div className="flex items-center gap-2">
-                    <Select value={st} disabled={o.credited || st === "cancelled"} onChange={e => { setStatus(o.id, e.target.value); onToast?.(`${o.id}: ${ADMIN_STATUS.find(x => x.id === e.target.value).label}`); }} className="h-8 w-[150px] text-[12.5px]">
-                      {ADMIN_STATUS.map(x => <option key={x.id} value={x.id}>{x.label}</option>)}
-                    </Select>
-                    <Pill tone={STATUS_TONE[st]}>{o.credited ? "Credited" : st === "cancelled" ? "Refunded" : o.status ? "Manual" : "Auto"}</Pill>
+                  <Pill tone={STATUS_TONE[st]}>{o.credited ? "Зачислено" : st === "cancelled" ? "Возвращено" : st === "error" ? "Ждём игрока" : o.status ? "Вручную" : "Авто"}</Pill>
+                  {st === "error" && o.issue && <div className="mt-1 max-w-[220px] truncate text-[11.5px] text-fg-3" title={o.issue.message}>{o.issue.message}</div>}
+                </td>
+                <td>
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    {(st === "pending") && <Btn size="sm" tone="info" icon={Check} onClick={() => quickSet(o, "processing", "Подтверждён · в работе")}>Подтвердить</Btn>}
+                    {(st === "pending" || st === "processing") && <Btn size="sm" tone="brand" icon={Check} onClick={() => quickSet(o, "completed", "Завершён ✓")}>Завершить ✓</Btn>}
+                    {(st === "pending" || st === "processing" || st === "error") && <Btn size="sm" tone="danger" icon={MessageSquareWarning} onClick={() => setIssueFor(o)}>Проблема / Отклонить</Btn>}
+                    {st === "completed" && <span className="text-[12px] text-fg-3">Монеты зачислены</span>}
+                    {st === "cancelled" && <span className="text-[12px] text-fg-3">Баллы возвращены</span>}
                   </div>
                 </td>
               </tr>
@@ -280,6 +311,14 @@ function OrdersSection({ L, save, s, setS, onToast }) {
           })}
         </Table>
       </Panel>
+      <IssueModal order={issueFor} onClose={() => setIssueFor(null)}
+        onSubmit={(status, message) => {
+          const email = backend.listUsers().find(u => u.id === issueFor.userId || u.nickname === issueFor.user)?.email;
+          setStatus(issueFor.id, status, { message, at: Date.now(), seen: false, resolved: false, emailSent: true });
+          logAdminAction(`Заказ ${issueFor.id} → ${status === "cancelled" ? "Отклонён" : "Требует правок"}: ${message.slice(0, 80)}`);
+          onToast?.(`Уведомление доставлено в аккаунт игрока${email ? ` и продублировано на ${email}` : " (у этого аккаунта нет email)"}`);
+          return sendOrderIssueEmail({ userEmail: email, orderId: issueFor.id, errorMessage: message });
+        }} />
 
       <div className="grid gap-5 xl:grid-cols-2">
         <Panel title="Base rates" icon={Coins} desc="Points per 100K coins in the Coin Shop calculator, by platform.">
@@ -303,6 +342,52 @@ function OrdersSection({ L, save, s, setS, onToast }) {
         </Panel>
       </div>
     </div>
+  );
+}
+
+// Operator's "report a problem" dialog for one order: a quick reason, free text, a choice of
+// where the order lands (still fixable vs rejected-with-refund), and the send button that fires
+// the (stubbed) email alongside the in-account notice.
+function IssueModal({ order: o, onClose, onSubmit }) {
+  const [msg, setMsg] = useState("");
+  const [status, setStatusChoice] = useState("error");
+  const [sending, setSending] = useState(false);
+  useEffect(() => { if (o) { setMsg(""); setStatusChoice("error"); setSending(false); } }, [o?.id]);
+  const send = async () => {
+    if (!msg.trim() || sending) return;
+    setSending(true);
+    try { await onSubmit(status, msg.trim()); } finally { setSending(false); onClose(); }
+  };
+  return (
+    <Dialog open={!!o} onClose={onClose} title={o ? `Сообщить о проблеме · ${o.id}` : ""} width={560}>
+      {o && (
+        <div className="space-y-4">
+          <div className="flex flex-wrap gap-2">
+            {ISSUE_TEMPLATES.map(t => (
+              <button key={t} type="button" onClick={() => setMsg(t)}
+                className="rounded-full border border-line px-3 py-1.5 text-left text-[12px] font-semibold text-fg-2 hover:border-brand/40 hover:bg-brand/10 hover:text-fg-1">{t}</button>
+            ))}
+          </div>
+          <Field label="Сообщение игроку"><Area value={msg} onChange={e => setMsg(e.target.value)} placeholder="Опишите, что не так с этим заказом…" /></Field>
+          <Field label="Перевести заказ в статус">
+            <div className="grid grid-cols-2 gap-2">
+              <button type="button" onClick={() => setStatusChoice("error")}
+                className={`rounded-[10px] border px-3 py-2.5 text-left text-[12.5px] ${status === "error" ? "border-gold/50 bg-gold/10 text-fg-1" : "border-line text-fg-2"}`}>
+                <b className="block font-semibold">С ошибкой</b>Остаётся открытым, без возврата — игрок сможет исправить и отправить заново.
+              </button>
+              <button type="button" onClick={() => setStatusChoice("cancelled")}
+                className={`rounded-[10px] border px-3 py-2.5 text-left text-[12.5px] ${status === "cancelled" ? "border-danger/50 bg-danger/10 text-fg-1" : "border-line text-fg-2"}`}>
+                <b className="block font-semibold">Отклонён</b>Баллы сразу возвращаются игроку.
+              </button>
+            </div>
+          </Field>
+          <div className="flex justify-end gap-2 pt-1">
+            <Btn onClick={onClose}>Отмена</Btn>
+            <Btn tone="danger" icon={sending ? Loader2 : Send} disabled={!msg.trim() || sending} onClick={send}>{sending ? "Отправка…" : "Отправить уведомление клиенту"}</Btn>
+          </div>
+        </div>
+      )}
+    </Dialog>
   );
 }
 

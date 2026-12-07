@@ -27,7 +27,7 @@ const BUCKET_META = {
   icon:     ["Icons (91+)", "#eab308"],
 };
 
-function Dialog({ open, onClose, title, children, width = 720 }) {
+export function Dialog({ open, onClose, title, children, width = 720 }) {
   return (
     <AnimatePresence>
       {open && (

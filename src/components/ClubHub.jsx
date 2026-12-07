@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useState } from "react";
+import { Fragment, useEffect, useMemo, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Pencil, Check, X, Wand2, Users, LayoutGrid, History, Settings2, Coins, Gauge, Swords, Lock, RotateCcw, Copy, LogOut, LogIn, UserPlus, Shirt, Lightbulb, Undo2, ListOrdered, Eraser, Package, Crown } from "lucide-react";
+import { Pencil, Check, X, Wand2, Users, LayoutGrid, History, Settings2, Coins, Gauge, Swords, Lock, RotateCcw, Copy, LogOut, LogIn, UserPlus, Shirt, Lightbulb, Undo2, ListOrdered, Eraser, Package, Crown, AlertTriangle, SendHorizontal } from "lucide-react";
 import ClubCrest, { Kit } from "./ClubCrest.jsx";
 import { VipPanel, BonusWallet, ReferralPanel, RankBadge } from "./Loyalty.jsx";
 import Pitch from "./Pitch.jsx";
@@ -517,9 +517,9 @@ function PlayersTab({ s, hub, clubProps, onRecover, squadSet, sbcSet, onCard, on
 }
 
 // ---------------------------------------------------------------- history
-const STATUS = { cancelled: ["Cancelled", "bg-danger/15 text-danger"], completed: ["Completed", "bg-emerald/15 text-emerald"], pending: ["Pending", "bg-gold/15 text-gold"], processing: ["Processing", "bg-info/15 text-info"] };
-function HistoryTab({ s, orders, now, onRepeat, volume, user }) {
-  const statusOf = o => (o.status === "cancelled" ? "cancelled" : o.credited || isDone(o, now) ? "completed" : o.status === "pending" ? "pending" : "processing");
+const STATUS = { cancelled: ["Cancelled", "bg-danger/15 text-danger"], completed: ["Completed", "bg-emerald/15 text-emerald"], pending: ["Pending", "bg-gold/15 text-gold"], processing: ["Processing", "bg-info/15 text-info"], error: ["Problem with order", "bg-danger/15 text-danger"] };
+function HistoryTab({ s, orders, now, onRepeat, onFixResubmit, volume, user }) {
+  const statusOf = o => (o.status === "error" ? "error" : o.status === "cancelled" ? "cancelled" : o.credited || isDone(o, now) ? "completed" : o.status === "pending" ? "pending" : "processing");
   const topups = (s.history || []).filter(h => h.type === "exchange" || h.type === "topup");
   const credited = orders.filter(o => o.credited).reduce((a, o) => a + o.total, 0);
   const t = tierOf(volume, user?.vipTier);
@@ -533,15 +533,35 @@ function HistoryTab({ s, orders, now, onRepeat, volume, user }) {
             <table className="w-full min-w-[620px] text-[13.5px]">
               <thead><tr className="text-left text-[11px] uppercase tracking-[.16em] text-fg-3">{["Order", "Date", "Platform", "Coins", "Status", ""].map(h => <th key={h} className="px-2 pb-2 font-semibold">{h}</th>)}</tr></thead>
               <tbody>
-                {orders.map(o => { const st = STATUS[statusOf(o)]; return (
-                  <tr key={o.id} className="border-t border-line/70">
+                {orders.map(o => { const st = STATUS[statusOf(o)], flagged = o.status === "error" && o.issue && !o.issue.resolved; return (
+                  <Fragment key={o.id}>
+                  <tr className="border-t border-line/70">
                     <td className="px-2 py-2.5 font-mono text-[12px] text-fg-2">{o.id}</td>
                     <td className="px-2 py-2.5 text-fg-3">{date(o.created)}</td>
                     <td className="px-2 py-2.5 text-fg-2">{o.platform}</td>
                     <td className="num px-2 py-2.5 font-semibold text-gold">{fmt(o.total)}</td>
-                    <td className="px-2 py-2.5"><span className={`rounded-md px-2 py-1 text-[11.5px] font-bold ${st[1]}`}>{st[0]}</span></td>
+                    <td className="px-2 py-2.5"><span className={`inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11.5px] font-bold ${st[1]}`}>{flagged && <AlertTriangle className="h-3 w-3" />}{st[0]}</span></td>
                     <td className="px-2 py-2.5 text-right">{onRepeat && <button type="button" onClick={() => onRepeat(o)} className="inline-flex items-center gap-1.5 rounded-lg border border-line px-2.5 py-1 text-[12px] font-semibold text-fg-2 hover:bg-white/5"><RotateCcw className="h-3.5 w-3.5" />Repeat</button>}</td>
                   </tr>
+                  {flagged && (
+                    <tr className="border-t border-line/40 bg-danger/5">
+                      <td colSpan={6} className="px-2 py-3">
+                        <div className="flex flex-wrap items-start gap-3 rounded-[10px] border border-danger/25 bg-bg-0/40 p-3">
+                          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-danger" />
+                          <div className="min-w-0 flex-1">
+                            <p className="text-[12.5px] font-bold text-danger">Problem with order {o.id}</p>
+                            <p className="mt-0.5 text-[12.5px] text-fg-2">{o.issue.message}</p>
+                          </div>
+                          {onFixResubmit && (
+                            <button type="button" onClick={() => onFixResubmit(o.id)} className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-danger px-3 py-1.5 text-[12px] font-bold text-bg-0 hover:opacity-90">
+                              <SendHorizontal className="h-3.5 w-3.5" />Fix & resend
+                            </button>
+                          )}
+                        </div>
+                      </td>
+                    </tr>
+                  )}
+                  </Fragment>
                 ); })}
               </tbody>
             </table>

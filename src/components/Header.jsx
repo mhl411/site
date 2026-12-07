@@ -1,6 +1,6 @@
 import { memo, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
-import { Gamepad2, ShieldCheck, Plus, Trophy, Puzzle, Swords, Volume2, VolumeX, Gift } from "lucide-react";
+import { Gamepad2, ShieldCheck, Plus, Trophy, Puzzle, Swords, Volume2, VolumeX, Gift, Bell } from "lucide-react";
 import { sfx, useMuted } from "../sfx.js";
 import { CoinIcon, PointsIcon, ClubIcon, StoreIcon } from "./Icons.jsx";
 import LogoMark from "./LogoMark.jsx";
@@ -159,7 +159,7 @@ function ClaimBonusButton({ onClick }) {
   );
 }
 
-function Header({ view, setView, coins, points, badges, onTopUp, account, top = null, user, onClaimBonus }) {
+function Header({ view, setView, coins, points, badges, onTopUp, account, top = null, user, onClaimBonus, issueOrders = [], onOpenIssue }) {
   const { scrolled } = useScrollState(24);
   useLang(); // nav labels follow the interface language
   return (
@@ -171,6 +171,7 @@ function Header({ view, setView, coins, points, badges, onTopUp, account, top = 
         <Logo onHome={() => setView("store")} />
         <div className="flex justify-center"><DesktopNav view={view} setView={setView} badges={badges} /></div>
         <div className="flex items-center gap-1.5 sm:gap-3">
+          {user && issueOrders.length > 0 && <IssueBell orders={issueOrders} onClick={onOpenIssue} />}
           <LangSwitcher />
           <div className="hidden md:block"><SoundToggle /></div>
           {!user && <ClaimBonusButton onClick={onClaimBonus} />}
@@ -180,6 +181,20 @@ function Header({ view, setView, coins, points, badges, onTopUp, account, top = 
       </div>
       </div>
     </header>
+  );
+}
+
+function IssueBell({ orders, onClick }) {
+  const first = orders[0];
+  return (
+    <button type="button" onClick={onClick} title={`Problem with order ${first?.id || ""}: ${first?.issue?.message || ""}`}
+      className="relative grid h-9 w-9 place-items-center rounded-full border border-danger/30 bg-danger/10 text-danger transition-colors hover:bg-danger/20">
+      <Bell className="h-4 w-4" />
+      <span className="absolute -right-0.5 -top-0.5 grid h-3.5 w-3.5 place-items-center rounded-full bg-danger text-[9px] font-black text-bg-0">
+        <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-danger opacity-60" />
+        <span className="relative">{orders.length}</span>
+      </span>
+    </button>
   );
 }
 
