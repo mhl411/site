@@ -170,10 +170,10 @@ function TargetTile({ p, chance, selected, onClick }) {
   const t = RARITY[p.icon ? "legend" : p.tier] || RARITY.gold;
   return (
     <button onClick={onClick} aria-pressed={selected}
-      className="group relative flex flex-col items-center rounded-xl p-1.5 transition-transform hover:-translate-y-1"
+      className="group relative flex w-full flex-col items-center rounded-xl p-1.5 transition-transform hover:-translate-y-1"
       style={{ boxShadow: selected ? `0 0 0 2px ${t.light}, 0 10px 26px -10px ${t.light}` : undefined, background: selected ? `${t.light}14` : undefined }}>
-      <div className="relative overflow-hidden rounded-[10%]">
-        <PlayerCard p={p} w={92} glow={false} />
+      <div className="relative w-full overflow-hidden rounded-[10%]">
+        <PlayerCard p={p} w={92} fill glow={false} />
         <div className="pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/25 to-transparent opacity-0 transition-all duration-700 group-hover:translate-x-full group-hover:opacity-100" />
         <div className="pointer-events-none absolute inset-0 rounded-[10%] ring-1 ring-inset transition-colors" style={{ "--tw-ring-color": selected ? t.light : "rgba(255,255,255,.08)" }} />
         {selected && <div className="absolute right-1 top-1 grid h-5 w-5 place-items-center rounded-full bg-white text-black shadow"><Check className="h-3.5 w-3.5" strokeWidth={3} /></div>}
@@ -412,7 +412,7 @@ export default function CardUpgrader({ coins, history = [], players = [], protec
         </div>
         <div className="max-h-[22rem] overflow-y-auto pr-1">
           {filtered.length === 0 && <div className="px-2 py-4 text-center text-xs text-slate-500">{inputValue > 0 ? "No cards match." : "Stake something to see prices."}</div>}
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+          <div className="grid grid-cols-3 gap-2 p-2 md:grid-cols-4 md:gap-3 md:p-3">
             {filtered.map(p => {
               const c = inputValue > 0 ? Math.max(CHANCE_MIN, Math.min(CHANCE_MAX, (inputValue / p._price) * ARCADE_ECONOMY_CONFIG.targetRtp)) : 0;
               return <TargetTile key={p.pid} p={p} chance={c} selected={targetPid === p.pid} onClick={() => setTargetPid(p.pid)} />;

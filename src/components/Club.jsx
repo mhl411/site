@@ -137,10 +137,10 @@ export default function Club({ owned, players, storage = [], protectedIds = [], 
                 )}
               </div>
             } />
-          <ul className="grid justify-center gap-x-2 gap-y-3 sm:justify-start sm:gap-x-3" style={{ gridTemplateColumns: `repeat(auto-fill, ${cardW}px)` }}>
+          <ul className="grid grid-cols-3 gap-2 p-2 md:grid-cols-4 md:gap-3 md:p-3">
             {storage.map(p => (
               <li key={p.uid} className="relative">
-                <PlayerCard p={p} w={cardW} glow={RARITY[p.tier].neon} />
+                <PlayerCard p={p} w={cardW} fill glow={RARITY[p.tier].neon} />
                 {p.clubOnly && <Badge variant="solid" tone="neutral" size="sm" className="absolute -top-1.5 left-1/2 -translate-x-1/2 whitespace-nowrap !bg-fg-1 !text-bg-0 shadow-e1">Club only</Badge>}
               </li>
             ))}
@@ -193,8 +193,7 @@ export default function Club({ owned, players, storage = [], protectedIds = [], 
 
         {players.length ? (
           <LayoutGroup>
-            <motion.ul layout className="grid justify-center gap-x-2 gap-y-3 sm:justify-start sm:gap-x-3"
-              style={{ gridTemplateColumns: `repeat(auto-fill, ${cardW}px)` }}>
+            <motion.ul layout className="grid grid-cols-3 gap-2 p-2 md:grid-cols-4 md:gap-3 md:p-3">
               <AnimatePresence mode="popLayout" initial={false}>
                 {shown.map(({ p, dup }, i) => (
                   <SquadCard key={p.uid} xi={xi.has(p.uid)} inSbc={sbc.has(p.uid)} multi={multi} picked={sel.has(p.uid)} onCard={onCard && (() => (multi ? toggleSel(p.uid) : onCard(p)))} p={p} dup={dup} count={counts[cardKey(p)]} w={cardW} index={i} onSell={() => onSell([p.uid])} prot={prot.has(p.uid)} onProtect={onProtect && (() => onProtect(p.uid))} onInspect={onInspect && (() => onInspect(p))} />
@@ -264,8 +263,8 @@ function SquadCard({ p, dup, count, w, index, onSell, prot, onProtect, onInspect
       exit={{ opacity: 0, scale: 0.6, y: -24, transition: { duration: 0.25, ease: ease.in } }}
       transition={spring.soft}>
       <button type="button" onClick={onCard || onInspect} aria-pressed={multi ? picked : undefined} aria-label={multi ? `${picked ? "Unselect" : "Select"} ${p.first} ${p.name}` : `Details: ${p.first} ${p.name}, ${p.rating}`}
-        className={`block rounded-[12px] outline-none transition-[transform,opacity] focus-visible:ring-2 focus-visible:ring-brand ${multi && !picked ? "opacity-60" : ""} ${multi && picked ? "ring-2 ring-brand ring-offset-2 ring-offset-bg-0" : ""}`}>
-        <PlayerCard p={p} w={w} glow={RARITY[p.tier].neon} interactive={!multi} />
+        className={`block w-full rounded-[12px] outline-none transition-[transform,opacity] focus-visible:ring-2 focus-visible:ring-brand ${multi && !picked ? "opacity-60" : ""} ${multi && picked ? "ring-2 ring-brand ring-offset-2 ring-offset-bg-0" : ""}`}>
+        <PlayerCard p={p} w={w} fill glow={RARITY[p.tier].neon} interactive={!multi} />
       </button>
       {multi && <span aria-hidden="true" className={`pointer-events-none absolute left-1.5 top-1.5 z-20 grid h-6 w-6 place-items-center rounded-md shadow-e1 ${picked ? "bg-brand text-bg-0" : "bg-bg-0/85 text-fg-3 ring-1 ring-line"}`}>{picked ? <CheckSquare className="h-4 w-4" /> : <Square className="h-4 w-4" />}</span>}
       {/* status: green shield = in the squad, yellow puzzle = in a Squad Challenge squad */}
