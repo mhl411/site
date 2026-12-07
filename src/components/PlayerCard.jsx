@@ -49,9 +49,10 @@ export default function PlayerCard({ p, w = 300, interactive = false, glow = tru
         {/* player */}
         {p.cutout ? (
           // real player: transparent cut-out portrait, fading out at the bottom into the card
-          <div className="absolute right-[2px] top-[18px] h-[250px] w-[214px]" style={z(28)}>
+          <div className="absolute right-[-6px] top-[14px] h-[258px] w-[226px]" style={z(28)}>
+            <div className="absolute inset-0 -z-10" style={{ background: `radial-gradient(55% 55% at 58% 38%, ${dark ? t.light + "33" : "rgba(255,255,255,.65)"}, transparent 72%)` }} />
             <img src={p.cutout} alt="" loading="lazy" decoding="async" draggable={false}
-              className="h-full w-full object-contain object-bottom drop-shadow-[0_10px_12px_rgba(0,0,0,.4)]"
+              className="h-full w-full object-contain object-bottom drop-shadow-[0_12px_14px_rgba(0,0,0,.45)]"
               style={{ maskImage: "linear-gradient(to bottom, black 75%, transparent 100%)", WebkitMaskImage: "linear-gradient(to bottom, black 75%, transparent 100%)" }} />
           </div>
         ) : (
@@ -73,11 +74,16 @@ export default function PlayerCard({ p, w = 300, interactive = false, glow = tru
           <div className="text-center text-[11px] font-semibold uppercase tracking-[.3em]" style={{ color: sub }}>{p.first}</div>
           <div className="truncate text-center font-display text-[38px] font-extrabold uppercase leading-[.95] tracking-wide">{p.name}</div>
           <div className="mx-auto my-2 h-px w-[85%]" style={{ background: `linear-gradient(90deg, transparent, ${sub}, transparent)` }} />
-          <div className="grid grid-cols-3 gap-x-4 gap-y-0.5 px-3">
+          <div className="grid grid-cols-3 gap-x-4 gap-y-1.5 px-3">
             {p.stats.map(([k, v]) => (
-              <div key={k} className="flex items-baseline justify-center gap-1.5">
-                <span className="font-display text-[23px] font-bold leading-none">{v}</span>
-                <span className="text-[11px] font-semibold tracking-wider" style={{ color: sub }}>{k}</span>
+              <div key={k}>
+                <div className="flex items-baseline justify-center gap-1.5">
+                  <span className="font-display text-[23px] font-bold leading-none">{v}</span>
+                  <span className="text-[11px] font-semibold tracking-wider" style={{ color: sub }}>{k}</span>
+                </div>
+                <div className="mx-auto mt-1 h-[3px] w-[70%] overflow-hidden rounded-full" style={{ background: dark ? "rgba(255,255,255,.18)" : "rgba(0,0,0,.14)" }}>
+                  <div className="h-full rounded-full" style={{ width: `${Math.max(4, v)}%`, background: ink }} />
+                </div>
               </div>
             ))}
           </div>
