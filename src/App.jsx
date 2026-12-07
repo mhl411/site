@@ -396,7 +396,13 @@ export default function App() {
   const myIssues = user ? orders.filter(o => o.userId === user.id && o.issue && !o.issue.seen) : [];
   const ackIssues = () => { if (!myIssues.length) return; setAllOrders(v => v.map(o => (o.issue && !o.issue.seen && o.userId === user.id ? { ...o, issue: { ...o.issue, seen: true } } : o))); };
   // Player fixes/resends a flagged order: it goes back to the New queue as a fresh pending order.
-  const resubmitOrder = id => { setAllOrders(v => v.map(o => (o.id === id ? { ...o, status: "pending", issue: { ...o.issue, resolved: true } } : o))); setToast({ kind: "topup", currency: "coins", gain: 0, label: "Order resent — the Z1 team will take another look" }); logUserAction(user?.id, "orders", `Resent order after a fix: ${id}`, {}); };
+  // Only the order's own site fields (platform, credit destination, note) change here — the
+  // balance it reserved at checkout was already spent then and is never touched again.
+  const resubmitOrder = (id, fields = {}) => {
+    setAllOrders(v => v.map(o => (o.id === id ? { ...o, ...fields, status: "pending", issue: { ...o.issue, resolved: true, fixedAt: Date.now() } } : o)));
+    setToast({ kind: "topup", currency: "coins", gain: 0, label: "Order resent — the Z1 team will take another look" });
+    logUserAction(user?.id, "orders", `Resent order after a fix: ${id}`, {});
+  };
   // Guests see a zero balance everywhere it's merely displayed (the wallet itself still lives in
   // this browser's storage, unchanged, so signing back into the same account restores it).
   const viewCoins = user ? s.coins : 0, viewPoints = user ? s.points : 0;

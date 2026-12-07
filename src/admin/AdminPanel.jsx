@@ -298,6 +298,7 @@ function OrdersSection({ L, save, s, setS, onToast }) {
                 <td className="whitespace-nowrap text-fg-3">{new Date(o.created).toLocaleString([], { dateStyle: "short", timeStyle: "short" })}</td>
                 <td>
                   <Pill tone={STATUS_TONE[st]}>{o.credited ? "Зачислено" : st === "cancelled" ? "Возвращено" : st === "error" ? "Ждём игрока" : o.status ? "Вручную" : "Авто"}</Pill>
+                  {st === "pending" && o.issue?.resolved && <div className="mt-1"><Pill tone="emerald">Исправлено пользователем</Pill></div>}
                   {st === "error" && o.issue && <div className="mt-1 max-w-[220px] truncate text-[11.5px] text-fg-3" title={o.issue.message}>{o.issue.message}</div>}
                 </td>
                 <td>
