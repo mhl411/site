@@ -1,10 +1,11 @@
-// Card Upgrader Lab: stake a club card and/or coins, pick a pricier target card, and spin for it.
-// Honest outcome-first round: the chance shown is the exact chance resolveGameRound uses, and the
-// needle's stop position is decided before it starts spinning (see arcadeEconomy.js).
-import { useMemo, useRef, useState } from "react";
-import { Wand2, Coins, Shirt, Search, X, ArrowLeftRight, Sparkles, ShieldQuestion, RotateCcw } from "lucide-react";
+// Card Upgrader Lab: stake a club card and/or coins, pick a pricier target card, and spin an
+// EA-FC-style "Football Reactor" for it. Honest outcome-first round: the chance shown is the
+// exact chance resolveGameRound uses, and the needle's stop angle is decided before it spins.
+import { useEffect, useMemo, useRef, useState } from "react";
+import { motion, AnimatePresence, useMotionValue, useTransform, animate as fmAnimate } from "framer-motion";
+import { Wand2, Coins, Shirt, Search, X, ArrowLeftRight, Sparkles, ShieldQuestion, Check } from "lucide-react";
 import PlayerCard from "./PlayerCard.jsx";
-import { PlayButton, GlassButton, TopUpButton } from "./ArcadeButton.jsx";
+import { PlayButton, TopUpButton } from "./ArcadeButton.jsx";
 import { CoinIcon } from "./Icons.jsx";
 import { fmt } from "../data.js";
 import { sfx } from "../sfx.js";
@@ -30,45 +31,162 @@ const MULT_FILTERS = [
   { id: "icon", label: "ICON", icon: true },
 ];
 const short = n => (n >= 1e6 ? `${+(n / 1e6).toFixed(2)}M` : n >= 1000 ? `${+(n / 1000).toFixed(1)}K` : `${n}`);
-const chanceColor = c => (c >= 0.5 ? "#19f5a6" : c >= 0.25 ? "#fcd34d" : "#f43f5e");
+const EASE = [0.11, 0.78, 0.16, 1];
 
 function targetCatalog() {
   const src = livePool() || DB;
   return src.map(p => ({ ...p, _price: sellValue(p) }));
 }
 
-// The radial gauge: a conic-gradient ring for the honest success/fail split (flips side with
-// rollMode), plus a needle on top. The needle's final stop is decided before it starts turning.
-function Gauge({ chance, rollMode, spinDeg, spinning, outcome, ready, children }) {
+// ---- Reactor geometry helpers ----
+const polar = (cx, cy, r, deg) => { const a = (deg - 90) * Math.PI / 180; return [cx + r * Math.cos(a), cy + r * Math.sin(a)]; };
+const arcPath = (cx, cy, r, start, end) => {
+  const [x1, y1] = polar(cx, cy, r, start), [x2, y2] = polar(cx, cy, r, end);
+  const large = (((end - start) % 360) + 360) % 360 > 180 ? 1 : 0;
+  return `M ${x1.toFixed(2)} ${y1.toFixed(2)} A ${r} ${r} 0 ${large} 1 ${x2.toFixed(2)} ${y2.toFixed(2)}`;
+};
+const pentagon = (cx, cy, r, rot) => Array.from({ length: 5 }, (_, i) => polar(cx, cy, r, rot + i * 72)).map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(" ");
+
+// ---- Football Reactor: carbon bezel + radar ticks + pitch geometry + glowing arc + laser needle ----
+function Reactor({ chance, rollMode, ready, spinning, outcome, rot, onFlashRef }) {
   const pct = Math.round(chance * 1000) / 10;
   const arcDeg = ready ? chance * 360 : 0;
-  // the success arc is always the same green->gold glow (win chance is honest either way); only
-  // its position flips with Roll Under/Over.
-  const bg = rollMode === "under"
-    ? `conic-gradient(from 0deg, #19f5a6 0deg, #fcd34d ${arcDeg}deg, #1b1230 ${arcDeg}deg 360deg)`
-    : `conic-gradient(from 0deg, #1b1230 0deg ${360 - arcDeg}deg, #fcd34d ${360 - arcDeg}deg, #19f5a6 360deg)`;
+  const start = rollMode === "under" ? 0 : 360 - arcDeg;
+  const end = rollMode === "under" ? arcDeg : 360;
+  const d = ready ? arcPath(150, 150, 118, start, end) : null;
+  const tf = useTransform(rot, v => `rotate(${v}deg)`);
+  const tf1 = useTransform(rot, v => `rotate(${v - 5}deg)`);
+  const tf2 = useTransform(rot, v => `rotate(${v - 11}deg)`);
+  const gOrigin = { transformOrigin: "150px 150px", transformBox: "view-box" };
+
   return (
-    <div className="relative mx-auto grid h-56 w-56 place-items-center sm:h-64 sm:w-64">
-      <div className="absolute inset-0 rounded-full opacity-60 blur-2xl" style={{ background: `radial-gradient(closest-side, ${chanceColor(chance)}55, transparent)` }} />
-      <div className="absolute inset-0 rounded-full p-[10px]" style={{ background: bg }}>
-        <div className="h-full w-full rounded-full bg-[#0b0914]" />
-      </div>
-      {/* needle */}
-      <div className="pointer-events-none absolute inset-0 grid place-items-center">
-        <div
-          className="h-[46%] w-[3px] origin-bottom rounded-full bg-gradient-to-t from-fuchsia-300 via-white to-transparent"
-          style={{ transform: `rotate(${spinDeg}deg)`, transition: spinning ? "transform 3.2s cubic-bezier(.11,.78,.16,1)" : "none" }}
-        />
-      </div>
-      <div className="absolute h-3 w-3 rounded-full bg-white shadow-[0_0_12px_rgba(255,255,255,.8)]" />
+    <div className="relative mx-auto grid h-[260px] w-[260px] place-items-center sm:h-[300px] sm:w-[300px]">
+      <div ref={onFlashRef} className="pointer-events-none absolute inset-0 rounded-full opacity-0" style={{ background: "radial-gradient(closest-side, rgba(255,255,255,.55), transparent 70%)" }} />
+      <svg viewBox="0 0 300 300" className="absolute inset-0 h-full w-full">
+        <defs>
+          <radialGradient id="cuBezel" cx="50%" cy="38%" r="65%">
+            <stop offset="0" stopColor="#30333d" /><stop offset=".55" stopColor="#15171d" /><stop offset="1" stopColor="#07080b" />
+          </radialGradient>
+          <linearGradient id="cuArc" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stopColor="#10B981" /><stop offset="1" stopColor="#F59E0B" /></linearGradient>
+          <radialGradient id="cuCore" cx="50%" cy="46%" r="60%"><stop offset="0" stopColor="#1b2030" /><stop offset="1" stopColor="#05060a" /></radialGradient>
+          <filter id="cuGlow" x="-60%" y="-60%" width="220%" height="220%">
+            <feGaussianBlur stdDeviation="4.2" result="b" /><feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge>
+          </filter>
+          <filter id="cuGlowSoft" x="-80%" y="-80%" width="260%" height="260%">
+            <feGaussianBlur stdDeviation="2.4" result="b" /><feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge>
+          </filter>
+        </defs>
+
+        {/* carbon bezel */}
+        <circle cx="150" cy="150" r="144" fill="none" stroke="url(#cuBezel)" strokeWidth="16" />
+        <circle cx="150" cy="150" r="144" fill="none" stroke="#000" strokeOpacity=".5" strokeWidth="1.5" />
+        <circle cx="150" cy="150" r="136" fill="none" stroke="#fff" strokeOpacity=".06" strokeWidth="1" />
+
+        {/* 36 radar ticks, 12 pulsing mini-indicators */}
+        {Array.from({ length: 36 }, (_, i) => {
+          const deg = i * 10, big = i % 3 === 0;
+          const [x1, y1] = polar(150, 150, big ? 112 : 118, deg), [x2, y2] = polar(150, 150, 128, deg);
+          return <line key={i} x1={x1} y1={y1} x2={x2} y2={y2} stroke={big ? "#F59E0B" : "#4b5160"} strokeOpacity={big ? 0.85 : 0.5} strokeWidth={big ? 2 : 1} />;
+        })}
+        {Array.from({ length: 12 }, (_, i) => {
+          const deg = i * 30, [x, y] = polar(150, 150, 128, deg);
+          return <circle key={i} cx={x} cy={y} r="2.3" fill="#F59E0B" opacity=".9" className="animate-pulse" style={{ animationDelay: `${i * 0.12}s`, animationDuration: "2.4s" }} />;
+        })}
+
+        {/* pitch geometry inside the drum */}
+        <circle cx="150" cy="150" r="104" fill="url(#cuCore)" />
+        <circle cx="150" cy="150" r="66" fill="none" stroke="#fff" strokeOpacity=".09" strokeWidth="1.5" />
+        <circle cx="150" cy="150" r="1.8" fill="#fff" opacity=".2" />
+        {[0, 120, 240].map(rot0 => <polygon key={rot0} points={pentagon(150, 150, 42, rot0)} fill="none" stroke="#10B981" strokeOpacity=".16" strokeWidth="1" />)}
+
+        {/* glowing success arc + travelling light pulse */}
+        {d && (<>
+          <path id="cuArcPath" d={d} fill="none" stroke="url(#cuArc)" strokeWidth="9" strokeLinecap="round" filter="url(#cuGlow)" opacity=".95" />
+          <circle r="4.2" fill="#fff" filter="url(#cuGlowSoft)">
+            <animateMotion dur="2.1s" repeatCount="indefinite"><mpath href="#cuArcPath" /></animateMotion>
+          </circle>
+        </>)}
+
+        {/* needle + comet trail */}
+        <motion.g style={{ transform: tf2, ...gOrigin }} opacity=".16">
+          <path d="M150 28 L158 54 L150 46 L142 54 Z" fill="#F59E0B" />
+        </motion.g>
+        <motion.g style={{ transform: tf1, ...gOrigin }} opacity=".3">
+          <path d="M150 24 L159 52 L150 44 L141 52 Z" fill="#fde68a" />
+        </motion.g>
+        <motion.g style={{ transform: tf, ...gOrigin }}>
+          <line x1="150" y1="150" x2="150" y2="30" stroke="#fff" strokeOpacity=".55" strokeWidth="1.2" filter="url(#cuGlowSoft)" />
+          <path d="M150 18 L160 50 L150 40 L140 50 Z" fill="#fff8e1" stroke="#F59E0B" strokeWidth="1.5" filter="url(#cuGlow)" />
+        </motion.g>
+        <circle cx="150" cy="150" r="7" fill="#fff" filter="url(#cuGlow)" />
+        <circle cx="150" cy="150" r="3" fill="#0b0d14" />
+      </svg>
+
       <div className="relative text-center">
-        <div className="font-display text-4xl font-black italic leading-none text-white sm:text-5xl" style={{ color: outcome ? (outcome === "success" ? "#19f5a6" : "#f43f5e") : undefined }}>
+        <div className="font-display text-[2.6rem] font-black italic leading-none text-white sm:text-5xl" style={{ color: outcome ? (outcome === "success" ? "#19f5a6" : "#f43f5e") : undefined, textShadow: outcome ? "0 0 22px currentColor" : "0 0 18px rgba(16,185,129,.35)" }}>
           {outcome === "success" ? "WON" : outcome === "fail" ? "LOST" : ready ? `${pct.toFixed(2)}%` : "—"}
         </div>
-        {!outcome && <div className="mt-0.5 text-[11px] font-semibold uppercase tracking-[.2em] text-slate-400">success chance</div>}
+        {!outcome && <div className="mt-0.5 text-[11px] font-semibold uppercase tracking-[.25em] text-slate-400">success chance</div>}
       </div>
-      {children}
     </div>
+  );
+}
+
+// ---- holographic pedestal for the left (input) / right (target) slot ----
+function Pedestal({ label, tone, children, empty }) {
+  const c = tone === "gold" ? "#F59E0B" : "#10B981";
+  return (
+    <div className="relative flex flex-col items-center">
+      <div className="text-[10px] font-semibold uppercase tracking-[.25em] text-slate-500">{label}</div>
+      <div className="relative mt-2 grid h-36 w-28 place-items-center">
+        <div className="pointer-events-none absolute inset-0 rounded-full opacity-70 blur-xl" style={{ background: `radial-gradient(closest-side, ${c}55, transparent 70%)` }} />
+        {children}
+      </div>
+      <div className="relative -mt-1 h-2 w-24 rounded-[50%] opacity-80" style={{ background: `radial-gradient(closest-side, ${c}aa, transparent 75%)` }} />
+      <div className="h-[2px] w-16 rounded-full" style={{ background: `linear-gradient(90deg, transparent, ${c}, transparent)` }} />
+      {empty && <div className="pointer-events-none absolute inset-0 grid place-items-center text-slate-600"><ShieldQuestion className="h-9 w-9" /></div>}
+    </div>
+  );
+}
+
+// energy particles flowing from a pedestal toward the reactor (or back out on success)
+function EnergyFlow({ side, active }) {
+  if (!active) return null;
+  const x2 = side === "left" ? 92 : 8;
+  return (
+    <svg viewBox="0 0 100 24" preserveAspectRatio="none" className="pointer-events-none absolute inset-y-1/2 h-6 w-full -translate-y-1/2 overflow-visible">
+      <defs><linearGradient id={`efg-${side}`} x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stopColor="#10B981" stopOpacity={side === "left" ? 0.1 : 0.9} />
+        <stop offset="1" stopColor="#F59E0B" stopOpacity={side === "left" ? 0.9 : 0.1} />
+      </linearGradient></defs>
+      {[0, 1, 2].map(i => (
+        <circle key={i} r="2.1" fill={`url(#efg-${side})`}>
+          <animateMotion dur="1.1s" begin={`${i * 0.32}s`} repeatCount="indefinite" path={side === "left" ? "M8,12 L92,12" : "M92,12 L8,12"} />
+        </circle>
+      ))}
+      <line x1={side === "left" ? 8 : 92} y1="12" x2={x2} y2="12" stroke={`url(#efg-${side})`} strokeWidth="1.2" opacity=".5" />
+    </svg>
+  );
+}
+
+// ---- full-card target tile for the showcase grid ----
+function TargetTile({ p, chance, selected, onClick }) {
+  const t = RARITY[p.icon ? "legend" : p.tier] || RARITY.gold;
+  return (
+    <button onClick={onClick} aria-pressed={selected}
+      className="group relative flex flex-col items-center rounded-xl p-1.5 transition-transform hover:-translate-y-1"
+      style={{ boxShadow: selected ? `0 0 0 2px ${t.light}, 0 10px 26px -10px ${t.light}` : undefined, background: selected ? `${t.light}14` : undefined }}>
+      <div className="relative overflow-hidden rounded-[10%]">
+        <PlayerCard p={p} w={92} glow={false} />
+        <div className="pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/25 to-transparent opacity-0 transition-all duration-700 group-hover:translate-x-full group-hover:opacity-100" />
+        <div className="pointer-events-none absolute inset-0 rounded-[10%] ring-1 ring-inset transition-colors" style={{ "--tw-ring-color": selected ? t.light : "rgba(255,255,255,.08)" }} />
+        {selected && <div className="absolute right-1 top-1 grid h-5 w-5 place-items-center rounded-full bg-white text-black shadow"><Check className="h-3.5 w-3.5" strokeWidth={3} /></div>}
+      </div>
+      <div className="mt-1 flex w-full items-center justify-between rounded-md bg-black/50 px-1.5 py-1 text-[10px]">
+        <span className="font-bold text-amber-200">{short(p._price)}</span>
+        <span className="font-bold" style={{ color: chance >= 0.5 ? "#19f5a6" : chance >= 0.25 ? "#fcd34d" : "#f43f5e" }}>{(chance * 100).toFixed(1)}%</span>
+      </div>
+    </button>
   );
 }
 
@@ -83,12 +201,14 @@ export default function CardUpgrader({ coins, history = [], players = [], protec
   const [rollMode, setRollMode] = useState("under");
   const [query, setQuery] = useState(""), [rarityF, setRarityF] = useState("all"), [multF, setMultF] = useState(null);
   const [targetPid, setTargetPid] = useState(null);
-  const [spinDeg, setSpinDeg] = useState(0), [spinning, setSpinning] = useState(false), [outcome, setOutcome] = useState(null);
-  const totalSpin = useRef(0);
+  const [spinning, setSpinning] = useState(false), [outcome, setOutcome] = useState(null);
+  const [ripple, setRipple] = useState(0);
+  const rot = useMotionValue(0);
+  const totalSpinRef = useRef(0), flashRef = useRef(null), crossRef = useRef(0);
 
   const inputCard = cardUid ? eligible.find(p => p.uid === cardUid) : null;
   const inputCardValue = inputCard ? sellValue(inputCard) : 0;
-  const coinPart = tab === "card" ? coinSlider : coinSlider;
+  const coinPart = coinSlider;
   const inputValue = inputCardValue + coinPart;
 
   const catalog = useMemo(() => targetCatalog(), []);
@@ -98,6 +218,7 @@ export default function CardUpgrader({ coins, history = [], players = [], protec
   const rawChance = inputValue > 0 && targetValue > 0 ? (inputValue / targetValue) * ARCADE_ECONOMY_CONFIG.targetRtp : 0;
   const chance = Math.max(CHANCE_MIN, Math.min(CHANCE_MAX, rawChance || 0));
   const mult = inputValue > 0 ? targetValue / inputValue : 0;
+  const ready = !!target && inputValue > 0;
 
   const filtered = useMemo(() => {
     let list = catalog.filter(p => p._price > Math.max(inputValue, 1));
@@ -112,12 +233,18 @@ export default function CardUpgrader({ coins, history = [], players = [], protec
     return list.sort((a, b) => a._price - b._price).slice(0, 60);
   }, [catalog, query, rarityF, multF, inputValue]);
 
-  const canStart = !spinning && target && inputValue > 0 && (tab === "coins" ? coinSlider <= coins : coinPart <= coins) && !(tab === "card" && !inputCard);
+  const canStart = !spinning && target && inputValue > 0 && coinPart <= coins && !(tab === "card" && !inputCard);
   const recent = history.filter(h => h.game === "upgrade").slice(0, 6);
+
+  const flash = () => {
+    if (!flashRef.current || !flashRef.current.animate) return;
+    flashRef.current.animate([{ opacity: 0 }, { opacity: .85 }, { opacity: 0 }], { duration: 260, easing: "ease-out" });
+  };
 
   const start = async () => {
     if (!canStart) return;
     setOutcome(null);
+    setRipple(r => r + 1);
     const card = inputCard, coinSpend = coinPart;
     if (card) onTakeCard(card.uid);
     if (coinSpend > 0) onSpend(coinSpend);
@@ -125,32 +252,38 @@ export default function CardUpgrader({ coins, history = [], players = [], protec
     onBusy?.(true);
     sfx.whistle();
     const res = await resolveGameRound("upgrade", 0, { chance });
-    // pick an angle inside (success) or outside (fail) the honest zone, matching the gauge's side
     const arc = chance * 360;
     const angle = rollMode === "under"
       ? (res.success ? Math.random() * arc : arc + Math.random() * (360 - arc))
       : (res.success ? (360 - arc) + Math.random() * arc : Math.random() * (360 - arc));
-    totalSpin.current += 360 * 4 + ((angle - (totalSpin.current % 360)) + 360) % 360;
+    const from = totalSpinRef.current;
+    const to = from + 360 * 4 + ((angle - (from % 360)) + 360) % 360;
+    totalSpinRef.current = to;
+    const edge = rollMode === "under" ? arc : 360 - arc;
+    crossRef.current = Math.floor((from - edge) / 360);
     setSpinning(true);
-    setSpinDeg(totalSpin.current);
-    setTimeout(() => {
-      setSpinning(false);
-      onBusy?.(false);
-      setOutcome(res.success ? "success" : "fail");
-      if (res.success) {
-        const { _price, ...card } = target;
-        onGiveCard({ ...card, uid: `upg${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`, clubOnly: true, upgraded: true });
-        sfx.crowd(); sfx.fanfare(mult >= 5);
-      } else sfx.lose();
-      onRecord({ game: "upgrade", stake: Math.round(inputValue), score: `${target.rating} ${target.name} · ${(chance * 100).toFixed(1)}% · ${res.success ? "SUCCESS" : "FAIL"}`, mult: res.success ? mult : 0, payout: res.success ? Math.round(targetValue) : 0, at: Date.now() });
-      setTargetPid(null);
-    }, 3250);
+    fmAnimate(rot, to, {
+      duration: 3.2, ease: EASE,
+      onUpdate: v => { const n = Math.floor((v - edge) / 360); if (n !== crossRef.current) { crossRef.current = n; flash(); } },
+      onComplete: () => {
+        setSpinning(false);
+        onBusy?.(false);
+        setOutcome(res.success ? "success" : "fail");
+        if (res.success) {
+          const { _price, ...tCard } = target;
+          onGiveCard({ ...tCard, uid: `upg${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`, clubOnly: true, upgraded: true });
+          sfx.crowd(); sfx.fanfare(mult >= 5);
+        } else sfx.lose();
+        onRecord({ game: "upgrade", stake: Math.round(inputValue), score: `${target.rating} ${target.name} · ${(chance * 100).toFixed(1)}% · ${res.success ? "SUCCESS" : "FAIL"}`, mult: res.success ? mult : 0, payout: res.success ? Math.round(targetValue) : 0, at: Date.now() });
+        setTargetPid(null);
+      },
+    });
   };
 
   return (
     <section className="grid gap-4 lg:grid-cols-[260px_minmax(0,1fr)_300px] lg:items-start">
       {/* left: what you're putting in */}
-      <div className="order-1 min-w-0 rounded-2xl border border-white/[.08] bg-[#0d1119]/90 p-4">
+      <div className="order-1 min-w-0 rounded-2xl border border-white/[.08] bg-gradient-to-b from-[#11151f] to-[#0a0c12] p-4">
         <div className="mb-3 font-display text-lg font-black uppercase italic text-white">Your input</div>
         <div role="radiogroup" aria-label="Input type" className="mb-3 grid grid-cols-2 rounded-xl border border-white/10 bg-black/30 p-1">
           {[["card", "Club card", Shirt], ["coins", "Coins", Coins]].map(([k, l, I]) => (
@@ -158,20 +291,27 @@ export default function CardUpgrader({ coins, history = [], players = [], protec
               className={`flex items-center justify-center gap-1.5 rounded-lg px-2 py-1.5 text-xs font-semibold transition-colors ${tab === k ? "bg-white text-black" : "text-slate-300 hover:text-white"}`}><I className="h-3.5 w-3.5" />{l}</button>
           ))}
         </div>
+
+        <Pedestal label="Stake" tone="emerald" empty={!inputCard && coinPart <= 0}>
+          {inputCard ? <PlayerCard p={inputCard} w={72} glow /> : coinPart > 0 ? (
+            <div className="flex flex-col items-center gap-1 text-amber-200"><CoinIcon className="h-10 w-10" /><span className="font-display text-sm font-bold">{short(coinPart)}</span></div>
+          ) : null}
+        </Pedestal>
+
         {tab === "card" && (
           eligible.length ? (
-            <div className="max-h-56 overflow-y-auto pr-1">
-              <div className="grid grid-cols-3 gap-1.5 sm:grid-cols-4 lg:grid-cols-3">
+            <div className="mt-3 max-h-40 overflow-y-auto pr-1">
+              <div className="grid grid-cols-4 gap-1.5 lg:grid-cols-3">
                 {eligible.slice(0, 48).map(p => (
                   <button key={p.uid} onClick={() => setCardUid(cardUid === p.uid ? null : p.uid)} aria-pressed={cardUid === p.uid}
-                    className={`rounded-lg p-0.5 transition ${cardUid === p.uid ? "bg-fuchsia-400/20 ring-2 ring-fuchsia-400" : "hover:bg-white/5"}`}>
-                    <PlayerCard p={p} w={46} glow={false} />
+                    className={`rounded-lg p-0.5 transition ${cardUid === p.uid ? "bg-emerald-400/20 ring-2 ring-emerald-400" : "hover:bg-white/5"}`}>
+                    <PlayerCard p={p} w={42} glow={false} />
                     <div className="text-center text-[9px] font-bold text-amber-200">{short(sellValue(p))}</div>
                   </button>
                 ))}
               </div>
             </div>
-          ) : <div className="rounded-lg border border-dashed border-white/15 px-3 py-4 text-center text-xs text-slate-500">No free club cards (not in an SBC).</div>
+          ) : <div className="mt-3 rounded-lg border border-dashed border-white/15 px-3 py-3 text-center text-xs text-slate-500">No free club cards (not in an SBC).</div>
         )}
         <div className="mt-3">
           <div className="mb-1 flex items-center justify-between text-[11px] font-semibold uppercase tracking-[.15em] text-slate-400">
@@ -179,7 +319,7 @@ export default function CardUpgrader({ coins, history = [], players = [], protec
             <span className="flex items-center gap-1 text-amber-200"><CoinIcon className="h-3.5 w-3.5" />{fmt(coinSlider)}</span>
           </div>
           <input type="range" min={0} max={Math.min(coins, 2000000)} step={1000} value={coinSlider} onChange={e => setCoinSlider(+e.target.value)}
-            className="w-full accent-fuchsia-400" />
+            className="w-full accent-emerald-400" />
           <div className="mt-1.5 flex flex-wrap gap-1.5">
             {COIN_PRESETS.map(v => (
               <button key={v} onClick={() => setCoinSlider(Math.min(v, coins))} disabled={v > coins}
@@ -194,23 +334,33 @@ export default function CardUpgrader({ coins, history = [], players = [], protec
         </div>
       </div>
 
-      {/* center: gauge + button */}
-      <div className="order-2 flex min-w-0 flex-col items-center gap-4 rounded-2xl border border-white/[.08] bg-[#0d1119]/90 p-4 sm:p-6">
+      {/* center: the Football Reactor */}
+      <div className="order-2 relative flex min-w-0 flex-col items-center gap-4 overflow-hidden rounded-2xl border border-white/[.08] bg-gradient-to-b from-[#11151f] to-[#07080c] p-4 sm:p-6">
+        <EnergyFlow side="left" active={spinning} />
+        <EnergyFlow side="right" active={spinning} />
         <button onClick={() => setRollMode(m => m === "under" ? "over" : "under")} disabled={spinning}
-          className="flex items-center gap-1.5 self-center rounded-full border border-white/15 bg-black/30 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-300 hover:text-white disabled:opacity-40">
+          className="relative z-10 flex items-center gap-1.5 self-center rounded-full border border-white/15 bg-black/30 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-300 hover:text-white disabled:opacity-40">
           <ArrowLeftRight className="h-3 w-3" />Roll {rollMode === "under" ? "Under" : "Over"}
         </button>
-        <Gauge chance={chance} rollMode={rollMode} spinDeg={spinDeg} spinning={spinning} outcome={outcome} ready={!!target && inputValue > 0} />
-        <div className="text-center text-xs text-slate-400">multiplier <span className="font-bold text-amber-200">x{mult ? mult.toFixed(2) : "—"}</span></div>
+        <div className="relative z-10">
+          <Reactor chance={chance} rollMode={rollMode} ready={ready} spinning={spinning} outcome={outcome} rot={rot} onFlashRef={flashRef} />
+          <AnimatePresence>
+            {ripple > 0 && (
+              <motion.div key={ripple} className="pointer-events-none absolute inset-0 m-auto h-24 w-24 rounded-full border-2 border-emerald-300/70"
+                initial={{ scale: 0.3, opacity: .8 }} animate={{ scale: 3.6, opacity: 0 }} transition={{ duration: .8, ease: "easeOut" }} />
+            )}
+          </AnimatePresence>
+        </div>
+        <div className="relative z-10 text-center text-xs text-slate-400">multiplier <span className="font-bold text-amber-200">x{mult ? mult.toFixed(2) : "—"}</span></div>
         {spinning ? (
           <PlayButton size="md" tone="mint" icon={Wand2} disabled label="Spinning…" hint="Deciding the result" />
         ) : !target || inputValue <= 0 ? (
-          <div className="flex items-center gap-2 rounded-lg border border-dashed border-white/15 px-3 py-2 text-xs text-slate-500"><ShieldQuestion className="h-4 w-4" />Pick an input and a target card</div>
+          <div className="relative z-10 flex items-center gap-2 rounded-lg border border-dashed border-white/15 px-3 py-2 text-xs text-slate-500"><ShieldQuestion className="h-4 w-4" />Pick an input and a target card</div>
         ) : coins < coinPart ? <TopUpButton onClick={onAddDemo} size="md" /> : (
           <PlayButton size="md" tone="mint" icon={Wand2} onClick={start} disabled={!canStart} label="UPGRADE CARD" hint={outcome ? "Spin again" : "Deducts input now"} />
         )}
         {recent.length > 0 && (
-          <div className="w-full">
+          <div className="relative z-10 w-full">
             <div className="mb-1.5 flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[.2em] text-slate-500"><Sparkles className="h-3 w-3" />Last attempts</div>
             <ul className="space-y-1">
               {recent.map((h, i) => (
@@ -221,27 +371,25 @@ export default function CardUpgrader({ coins, history = [], players = [], protec
         )}
       </div>
 
-      {/* right: target picker */}
-      <div className="order-3 min-w-0 rounded-2xl border border-white/[.08] bg-[#0d1119]/90 p-4">
+      {/* right: target showcase */}
+      <div className="order-3 min-w-0 rounded-2xl border border-white/[.08] bg-gradient-to-b from-[#11151f] to-[#0a0c12] p-4">
         <div className="mb-3 font-display text-lg font-black uppercase italic text-white">Target card</div>
-        <div className="mx-auto mb-3 grid place-items-center">
-          {target ? (
+        <Pedestal label="Target" tone="gold" empty={!target}>
+          {target && (
             <div className="relative">
-              <PlayerCard p={target} w={92} glow />
+              <PlayerCard p={target} w={84} glow />
               <button onClick={() => setTargetPid(null)} className="absolute -right-2 -top-2 grid h-6 w-6 place-items-center rounded-full bg-black/80 text-slate-300 hover:text-white"><X className="h-3.5 w-3.5" /></button>
             </div>
-          ) : (
-            <div className="grid h-32 w-24 place-items-center rounded-xl border-2 border-dashed border-white/15 text-slate-600"><ShieldQuestion className="h-10 w-10" /></div>
           )}
-        </div>
-        <div className="mb-2 flex items-center gap-1.5 rounded-lg border border-white/10 bg-black/30 px-2 py-1.5">
+        </Pedestal>
+        <div className="mt-3 mb-2 flex items-center gap-1.5 rounded-lg border border-white/10 bg-black/30 px-2 py-1.5">
           <Search className="h-3.5 w-3.5 text-slate-500" />
           <input value={query} onChange={e => setQuery(e.target.value)} placeholder="Search name…" className="w-full bg-transparent text-xs text-white placeholder:text-slate-600 focus:outline-none" />
         </div>
         <div className="mb-2 flex flex-wrap gap-1">
           {MULT_FILTERS.map(m => (
             <button key={m.id} onClick={() => setMultF(multF === m.id ? null : m.id)} aria-pressed={multF === m.id}
-              className={`rounded-md border px-2 py-0.5 text-[10px] font-bold ${multF === m.id ? "border-fuchsia-400 bg-fuchsia-400/20 text-white" : "border-white/10 text-slate-400 hover:text-white"}`}>{m.label}</button>
+              className={`rounded-md border px-2 py-0.5 text-[10px] font-bold ${multF === m.id ? "border-amber-400 bg-amber-400/20 text-white" : "border-white/10 text-slate-400 hover:text-white"}`}>{m.label}</button>
           ))}
         </div>
         <div className="mb-2 flex flex-wrap gap-1">
@@ -250,20 +398,14 @@ export default function CardUpgrader({ coins, history = [], players = [], protec
               className={`rounded-md border px-2 py-0.5 text-[10px] font-semibold ${rarityF === r.id ? "border-white/40 bg-white/10 text-white" : "border-white/10 text-slate-500 hover:text-white"}`}>{r.label}</button>
           ))}
         </div>
-        <div className="max-h-72 space-y-1 overflow-y-auto pr-1">
+        <div className="max-h-[22rem] overflow-y-auto pr-1">
           {filtered.length === 0 && <div className="px-2 py-4 text-center text-xs text-slate-500">{inputValue > 0 ? "No cards match." : "Stake something to see prices."}</div>}
-          {filtered.map(p => {
-            const c = inputValue > 0 ? Math.max(CHANCE_MIN, Math.min(CHANCE_MAX, (inputValue / p._price) * ARCADE_ECONOMY_CONFIG.targetRtp)) : null;
-            return (
-              <button key={p.pid} onClick={() => setTargetPid(p.pid)} aria-pressed={targetPid === p.pid}
-                className={`flex w-full items-center gap-2 rounded-lg border px-2 py-1.5 text-left transition ${targetPid === p.pid ? "border-fuchsia-400 bg-fuchsia-400/10" : "border-white/[.06] bg-white/[.02] hover:bg-white/[.05]"}`}>
-                <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full text-[10px] font-black" style={{ background: RARITY[p.tier]?.light || "#333", color: RARITY[p.tier]?.ink || "#fff" }}>{p.rating}</span>
-                <span className="min-w-0 flex-1 truncate text-xs font-semibold text-white">{p.name}</span>
-                <span className="shrink-0 text-[10px] font-bold text-amber-200">{short(p._price)}</span>
-                {c != null && <span className="shrink-0 text-[10px] font-bold" style={{ color: chanceColor(c) }}>{(c * 100).toFixed(0)}%</span>}
-              </button>
-            );
-          })}
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+            {filtered.map(p => {
+              const c = inputValue > 0 ? Math.max(CHANCE_MIN, Math.min(CHANCE_MAX, (inputValue / p._price) * ARCADE_ECONOMY_CONFIG.targetRtp)) : 0;
+              return <TargetTile key={p.pid} p={p} chance={c} selected={targetPid === p.pid} onClick={() => setTargetPid(p.pid)} />;
+            })}
+          </div>
         </div>
       </div>
     </section>
