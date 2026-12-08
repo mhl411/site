@@ -60,10 +60,10 @@ async function sbRest(path, { method = "GET", body, token, prefer } = {}) {
 export async function pushWalletRemote(wallet) {
   if (!REMOTE) return;
   try {
-    const sess = await freshToken(); if (!sess) return;
+    const sess = await freshToken(); if (!sess) { console.warn("[Z1 sync] pushWalletRemote: no session, skipped"); return; }
     await sbRest(`/wallets?on_conflict=user_id`, { method: "POST", token: sess.access_token, prefer: "resolution=merge-duplicates,return=minimal",
       body: { user_id: sess.id, data: wallet, updated_at: new Date().toISOString() } });
-  } catch {}
+  } catch (e) { console.warn("[Z1 sync] pushWalletRemote failed:", e.message); }
 }
 // Pulls the signed-in SITE account's own wallet snapshot from Supabase as `{data, updatedAt}`, or
 // null if there isn't one yet (brand-new account, offline, not migrated) — the caller decides what
@@ -74,11 +74,12 @@ export async function pushWalletRemote(wallet) {
 export async function pullWalletRemote() {
   if (!REMOTE) return null;
   try {
-    const sess = await freshToken(); if (!sess) return null;
+    const sess = await freshToken(); if (!sess) { console.warn("[Z1 sync] pullWalletRemote: no session, skipped"); return null; }
     const rows = await sbRest(`/wallets?user_id=eq.${sess.id}&select=data,updated_at`, { token: sess.access_token });
     const row = rows && rows[0];
+    if (!row) console.warn("[Z1 sync] pullWalletRemote: no row yet for", sess.id);
     return row ? { data: row.data, updatedAt: new Date(row.updated_at).getTime() } : null;
-  } catch { return null; }
+  } catch (e) { console.warn("[Z1 sync] pullWalletRemote failed:", e.message); return null; }
 }
 // Same push/pull pattern as the wallet above, for everything else in a SITE account's per-browser
 // state (owned cards, SBC storage/progress, squad, order/exchange history, Turnover Race record,
@@ -86,20 +87,21 @@ export async function pullWalletRemote() {
 export async function pushClubDataRemote(data) {
   if (!REMOTE) return;
   try {
-    const sess = await freshToken(); if (!sess) return;
+    const sess = await freshToken(); if (!sess) { console.warn("[Z1 sync] pushClubDataRemote: no session, skipped"); return; }
     await sbRest(`/club_data?on_conflict=user_id`, { method: "POST", token: sess.access_token, prefer: "resolution=merge-duplicates,return=minimal",
       body: { user_id: sess.id, data, updated_at: new Date().toISOString() } });
-  } catch {}
+  } catch (e) { console.warn("[Z1 sync] pushClubDataRemote failed:", e.message); }
 }
 // Same `{data, updatedAt}` shape as pullWalletRemote above, same reason.
 export async function pullClubDataRemote() {
   if (!REMOTE) return null;
   try {
-    const sess = await freshToken(); if (!sess) return null;
+    const sess = await freshToken(); if (!sess) { console.warn("[Z1 sync] pullClubDataRemote: no session, skipped"); return null; }
     const rows = await sbRest(`/club_data?user_id=eq.${sess.id}&select=data,updated_at`, { token: sess.access_token });
     const row = rows && rows[0];
+    if (!row) console.warn("[Z1 sync] pullClubDataRemote: no row yet for", sess.id);
     return row ? { data: row.data, updatedAt: new Date(row.updated_at).getTime() } : null;
-  } catch { return null; }
+  } catch (e) { console.warn("[Z1 sync] pullClubDataRemote failed:", e.message); return null; }
 }
 const toSession = j => ({ access_token: j.access_token, refresh_token: j.refresh_token, expires_at: Date.now() + (j.expires_in || 3600) * 1000, id: j.user?.id, email: j.user?.email });
 async function freshToken() {
