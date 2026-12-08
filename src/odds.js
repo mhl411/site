@@ -71,19 +71,27 @@ const rep = (n, slot) => Array.from({ length: n }, () => slot);
 // packEV/packRTP below) — verified by Monte Carlo in scripts/tune-packs.mjs. A pack's price in
 // data.js was raised to match whenever the old price no longer cleared even the cheapest
 // card's new quick-sell floor.
+// 2026-12-08: every store-purchasable pack now opens exactly one card (user's request — no
+// pack ever drops more than one player, so "two identical players from one pack" can't happen
+// either). Each pack keeps its single best/guaranteed slot from the old multi-slot table (the
+// slot that gave the pack its name and promise), so a "Legend Guarantee" pack still always
+// opens a Legend, a "Matchday Stars" pack still always opens this week's featured card, and so
+// on — only the filler slots that used to pad out a 12-card pack are gone. Prices were rescaled
+// (scripts/tune-single-card-packs.mjs) to keep each pack's RTP in the same 85-90% band it was
+// already tuned to, now against a single card's value instead of the old card total.
 export const SLOTS = {
-  "season-stars":     [{ special: 80, topStars: 12, icon: 8 }, ...rep(2, { rareGold: 55, topStars: 30, special: 15 }), ...rep(9, { gold: 65, silver: 30, rareGold: 5 })],
-  "legend-guarantee": [{ icon: 100 }, ...rep(2, { topStars: 60, rareGold: 40 })],
-  "matchday":         [{ featured: 100 }, { rareGold: 45, topStars: 35, special: 20 }, ...rep(5, { gold: 60, silver: 35, rareGold: 5 })],
-  "bronze":           rep(12, { bronze: 95, silver: 5 }),
-  "gold-rare":        rep(12, { gold: 85, rareGold: 15 }),
+  "season-stars":     [{ special: 80, topStars: 12, icon: 8 }],
+  "legend-guarantee": [{ icon: 100 }],
+  "matchday":         [{ featured: 100 }],
+  "bronze":           [{ bronze: 95, silver: 5 }],
+  "gold-rare":        [{ gold: 85, rareGold: 15 }],
   "pick-86":          rep(4, { special: 78, topStars: 17, icon: 5 }),
-  "premium-gold":     [{ rareGold: 25, gold: 75 }, ...rep(11, { gold: 70, silver: 30 })],
-  "silver":           rep(12, { silver: 97, gold: 3 }),
-  "daily-free":       rep(3, { bronze: 45, silver: 35, gold: 17, rareGold: 3 }),
-  "starter":          [{ rareGold: 50, topStars: 15, special: 10, gold: 25 }, ...rep(3, { rareGold: 60, gold: 40 }), ...rep(6, { gold: 60, silver: 40 })],
-  "lightning-gold":   [{ rareGold: 55, topStars: 15, special: 10, gold: 20 }, ...rep(3, { rareGold: 50, gold: 50 }), ...rep(4, { gold: 65, silver: 35 })],
-  "lightning-stars":  [{ special: 75, topStars: 22, icon: 3 }, ...rep(4, { rareGold: 50, gold: 35, special: 15 })],
+  "premium-gold":     [{ rareGold: 25, gold: 75 }],
+  "silver":           [{ silver: 97, gold: 3 }],
+  "daily-free":       [{ bronze: 45, silver: 35, gold: 17, rareGold: 3 }],
+  "starter":          [{ rareGold: 50, topStars: 15, special: 10, gold: 25 }],
+  "lightning-gold":   [{ rareGold: 55, topStars: 15, special: 10, gold: 20 }],
+  "lightning-stars":  [{ special: 75, topStars: 22, icon: 3 }],
   "milestone":        [{ rareGold: 92, special: 8 }, ...rep(2, { rareGold: 100 })],
   "sbc-rare":         [{ rareGold: 90, special: 10 }],
   "sbc-reward":       [{ special: 100 }],

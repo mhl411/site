@@ -26,7 +26,7 @@ export default function OddsModal({ pack, onClose }) {
           <div className="text-label font-semibold uppercase tracking-label text-fg-3">Pack probabilities</div>
           <h2 className="mt-1.5 pr-10 font-display text-display-l uppercase text-fg-1">{pack.name}</h2>
           <p className="mt-2 text-small text-fg-2">
-            {pack.items} items. Chance that one pack contains at least one item of each type.
+            {pack.items} {pack.items === 1 ? "item" : "items"}. Chance that one pack contains at least one item of each type.
           </p>
 
           <ul className="mt-5 space-y-2">

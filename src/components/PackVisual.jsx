@@ -192,7 +192,7 @@ export default function PackVisual({ pack, w = 240, rx, ry, gx, gy, hovered = fa
           <div className="absolute inset-x-[22px] bottom-[30px] flex items-center justify-between text-[9px] font-bold uppercase tracking-[.25em]" style={{ color: ink }}>
             <span>Z<span style={{ color: look.neon }}>1</span></span>
             <span className="h-px flex-1 mx-2" style={{ background: `linear-gradient(90deg, transparent, ${look.neon}, transparent)` }} />
-            <span>{pack.items} items</span>
+            <span>{pack.items} {pack.items === 1 ? "item" : "items"}</span>
           </div>
 
           {/* foil creases, holo, glare */}

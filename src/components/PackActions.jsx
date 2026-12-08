@@ -47,7 +47,7 @@ export function PackContents({ pack, className = "", compact = false }) {
   }
   return (
     <div className={`flex flex-wrap items-center gap-x-3 gap-y-1 text-small text-fg-2 ${className}`}>
-      <span className="inline-flex items-center gap-1.5"><Users className="h-4 w-4 text-fg-3" aria-hidden="true" /><b className="num font-semibold text-fg-1">{pack.items}</b> players</span>
+      <span className="inline-flex items-center gap-1.5"><Users className="h-4 w-4 text-fg-3" aria-hidden="true" /><b className="num font-semibold text-fg-1">{pack.items}</b> {pack.items === 1 ? "player" : "players"}</span>
       <span aria-hidden="true" className="text-fg-3">·</span>
       <span><b className="num font-semibold text-fg-1">{pack.rare}</b> rare</span>
       <span aria-hidden="true" className="text-fg-3">·</span>
