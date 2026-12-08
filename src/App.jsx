@@ -195,13 +195,15 @@ export default function App() {
   useEffect(() => {
     if (freshAtEntry.current && user && !user.welcomeBonusClaimed) return pullAndMergeRemote(user.id, true);
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
-  // Ongoing poll (every 5s while signed in), so a change made on a DIFFERENT browser/device under
-  // this same account is picked up here too, not just once at the very first sign-in on this one.
+  // Ongoing poll (every 20s while signed in — was 5s; this is a cross-device safety net, not a
+  // live feed, and the shorter interval was pure background Supabase load for every signed-in
+  // visitor with nothing to show for it most of the time), so a change made on a DIFFERENT
+  // browser/device under this same account is picked up here too, not just once at sign-in.
   useEffect(() => {
     if (!user) return undefined;
     let cancelled = false;
     const tick = () => { if (!cancelled) pullAndMergeRemote(user.id, false); };
-    const t = setInterval(tick, 5000);
+    const t = setInterval(tick, 20000);
     return () => { cancelled = true; clearInterval(t); };
   }, [user?.id]);
   useEffect(() => {
@@ -233,14 +235,15 @@ export default function App() {
     const on = e => { if (e.key === GLOBAL_ORDERS_KEY && e.newValue) { try { setAllOrders(JSON.parse(e.newValue)); } catch {} } };
     window.addEventListener("storage", on); return () => window.removeEventListener("storage", on);
   }, []);
-  // Pulls this account's own orders from Supabase every few seconds while signed in, so an order
-  // placed on a different browser/device under the same account shows up here too — falls back to
-  // a silent no-op (this browser's own copy keeps showing) if unreachable or not yet migrated.
+  // Pulls this account's own orders from Supabase every 20s while signed in (was 5s — same
+  // background-load reasoning as the wallet/club poll above), so an order placed on a different
+  // browser/device under the same account shows up here too — falls back to a silent no-op (this
+  // browser's own copy keeps showing) if unreachable or not yet migrated.
   useEffect(() => {
     if (!user) return undefined;
     let on = true;
     const tick = () => pullMyOrders().then(() => { if (on) setAllOrders(loadOrders()); });
-    tick(); const t = setInterval(tick, 5000);
+    tick(); const t = setInterval(tick, 20000);
     return () => { on = false; clearInterval(t); };
   }, [user?.id]);
   // tab switches run as transitions: the old screen stays interactive and, if the new one takes

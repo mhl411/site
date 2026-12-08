@@ -113,10 +113,13 @@ export function useLive() {
     const f = () => setV(v => v + 1);
     const st = e => { if (e.key === KEY) { cfg = read(); applyLive(cfg); subs.forEach(g => g(cfg)); } };
     subs.add(f); window.addEventListener("storage", st);
-    // Pulls the shared config from Supabase every 15s (site visitors and admin alike) and adopts
-    // it when it's newer than the last one this browser applied — this is what lets an admin's
-    // change on a DIFFERENT browser/device reach this one. Silent no-op if unreachable or not yet
-    // migrated: the site keeps running on whatever this browser already has, same as before.
+    // Pulls the shared config from Supabase every 45s (was 15s — this is the single heaviest
+    // poll in the app, since EVERY visitor runs it, signed in or not; a live config change
+    // reaching every open tab within 45s instead of 15s is an easy trade for a 3x cut in the
+    // single biggest source of background load) and adopts it when it's newer than the last one
+    // this browser applied — this is what lets an admin's change on a DIFFERENT browser/device
+    // reach this one. Silent no-op if unreachable or not yet migrated: the site keeps running on
+    // whatever this browser already has, same as before.
     let cancelled = false;
     const tick = () => pullConfigRemote().then(row => {
       if (cancelled || !row) return;
@@ -129,7 +132,7 @@ export function useLive() {
       applyLive(next);
       subs.forEach(g => g(next));
     });
-    tick(); const t = setInterval(tick, 15000);
+    tick(); const t = setInterval(tick, 45000);
     return () => { cancelled = true; clearInterval(t); subs.delete(f); window.removeEventListener("storage", st); };
   }, []);
   return live();
