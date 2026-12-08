@@ -18,6 +18,12 @@
 -- The client still works fully offline (no operator key saved yet, or the network is unreachable):
 -- src/orders.js keeps a localStorage mirror and falls back to it on any failure, exactly like every
 -- other Supabase feature in this project (see the order-issue email Edge Function).
+--
+-- Every write below (create_order/resubmit_order/admin_set_order) stamps a `_syncedAt` millisecond
+-- timestamp into the order's own `data`. The client's periodic admin/player poll compares this per
+-- order instead of blindly trusting whichever side it fetched last — without it, an admin's own
+-- status change (e.g. flagging an order "error") could be reverted a few seconds later by the next
+-- poll fetching a not-yet-updated remote row and overwriting the just-made local change.
 
 create table if not exists public.orders (
   id         text primary key,
@@ -41,10 +47,11 @@ alter table public.orders enable row level security;
 create or replace function public.create_order(p_id text, p_data jsonb) returns jsonb
 language plpgsql volatile security definer set search_path = public as $$
 declare v_uid uuid := auth.uid(); v_data jsonb;
+  now_ms bigint := (extract(epoch from clock_timestamp()) * 1000)::bigint;
 begin
   if v_uid is null then raise exception 'sign in first'; end if;
   if octet_length(coalesce(p_data, '{}')::text) > 20000 then raise exception 'order too large'; end if;
-  v_data := (p_data || jsonb_build_object('id', p_id, 'userId', v_uid::text, 'status', 'pending', 'credited', false)) - 'refunded';
+  v_data := (p_data || jsonb_build_object('id', p_id, 'userId', v_uid::text, 'status', 'pending', 'credited', false, '_syncedAt', now_ms)) - 'refunded';
   insert into public.orders (id, user_id, data) values (p_id, v_uid, v_data)
     on conflict (id) do nothing;
   return v_data;
@@ -71,7 +78,7 @@ begin
   if o.data->>'status' != 'error' then raise exception 'order is not flagged for a fix'; end if;
   select coalesce(jsonb_object_agg(key, value), '{}') into allowed from jsonb_each(coalesce(p_fields, '{}'))
     where key in ('platform', 'platformId', 'dest', 'gameId', 'gameEmail', 'note');
-  v_data := (o.data || allowed || jsonb_build_object('status', 'pending'))
+  v_data := (o.data || allowed || jsonb_build_object('status', 'pending', '_syncedAt', now_ms))
     || jsonb_build_object('issue', (o.data->'issue') || jsonb_build_object('resolved', true, 'fixedAt', now_ms));
   update public.orders set data = v_data, updated_at = now() where id = p_id;
   return v_data;
@@ -93,13 +100,14 @@ end $$;
 create or replace function public.admin_set_order(p_key text, p_id text, p_patch jsonb) returns jsonb
 language plpgsql volatile security definer set search_path = public as $$
 declare o record; allowed jsonb; v_data jsonb;
+  now_ms bigint := (extract(epoch from clock_timestamp()) * 1000)::bigint;
 begin
   if not support_is_op(p_key) then raise exception 'bad key'; end if;
   select * into o from public.orders where id = p_id;
   if o.id is null then raise exception 'order not found'; end if;
   select coalesce(jsonb_object_agg(key, value), '{}') into allowed from jsonb_each(coalesce(p_patch, '{}'))
     where key in ('status', 'issue', 'refunded');
-  v_data := o.data || allowed;
+  v_data := o.data || allowed || jsonb_build_object('_syncedAt', now_ms);
   update public.orders set data = v_data, updated_at = now() where id = p_id;
   return v_data;
 end $$;

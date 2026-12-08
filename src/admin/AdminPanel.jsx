@@ -269,7 +269,11 @@ function OrdersSection({ L, save, s, setS, onToast }) {
     const back = refund && o.bonusUsed ? o.bonusUsed : 0;
     if (refund && o.userId) backend.refundOrder(o.userId, { points: refund, bonusBack: back, note: `Order ${id} cancelled` });
     syncAdminSetOrder(id, { status, ...(refund ? { refunded: true } : {}), ...(issue ? { issue } : {}) });
-    return { ...v, orders: v.orders.map(x => (x.id === id ? { ...x, status, ...(refund ? { refunded: true } : {}), ...(issue ? { issue } : {}) } : x)) };
+    // Stamped locally too (not just by the server once its write lands) so the next poll — which
+    // may well land before that write does — compares against a fresh timestamp instead of the
+    // order's old one, and so keeps this change instead of reverting it (see src/orders.js's
+    // mergeRemote and supabase/orders.sql's _syncedAt).
+    return { ...v, orders: v.orders.map(x => (x.id === id ? { ...x, status, ...(refund ? { refunded: true } : {}), ...(issue ? { issue } : {}), _syncedAt: Date.now() } : x)) };
   });
   const quickSet = (o, status, label) => { setStatus(o.id, status); onToast?.(`${o.id}: ${label}`); logAdminAction(`Заказ ${o.id} → ${label}`); };
   return (

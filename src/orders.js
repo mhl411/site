@@ -44,6 +44,15 @@ export const GLOBAL_ORDERS_KEY = "global_orders_db";
 export const loadOrders = () => { try { return JSON.parse(localStorage.getItem(GLOBAL_ORDERS_KEY)) || []; } catch { return []; } };
 export const saveOrders = list => { try { localStorage.setItem(GLOBAL_ORDERS_KEY, JSON.stringify(list)); } catch {} };
 const upsertLocal = o => saveOrders([o, ...loadOrders().filter(x => x.id !== o.id)].slice(0, 500));
+// Merges a batch of remote rows into the local mirror, keeping whichever side of each order is
+// NEWER by its own `_syncedAt` stamp (supabase/orders.sql stamps one on every write) rather than
+// letting remote always win — a remote row fetched just before its own write finished would
+// otherwise silently revert a change the admin/player just made locally a moment earlier.
+const mergeRemote = rows => {
+  const local = loadOrders(), byId = new Map(local.map(o => [o.id, o]));
+  rows.forEach(o => { const cur = byId.get(o.id); if (!cur || (o._syncedAt || 0) >= (cur._syncedAt || 0)) byId.set(o.id, o); });
+  saveOrders([...byId.values()].sort((a, b) => (b.created || 0) - (a.created || 0)).slice(0, 500));
+};
 
 // Raw call into supabase/orders.sql's RPC functions. `auth: true` sends the signed-in player's own
 // Supabase token (RLS: auth.uid()); otherwise the request carries no token (the admin-side
@@ -77,11 +86,7 @@ export async function pullMyOrders() {
   if (!REMOTE) return;
   try {
     const rows = await rpc("my_orders", {}, { auth: true });
-    if (Array.isArray(rows) && rows.length) {
-      const local = loadOrders(), byId = new Map(local.map(o => [o.id, o]));
-      rows.forEach(o => byId.set(o.id, o));
-      saveOrders([...byId.values()].sort((a, b) => (b.created || 0) - (a.created || 0)).slice(0, 500));
-    }
+    if (Array.isArray(rows) && rows.length) mergeRemote(rows);
   } catch {}
 }
 
@@ -92,11 +97,7 @@ export async function pullAllOrdersAdmin() {
   const key = getOpKey(); if (!REMOTE || !key) return;
   try {
     const rows = await rpc("admin_orders_list", { p_key: key });
-    if (Array.isArray(rows)) {
-      const local = loadOrders(), byId = new Map(local.map(o => [o.id, o]));
-      rows.forEach(o => byId.set(o.id, o));
-      saveOrders([...byId.values()].sort((a, b) => (b.created || 0) - (a.created || 0)).slice(0, 500));
-    }
+    if (Array.isArray(rows)) mergeRemote(rows);
   } catch {}
 }
 

@@ -446,7 +446,7 @@ export default function App() {
   // Only the order's own site fields (platform, credit destination, note) change here — the
   // balance it reserved at checkout was already spent then and is never touched again.
   const resubmitOrder = (id, fields = {}) => {
-    setAllOrders(v => v.map(o => (o.id === id ? { ...o, ...fields, status: "pending", issue: { ...o.issue, resolved: true, fixedAt: Date.now() } } : o)));
+    setAllOrders(v => v.map(o => (o.id === id ? { ...o, ...fields, status: "pending", issue: { ...o.issue, resolved: true, fixedAt: Date.now() }, _syncedAt: Date.now() } : o)));
     syncResubmitOrder(id, fields);
     setToast({ kind: "topup", currency: "coins", gain: 0, label: "Order resent — the Z1 team will take another look" });
     logUserAction(user?.id, "orders", `Resent order after a fix: ${id}`, {});
