@@ -1,6 +1,7 @@
 // Pack contents as weighted slots. Each slot draws one category by weight (in %),
 // then one player from that category. Odds shown in the store are computed from these tables.
 import DB from "./db/players.json";
+import { PACK_ICON } from "./data.js";
 
 // The card pool packs draw from. Starts as the local database; App swaps in real players from
 // playerApiService when they load. A slot with no match in the pool uses the local database.
@@ -44,7 +45,7 @@ const featuredIds = () => { const w = weekIndex(); if (w !== featWeek) { featWee
 // Called by live.js after the database or the pinned cards change.
 export const refreshPool = pinned => { PINNED = pinned || null; featWeek = -1; };
 // Cards made in the Admin panel (pid c_…) also drop when real players fill the pool.
-const poolNow = () => (POOL === DB ? DB : POOL.concat(DB.filter(p => p.custom)));
+export const poolNow = () => (POOL === DB ? DB : POOL.concat(DB.filter(p => p.custom)));
 export const poolSource = () => (POOL === DB ? "local" : "api");
 
 // The six drop-rate buckets the Admin panel's Drop Rate Matrix configures (and the store's
@@ -129,11 +130,26 @@ const RANK = { legend: 5, eliteGold: 4, star: 3, weekly: 3, gold: 2, silver: 1, 
 // Big pull: earns its own walkout (and two of them make a double walkout).
 export const isWalkout = p => p.tier === "legend" || p.tier === "eliteGold" || p.tier === "star" || p.rating >= 86;
 
+// A fixed player for a pack's own icon (src/data.js PACK_ICON), looked up by full name rather
+// than pid: the local offline database and the live TheSportsDB pool mint different pid schemes
+// for the same real player (`z1-<name>` vs `tsdb-<id>`), so name is the only identifier stable
+// across both. Returns null if that pack has no pinned player, or the pool doesn't have them
+// yet (e.g. still loading real photos) — the caller then falls back to bestOfPack. 2026-12-08:
+// added after the user noticed pack icon faces kept changing, sometimes to the same face across
+// different packs — this pins one player per pack that never changes without being edited here.
+export function pinnedFaceOf(id) {
+  const full = PACK_ICON[id];
+  if (!full) return null;
+  const want = full.trim().toLowerCase();
+  return poolNow().find(p => `${p.first} ${p.name}`.trim().toLowerCase() === want) || null;
+}
+
 // A near-best card a pack can produce right now — used to show a small preview face on the
 // pack's own icon ("who might drop from here"). Many packs share the same top category (star,
 // legend), which would otherwise show the single same highest-rated player everywhere; instead
 // we pick, stably per pack id, among the small group of cards close to that pack's own ceiling,
 // so each pack's icon shows a different face. Cached per pack id until the pool changes.
+// Used only as a fallback for a pack with no PACK_ICON entry (e.g. a new admin-made custom pack).
 const idHash = s => { let x = 2166136261; for (let i = 0; i < s.length; i++) x = Math.imul(x ^ s.charCodeAt(i), 16777619); return x >>> 0; };
 let bestCacheSrc = null, bestCache = new Map();
 export function bestOfPack(id) {

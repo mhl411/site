@@ -2,7 +2,7 @@ import { useId, useMemo } from "react";
 import { motion, useMotionTemplate, useMotionValue } from "framer-motion";
 import useTilt from "./useTilt.js";
 import { LOOKS } from "../packLooks.js";
-import { bestOfPack } from "../odds.js";
+import { bestOfPack, pinnedFaceOf } from "../odds.js";
 
 // Foil booster pack. Designed at 240x348 and scaled to `w`.
 // Pass rx/ry/gx/gy motion values to drive tilt from a parent, or set `interactive` to tilt on its own.
@@ -108,7 +108,7 @@ function Marble({ uid }) {
 export default function PackVisual({ pack, w = 240, rx, ry, gx, gy, hovered = false, interactive = false, particles = true, className = "" }) {
   const look = LOOKS[pack.id] || LOOKS["gold-rare"];
   const uid = useId().replace(/[^a-zA-Z0-9]/g, "");
-  const face = bestOfPack(pack.id)?.cutout;
+  const face = (pinnedFaceOf(pack.id) || bestOfPack(pack.id))?.cutout;
   const s = w / W;
   const own = useTilt({ baseY: -10, baseX: 3, max: 14 });
   const fx = useMotionValue(35), fy = useMotionValue(20), r0x = useMotionValue(3), r0y = useMotionValue(-10);

@@ -160,6 +160,23 @@ export const PACKS = [
   },
 ];
 export const packById = Object.fromEntries(PACKS.map(p => [p.id, p]));
+// The one real player each pack's own icon/visual always shows (src/odds.js's pinnedFaceOf),
+// chosen once so the face never changes on its own. Edit this to reassign a pack's face —
+// nothing else picks these automatically. Matched by full name (see pinnedFaceOf for why).
+export const PACK_ICON = {
+  "season-stars": "Jude Bellingham",
+  "legend-guarantee": "Erling Haaland",
+  "matchday": "Kylian Mbappe",
+  "daily-free": "John Stones",
+  "starter": "Bukayo Saka",
+  "lightning-gold": "Victor Osimhen",
+  "lightning-stars": "Son Heung-Min",
+  "bronze": "Kieran Trippier",
+  "silver": "Granit Xhaka",
+  "gold-rare": "Alphonso Davies",
+  "premium-gold": "Ilkay Gundogan",
+  "pick-86": "Lamine Yamal",
+};
 // Open this many packs to earn a Milestone 84+ Pack.
 export const MILESTONE_GOAL = 5;
 // Guests start at zero: playable coins only exist after creating an account (see onAuthed's
