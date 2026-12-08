@@ -1,10 +1,26 @@
 import { useRef, useState } from "react";
 import { motion } from "framer-motion";
+import { Dices, Target, Flame, ShieldCheck, Rocket, Gift, Zap, Sparkles, CalendarDays, Crown, Shuffle } from "lucide-react";
 import PackVisual from "./PackVisual.jsx";
 import useTilt from "./useTilt.js";
 import PackActions, { PackBadges, PackContents, PackTimer } from "./PackActions.jsx";
 import { ease, dur, spring, staggerDelay, usePauseOffscreen } from "../motion.js";
 import { useMedia } from "../ui/hooks.js";
+
+// Each pack's own hook ribbon (data.js pack.hook/hookIcon) — a different one-line reason to
+// buy per pack, so the store doesn't read as 12 copies of the same "guarantee X+" plaque.
+const HOOK_ICONS = { dices: Dices, target: Target, flame: Flame, shield: ShieldCheck, rocket: Rocket, gift: Gift, zap: Zap, sparkles: Sparkles, calendar: CalendarDays, crown: Crown, shuffle: Shuffle };
+export function PackHook({ pack, compact = false, className = "" }) {
+  if (!pack.hook) return null;
+  const Icon = HOOK_ICONS[pack.hookIcon] || Sparkles;
+  return (
+    <div className={`flex items-center gap-1.5 rounded-field border px-2 font-semibold leading-tight ${compact ? "h-6 text-[10px]" : "h-8 text-[12px] sm:text-small"} ${className}`}
+      style={{ borderColor: `${pack.theme.a}40`, background: `${pack.theme.a}14`, color: pack.theme.a }}>
+      <Icon className={compact ? "h-3 w-3 shrink-0" : "h-3.5 w-3.5 shrink-0"} aria-hidden="true" />
+      <span className="truncate">{pack.hook}</span>
+    </div>
+  );
+}
 
 // Hex "#22d3ee" -> "34 211 238", for the spotlight and other rgb(var()) colours.
 export const hexToRgb = hex => {
@@ -71,7 +87,8 @@ export default function PackCard({ pack, coins, points, buys, previews, now, onB
       <div className="relative flex flex-1 flex-col gap-1.5 border-t border-line p-2.5 sm:gap-3.5 sm:p-5">
         <div>
           <h3 id={`pack-${pack.id}`} className="truncate font-display text-[0.9375rem] font-bold uppercase leading-none tracking-[.01em] text-fg-1 sm:text-[1.75rem]">{pack.name}</h3>
-          <PackContents pack={pack} className="mt-1 sm:mt-2" compact={!sm} />
+          <PackHook pack={pack} compact={!sm} className="mt-1.5 sm:mt-2.5" />
+          <PackContents pack={pack} className="mt-1.5 sm:mt-2" compact={!sm} />
           <p className="mt-1.5 hidden text-small leading-relaxed text-fg-3 sm:mt-2 sm:block">{pack.blurb}</p>
         </div>
         <OddsButton onClick={() => onOdds(pack)} color={t.a} className="h-7 sm:h-10" compact={!sm} />

@@ -6,7 +6,7 @@ import PackActions, { PackTimer } from "./PackActions.jsx";
 import { ShieldCheck } from "lucide-react";
 import { Badge } from "../ui/index.js";
 import { PackStageScene, Plinth } from "./Scenes.jsx";
-import { OddsButton, PackFact } from "./PackCard.jsx";
+import { OddsButton, PackFact, PackHook } from "./PackCard.jsx";
 import { useMedia } from "../ui/index.js";
 import { ease, spring, usePauseOffscreen } from "../motion.js";
 
@@ -70,6 +70,8 @@ export default function Featured({ pack, coins, points, buys, previews, now, onB
             </span>
           ))}
         </h1>
+
+        <PackHook pack={pack} className="w-fit" />
 
         <p className="max-w-prose text-body text-fg-2">{pack.blurb}</p>
 

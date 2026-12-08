@@ -84,7 +84,9 @@ export const SLOTS = {
   "season-stars":     [{ special: 80, topStars: 12, icon: 8 }],
   "legend-guarantee": [{ icon: 100 }],
   "matchday":         [{ featured: 100 }],
-  "bronze":           [{ bronze: 95, silver: 5 }],
+  // Bronze keeps its 1-card promise but adds a tiny, real "lottery ticket" tail: a 1% chance
+  // of a Gold jackpot card, exactly as rare as it sounds (user's spec, 2026-12-08).
+  "bronze":           [{ bronze: 94, silver: 5, gold: 1 }],
   "gold-rare":        [{ gold: 85, rareGold: 15 }],
   "pick-86":          rep(4, { special: 78, topStars: 17, icon: 5 }),
   "premium-gold":     [{ rareGold: 25, gold: 75 }],

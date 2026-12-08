@@ -15,11 +15,17 @@
 //   floor          Guaranteed min. rating: a hard OVR floor the generator enforces on every
 //                  card this pack draws (src/odds.js openPack/packEV), not just descriptive
 //                  text — admin-editable per pack ("Guaranteed min. rating" in Pack Editor).
+//   hook           A pack's own one-line reason to buy it (shown as a coloured ribbon on its
+//                  store card, under the name) — every pack gets a different one so the store
+//                  doesn't read as 12 copies of the same "guarantee X+" plaque.
+//   hookIcon       Which small icon PackCard.jsx shows on the hook ribbon (a key into its
+//                  own HOOK_ICONS map).
 export const PACKS = [
   // ---------------------------------------------------------------- promo
   {
     id: "season-stars", tab: "promo", name: "Ultimate Season Stars", short: "Season Stars", tier: "Promo",
     items: 1, rare: 1, guarantee: "1 Season Star or Legend", min: "86+", floor: 86,
+    hook: "This season's very best, one legendary pull", hookIcon: "sparkles",
     blurb: "The best players of the season in one pack. One card, always a Season Star or Legend.",
     coins: 221081, points: 2874, endsInH: 62, preview: true,
     theme: { a: "#22d3ee", b: "#a855f7" },
@@ -27,6 +33,7 @@ export const PACKS = [
   {
     id: "legend-guarantee", tab: "promo", name: "Legend Guarantee", short: "Legend", tier: "Promo",
     items: 1, rare: 1, guarantee: "1 Legend", min: "91+", floor: 91,
+    hook: "100% guaranteed Legend, Hall of Fame bound", hookIcon: "crown",
     blurb: "One card, always a Legend. Club only.",
     coins: 699196, points: 9090, endsInH: 22, clubOnly: true,
     theme: { a: "#fde68a", b: "#f472b6" },
@@ -34,6 +41,7 @@ export const PACKS = [
   {
     id: "matchday", tab: "promo", name: "Matchday Stars", short: "Matchday", tier: "Promo",
     items: 1, rare: 1, guarantee: "1 Season Star", min: "86+", floor: 86,
+    hook: "This week's Star, guaranteed — resets Monday", hookIcon: "calendar",
     blurb: "This week's standout performers. One card, always this week's Season Star.",
     coins: 188773, points: 2454, endsInH: 96,
     theme: { a: "#19f5a6", b: "#22d3ee" },
@@ -42,6 +50,7 @@ export const PACKS = [
   {
     id: "daily-free", tab: "foryou", name: "Daily Free Pack", short: "Daily", tier: "Daily",
     items: 1, rare: 0, guarantee: "1 random player", min: "50+", floor: 50,
+    hook: "Free every day, zero cost, zero risk", hookIcon: "gift",
     blurb: "A free pick-me-up every day: one random player to get you going.",
     coins: 0, points: 0, free: true, clubOnly: true,
     theme: { a: "#38bdf8", b: "#19f5a6" },
@@ -49,6 +58,7 @@ export const PACKS = [
   {
     id: "starter", tab: "foryou", name: "Kick-off Starter", short: "Starter", tier: "For you",
     items: 1, rare: 1, guarantee: "1 rare player 82+", min: "82+", floor: 82,
+    hook: "Half price welcome offer, rare 82+ guaranteed", hookIcon: "rocket",
     blurb: "A welcome offer at half price: one card, always rare 82+.",
     coins: 67130, points: 873, was: { coins: 134260, points: 1746 }, recommended: true,
     theme: { a: "#a3e635", b: "#19f5a6" },
@@ -57,6 +67,7 @@ export const PACKS = [
   {
     id: "lightning-gold", tab: "lightning", name: "Lightning Gold", short: "Lightning", tier: "Lightning",
     items: 1, rare: 1, guarantee: "1 rare gold 84+", min: "84+", floor: 84,
+    hook: "Flash round, rare gold while stock lasts", hookIcon: "zap",
     blurb: "A fast round of rare gold. One card, always rare 84+. Simulated stock drops through the round and refills when the next one starts.",
     coins: 129412, points: 1682, stock: 5000, roundH: 2,
     theme: { a: "#facc15", b: "#38bdf8" },
@@ -64,6 +75,7 @@ export const PACKS = [
   {
     id: "lightning-stars", tab: "lightning", name: "Lightning Stars", short: "L. Stars", tier: "Lightning",
     items: 1, rare: 1, guarantee: "1 Season Star", min: "86+", floor: 86,
+    hook: "Flash round, a Season Star while stock lasts", hookIcon: "zap",
     blurb: "One card, always a Season Star. Small simulated stock per round.",
     coins: 203008, points: 2639, stock: 1500, roundH: 3,
     theme: { a: "#c084fc", b: "#22d3ee" },
@@ -72,13 +84,15 @@ export const PACKS = [
   {
     id: "bronze", tab: "classic", name: "Bronze Pack", short: "Bronze", tier: "Classic",
     items: 1, rare: 0, guarantee: "1 bronze player", min: "50+", floor: 50,
-    blurb: "One bronze player for building your first squad.",
-    coins: 3318, points: 43,
+    hook: "SBC & Upgrader fuel, plus a 1% Gold jackpot", hookIcon: "dices",
+    blurb: "One bronze player for building your first squad — with a real 1% chance of a Gold jackpot card.",
+    coins: 3461, points: 45,
     theme: { a: "#fb923c", b: "#f97316" },
   },
   {
     id: "silver", tab: "classic", name: "Silver Pack", short: "Silver", tier: "Classic",
     items: 1, rare: 0, guarantee: "1 silver player", min: "65+", floor: 65,
+    hook: "Reliable silver, priced for squad building", hookIcon: "target",
     blurb: "One silver player, with a small chance of a rare silver.",
     coins: 5342, points: 69,
     theme: { a: "#cbd5e1", b: "#94a3b8" },
@@ -86,6 +100,7 @@ export const PACKS = [
   {
     id: "gold-rare", tab: "classic", name: "Gold Rare Pack", short: "Gold Rare", tier: "Classic",
     items: 1, rare: 1, guarantee: "1 rare gold player", min: "80+", floor: 80,
+    hook: "Almost always rare gold, a real step up", hookIcon: "flame",
     blurb: "One gold player, almost always rare. One free preview a day.",
     coins: 13269, points: 172, preview: true,
     theme: { a: "#fcd34d", b: "#f59e0b" },
@@ -93,6 +108,7 @@ export const PACKS = [
   {
     id: "premium-gold", tab: "classic", name: "Premium Gold Pack", short: "Premium", tier: "Classic",
     items: 1, rare: 0, guarantee: "1 gold player", min: "75+", floor: 75,
+    hook: "A dependable gold player for your bench", hookIcon: "shield",
     blurb: "One gold player, with a solid chance of a rare. A solid way to fill your bench.",
     coins: 14228, points: 185,
     theme: { a: "#e2e8f0", b: "#fcd34d" },
@@ -100,6 +116,7 @@ export const PACKS = [
   {
     id: "pick-86", tab: "promo", name: "86+ Player Pick", short: "Pick", tier: "Promo", pick: 1,
     items: 4, rare: 4, guarantee: "You keep 1 of 4", min: "86+", floor: 86,
+    hook: "Flip 4 face-down cards, keep your favorite", hookIcon: "shuffle",
     blurb: "Four face-down cards rated 86+. Flip them and keep the one you want.",
     coins: 312114, points: 4057, endsInH: 72,
     theme: { a: "#fde68a", b: "#19f5a6" },

@@ -57,17 +57,27 @@ export const CLUBS = [
 
 export const POSITIONS = ["GK", "CB", "CB", "LB", "RB", "CDM", "CM", "CM", "CAM", "LW", "RW", "ST", "ST"];
 
-// Rarity tiers: colour drives the light from the pack seams and the tunnel.
+// Rarity tiers: colour drives the light from the pack seams and the tunnel, and the card's own
+// metal gradient (metal: [highlight, mid, deep, accent] — see PlayerCard.jsx's frame/background).
+// 2026-12-08: retuned every tier's exact hex values to a strict, instantly-readable EA FC-style
+// hierarchy per the user's spec — a copper-brown Bronze, cool steel Silver, warm amber Gold, a
+// brighter glossy neon-edged Rare/Elite Gold, black-gold or blue-purple esports-style Star
+// cards, and a white-silver marble Icon with a gold crown. Only the colours changed: the card's
+// shield SHAPE (PlayerCard.jsx), the mandatory real photo, and every rating band in tierOf()
+// below are unchanged on purpose — tierOf already drives the whole tuned economy (sellValue,
+// pack categories, RTP), and shifting its boundaries would retune pricing across the board for
+// a purely visual ask.
 export const RARITY = {
-  bronze: { label: "Bronze", light: "#f0874a", glow: "#ff9b5c", metal: ["#f6c39b", "#b4622f", "#4a220b", "#e99a62"], ink: "#2a1206" },
-  silver: { label: "Silver", light: "#dbe4ee", glow: "#e8f1ff", metal: ["#ffffff", "#aeb8c6", "#3c4452", "#e3e9f1"], ink: "#151a22" },
-  gold:   { label: "Gold", light: "#fcd34d", glow: "#ffd95e", metal: ["#fff5c4", "#e2b22a", "#5a3f06", "#ffe27a"], ink: "#2b1e00" },
+  bronze: { label: "Bronze", light: "#C2824A", glow: "#92400E", metal: ["#92400E", "#78350F", "#451A03", "#B45309"], ink: "#FDE9D0", dark: true, topGlow: "rgba(194,130,74,.28)" },
+  silver: { label: "Silver", light: "#E2E8F0", glow: "#CBD5E1", metal: ["#CBD5E1", "#94A3B8", "#475569", "#E2E8F0"], ink: "#111827" },
+  gold:   { label: "Gold", light: "#FBBF24", glow: "#D97706", metal: ["#F59E0B", "#D97706", "#78350F", "#FCD34D"], ink: "#2b1e00" },
   weekly: { label: "Star of the Week", light: "#facc15", glow: "#facc15", metal: ["#4a4a4a", "#161616", "#050505", "#c9a227"], ink: "#fde68a", neon: true, dark: true, bolts: true, topGlow: "rgba(250,204,21,.22)" },
   star:   { label: "Season Star", light: "#22d3ee", glow: "#8b5cf6", metal: ["#bff6ff", "#2b7bff", "#1b0f55", "#a855f7"], ink: "#eef9ff", neon: true },
   legend: { label: "Legend", light: "#fde68a", glow: "#f472b6", metal: ["#fffdf2", "#f1dca0", "#8a6a2e", "#ffffff"], ink: "#2a1d05", neon: true },
-  // Elite Gold: today's top-rated stars (90-92 OVR) — a brighter, glossier gold than the
-  // classic Gold tier, but a tier below true Icons/Legends.
-  eliteGold: { label: "Elite Gold", light: "#ffd84d", glow: "#ffb703", metal: ["#fff6cf", "#ffcc33", "#7a4e00", "#ffe68a"], ink: "#2b1e00", neon: true },
+  // Elite Gold: today's top-rated stars (90-92 OVR) — the "Rare / Elite Gold" tier from the
+  // spec: a saturated, glossier gold than the classic Gold tier, with its neon edge (below)
+  // standing in for the requested "neon gold outline", one tier below true Icons/Legends.
+  eliteGold: { label: "Elite Gold", light: "#FDE047", glow: "#F59E0B", metal: ["#FEF3C7", "#FBBF24", "#92400E", "#FDE047"], ink: "#2b1e00", neon: true },
   // Icons: real legends of the game's history. Our own look (not a copy of any game's Icon
   // card template) — a pale pearl-and-gold finish instead of the usual neon rarity edge.
   icon:   { label: "Icon", light: "#caa355", glow: "#f3e3b5", metal: ["#fdf8ec", "#e9dcb0", "#8a6a2e", "#f6ecc9"], ink: "#4a3414", pearl: true },
