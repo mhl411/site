@@ -4,7 +4,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { motion, AnimatePresence, animate as fmAnimate } from "framer-motion";
-import { Wand2, Coins, Shirt, Search, X, ArrowLeftRight, Sparkles, ShieldQuestion, Check, Zap, ShieldCheck } from "lucide-react";
+import { Wand2, Coins, Shirt, Search, X, ArrowLeftRight, ArrowRight, Sparkles, ShieldQuestion, Check, Zap, ShieldCheck } from "lucide-react";
 import PlayerCard from "./PlayerCard.jsx";
 import { PlayButton, TopUpButton } from "./ArcadeButton.jsx";
 import { CoinIcon } from "./Icons.jsx";
@@ -57,7 +57,7 @@ const arcPath = (cx, cy, r, start, end) => {
 const pentagon = (cx, cy, r, rot) => Array.from({ length: 5 }, (_, i) => polar(cx, cy, r, rot + i * 72)).map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(" ");
 
 // ---- Football Reactor: carbon bezel + radar ticks + pitch geometry + glowing arc + laser needle ----
-function Reactor({ chance, mult, rollMode, ready, outcome, rotTarget, rotDuration, onUpdate, onComplete, onFlashRef }) {
+function Reactor({ chance, mult, rollMode, ready, outcome, rotTarget, rotDuration, onUpdate, onComplete, onFlashRef, compact }) {
   const pct = Math.round(chance * 1000) / 10;
   const arcDeg = ready ? chance * 360 : 0;
   const start = rollMode === "under" ? 0 : 360 - arcDeg;
@@ -103,7 +103,8 @@ function Reactor({ chance, mult, rollMode, ready, outcome, rotTarget, rotDuratio
   }, [outcome]);
 
   return (
-    <div className="relative mx-auto grid h-[260px] w-[260px] place-items-center sm:h-[300px] sm:w-[300px]">
+    <div className={compact ? "relative mx-auto grid place-items-center" : "relative mx-auto grid h-[260px] w-[260px] place-items-center sm:h-[300px] sm:w-[300px]"}
+      style={compact ? { width: 185, height: 185 } : undefined}>
       <div ref={onFlashRef} className="pointer-events-none absolute inset-0 rounded-full opacity-0" style={{ background: "radial-gradient(closest-side, rgba(255,255,255,.55), transparent 70%)" }} />
       <svg viewBox="0 0 300 300" className="absolute inset-0 h-full w-full overflow-visible">
         <defs>
@@ -158,13 +159,13 @@ function Reactor({ chance, mult, rollMode, ready, outcome, rotTarget, rotDuratio
       </svg>
 
       {/* fixed, never-rotating glass readout: chance + multiplier, with a brief WON/LOST flash */}
-      <div className="relative z-20 grid h-28 w-28 place-items-center rounded-full border border-white/10 bg-black/65 text-center shadow-[0_0_30px_rgba(0,0,0,.65)] backdrop-blur-sm sm:h-32 sm:w-32">
+      <div className={compact ? "relative z-20 grid h-16 w-16 place-items-center rounded-full border border-white/10 bg-black/65 text-center shadow-[0_0_18px_rgba(0,0,0,.6)] backdrop-blur-sm" : "relative z-20 grid h-28 w-28 place-items-center rounded-full border border-white/10 bg-black/65 text-center shadow-[0_0_30px_rgba(0,0,0,.65)] backdrop-blur-sm sm:h-32 sm:w-32"}>
         <div>
-          <div className="font-display text-3xl font-black italic leading-none text-white sm:text-4xl" style={{ color: flashing ? (outcome === "success" ? "#19f5a6" : "#f43f5e") : undefined, textShadow: flashing ? "0 0 22px currentColor" : "0 0 18px rgba(16,185,129,.35)" }}>
+          <div className={compact ? "font-display text-lg font-black italic leading-none text-white" : "font-display text-3xl font-black italic leading-none text-white sm:text-4xl"} style={{ color: flashing ? (outcome === "success" ? "#19f5a6" : "#f43f5e") : undefined, textShadow: flashing ? "0 0 22px currentColor" : "0 0 18px rgba(16,185,129,.35)" }}>
             {flashing ? (outcome === "success" ? "WON" : "LOST") : (ready || lastRef.current.mult) ? `${shownPct.toFixed(2)}%` : "—"}
           </div>
-          {!flashing && <div className="mt-0.5 text-[9px] font-semibold uppercase tracking-[.2em] text-slate-400">chance</div>}
-          <div className="mt-1 text-xs font-bold text-amber-200">x{shownMult ? shownMult.toFixed(2) : "—"}</div>
+          {!flashing && <div className={compact ? "mt-0.5 text-[6.5px] font-semibold uppercase tracking-[.15em] text-slate-400" : "mt-0.5 text-[9px] font-semibold uppercase tracking-[.2em] text-slate-400"}>chance</div>}
+          <div className={compact ? "mt-0.5 text-[10px] font-bold text-amber-200" : "mt-1 text-xs font-bold text-amber-200"}>x{shownMult ? shownMult.toFixed(2) : "—"}</div>
         </div>
       </div>
     </div>
@@ -209,19 +210,19 @@ function EnergyFlow({ side, active }) {
 }
 
 // ---- full-card target tile for the showcase grid ----
-function TargetTile({ p, chance, selected, onClick }) {
+function TargetTile({ p, chance, selected, onClick, w = 140 }) {
   const t = RARITY[p.icon ? "legend" : p.tier] || RARITY.gold;
   return (
     <button onClick={onClick} aria-pressed={selected}
       className="group relative flex flex-col items-center rounded-xl p-1.5 transition-transform hover:-translate-y-1"
       style={{ boxShadow: selected ? `0 0 0 2px ${t.light}, 0 10px 26px -10px ${t.light}` : undefined, background: selected ? `${t.light}14` : undefined }}>
       <div className="relative">
-        <PlayerCard p={p} w={140} glow={false} />
+        <PlayerCard p={p} w={w} glow={false} />
         {selected && <div className="absolute right-1 top-1 grid h-6 w-6 place-items-center rounded-full bg-white text-black shadow"><Check className="h-4 w-4" strokeWidth={3} /></div>}
       </div>
       <div className="mt-1 flex w-full items-center justify-between rounded-md bg-black/50 px-1.5 py-1 text-[10px]">
         <span className="font-bold text-amber-200">{short(p._price)}</span>
-        <span className="font-bold" style={{ color: chance >= 0.5 ? "#19f5a6" : chance >= 0.25 ? "#fcd34d" : "#f43f5e" }}>{(chance * 100).toFixed(1)}%</span>
+        {chance != null && <span className="font-bold" style={{ color: chance >= 0.5 ? "#19f5a6" : chance >= 0.25 ? "#fcd34d" : "#f43f5e" }}>{(chance * 100).toFixed(1)}%</span>}
       </div>
     </button>
   );
@@ -334,7 +335,12 @@ export default function CardUpgrader({ coins, history = [], players = [], protec
   // so start() must not try to take it out of the club.
   const [wonCard, setWonCard] = useState(null);
   const [virtualCard, setVirtualCard] = useState(null);
-  const flashRef = useRef(null), edgeRef = useRef(0), crossRef = useRef(0), resettingRef = useRef(false), pendingRef = useRef(null);
+  // Mobile-only "Single-Screen Cockpit" layout (<lg): which half of the segmented control is
+  // showing, and whether the spin plays at its normal cinematic length or a quick one. Both are
+  // no-ops on desktop, which keeps its own always-visible 3-column layout (see the render below).
+  const [mobileStep, setMobileStep] = useState("stake");
+  const [fastSpin, setFastSpin] = useState(false);
+  const flashRef = useRef(null), flashRefMobile = useRef(null), edgeRef = useRef(0), crossRef = useRef(0), resettingRef = useRef(false), pendingRef = useRef(null);
 
   const inputCard = virtualCard || (cardUid ? eligible.find(p => p.uid === cardUid) : null);
   const inputCardValue = inputCard ? sellValue(inputCard) : 0;
@@ -401,9 +407,11 @@ export default function CardUpgrader({ coins, history = [], players = [], protec
   const reactorReady = showLocked ? true : ready;
   const recent = history.filter(h => h.game === "upgrade").slice(0, 6);
 
+  // Flashes whichever Reactor(s) are actually mounted — the desktop and mobile layouts each render
+  // their own Reactor instance (only one is ever visible at a time via CSS), so both refs are kept
+  // in sync and need their own flash.
   const flash = () => {
-    if (!flashRef.current || !flashRef.current.animate) return;
-    flashRef.current.animate([{ opacity: 0 }, { opacity: .85 }, { opacity: 0 }], { duration: 260, easing: "ease-out" });
+    [flashRef, flashRefMobile].forEach(r => { if (r.current && r.current.animate) r.current.animate([{ opacity: 0 }, { opacity: .85 }, { opacity: 0 }], { duration: 260, easing: "ease-out" }); });
   };
 
   // called on every frame of the real spin only (the instant reset-to-0 jump is skipped via resettingRef)
@@ -460,7 +468,7 @@ export default function CardUpgrader({ coins, history = [], players = [], protec
     setRotTarget(0);
     requestAnimationFrame(() => requestAnimationFrame(() => {
       resettingRef.current = false;
-      setRotDuration(4.5);
+      setRotDuration(fastSpin ? 1.6 : 4.5);
       setRotTarget(SPIN_LAPS + angle);
     }));
   };
@@ -502,7 +510,182 @@ export default function CardUpgrader({ coins, history = [], players = [], protec
   };
 
   return (
-    <section className="mx-auto grid w-full max-w-[1440px] grid-cols-1 gap-6 lg:items-start lg:grid-cols-[1.35fr_0.9fr_1.35fr]">
+    <>
+    {/* ======================================================================================
+        Mobile Single-Screen Cockpit (<lg): the whole round fits on one screen, no long scroll —
+        a duel row up top, a compact wheel + the main action in the middle, and a 2-tab segmented
+        control below switching between picking the stake and picking the target instead of
+        stacking two long card lists one under the other. Desktop keeps its own always-visible
+        3-column layout further down, completely separate markup (two Reactor instances exist in
+        the DOM at once; only one is ever visible, see the `compact`/flashRefMobile wiring above). */}
+    <section className="lg:hidden">
+      {/* 1. duel row: stake vs target, one row, a multiplier badge where they meet */}
+      <div className="relative mb-3 grid grid-cols-2 gap-2">
+        <button type="button" onClick={() => setMobileStep("stake")}
+          className="flex h-28 items-center gap-2 rounded-xl border border-emerald-400/25 bg-gradient-to-b from-[#11151f] to-[#0a0c12] p-2 text-left">
+          {inputCard || coinPart > 0 ? (
+            <>
+              {inputCard ? <PlayerCard p={inputCard} w={44} glow={false} /> : <div className="grid h-11 w-11 shrink-0 place-items-center rounded-lg bg-black/40"><CoinIcon className="h-6 w-6 text-amber-300" /></div>}
+              <div className="min-w-0 flex-1">
+                <div className="text-[9px] font-semibold uppercase tracking-wider text-slate-500">Your stake</div>
+                <div className="truncate text-[11px] font-bold text-white">{inputCard ? inputCard.name : "Coins"}</div>
+                <div className="text-[11px] font-bold text-amber-200">{short(inputValue)}</div>
+              </div>
+            </>
+          ) : (
+            <div className="flex w-full flex-col items-center justify-center gap-1 text-slate-500">
+              <Shirt className="h-5 w-5" /><span className="text-[11px] font-bold">Pick stake</span>
+            </div>
+          )}
+        </button>
+        <button type="button" onClick={() => setMobileStep("target")}
+          className="flex h-28 items-center gap-2 rounded-xl border border-amber-400/25 bg-gradient-to-b from-[#11151f] to-[#0a0c12] p-2 text-left">
+          {target ? (
+            <>
+              <PlayerCard p={target} w={44} glow={false} />
+              <div className="min-w-0 flex-1">
+                <div className="text-[9px] font-semibold uppercase tracking-wider text-slate-500">Target</div>
+                <div className="truncate text-[11px] font-bold text-white">{target.name}</div>
+                <div className="text-[11px] font-bold text-amber-200">{short(targetValue)}</div>
+              </div>
+            </>
+          ) : (
+            <div className="flex w-full flex-col items-center justify-center gap-1 text-slate-500">
+              <ShieldQuestion className="h-5 w-5" /><span className="text-[11px] font-bold">Pick target</span>
+            </div>
+          )}
+        </button>
+        <div className="pointer-events-none absolute left-1/2 top-1/2 z-10 -translate-x-1/2 -translate-y-1/2">
+          <div className="flex items-center gap-1 rounded-full border border-white/15 bg-black/85 px-2 py-1 text-[11px] font-black text-emerald-300 shadow-[0_0_14px_rgba(0,0,0,.6)]">
+            <ArrowLeftRight className="h-3 w-3" />{mult > 0 ? `x${mult.toFixed(2)}` : "—"}
+          </div>
+        </div>
+      </div>
+
+      {/* 2. compact wheel + the main action, both in the first screen */}
+      <div className="mb-3 flex flex-col items-center gap-3 rounded-2xl border border-white/[.08] bg-gradient-to-b from-[#11151f] to-[#07080c] p-3">
+        <Reactor compact chance={reactorChance} mult={reactorMult} rollMode={reactorRollMode} ready={reactorReady} outcome={outcome}
+          rotTarget={rotTarget} rotDuration={rotDuration} onUpdate={handleUpdate} onComplete={handleComplete} onFlashRef={flashRefMobile} />
+        <div className="flex w-full items-center gap-2">
+          {spinning ? (
+            <button disabled className="h-12 flex-1 rounded-xl bg-white/5 text-xs font-black uppercase tracking-wide text-slate-500">Spinning…</button>
+          ) : !target || inputValue <= 0 ? (
+            <button disabled className="h-12 flex-1 rounded-xl border border-dashed border-white/15 text-[11px] font-black uppercase tracking-wide text-slate-500">Pick a stake &amp; target</button>
+          ) : coins < coinPart ? (
+            <button onClick={onAddDemo} className="h-12 flex-1 rounded-xl bg-amber-400 text-xs font-black uppercase tracking-wide text-black">Top up</button>
+          ) : (
+            <button onClick={start} disabled={!canStart} className="h-12 flex-1 rounded-xl bg-emerald-400 text-sm font-black uppercase tracking-wide text-black disabled:opacity-40">Upgrade card</button>
+          )}
+          <button type="button" onClick={() => setFastSpin(f => !f)} aria-pressed={fastSpin}
+            className={`flex h-12 shrink-0 items-center gap-1 rounded-xl border px-3 text-[11px] font-black uppercase tracking-wide ${fastSpin ? "border-amber-400 bg-amber-400/20 text-amber-200" : "border-white/15 bg-black/30 text-slate-400"}`}>
+            <Zap className="h-3.5 w-3.5" />Fast
+          </button>
+        </div>
+      </div>
+
+      {/* 3. segmented control: stake picker / target picker, never both lists at once */}
+      <div role="tablist" className="mb-2 grid grid-cols-2 gap-1 rounded-xl border border-white/10 bg-black/30 p-1">
+        <button role="tab" aria-selected={mobileStep === "stake"} onClick={() => setMobileStep("stake")}
+          className={`rounded-lg py-2 text-[11px] font-bold transition-colors ${mobileStep === "stake" ? "bg-white text-black" : "text-slate-300"}`}>1. Your stake</button>
+        <button role="tab" aria-selected={mobileStep === "target"} onClick={() => setMobileStep("target")}
+          className={`rounded-lg py-2 text-[11px] font-bold transition-colors ${mobileStep === "target" ? "bg-white text-black" : "text-slate-300"}`}>2. Pick target</button>
+      </div>
+
+      {mobileStep === "stake" ? (
+        <div className="rounded-2xl border border-white/[.08] bg-gradient-to-b from-[#11151f] to-[#0a0c12] p-3">
+          <div role="radiogroup" aria-label="Input type" className="mb-3 grid grid-cols-2 rounded-xl border border-white/10 bg-black/30 p-1">
+            {[["card", "Club card", Shirt], ["coins", "Coins", Coins]].map(([k, l, I]) => (
+              <button key={k} role="radio" aria-checked={tab === k} onClick={() => setTab(k)}
+                className={`flex items-center justify-center gap-1.5 rounded-lg px-2 py-1.5 text-xs font-semibold transition-colors ${tab === k ? "bg-white text-black" : "text-slate-300 hover:text-white"}`}><I className="h-3.5 w-3.5" />{l}</button>
+            ))}
+          </div>
+          {tab === "card" && (
+            eligible.length ? (
+              <div className="mb-3 max-h-[42vh] overflow-y-auto pr-1">
+                <div className="grid grid-cols-3 gap-2">
+                  {eligible.slice(0, 48).map(p => (
+                    <TargetTile key={p.uid} p={{ ...p, _price: sellValue(p) }} w={96} selected={!virtualCard && cardUid === p.uid}
+                      onClick={() => { setVirtualCard(null); const next = cardUid === p.uid ? null : p.uid; setCardUid(next); if (next) setMobileStep("target"); }} />
+                  ))}
+                </div>
+              </div>
+            ) : <div className="mb-3 rounded-lg border border-dashed border-white/15 px-3 py-3 text-center text-xs text-slate-500">No free club cards (not in an SBC).</div>
+          )}
+          <div>
+            <div className="mb-1 flex items-center justify-between text-[11px] font-semibold uppercase tracking-[.15em] text-slate-400">
+              <span>{tab === "card" ? "Add coins on top" : "Coins"}</span>
+              <span className="flex items-center gap-1 text-amber-200"><CoinIcon className="h-3.5 w-3.5" />{fmt(coinSlider)}</span>
+            </div>
+            <input type="range" min={0} max={Math.min(coins, 2000000)} step={1000} value={coinSlider} onChange={e => setCoinSlider(+e.target.value)}
+              className="w-full accent-emerald-400" />
+            <div className="mt-1.5 flex flex-wrap gap-1.5">
+              {COIN_PRESETS.map(v => (
+                <button key={v} onClick={() => setCoinSlider(Math.min(v, coins))} disabled={v > coins}
+                  className="rounded-md border border-white/10 bg-black/30 px-2 py-1 text-[10px] font-semibold text-slate-300 hover:text-white disabled:opacity-30">{short(v)}</button>
+              ))}
+              <button onClick={() => setCoinSlider(0)} className="rounded-md border border-white/10 bg-black/30 px-2 py-1 text-[10px] font-semibold text-slate-400 hover:text-white">Clear</button>
+            </div>
+          </div>
+          {inputValue > 0 && (
+            <button onClick={() => setMobileStep("target")}
+              className="mt-3 flex w-full items-center justify-center gap-1.5 rounded-xl border border-emerald-400/40 bg-emerald-400/10 py-2.5 text-xs font-black uppercase tracking-wide text-emerald-300">
+              Next: pick target <ArrowRight className="h-3.5 w-3.5" />
+            </button>
+          )}
+        </div>
+      ) : (
+        <div className="rounded-2xl border border-white/[.08] bg-gradient-to-b from-[#11151f] to-[#0a0c12] p-3">
+          <div className="mb-2 flex items-center gap-1.5 rounded-lg border border-white/10 bg-black/30 px-2 py-1.5">
+            <Search className="h-3.5 w-3.5 text-slate-500" />
+            <input value={query} onChange={e => setQuery(e.target.value)} placeholder="Search name…" className="w-full bg-transparent text-xs text-white placeholder:text-slate-600 focus:outline-none" />
+          </div>
+          <div className="mb-2 flex flex-wrap gap-1">
+            {MULT_FILTERS.map(m => (
+              <button key={m.id} disabled={multDisabled[m.id]} onClick={() => setMultF(multF === m.id ? null : m.id)} aria-pressed={multF === m.id}
+                className={`rounded-md border px-2 py-0.5 text-[10px] font-bold disabled:cursor-not-allowed disabled:opacity-30 ${multF === m.id ? "border-amber-400 bg-amber-400/20 text-white" : "border-white/10 text-slate-400 hover:text-white"}`}>{m.label}</button>
+            ))}
+          </div>
+          <div className="mb-2 flex flex-wrap gap-1">
+            {RARITY_FILTERS.map(r => (
+              <button key={r.id} onClick={() => setRarityF(r.id)} aria-pressed={rarityF === r.id}
+                className={`rounded-md border px-2 py-0.5 text-[10px] font-semibold ${rarityF === r.id ? "border-white/40 bg-white/10 text-white" : "border-white/10 text-slate-500 hover:text-white"}`}>{r.label}</button>
+            ))}
+          </div>
+          <div className="max-h-[42vh] overflow-y-auto pr-1">
+            {maxedOut ? (
+              <div className="mx-1 mt-4 rounded-xl border border-amber-400/30 bg-amber-400/10 px-3 py-4 text-center">
+                <div className="font-display text-xs font-black uppercase tracking-wide text-amber-200">This card is already max level!</div>
+                <div className="mt-1 text-[11px] text-slate-400">Pick a cheaper card to upgrade.</div>
+              </div>
+            ) : filtered.length === 0 && (
+              <div className="px-2 py-4 text-center text-xs text-slate-500">{inputValue > 0 ? "No cards match." : "Stake something to see prices."}</div>
+            )}
+            {!maxedOut && (
+              <div className="grid grid-cols-3 gap-2">
+                {filtered.map(p => {
+                  const c = Math.max(CHANCE_MIN, Math.min(CHANCE_MAX, rawChanceFor(p._price)));
+                  return <TargetTile key={p.pid} p={p} w={96} chance={c} selected={targetPid === p.pid} onClick={() => setTargetPid(p.pid)} />;
+                })}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      {recent.length > 0 && (
+        <div className="mt-3 rounded-2xl border border-white/[.08] bg-gradient-to-b from-[#11151f] to-[#0a0c12] p-3">
+          <div className="mb-1.5 flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[.2em] text-slate-500"><Sparkles className="h-3 w-3" />Last attempts</div>
+          <ul className="space-y-1">
+            {recent.map((h, i) => (
+              <li key={h.at ?? i} className={`truncate rounded-md px-2 py-1 text-[11px] ${h.payout > 0 ? "bg-neon-mint/10 text-neon-mint" : "bg-rose-500/10 text-rose-300"}`}>{h.score}</li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </section>
+
+    {/* ====================================================================================== */}
+    <section className="mx-auto hidden w-full max-w-[1440px] gap-6 lg:grid lg:items-start lg:grid-cols-[1.35fr_0.9fr_1.35fr]">
       {/* left: what you're putting in */}
       <div className="order-1 min-w-0 rounded-2xl border border-white/[.08] bg-gradient-to-b from-[#11151f] to-[#0a0c12] p-4">
         <div className="mb-3 font-display text-lg font-black uppercase italic text-white">Your input</div>
@@ -638,10 +821,12 @@ export default function CardUpgrader({ coins, history = [], players = [], protec
         </div>
       </div>
 
-      {wonCard && (
-        <UpgradeSuccessModal card={wonCard} canContinue={!!nextTargetFor(wonCard)} sellPrice={wonCard._price ?? sellValue(wonCard)}
-          onSendToClub={sendWonToClub} onContinue={continueWithWon} onQuickSell={quickSellWon} />
-      )}
     </section>
+
+    {wonCard && (
+      <UpgradeSuccessModal card={wonCard} canContinue={!!nextTargetFor(wonCard)} sellPrice={wonCard._price ?? sellValue(wonCard)}
+        onSendToClub={sendWonToClub} onContinue={continueWithWon} onQuickSell={quickSellWon} />
+    )}
+    </>
   );
 }
