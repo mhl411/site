@@ -23,6 +23,7 @@ import PackCard from "./components/PackCard.jsx";
 import CoinShop from "./components/CoinShop.jsx";
 import CoinInfo from "./components/CoinInfo.jsx";
 import { OrderModal } from "./components/Orders.jsx";
+import RequestProgressView from "./components/RequestProgressView.jsx";
 import { newOrderId, isDone, statusOf, STAGES, stageTime, GLOBAL_ORDERS_KEY, loadOrders, saveOrders, syncCreateOrder, syncResubmitOrder, pullMyOrders } from "./orders.js";
 import { Faq } from "./components/Extras.jsx";
 import SupportChat from "./components/SupportChat.jsx";
@@ -270,6 +271,10 @@ export default function App() {
   const [oddsPack, setOddsPack] = useState(null), [topUp, setTopUp] = useState(false);
   const [perf, setPerf] = useState(getPerfSetting);
   const [orderDraft, setOrderDraft] = useState(null), [viewOrder, setViewOrder] = useState(null);
+  // The request a visitor just created, shown once via RequestProgressView (visual-only demo
+  // status screen — never the real Tracker). Opening an OLDER order from history still goes
+  // through viewOrder/OrderModal's own real stage-based tracking, untouched by this.
+  const [justCreated, setJustCreated] = useState(null);
   // This account's own orders only — never another account's, even though all_orders_db holds
   // everyone's (the Admin panel reads that full list directly; see src/admin/main.jsx).
   const orders = user ? allOrders.filter(o => o.userId === user.id) : [];
@@ -344,7 +349,7 @@ export default function App() {
     if (d.promo && findPromo(d.promo)) usePromo(d.promo);
     track("order", { coins: d.total });
     logUserAction(user?.id, "orders", `Created an order: ${fmt(d.total)} coins`, { platform: d.platform, dest: fromBalance ? "game" : (opt.dest === "game" ? "game" : "balance") });
-    setOrderDraft(null); setViewOrder(d.id);
+    setOrderDraft(null); setJustCreated(newOrder);
   };
   // Sounds: a pack starts opening.
   useEffect(() => { if (opening) sfx.packOpen(); }, [opening?.uid]);
@@ -873,6 +878,21 @@ export default function App() {
       <MobileNav view={view} setView={setView} badges={badges} />
       <OrderModal draft={orderDraft} order={viewOrder ? orders.find(o => o.id === viewOrder) : null} points={s.points} onConfirm={confirmOrder}
         onClose={() => { setOrderDraft(null); setViewOrder(null); }} />
+      {/* Shown once, right after Confirm order creates a request — a visual-only status screen
+          (always starts at QUEUED; its own bottom switcher is for previewing the other states,
+          not a real tracker). Closing just clears this local view; the order itself was already
+          created, and closing never re-submits or creates another one. */}
+      <AnimatePresence>
+        {justCreated && (
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.2, ease: ease.out }}
+            className="fixed inset-0 z-[95] flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm" onClick={() => setJustCreated(null)}>
+            <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 12 }} transition={{ duration: 0.25, ease: ease.out }}
+              onClick={e => e.stopPropagation()}>
+              <RequestProgressView request={{ id: justCreated.id, coins: justCreated.total, status: "QUEUED" }} onClose={() => setJustCreated(null)} />
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
       <OddsModal pack={oddsPack} onClose={() => setOddsPack(null)} />
       <AuthModal open={!!authAsk && (!user || authAsk?.newpw)} reason={authAsk?.reason} mode={authAsk?.newpw ? "newpw" : authAsk?.admin ? "signin" : undefined} onClose={() => setAuthAsk(null)} onAuthed={onAuthed} />
       <GateModal open={!!gateAsk && !user} onClose={() => setGateAsk(null)} onCreate={() => { const then = gateAsk?.then; setGateAsk(null); setAuthAsk({ reason: null, then }); }} />
