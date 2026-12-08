@@ -318,7 +318,10 @@ function SquadTab({ s, hub, onHub, lineup, bench, ovr, onInspect, pick, setPick,
 
 function Picker({ open, onClose, players, target, benchIndex, current, hub, onPick, dupeWarn, sbcWarn, sbcSet }) {
   const [all, setAll] = useState(false);
-  useEffect(() => { if (open) setAll(false); }, [open]);
+  const PAGE = 36;
+  const [shownCount, setShownCount] = useState(PAGE);
+  useEffect(() => { if (open) { setAll(false); setShownCount(PAGE); } }, [open]);
+  useEffect(() => setShownCount(PAGE), [all]);
   const used = inSquad(hub);
   // Other versions of a player already fielded elsewhere can't be picked either — only the
   // exact card already in this slot (shown as "here", disabled) is exempt from its own rule.
@@ -346,7 +349,7 @@ function Picker({ open, onClose, players, target, benchIndex, current, hub, onPi
         {sbcWarn && <p className="mt-3 rounded-[10px] border border-danger/40 bg-danger/[.08] px-3 py-2 text-small font-semibold text-danger">{sbcWarn.first} {sbcWarn.name} is committed to an in-progress SBC squad — remove it from there first.</p>}
         {!list.length && <p className="mt-6 text-center text-small text-fg-3">{target && !all ? `No ${target.pos} cards in your club. Show all positions to use someone out of position.` : "No cards in your club yet."}</p>}
         <ul className="mt-4 grid max-h-[60vh] grid-cols-[repeat(auto-fill,minmax(96px,1fr))] gap-2.5 overflow-y-auto pr-1">
-          {list.map(p => {
+          {list.slice(0, shownCount).map(p => {
             const here = current?.uid === p.uid, inXI = used.has(p.uid), dupe = !here && usedKeys.has(cardKey(p)), inSbc = !here && sbcSet.has(p.uid);
             return (
               <li key={p.uid} className="relative">
@@ -362,6 +365,11 @@ function Picker({ open, onClose, players, target, benchIndex, current, hub, onPi
             );
           })}
         </ul>
+        {shownCount < list.length && (
+          <div className="mt-3 text-center">
+            <Button size="sm" variant="outline" onClick={() => setShownCount(n => n + PAGE)}>Show more ({list.length - shownCount} left)</Button>
+          </div>
+        )}
       </div>
     </Modal>
   );

@@ -1,3 +1,4 @@
+import { memo } from "react";
 import { motion, useMotionTemplate, useMotionValue } from "framer-motion";
 import { Crown } from "lucide-react";
 import useTilt from "./useTilt.js";
@@ -11,8 +12,18 @@ const W = 300, H = 440;
 const SHAPE = "polygon(9% 0, 38% 0, 42% 2.2%, 58% 2.2%, 62% 0, 91% 0, 100% 6%, 100% 92%, 91% 100%, 9% 100%, 0 92%, 0 6%)";
 
 // A player card. Designed at 300x440 and scaled to `w`. Layers sit at different depths for parallax.
-export default function PlayerCard({ p, w = 300, interactive = false, glow = true, className = "" }) {
+// Wrapped in React.memo (props are all primitives except `p`, which callers already pass as a
+// stable array-sourced object rather than a freshly-built literal) so large grids — Club, the
+// Coin Shop's catalog view, Pack Builder's player table — don't re-render every card on an
+// unrelated state change elsewhere in the tree.
+function PlayerCard({ p, w = 300, interactive = false, glow = true, className = "" }) {
   const t = p.icon ? RARITY.icon : RARITY[p.tier], s = w / W;
+  // Grids of these (Club, the squad picker, Pack Builder's table) can show dozens at this small
+  // size at once; a `filter: blur()`/`drop-shadow()` per card is expensive to composite on iOS
+  // Safari at that count. A card this small also reads the same without it, so below this size
+  // the blurred glow halo and the two drop-shadow filters (portrait, edge neon) are skipped —
+  // a single full-size reveal (pack opening, CardDetails) is unaffected, this only trims repeats.
+  const dense = w <= 140;
   const tilt = useTilt({ baseY: 0, baseX: 0, max: 14 });
   const fx = useMotionValue(30), fy = useMotionValue(20), zero = useMotionValue(0);
   const gx = interactive ? tilt.gx : fx, gy = interactive ? tilt.gy : fy;
@@ -24,7 +35,7 @@ export default function PlayerCard({ p, w = 300, interactive = false, glow = tru
   return (
     <div className={className} style={{ width: w, height: H * s, perspective: 1100 }} {...(interactive ? tilt.handlers : {})}>
       <motion.div style={{ width: W, height: H, scale: s, originX: 0, originY: 0, rotateX: interactive ? tilt.rx : zero, rotateY: interactive ? tilt.ry : zero, transformStyle: "preserve-3d" }} className="relative">
-        {glow && <div className="card-glow absolute -inset-6 rounded-[40px] opacity-70 blur-2xl" style={{ background: `radial-gradient(closest-side, ${t.glow}, transparent)` }} />}
+        {glow && !dense && <div className="card-glow absolute -inset-6 rounded-[40px] opacity-70 blur-2xl" style={{ background: `radial-gradient(closest-side, ${t.glow}, transparent)` }} />}
         {/* frame + metal */}
         <div className="absolute inset-0" style={{ clipPath: SHAPE, background: `linear-gradient(160deg, ${m3}, ${m1} 40%, ${m2})` }} />
         <div className="absolute inset-[5px] overflow-hidden" style={{ clipPath: SHAPE, background: `linear-gradient(155deg, ${m0} 0%, ${m1} 34%, ${m2} 72%, ${m3} 100%)` }}>
@@ -46,7 +57,7 @@ export default function PlayerCard({ p, w = 300, interactive = false, glow = tru
           <motion.div className="card-blend absolute inset-0" style={{ backgroundImage: glare, mixBlendMode: "overlay" }} />
         </div>
         {/* edge neon line (Icons get a quieter plain gold edge instead) */}
-        {t.neon && <div className="card-edge-glow absolute inset-0" style={{ clipPath: SHAPE, boxShadow: `inset 0 0 0 2px ${t.light}`, filter: `drop-shadow(0 0 6px ${t.light})` }} />}
+        {t.neon && <div className="card-edge-glow absolute inset-0" style={{ clipPath: SHAPE, boxShadow: `inset 0 0 0 2px ${t.light}`, ...(dense ? {} : { filter: `drop-shadow(0 0 6px ${t.light})` }) }} />}
         {t.pearl && <div className="absolute inset-0" style={{ clipPath: SHAPE, boxShadow: `inset 0 0 0 2px ${t.light}` }} />}
 
         {/* player — clipped strictly to the card's own shape so a portrait can never spill past an edge.
@@ -61,12 +72,12 @@ export default function PlayerCard({ p, w = 300, interactive = false, glow = tru
             <>
               <div className="absolute right-0 top-0 h-[68%] w-[68%] -z-10" style={{ background: `radial-gradient(40% 40% at 58% 42%, ${dark ? t.light + "2a" : "rgba(255,255,255,.4)"}, transparent 70%)` }} />
               <img src={p.cutout} alt="" loading="lazy" decoding="async" draggable={false}
-                className="absolute right-0 top-0 h-[68%] w-[68%] object-cover object-bottom pt-2 drop-shadow-[0_12px_14px_rgba(0,0,0,.5)]"
+                className={`absolute right-0 top-0 h-[68%] w-[68%] object-cover object-bottom pt-2 ${dense ? "" : "drop-shadow-[0_12px_14px_rgba(0,0,0,.5)]"}`}
                 style={{ maskImage: "radial-gradient(58% 78% at 50% 42%, black 55%, transparent 96%)", WebkitMaskImage: "radial-gradient(58% 78% at 50% 42%, black 55%, transparent 96%)", filter: "contrast(1.08) saturate(1.1)" }} />
             </>
           ) : (
             <PlayerSilhouette {...looksFor(p, clubOf(p.club))} rim={t.neon ? t.light : null}
-              className="absolute right-0 top-0 h-[68%] w-[68%] object-contain object-bottom pt-2 drop-shadow-[0_10px_12px_rgba(0,0,0,.4)]"
+              className={`absolute right-0 top-0 h-[68%] w-[68%] object-contain object-bottom pt-2 ${dense ? "" : "drop-shadow-[0_10px_12px_rgba(0,0,0,.4)]"}`}
               style={{ maskImage: "linear-gradient(to bottom, black 70%, transparent 100%)", WebkitMaskImage: "linear-gradient(to bottom, black 70%, transparent 100%)" }} />
           )}
         </div>
@@ -76,8 +87,8 @@ export default function PlayerCard({ p, w = 300, interactive = false, glow = tru
           <div className="mt-1 font-display text-[24px] font-bold uppercase leading-none tracking-wide">{p.pos}</div>
           <div className="my-2.5 h-[2px] w-11 rounded" style={{ background: sub }} />
           {p.icon && <Crown className="mb-1.5 h-4 w-4" style={{ color: t.light }} strokeWidth={2.5} />}
-          <Flag id={p.nation} label={p.nationName} className="w-[42px] drop-shadow" />
-          <Crest id={p.club} src={p.badge} className="mt-2.5 h-[40px] w-[38px] drop-shadow" />
+          <Flag id={p.nation} label={p.nationName} className={`w-[42px] ${dense ? "" : "drop-shadow"}`} />
+          <Crest id={p.club} src={p.badge} className={`mt-2.5 h-[40px] w-[38px] ${dense ? "" : "drop-shadow"}`} />
         </div>
         {p.rare && !t.neon && <div className="absolute right-[22px] top-[22px] rounded-sm px-1.5 py-0.5 font-display text-[11px] font-bold uppercase tracking-[.2em]" style={{ ...z(40), background: ink, color: m0 }}>Rare</div>}
         {/* name and stats */}
@@ -106,3 +117,4 @@ export default function PlayerCard({ p, w = 300, interactive = false, glow = tru
     </div>
   );
 }
+export default memo(PlayerCard);

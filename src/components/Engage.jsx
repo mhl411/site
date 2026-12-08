@@ -28,7 +28,10 @@ function StatusPills() {
 }
 
 // Top strip of the sticky header: the event bonus with its real countdown, plus live status.
-export function EventBar({ event, now, onActivate, happy = false }) {
+// Owns its own 1Hz countdown tick (useClock) so the second-by-second re-render stays local to
+// this small component instead of propagating up through the whole App tree.
+export function EventBar({ event, onActivate, happy = false }) {
+  const now = useClock(!happy && eventLive(event, Date.now()));
   const live = !happy && eventLive(event, now);
   return (
     <div className="relative border-b border-line bg-[linear-gradient(90deg,rgb(var(--gold)/.14),rgb(var(--bg-1)/.95)_35%,rgb(var(--bg-1)/.95)_65%,rgb(var(--emerald)/.12))]">

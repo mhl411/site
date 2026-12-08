@@ -73,8 +73,17 @@ export default function Club({ owned, players, storage = [], protectedIds = [], 
   const storeSellable = storage.filter(p => !p.clubOnly);
   const storeValue = storeSellable.reduce((a, p) => a + sellValue(p), 0);
   const order = useMemo(() => Object.fromEntries(players.map((p, i) => [p.uid, i])), [players]);
-  const shown = list.filter(({ p, dup }) => matches(filter, p, dup) && (pos === "all" || LINE[pos].includes(p.pos)))
-    .sort((a, b) => sort === "low" ? a.p.rating - b.p.rating : sort === "value" ? sellValue(b.p) - sellValue(a.p) : sort === "new" ? order[a.p.uid] - order[b.p.uid] : 0);
+  const matching = useMemo(() => list.filter(({ p, dup }) => matches(filter, p, dup) && (pos === "all" || LINE[pos].includes(p.pos)))
+    .sort((a, b) => sort === "low" ? a.p.rating - b.p.rating : sort === "value" ? sellValue(b.p) - sellValue(a.p) : sort === "new" ? order[a.p.uid] - order[b.p.uid] : 0),
+    [list, filter, pos, sort, order]);
+  // A club's collection grows without bound the longer someone plays, so the grid — same as the
+  // admin's player-odds table and the squad picker below — renders in pages of 36 with a "Show
+  // more" button instead of mounting every card at once; "Select all shown"/the empty-state
+  // check still act on the whole filtered set (`matching`), only what's actually drawn is capped.
+  const PAGE = 36;
+  const [shownCount, setShownCount] = useState(PAGE);
+  useEffect(() => setShownCount(PAGE), [filter, pos, sort]);
+  const shown = matching.slice(0, shownCount);
   const filterOptions = FILTERS.map(([value, label]) => ({
     value, label,
     badge: value === "dupes" ? dupes.length || undefined : value === "all" ? players.length || undefined : undefined,
@@ -193,7 +202,11 @@ export default function Club({ owned, players, storage = [], protectedIds = [], 
 
         {players.length ? (
           <LayoutGroup>
-            <motion.ul layout className="grid justify-center gap-x-2 gap-y-3 sm:justify-start sm:gap-x-3"
+            {/* layout on the <ul> itself asked Framer to FLIP-measure the whole grid's own box
+                every time any card inside it changed, on top of the per-card `layout` below that
+                actually produces the reorder/reflow animation — redundant on a grid that can now
+                hold several dozen cards at once, so only the per-card one is kept. */}
+            <motion.ul className="grid justify-center gap-x-2 gap-y-3 sm:justify-start sm:gap-x-3"
               style={{ gridTemplateColumns: `repeat(auto-fill, ${cardW}px)` }}>
               <AnimatePresence mode="popLayout" initial={false}>
                 {shown.map(({ p, dup }, i) => (
@@ -203,7 +216,12 @@ export default function Club({ owned, players, storage = [], protectedIds = [], 
             </motion.ul>
           </LayoutGroup>
         ) : <Empty text="Your squad is empty. Players from opened packs will be kept here." />}
-        {players.length > 0 && !shown.length && <Empty text="No cards match this filter." />}
+        {players.length > 0 && !matching.length && <Empty text="No cards match this filter." />}
+        {shownCount < matching.length && (
+          <div className="mt-4 text-center">
+            <Button variant="outline" size="md" onClick={() => setShownCount(n => n + PAGE)}>Show more ({matching.length - shownCount} left)</Button>
+          </div>
+        )}
         <AnimatePresence>
           {multi && (
             <motion.div initial={{ y: 80, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 80, opacity: 0 }} transition={spring.snappy}
@@ -213,7 +231,7 @@ export default function Club({ owned, players, storage = [], protectedIds = [], 
                 return (
                   <>
                     <span className="px-2 text-[13px] font-semibold text-fg-1">{`${picked.length} selected`}</span>
-                    <button type="button" onClick={() => setSel(new Set(shown.map(x => x.p.uid)))} className="text-[12px] font-semibold text-fg-3 hover:text-fg-1">Select all shown</button>
+                    <button type="button" onClick={() => setSel(new Set(matching.map(x => x.p.uid)))} className="text-[12px] font-semibold text-fg-3 hover:text-fg-1">Select all shown</button>
                     {sel.size > 0 && <button type="button" onClick={() => setSel(new Set())} className="text-[12px] font-semibold text-fg-3 hover:text-fg-1">Clear</button>}
                     <div className="ml-auto flex flex-wrap gap-2">
                       <Button size="md" variant="outline" icon={<Puzzle className="h-4 w-4" />} disabled={!picked.length} onClick={() => onSbcMany?.(picked.map(p => p.uid))}>Send selected to SBC</Button>

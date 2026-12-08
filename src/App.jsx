@@ -4,7 +4,7 @@ import { recordLegacy, legacyDiscountPct } from "./legacy.js";
 import { Suspense, lazy, useCallback, useEffect, useRef, useState, useTransition } from "react";
 import RouteLoader from "./components/RouteLoader.jsx";
 import { sfx } from "./sfx.js";
-import { EventBar, ActivityFeed, useClock, emitActivity } from "./components/Engage.jsx";
+import { EventBar, ActivityFeed, emitActivity } from "./components/Engage.jsx";
 import { loadEvent, saveEvent, eventLive } from "./engage.js";
 import { loadPlayers, cachedPlayers } from "./playerApiService.js";
 import { PLAYER_SOURCE } from "./config.js";
@@ -22,8 +22,8 @@ import { leftFor, recordBuy, lightningState, canPreview, PREVIEW_COOLDOWN } from
 import PackCard from "./components/PackCard.jsx";
 import CoinShop from "./components/CoinShop.jsx";
 import CoinInfo from "./components/CoinInfo.jsx";
-import { OrderModal, useNow } from "./components/Orders.jsx";
-import { newOrderId, isDone, statusOf, GLOBAL_ORDERS_KEY, loadOrders, saveOrders, syncCreateOrder, syncResubmitOrder, pullMyOrders } from "./orders.js";
+import { OrderModal } from "./components/Orders.jsx";
+import { newOrderId, isDone, statusOf, STAGES, stageTime, GLOBAL_ORDERS_KEY, loadOrders, saveOrders, syncCreateOrder, syncResubmitOrder, pullMyOrders } from "./orders.js";
 import { Faq } from "./components/Extras.jsx";
 import SupportChat from "./components/SupportChat.jsx";
 import PackOpening from "./opening/PackOpening.jsx";
@@ -33,10 +33,15 @@ import TopUpModal from "./components/TopUpModal.jsx";
 import { PACKS, START, fmt, MILESTONE_GOAL, packById } from "./data.js";
 import { CoinIcon, PointsIcon } from "./components/Icons.jsx";
 import { Trophy } from "./components/FootballArt.jsx";
-import ArcadeHub from "./components/ArcadeHub.jsx";
 import TurnoverRace from "./components/TurnoverRace.jsx";
-import SquadChallenges from "./components/SquadChallenges.jsx";
-import DraftMode from "./components/DraftMode.jsx";
+// Code-split: these three screens (Arcade — which holds the Card Upgrader too — Squad
+// Challenges and Draft) are heavy and often never opened in a visit, so they're fetched only
+// once that tab is actually picked (see the <Suspense> wrappers below), not bundled into the
+// initial load. The Admin panel is already its own separate build entry (admin.html), so it
+// was never part of this bundle to begin with.
+const ArcadeHub = lazy(() => import("./components/ArcadeHub.jsx"));
+const SquadChallenges = lazy(() => import("./components/SquadChallenges.jsx"));
+const DraftMode = lazy(() => import("./components/DraftMode.jsx"));
 import PlayerPick from "./components/PlayerPick.jsx";
 import CardDetails from "./components/CardDetails.jsx";
 import WeeklyStars from "./components/WeeklyStars.jsx";
@@ -125,7 +130,32 @@ export default function App() {
   // Every open tab of the SAME account mirrors its saves live; switching accounts (or to/from
   // guest) swaps the whole state to that scope's own saved data (or a clean slate), so no
   // account's club/cards/balance ever leaks into another's view.
-  useEffect(() => { try { localStorage.setItem(scopeKey(scope), JSON.stringify(s)); } catch {} }, [s, scope]);
+  // This used to call localStorage.setItem — serializing the whole account blob (every card,
+  // the full order/activity history) — synchronously on every single state change, which adds
+  // up fast across a tap-heavy session (packs, sells, arcade spins). Writes are now debounced
+  // 400ms after the last change and coalesced into one; a pending write still flushes right away
+  // if the tab is backgrounded, closed, or this effect unmounts, so nothing is ever lost.
+  const savePendingRef = useRef(null), saveTimerRef = useRef(null);
+  useEffect(() => {
+    savePendingRef.current = { scope, s };
+    clearTimeout(saveTimerRef.current);
+    saveTimerRef.current = setTimeout(() => {
+      const p = savePendingRef.current; savePendingRef.current = null;
+      if (p) try { localStorage.setItem(scopeKey(p.scope), JSON.stringify(p.s)); } catch {}
+    }, 400);
+  }, [s, scope]);
+  useEffect(() => {
+    const flush = () => {
+      if (!savePendingRef.current) return;
+      clearTimeout(saveTimerRef.current);
+      const p = savePendingRef.current; savePendingRef.current = null;
+      try { localStorage.setItem(scopeKey(p.scope), JSON.stringify(p.s)); } catch {}
+    };
+    const onVis = () => { if (document.visibilityState === "hidden") flush(); };
+    document.addEventListener("visibilitychange", onVis);
+    window.addEventListener("pagehide", flush);
+    return () => { flush(); document.removeEventListener("visibilitychange", onVis); window.removeEventListener("pagehide", flush); };
+  }, []);
   useEffect(() => {
     const key = scopeKey(scope);
     const on = e => { if (e.key === key && e.newValue) { try { setS(JSON.parse(e.newValue)); } catch {} } };
@@ -241,13 +271,36 @@ export default function App() {
   // everyone's (the Admin panel reads that full list directly; see src/admin/main.jsx).
   const orders = user ? allOrders.filter(o => o.userId === user.id) : [];
   const [event, setEvent] = useState(() => loadEvent());
-  const evNow = useClock(eventLive(event, Date.now()));
-  const eventOn = (event.activated && eventLive(event, evNow)) || L.happyHour;
-  const activateEvent = () => { setEvent(saveEvent({ ...event, activated: true })); setView("coins"); };
-  const now = useNow(orders.some(o => !o.credited), 250);
-  // credit coins once an order reaches "Completed"
+  // eventOn used to tick every second via useClock (re-rendering the whole App 60x/min for a
+  // value only two places actually read). It only ever needs to change once — the instant the
+  // event's own timer expires — so a single scheduled timeout replaces the per-second ticking;
+  // EventBar below owns its own 1Hz countdown display internally instead.
+  const [eventOn, setEventOn] = useState(() => (event.activated && eventLive(event, Date.now())) || L.happyHour);
   useEffect(() => {
-    const due = orders.filter(o => !o.credited && isDone(o, now));
+    if (L.happyHour) { setEventOn(true); return; }
+    if (!event.activated) { setEventOn(false); return; }
+    const live = eventLive(event, Date.now());
+    setEventOn(live);
+    if (!live) return;
+    const t = setTimeout(() => setEventOn(eventLive(event, Date.now())), Math.max(0, event.endsAt - Date.now()) + 50);
+    return () => clearTimeout(t);
+  }, [event.activated, event.endsAt, event.used, L.happyHour]);
+  const activateEvent = () => { setEvent(saveEvent({ ...event, activated: true })); setView("coins"); };
+  // credit coins once an order reaches "Completed". Used to poll via useNow(...,250) — ticking
+  // the whole App 4x/sec while any order was in flight, purely to recheck isDone(). Order
+  // completion times are deterministic (stageTime), so a single scheduled timeout for the
+  // soonest pending one replaces that interval/ticking state — this effect now only re-runs
+  // exactly when a result could actually be due, never on an idle clock.
+  const [dueCheck, setDueCheck] = useState(0);
+  useEffect(() => {
+    const pending = orders.filter(o => !o.credited);
+    if (!pending.length) return undefined;
+    const soonest = Math.min(...pending.map(o => stageTime(o, STAGES.length - 1)));
+    const t = setTimeout(() => setDueCheck(n => n + 1), Math.max(50, soonest - Date.now() + 20));
+    return () => clearTimeout(t);
+  }, [orders]);
+  useEffect(() => {
+    const due = orders.filter(o => !o.credited && isDone(o));
     if (!due.length) return;
     const ids = new Set(due.map(o => o.id)), bought = due.filter(o => !o.fromBalance);
     const gain = bought.filter(o => o.dest !== "game" && o.dest !== "vault").reduce((a, o) => a + o.total, 0), all = bought.reduce((a, o) => a + o.total, 0);
@@ -271,7 +324,7 @@ export default function App() {
     if (cbSum) setTimeout(() => setToast({ kind: "topup", currency: "coins", gain: cbSum, label: "Cashback to your bonus balance" }), 2600);
     track("credit", { turnover: all });
     due.forEach(o => emitActivity({ kind: "order", text: o.dest === "game" ? `Your order of ${fmt(o.total)} coins is recorded for game account ${o.gameId}.` : o.dest === "vault" ? `Your order of ${fmt(o.total)} coins went to the Season Vault.` : `Your order of ${fmt(o.total)} coins was credited (${o.eta}).` }));
-  }, [now]);
+  }, [orders, dueCheck]);
   const confirmOrder = (note, opt = {}) => {
     const d = orderDraft; if (!d) return;
     const fromBalance = d.paySource === "balance";
@@ -635,7 +688,7 @@ export default function App() {
     <div className="relative min-h-dvh" style={{ paddingBottom: "var(--bottom-nav)" }}>
       <Background view={view} />
       <Disclaimer />
-      <Header top={<EventBar event={event} now={evNow} onActivate={activateEvent} happy={L.happyHour} />} view={view} setView={setView} coins={viewCoins} points={viewPoints} badges={badges} user={user}
+      <Header top={<EventBar event={event} onActivate={activateEvent} happy={L.happyHour} />} view={view} setView={setView} coins={viewCoins} points={viewPoints} badges={badges} user={user}
         onTopUp={() => requireAccount(() => setTopUp(true))}
         onClaimBonus={() => setAuthAsk({ reason: null })}
         issueOrders={myIssues} onOpenIssue={() => { ackIssues(); openDash("orders"); }}
@@ -717,6 +770,7 @@ export default function App() {
                   RTP test mode: you are signed in as admin, so these games use your test RTP (Penalty {L.rtp.penalty}%, Crossbar {L.rtp.crossbar}%, Plinko {L.rtp.plinko}%, Evolution {L.rtp.evolution}%). Visitors play with the standard RTP.
                 </div>
               )}
+              <Suspense fallback={<RouteLoader show flash={null} />}>
               <ArcadeHub coins={viewCoins} history={s.arcade || []} players={s.players} protectedIds={s.protected || []} excludeUids={sbcUids(s)}
                 onTakeCard={uid => setS(v => ({ ...v, players: v.players.filter(p => p.uid !== uid) }))}
                 onGiveCard={c => { setS(v => recordLegacy({ ...v, players: [c, ...v.players] }, [c])); emitActivity({ kind: "pack", text: c.upgraded ? `Card Upgrader: ${c.first} ${c.name} (${RARITY[c.tier].label} ${c.rating}) joined your club.` : `Evolution Rush: ${c.first} ${c.name} evolved to ${RARITY[c.tier].label} ${c.rating} and joined your club.` }); }}
@@ -729,14 +783,18 @@ export default function App() {
                   return { ...v, record: addResult(v, arcadeResult(e.stake, e.payout)), arcade: [e, ...(v.arcade || [])].slice(0, 20), cup: addActivity(v.cup, e.stake, "arcade"), arcadeStats: { rounds: st.rounds + 1, wins: st.wins + (e.payout > e.stake ? 1 : 0) } };
                 }); }}
                 onRace={() => setView("race")} evoReq={evoReq} />
+              </Suspense>
             </motion.div>
           ) : view === "sbc" ? (
             <motion.div key="sbc" variants={page} initial="hidden" animate="show" exit="exit">
+              <Suspense fallback={<RouteLoader show flash={null} />}>
               <SquadChallenges players={s.players} storage={s.storage || []} protectedIds={s.protected || []} coins={viewCoins} done={s.sbcDone || {}} drafts={s.sbcDraft || {}} badges={s.badges || []} xiUids={inSquad(hub)}
                 onDraft={sbcDraft} onBuyCards={sbcBuy} onSubmit={sbcSubmit} onTopUp={() => requireAccount(() => setTopUp(true))} openReq={sbcReq} />
+              </Suspense>
             </motion.div>
           ) : view === "draft" ? (
             <motion.div key="draft" variants={page} initial="hidden" animate="show" exit="exit">
+              <Suspense fallback={<RouteLoader show flash={null} />}>
               <DraftMode coins={viewCoins} tokens={s.draftTokens ?? 1} trophies={s.draftTrophies || 0} draft={s.draft || null}
                 onSave={d => setS(v => ({ ...v, draft: d }))}
                 onMatch={r => setS(v => ({ ...v, record: addResult(v, r.pens ? "d" : r.win ? "w" : "l") }))}
@@ -751,6 +809,7 @@ export default function App() {
                   logDraftRun({ userId: user?.id || null, nickname: user?.nickname || "Guest", ovr: s.draft?.ovr || null, chem: s.draft?.chem || null, wins, stage: ROUNDS[Math.min(wins, ROUNDS.length - 1)]?.short || "—", prize: r.coins });
                 }}
                 onTopUp={() => requireAccount(() => setTopUp(true))} />
+              </Suspense>
             </motion.div>
           ) : view === "race" ? (
             <motion.div key="race" variants={page} initial="hidden" animate="show" exit="exit">

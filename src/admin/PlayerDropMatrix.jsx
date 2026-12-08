@@ -29,6 +29,11 @@ export default function PlayerDropMatrix({ L, save }) {
   const n = pack?.items || 1;
 
   const [q, setQ] = useState(""), [rarity, setRarity] = useState("all"), [posf, setPosf] = useState("all"), [activeOnly, setActiveOnly] = useState(false);
+  // The database has grown well past a couple hundred players, so rendering every filtered row
+  // at once got noticeably heavier each time a slider moved. Shown in pages of 30 instead, with
+  // a "Show more" button for the rest; resets whenever a filter narrows the list.
+  const PAGE = 30;
+  const [shown, setShown] = useState(PAGE);
   const [sim, setSim] = useState(null), [simBusy, setSimBusy] = useState(false);
   const [moveTarget, setMoveTarget] = useState(shop[0]?.id);
   useEffect(() => setSim(null), [packId]);
@@ -85,6 +90,8 @@ export default function PlayerDropMatrix({ L, save }) {
     if (activeOnly && !(+odds[p.pid] > 0)) return false;
     return true;
   }), [q, rarity, posf, activeOnly, odds]);
+  useEffect(() => setShown(PAGE), [q, rarity, posf, activeOnly, packId]);
+  const visible = filtered.slice(0, shown);
 
   if (!pack) return null;
 
@@ -150,11 +157,16 @@ export default function PlayerDropMatrix({ L, save }) {
         </div>
 
         <div className="max-h-[560px] space-y-1.5 overflow-y-auto pr-1" style={{ WebkitOverflowScrolling: "touch" }}>
-          {filtered.map(p => (
+          {visible.map(p => (
             <PlayerRow key={p.pid} p={p} pct={+odds[p.pid] || 0} price={pack.coins} onPct={v => setOne(p.pid, v)} sell={sellValue(p)} onSell={v => setSell(p.pid, v)}
               onRemove={() => setOne(p.pid, 0)} onMove={() => moveOrCopy(p.pid, "move")} onCopy={() => moveOrCopy(p.pid, "copy")} />
           ))}
           {!filtered.length && <p className="rounded-[12px] border border-dashed border-line-strong px-4 py-8 text-center text-[13px] text-fg-3">No players match these filters.</p>}
+          {shown < filtered.length && (
+            <div className="pt-1 text-center">
+              <Btn size="sm" onClick={() => setShown(n => n + PAGE)}>Show more ({filtered.length - shown} left)</Btn>
+            </div>
+          )}
         </div>
       </Panel>
     </div>
