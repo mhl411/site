@@ -130,18 +130,34 @@ const RANK = { legend: 5, eliteGold: 4, star: 3, weekly: 3, gold: 2, silver: 1, 
 // Big pull: earns its own walkout (and two of them make a double walkout).
 export const isWalkout = p => p.tier === "legend" || p.tier === "eliteGold" || p.tier === "star" || p.rating >= 86;
 
-// A fixed player for a pack's own icon (src/data.js PACK_ICON), looked up by full name rather
-// than pid: the local offline database and the live TheSportsDB pool mint different pid schemes
-// for the same real player (`z1-<name>` vs `tsdb-<id>`), so name is the only identifier stable
-// across both. Returns null if that pack has no pinned player, or the pool doesn't have them
-// yet (e.g. still loading real photos) — the caller then falls back to bestOfPack. 2026-12-08:
-// added after the user noticed pack icon faces kept changing, sometimes to the same face across
-// different packs — this pins one player per pack that never changes without being edited here.
+// A fixed player for a pack's own icon (src/data.js PACK_ICON — a short list, not just one
+// name), looked up by full name rather than pid: the local offline database and the live
+// TheSportsDB pool mint different pid schemes for the same real player (`z1-<name>` vs
+// `tsdb-<id>`), so name is the only identifier stable across both. Tries each name on the
+// pack's own list in order, and only ever returns a match that actually has a photo
+// (`p.cutout`) — a name match in the still-offline local database (no photos at all) does NOT
+// count, or every pinned pack would show no face at all until the live pool loads, since
+// `(pinnedFaceOf(id) || bestOfPack(id))?.cutout` would otherwise stop at a truthy-but-photoless
+// match and never reach the bestOfPack fallback. Returns null once every name on the list has
+// been tried and none has a photo yet (or the pack has no PACK_ICON entry) — the caller then
+// falls back to bestOfPack. 2026-12-08: added after the user noticed pack icon faces kept
+// changing, sometimes to the same face across different packs — this pins one player per pack
+// that never changes without being edited here. Extended the same day to a per-pack list of
+// backup names (never shared between packs) after the user saw several pinned packs collapse
+// onto the same face again: TheSportsDB's free tier doesn't have a cutout for every one of the
+// originally-pinned stars, so pinnedFaceOf was silently returning null for those packs and
+// bestOfPack's own fallback (which picks from a small pool of near-ceiling candidates) was
+// landing on the same one or two live players across several packs whose categories overlap.
 export function pinnedFaceOf(id) {
-  const full = PACK_ICON[id];
-  if (!full) return null;
-  const want = full.trim().toLowerCase();
-  return poolNow().find(p => `${p.first} ${p.name}`.trim().toLowerCase() === want) || null;
+  const names = PACK_ICON[id];
+  if (!names?.length) return null;
+  const pool = poolNow();
+  for (const full of names) {
+    const want = full.trim().toLowerCase();
+    const p = pool.find(x => x.cutout && `${x.first} ${x.name}`.trim().toLowerCase() === want);
+    if (p) return p;
+  }
+  return null;
 }
 
 // A near-best card a pack can produce right now — used to show a small preview face on the

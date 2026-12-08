@@ -163,22 +163,27 @@ export const PACKS = [
   },
 ];
 export const packById = Object.fromEntries(PACKS.map(p => [p.id, p]));
-// The one real player each pack's own icon/visual always shows (src/odds.js's pinnedFaceOf),
-// chosen once so the face never changes on its own. Edit this to reassign a pack's face —
-// nothing else picks these automatically. Matched by full name (see pinnedFaceOf for why).
+// The real player each pack's own icon/visual shows (src/odds.js's pinnedFaceOf), chosen once
+// so the face never changes on its own. Edit the FIRST name in a pack's list to reassign its
+// face — nothing else picks these automatically. Matched by full name (see pinnedFaceOf for
+// why). Each entry is a list, not a single name: TheSportsDB's free tier doesn't have a cutout
+// photo for every player, so if the first (intended) name has none yet in the live pool,
+// pinnedFaceOf tries the next name on this pack's own list — never another pack's name, so two
+// packs can never collide onto the same face just because one player's photo is missing. Every
+// name across every pack's list is unique for exactly this reason.
 export const PACK_ICON = {
-  "season-stars": "Jude Bellingham",
-  "legend-guarantee": "Erling Haaland",
-  "matchday": "Kylian Mbappe",
-  "daily-free": "John Stones",
-  "starter": "Bukayo Saka",
-  "lightning-gold": "Victor Osimhen",
-  "lightning-stars": "Son Heung-Min",
-  "bronze": "Kieran Trippier",
-  "silver": "Granit Xhaka",
-  "gold-rare": "Alphonso Davies",
-  "premium-gold": "Ilkay Gundogan",
-  "pick-86": "Lamine Yamal",
+  "season-stars": ["Jude Bellingham", "Vinicius Junior", "Rodri"],
+  "legend-guarantee": ["Erling Haaland", "Kevin De Bruyne", "Harry Kane"],
+  "matchday": ["Kylian Mbappe", "Mohamed Salah", "Robert Lewandowski"],
+  "daily-free": ["John Stones", "Ben White", "Josko Gvardiol"],
+  "starter": ["Bukayo Saka", "Martin Odegaard", "Declan Rice"],
+  "lightning-gold": ["Victor Osimhen", "Julian Alvarez", "Alexander Isak"],
+  "lightning-stars": ["Son Heung-Min", "Khvicha Kvaratskhelia", "Rafael Leao"],
+  "bronze": ["Kieran Trippier", "Reece James", "Trent Alexander-Arnold"],
+  "silver": ["Granit Xhaka", "Casemiro", "Moises Caicedo"],
+  "gold-rare": ["Alphonso Davies", "Theo Hernandez", "Andy Robertson"],
+  "premium-gold": ["Ilkay Gundogan", "Federico Valverde", "Joshua Kimmich"],
+  "pick-86": ["Lamine Yamal", "Florian Wirtz", "Jamal Musiala"],
 };
 // Open this many packs to earn a Milestone 84+ Pack.
 export const MILESTONE_GOAL = 5;
