@@ -426,6 +426,7 @@ export default function CardUpgrader({ coins, history = [], players = [], protec
     if (resettingRef.current) return;
     const p = pendingRef.current; if (!p) return;
     pendingRef.current = null;
+    startingRef.current = false;
     setSpinning(false);
     onBusy?.(false);
     setOutcome(p.res.success ? "success" : "fail");
@@ -439,8 +440,15 @@ export default function CardUpgrader({ coins, history = [], players = [], protec
     setTargetPid(null);
   };
 
+  // Guards against a fast double-tap/double-click firing start() twice in the same React batch,
+  // before `spinning` state (and so `canStart`) has actually updated — without this, the second
+  // call would re-reset the needle to 0deg mid-spin (resettingRef flips back to true) and relaunch
+  // its own reset-then-spin sequence on top of the first, which can leave the needle looking stuck
+  // or jump straight to the result with no visible spin.
+  const startingRef = useRef(false);
   const start = async () => {
-    if (!canStart) return;
+    if (!canStart || startingRef.current) return;
+    startingRef.current = true;
     setOutcome(null);
     setLockedRound({ chance, mult, rollMode });
     setRipple(r => r + 1);
