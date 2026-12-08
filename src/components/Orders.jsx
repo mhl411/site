@@ -63,7 +63,8 @@ export function OrderModal({ draft, order, onConfirm, onClose, points }) {
   const lockedToGame = draft?.paySource === "balance";
   const [note, setNote] = useState(""), [dest, setDest] = useState("balance"), [gameId, setGameId] = useState("");
   const [gameEmail, setGameEmail] = useState("");
-  useEffect(() => { if (draft) { setNote(""); setDest(draft.paySource === "balance" ? "game" : "balance"); setGameEmail(""); } }, [draft?.id]);
+  const [tried, setTried] = useState(false);
+  useEffect(() => { if (draft) { setNote(""); setDest(draft.paySource === "balance" ? "game" : "balance"); setGameEmail(""); setTried(false); } }, [draft?.id]);
   const gameOk = /^[A-Za-z0-9_.-]{4,32}$/.test(gameId.trim()), emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(gameEmail.trim());
   const blocked = dest === "game" && (!gameOk || !emailOk);
   const PlatIcon = o && /pc/i.test(o.platform || "") ? Monitor : Gamepad2;
@@ -134,13 +135,20 @@ export function OrderModal({ draft, order, onConfirm, onClose, points }) {
                   {dest === "game" && (
                     <div className="mt-2 space-y-2">
                       <input value={gameId} onChange={e => setGameId(e.target.value)} maxLength={32} placeholder="Public game ID" aria-label="Public game ID"
-                        className="h-10 w-full rounded-field border border-line bg-bg-0/60 px-3 text-small text-fg-1 placeholder:text-fg-3 focus:border-gold/50 focus:outline-none focus:ring-2 focus:ring-gold/30" />
+                        aria-invalid={tried && !gameOk}
+                        className={`h-10 w-full rounded-field border bg-bg-0/60 px-3 text-small text-fg-1 placeholder:text-fg-3 focus:outline-none focus:ring-2 ${tried && !gameOk ? "border-danger focus:border-danger focus:ring-danger/30" : "border-line focus:border-gold/50 focus:ring-gold/30"}`} />
                       <div>
                         <span className="mb-1 flex items-center gap-1 text-[11px] font-semibold text-fg-3"><Mail className="h-3.5 w-3.5" />Email</span>
                         <input value={gameEmail} onChange={e => setGameEmail(e.target.value)} maxLength={64} placeholder="you@example.com" aria-label="Email"
-                          className="h-10 w-full rounded-field border border-line bg-bg-0/60 px-3 text-small text-fg-1 placeholder:text-fg-3 focus:border-gold/50 focus:outline-none focus:ring-2 focus:ring-gold/30" />
+                          aria-invalid={tried && !emailOk}
+                          className={`h-10 w-full rounded-field border bg-bg-0/60 px-3 text-small text-fg-1 placeholder:text-fg-3 focus:outline-none focus:ring-2 ${tried && !emailOk ? "border-danger focus:border-danger focus:ring-danger/30" : "border-line focus:border-gold/50 focus:ring-gold/30"}`} />
                       </div>
                       <span className="block text-[11px] text-fg-3">Public ID only (4–32 characters). Never enter a password. Delivery to the game starts working once the game's server is connected; until then the order is only recorded.</span>
+                      {tried && blocked && (
+                        <span role="alert" className="block text-[11px] font-semibold text-danger">
+                          {!gameOk && !emailOk ? "Enter a valid public game ID (4–32 characters) and email to confirm." : !gameOk ? "Enter a valid public game ID (4–32 characters) to confirm." : "Enter a valid email to confirm."}
+                        </span>
+                      )}
                     </div>
                   )}
                 </fieldset>
@@ -155,7 +163,9 @@ export function OrderModal({ draft, order, onConfirm, onClose, points }) {
                 </div>
                 <div className="mt-5 flex gap-3">
                   <Button variant="outline" size="lg" onClick={onClose} className="flex-1 !font-sans !text-[0.9375rem] !font-semibold !tracking-normal">{t("om.cancel")}</Button>
-                  <Button variant="emerald" size="lg" magnetic sheen data-autofocus disabled={blocked} onClick={() => onConfirm(note.trim(), { dest, gameId: gameId.trim(), gameEmail: gameEmail.trim() })} className="flex-[2] uppercase tracking-[.12em]">{t("om.confirm")}</Button>
+                  <Button variant="emerald" size="lg" magnetic sheen data-autofocus
+                    onClick={() => { if (blocked) { setTried(true); return; } onConfirm(note.trim(), { dest, gameId: gameId.trim(), gameEmail: gameEmail.trim() }); }}
+                    className={`flex-[2] uppercase tracking-[.12em] ${blocked ? "opacity-60" : ""}`}>{t("om.confirm")}</Button>
                 </div>
               </motion.div>
             ) : (
