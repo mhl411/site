@@ -238,6 +238,30 @@ function poolFor(key, floor = 0) {
   const localAtFloor = atFloor(DB);
   return localAtFloor.length ? localAtFloor : (c?.pool ? DB.filter(c.pool) : live.length ? live : DB);
 }
+
+// Draws one card for a slot's chosen category, never a player already in `picked` within this
+// same pack — used by openPack/simulateOpenings so a multi-card pack (milestone, SBC rewards)
+// can never repeat a player just because that category's own pool is thin. poolFor(key, floor)
+// is tried first (the category's own real matches, or its nearby-OVR substitutes); if every
+// candidate there is already picked, this widens to the WHOLE real/local catalogue (any
+// category) at the same floor, ranked by closeness to the category's own rating band, so a
+// pack still gets a real face near the right rarity instead of a flat duplicate. Only if every
+// single player in the entire catalogue has already been picked (never happens in practice,
+// with hundreds of real players and packs of a dozen cards at most) does it finally allow a
+// repeat, so a pack can never come up completely empty.
+function pickFresh(key, floor, picked) {
+  const pool = poolFor(key, floor);
+  const fresh = pool.filter(p => !picked.has(p.pid));
+  if (fresh.length) return fresh[Math.floor(Math.random() * fresh.length)];
+  const live = poolNow();
+  const whole = (live !== DB && live.length ? live : DB);
+  const atFloor = floor > 0 ? whole.filter(p => p.rating >= floor) : whole;
+  const base = atFloor.length ? atFloor : whole;
+  const mid = BAND_MID[key] ?? 78;
+  const widerFresh = base.filter(p => !picked.has(p.pid)).sort((a, b) => Math.abs(a.rating - mid) - Math.abs(b.rating - mid));
+  if (widerFresh.length) { const near = widerFresh.filter(p => Math.abs(p.rating - mid) <= Math.abs(widerFresh[0].rating - mid) + 2); return near[Math.floor(Math.random() * near.length)]; }
+  return (fresh.length ? fresh : pool)[Math.floor(Math.random() * (fresh.length ? fresh : pool).length)];
+}
 // Per-pack guaranteed minimum OVR (src/data.js PACKS[].floor by default; admin can override
 // live — see live.js applyLive). Keyed by pack id, 0/undefined = no enforced floor.
 let MIN_RATING = {};
@@ -248,9 +272,8 @@ export const minRatingOf = id => MIN_RATING[id] || 0;
 export function openPack(id) {
   const picked = new Set(), floor = minRatingOf(id);
   const out = SLOTS[id].map(slot => {
-    const pool = poolFor(weighted(slot), floor);
-    const fresh = pool.filter(p => !picked.has(p.pid));
-    const p = (fresh.length ? fresh : pool)[Math.floor(Math.random() * (fresh.length ? fresh : pool).length)];
+    const key = weighted(slot);
+    const p = key.startsWith("p:") ? (poolFor(key, floor)[0]) : pickFresh(key, floor, picked);
     picked.add(p.pid);
     return { ...p, uid: uid() };
   });
@@ -293,9 +316,8 @@ export function simulateOpenings(slots, { pick = false, price = null, trials = 1
   for (let i = 0; i < trials; i++) {
     const picked = new Set();
     const cards = slots.map(slot => {
-      const pool = poolFor(weighted(slot), minRating);
-      const fresh = pool.filter(p => !picked.has(p.pid));
-      const p = (fresh.length ? fresh : pool)[Math.floor(Math.random() * (fresh.length ? fresh : pool).length)];
+      const key = weighted(slot);
+      const p = key.startsWith("p:") ? poolFor(key, minRating)[0] : pickFresh(key, minRating, picked);
       if (p) picked.add(p.pid);
       return p;
     }).filter(Boolean);
