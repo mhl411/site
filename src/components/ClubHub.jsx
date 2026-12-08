@@ -20,6 +20,8 @@ import { isDone } from "../orders.js";
 import { getLang } from "../i18n.js";
 import { FORMATION, BENCH_SIZE, SHAPES, SYMBOLS, COLORS, STADIUMS, KITS, TROPHIES, RECOVERY_PER_MONTH, squadOf, squadOvr, squadChem, autoSquad, clubValue, recordOf, recoveryLeft, inSquad, sbcUids } from "../club.js";
 import { cardKey } from "../odds.js";
+import { legacyDiscountPct } from "../legacy.js";
+import { Vault, Sparkles } from "lucide-react";
 
 // My Club hub: the club's home screen in a console-menu style. Banner with the crest,
 // name and three club numbers; four tabs (Squad, Club players, Club history, Club settings).
@@ -93,7 +95,10 @@ export default function ClubHub(props) {
           {tab === "vip" && (
             <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_380px]">
               <VipPanel user={props.user} volume={props.volume} onSignIn={props.onSignIn} />
-              <BonusWallet bonus={s.bonus || 0} log={s.bonusLog || []} />
+              <div className="space-y-5">
+                <BonusWallet bonus={s.bonus || 0} log={s.bonusLog || []} />
+                <SeasonVault coins={s.coins} vault={s.vault || 0} carryover={props.carryover} onDeposit={props.onVaultDeposit} />
+              </div>
             </div>
           )}
           {tab === "invite" && <ReferralPanel user={props.user} onSignIn={props.onSignIn} onDemo={props.onReferralDemo} />}
@@ -485,16 +490,20 @@ function StadiumCard({ hub, onHub }) {
 }
 
 // ---------------------------------------------------------------- club players + recovery
-function PlayersTab({ s, hub, clubProps, onRecover, squadSet, sbcSet, onCard, onSbcMany }) {
+function PlayersTab({ s, hub, clubProps, onRecover, squadSet, sbcSet, onCard, onSbcMany, carryover, onVaultDeposit }) {
   const [view, setView] = useState("cards");
   const left = recoveryLeft(s), list = s.recovery?.list || [];
+  const hall = s.legacyHall || [];
   return (
     <div className="space-y-5">
       <Segmented label="Club players" value={view} onChange={setView} options={[
         { value: "cards", label: `Club cards · ${s.players.length}` },
+        { value: "legacy", label: <span className="inline-flex items-center gap-1.5"><Sparkles className="h-4 w-4" />{`Legacy Hall · ${hall.length}`}</span> },
         { value: "recovery", label: <span className="inline-flex items-center gap-1.5"><Undo2 className="h-4 w-4" />{`Quick sell recovery · ${left}/${RECOVERY_PER_MONTH}`}</span> },
       ]} />
-      {view === "cards" ? <Club {...clubProps} embedded squadIds={squadSet} sbcIds={sbcSet} onCard={onCard} onSbcMany={onSbcMany} /> : (
+      {view === "cards" && <Club {...clubProps} embedded squadIds={squadSet} sbcIds={sbcSet} onCard={onCard} onSbcMany={onSbcMany} />}
+      {view === "legacy" && <LegacyHall hall={hall} carryover={carryover} />}
+      {view === "recovery" && (
         <section>
           <p className="mb-4 max-w-2xl text-small text-fg-2">Sold a card by mistake? Buy it back for exactly the coins it sold for. The last 20 quick-sold cards are listed.</p>
           <p className="-mt-3 mb-4 text-small font-semibold text-gold">{`Recoveries left this month: ${left} of ${RECOVERY_PER_MONTH}`}</p>
@@ -512,6 +521,77 @@ function PlayersTab({ s, hub, clubProps, onRecover, squadSet, sbcSet, onCard, on
           )}
         </section>
       )}
+    </div>
+  );
+}
+
+// Legacy Hall of Fame: every 92+/Icon card this club has ever pulled, permanently — stays
+// listed even once the card itself is sold or spent on a Squad Challenge. Each unique entry
+// adds a small, permanent discount in the Coin Shop calculator (src/legacy.js).
+function LegacyHall({ hall, carryover }) {
+  const step = carryover?.legendDiscountStep ?? 1, max = carryover?.legendDiscountMax ?? 15;
+  const pct = legacyDiscountPct(hall, step, max);
+  return (
+    <section className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-panel border border-gold/30 bg-gold/[.06] p-4">
+        <div className="flex items-center gap-3">
+          <div className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-gold/40 bg-gold/10"><Sparkles className="h-5 w-5 text-gold" /></div>
+          <div>
+            <div className="font-display text-[15px] font-bold uppercase italic tracking-wide text-fg-1">Legacy Hall of Fame</div>
+            <p className="text-[12.5px] text-fg-2">Every 92+ or Icon card this club has ever earned, kept forever — even after it's sold.</p>
+          </div>
+        </div>
+        <div className="text-right">
+          <div className="font-display text-[22px] font-black text-gold">{`+${pct}%`}</div>
+          <div className="text-[11px] uppercase tracking-wider text-fg-3">Eternal Coin Shop discount</div>
+        </div>
+      </div>
+      {!hall.length ? (
+        <p className="rounded-panel border border-dashed border-line-strong bg-bg-1/40 p-10 text-center text-body text-fg-2">No Legends yet — pull a 92+ rated or Icon card from a pack, or craft one in the Card Upgrader, to start the Hall.</p>
+      ) : (
+        <ul className="grid grid-cols-[repeat(auto-fill,minmax(116px,1fr))] gap-3">
+          {hall.map(p => (
+            <li key={p.pid} className="flex flex-col items-center gap-1.5">
+              <PlayerCard p={p} w={110} glow />
+              <span className="text-[11px] text-fg-3">{new Date(p.at).toLocaleDateString(getLang(), { day: "numeric", month: "short", year: "numeric" })}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
+
+// Season Vault: a Coin Shop balance set aside for the next in-site season, with a bonus for
+// reserving early. Demo-currency only — no season has ended yet, so the projected amount is
+// just the admin's configured recalculation rate applied to what's in the Vault right now.
+function SeasonVault({ coins, vault, carryover, onDeposit }) {
+  const [amt, setAmt] = useState("");
+  const rate = carryover?.rate ?? 0.35, bonusPct = carryover?.vaultBonus ?? 25;
+  const n = Math.max(0, Math.min(coins, Math.round(Number(amt) || 0)));
+  const projected = Math.round(vault * rate);
+  return (
+    <div className="rounded-panel border border-line bg-bg-1/80 p-4 shadow-e2 sm:p-5">
+      <div className="flex items-center gap-2"><Vault className="h-4 w-4 text-gold" /><span className="font-display text-[13.5px] font-bold uppercase italic tracking-wide text-fg-1">Season Vault</span></div>
+      <p className="mt-1.5 text-[12.5px] leading-relaxed text-fg-2">Set balance aside for the next Z1 season instead of spending it now. It carries over when the new season starts, recalculated at this season's rate.</p>
+      <div className="mt-3 grid grid-cols-2 gap-3">
+        <div className="rounded-field border border-line bg-bg-0/60 p-3">
+          <div className="text-[11px] uppercase tracking-wider text-fg-3">In the Vault</div>
+          <div className="mt-0.5 flex items-center gap-1 font-display text-[18px] font-black text-fg-1"><CoinIcon className="h-4 w-4" />{fmt(vault)}</div>
+        </div>
+        <div className="rounded-field border border-line bg-bg-0/60 p-3">
+          <div className="text-[11px] uppercase tracking-wider text-fg-3">{`Projected at ${Math.round(rate * 100)}% next season`}</div>
+          <div className="mt-0.5 flex items-center gap-1 font-display text-[18px] font-black text-gold"><CoinIcon className="h-4 w-4" />{fmt(projected)}</div>
+        </div>
+      </div>
+      <div className="mt-3 flex gap-2">
+        <input value={amt} onChange={e => setAmt(e.target.value.replace(/\D/g, ""))} placeholder="Amount" inputMode="numeric"
+          className="h-10 w-full rounded-field border border-line bg-bg-0/60 px-3 text-small text-fg-1 placeholder:text-fg-3 focus:border-gold/50 focus:outline-none focus:ring-2 focus:ring-gold/30" />
+        <Button variant="emerald" disabled={!n || !onDeposit} onClick={() => { onDeposit?.(n); setAmt(""); }} className="shrink-0 !font-sans !text-[13px] !font-semibold !tracking-normal">
+          {`Add +${bonusPct}% bonus`}
+        </Button>
+      </div>
+      {!!n && <p className="mt-2 text-[11.5px] text-fg-3">{`${fmt(n)} now → ${fmt(n + Math.round(n * bonusPct / 100))} in the Vault (early-reservation bonus included).`}</p>}
     </div>
   );
 }

@@ -7,7 +7,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import {
   LayoutDashboard, ClipboardList, SlidersHorizontal, Package, UserPlus, TicketPercent, Users, ArrowLeft, Sparkles, Wrench, BellRing,
   Coins, TrendingUp, MonitorSmartphone, Receipt, RotateCcw, Gamepad2, Monitor, Gamepad, Disc3, ShieldAlert, Zap, Radio, Menu, X, PiggyBank, AlertTriangle, Plus, Headset, Target, Wallet,
-  Swords, Trophy, ShieldCheck, Check, MessageSquareWarning, Send, Loader2, LogOut,
+  Swords, Trophy, ShieldCheck, Check, MessageSquareWarning, Send, Loader2, LogOut, Vault,
 } from "lucide-react";
 import SupportDesk, { waitingCount } from "./SupportDesk.jsx";
 import { useTickets, useOperatorHeartbeat } from "../support.js";
@@ -592,6 +592,8 @@ function EconomySection({ L, save }) {
         <p className="mt-2 text-[11.5px] text-fg-3">A bonus-wallet win stays locked in the bonus wallet until the player has wagered {L.wagerMultiplier}× the bonus amount; it then converts to the withdrawable main wallet.</p>
       </Panel>
 
+      <SeasonCarryoverPanel L={L} save={save} />
+
       <ProfitPanel L={L} />
 
       <BankPanel />
@@ -620,5 +622,30 @@ function EconomySection({ L, save }) {
         </Table>
       </Panel>
     </div>
+  );
+}
+
+// Season Carry-Over: configures what the "Eternal Club" promises on the site actually do —
+// the Season Vault's deposit bonus and recalculation rate, and the per-Legend Coin Shop
+// discount step/cap (src/legacy.js, CoinShop's EternalClubBanner, ClubHub's SeasonVault /
+// LegacyHall). No real season has ended yet, so `rate` only drives the projection players see.
+function SeasonCarryoverPanel({ L, save }) {
+  const c = L.seasonCarryover || { rate: 0.35, vaultBonus: 25, legendDiscountStep: 1, legendDiscountMax: 15 };
+  const totalVaulted = useMemo(() => backend.listUsers().reduce((a, u) => a + (u.wallet?.vault || 0), 0), [L]);
+  const set = patch => save(cfg => ({ ...cfg, seasonCarryover: { ...(cfg.seasonCarryover || c), ...patch } }));
+  return (
+    <Panel title="Season Carry-Over (Eternal Club)" icon={Vault} desc="What the site's 'Eternal Club' promise actually pays out: the Season Vault's bonus and recalculation rate, and the Legacy Hall's per-Legend discount. Demo only — no season has ended yet, so the recalculation rate only drives the projection players see on their Vault.">
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Field label="Vault deposit bonus (%)" hint="Added the instant a deposit is made"><Num min={0} max={100} step={5} value={c.vaultBonus} onChange={v => set({ vaultBonus: v === "" ? 0 : Math.max(0, v) })} /></Field>
+        <Field label="Recalculation rate" hint="Share of the Vault projected to carry over next season"><Num min={0} max={1} step={0.05} value={c.rate} onChange={v => set({ rate: v === "" ? 0.35 : Math.max(0, Math.min(1, v)) })} /></Field>
+        <Field label="Legacy discount per Legend (%)" hint="92+ rated or Icon card, counted once each"><Num min={0} max={10} step={0.5} value={c.legendDiscountStep} onChange={v => set({ legendDiscountStep: v === "" ? 1 : Math.max(0, v) })} /></Field>
+        <Field label="Legacy discount cap (%)"><Num min={0} max={50} step={1} value={c.legendDiscountMax} onChange={v => set({ legendDiscountMax: v === "" ? 15 : Math.max(0, v) })} /></Field>
+      </div>
+      <div className="mt-4 rounded-[10px] border border-line bg-bg-2/40 px-4 py-3 text-[13px]">
+        <span className="font-semibold text-fg-2">Total coins reserved in Future Season Vaults, across every account: </span>
+        <span className="font-display font-bold text-gold">{fmtK(totalVaulted)}</span>
+        <span className="ml-2 text-[11.5px] text-fg-3">(sum of each account's last-synced Vault balance — see Users' synced wallet snapshots)</span>
+      </div>
+    </Panel>
   );
 }

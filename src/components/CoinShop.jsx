@@ -1,7 +1,7 @@
 import { CoinShopScene } from "./Scenes.jsx";
 import { useEffect, useId, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Disc3, Lock, Gamepad2, Gamepad, Monitor, Zap, Sparkles, TicketPercent, Clock, Check, ShieldCheck, Info, Gift, Wallet, CreditCard, Send, TriangleAlert } from "lucide-react";
+import { Disc3, Lock, Gamepad2, Gamepad, Monitor, Zap, Sparkles, TicketPercent, Clock, Check, ShieldCheck, Info, Gift, Wallet, CreditCard, Send, TriangleAlert, Vault } from "lucide-react";
 import { GoldCoinIcon, CoinBundleVisual, bundleLevel } from "./CurrencyIcons.jsx";
 import { Boot, Ball } from "./FootballArt.jsx";
 import { PointsIcon } from "./Icons.jsx";
@@ -40,6 +40,40 @@ const wheelMin = () => live().wheelMin || 1000; // order size in K that unlocks 
 export const volumeBonus = k => (k >= 5000 ? 10 : k >= 2000 ? 7 : k >= 1000 ? 5 : k >= 500 ? 2 : 0);
 const snap = k => Math.min(MAX, Math.max(MIN, Math.round(k / STEP) * STEP));
 const kLabel = k => (k >= 1000 ? `${+(k / 1000).toFixed(2)}M` : `${k}K`);
+
+// Eternal Club manifesto: what sets Z1 apart from a game's own, time-limited career mode —
+// the club, the Vault and the Legacy Hall all carry over between in-site seasons instead of
+// expiring. Demo-currency only (see "cs.demoOnly" badge above): no real season has ended
+// yet, so this explains what the carry-over will do, not a result that already happened.
+function EternalClubBanner({ carryover }) {
+  const cards = [
+    { icon: Vault, title: "Season Vault", text: "Set coins aside instead of spending them. They carry over, recalculated, when the next Z1 season starts — with an early-reservation bonus." },
+    { icon: Sparkles, title: "Legacy Hall of Fame", text: "Every 92+ rated or Icon card you've ever earned is kept forever in My Club, even after you sell it, and grows a permanent Coin Shop discount." },
+    { icon: ShieldCheck, title: "A club that outlasts the season", text: "A game's own career mode resets. Your Z1 club, its Vault and its Hall of Fame don't — they're yours across every season." },
+  ];
+  return (
+    <section aria-labelledby="eternal-club-title" className="relative overflow-hidden rounded-panel border border-gold/25 bg-gradient-to-br from-[#0a0a0c] via-[#111] to-[#0a0a0c] p-5 sm:p-8">
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-60" style={{ background: "radial-gradient(60% 80% at 15% 10%, rgb(var(--gold)/.12), transparent 60%)" }} />
+      <div className="relative">
+        <Badge tone="gold" icon={<Vault />}>Eternal Club</Badge>
+        <h2 id="eternal-club-title" className="mt-3 max-w-2xl font-display text-[clamp(1.5rem,3.2vw,2.25rem)] font-black uppercase italic leading-[1.05] text-fg-1">
+          A season in a game ends. <span className="text-gold-grad">Your Z1 club doesn't.</span>
+        </h2>
+        <p className="mt-2 max-w-2xl text-body text-fg-2">Your club carries over between Z1 seasons: a Vault for the coins you reserve, and a Hall of Fame that permanently remembers every legend you've pulled.</p>
+        <div className="mt-6 grid gap-3 sm:grid-cols-3">
+          {cards.map(c => (
+            <div key={c.title} className="rounded-card border border-line bg-bg-1/70 p-4">
+              <c.icon className="h-5 w-5 text-gold" />
+              <div className="mt-2 font-display text-[14px] font-bold uppercase italic tracking-wide text-fg-1">{c.title}</div>
+              <p className="mt-1 text-[12.5px] leading-relaxed text-fg-2">{c.text}</p>
+            </div>
+          ))}
+        </div>
+        {carryover && <p className="mt-4 text-[11.5px] text-fg-3">{`This season's Vault bonus: +${carryover.vaultBonus}% · recalculation rate ${Math.round(carryover.rate * 100)}% · Legacy discount up to ${carryover.legendDiscountMax}%.`}</p>}
+      </div>
+    </section>
+  );
+}
 
 // Numbered step card.
 function Step({ n, title, hint, children }) {
@@ -120,8 +154,9 @@ const radioKeys = (items, value, set) => (e, i) => {
 
 // Coin Shop page: steps on the left, a sticky order summary on the right (desktop), a fixed
 // total bar above the bottom navigation (phones and tablets).
-export default function CoinShop({ points, coins = 0, onCreateOrder, onTopUp, orderCount = 0, discountPct = 0, discountLabel = "VIP", defaultPlatform = null, codes = [], freeSpins = 0, onUseFreeSpin, eventOn = false, onRedeem, user = null, volume = 0, bonusBalance = 0, cashbackPct = 0, onSignIn }) {
+export default function CoinShop({ points, coins = 0, onCreateOrder, onTopUp, orderCount = 0, discountPct = 0, discountLabel = "VIP", defaultPlatform = null, codes = [], freeSpins = 0, onUseFreeSpin, eventOn = false, onRedeem, user = null, volume = 0, bonusBalance = 0, cashbackPct = 0, onSignIn, carryover }) {
   const [useBonus, setUseBonus] = useState(false);
+  const [toVault, setToVault] = useState(false);
   const [paySource, setPaySource] = useState("points");
   const [wheel, setWheel] = useState(null), [spinUsed, setSpinUsed] = useState(false), [wheelBonus, setWheelBonus] = useState(0);
   const [platform, setPlatform] = useState(defaultPlatform || "ps"), [mode, setMode] = useState("instant"), [k, setK] = useState(1000);
@@ -176,8 +211,8 @@ export default function CoinShop({ points, coins = 0, onCreateOrder, onTopUp, or
       return;
     }
     if (!enough) return onTopUp();
-    onCreateOrder({ platform: P.label, platformId: P.id, mode: M.id, modeLabel: M.label, eta: M.eta, coins: k * 1000, bonus, bonusPct, total, promo: applied, discount: disc, vipDiscount: vipDisc, discountLabel, base, price, wheelBonus, milestoneBonus, eventBonus, bonusUsed: bonusOff ? bonusUsed : 0, bonusOff, paySource: "points" });
-    setUseBonus(false);
+    onCreateOrder({ platform: P.label, platformId: P.id, mode: M.id, modeLabel: M.label, eta: M.eta, coins: k * 1000, bonus, bonusPct, total, promo: applied, discount: disc, vipDiscount: vipDisc, discountLabel, base, price, wheelBonus, milestoneBonus, eventBonus, bonusUsed: bonusOff ? bonusUsed : 0, bonusOff, paySource: "points", toVault });
+    setUseBonus(false); setToVault(false);
   };
   const platKeys = radioKeys(PL, platform, setPlatform), modeKeys = radioKeys(MODES, mode, setMode);
   const wheelReady = unlocked && !spinUsed;
@@ -233,6 +268,8 @@ export default function CoinShop({ points, coins = 0, onCreateOrder, onTopUp, or
 
         </div>
       </Card>
+
+      <EternalClubBanner carryover={carryover} />
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
         <div className="min-w-0 space-y-6">
@@ -300,6 +337,15 @@ export default function CoinShop({ points, coins = 0, onCreateOrder, onTopUp, or
               })}
             </div>
             {!fromBalance && <MilestoneHint k={k} fmtK={kLabel} onAdd={n => setK(snap(k + n))} />}
+            {!fromBalance && (
+              <label className={`mt-4 flex cursor-pointer items-start gap-3 rounded-card border px-3.5 py-3 transition-colors ${toVault ? "border-gold/50 bg-gold/[.07]" : "border-line hover:bg-white/5"}`}>
+                <input type="checkbox" checked={toVault} onChange={e => setToVault(e.target.checked)} className="mt-0.5 h-4 w-4 accent-[rgb(var(--gold))]" />
+                <span className="flex-1 text-[13px] leading-snug text-fg-2">
+                  <span className="flex items-center gap-1.5 font-semibold text-fg-1"><Vault className="h-4 w-4 text-gold" />Send straight to Future Season Vault (+{carryover?.vaultBonus ?? 25}%)</span>
+                  <span className="mt-0.5 block text-[12px] text-fg-3">Instead of your spendable balance, these coins go into your Season Vault and carry over when the next Z1 season starts.</span>
+                </span>
+              </label>
+            )}
           </Step>
         </div>
 

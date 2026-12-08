@@ -47,6 +47,12 @@ export const DEFAULTS = {
   players: [],               // custom cards
   sbcs: [],                  // custom squad challenges
   promos: [],                // { code, type: discount|coins|draft|spin, value, limit, used, expires, active, createdAt }
+  // Season Carry-Over: what happens to a player's Season Vault deposit and Legacy Hall
+  // discount when the current season ends and a new one begins (src/legacy.js, ClubHub's
+  // "vip" tab, CoinShop's vault toggle). Demo only — no real season has run yet, so `rate`
+  // and `vaultBonus` only drive the projection shown to players, nothing is actually
+  // recalculated until a season actually ends.
+  seasonCarryover: { rate: 0.35, vaultBonus: 25, legendDiscountStep: 1, legendDiscountMax: 15 },
 };
 
 let cfg = null;

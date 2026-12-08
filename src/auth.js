@@ -509,10 +509,10 @@ export const backend = {
   // so it is always a "last synced" snapshot, never a live balance the admin can trust blindly.
   // Keeps a short rolling history too (up to 6 points), which is all the Admin panel's anomaly
   // radar has to go on: a real backend would watch this server-side instead.
-  syncWallet(id, { mainBalance, bonusBalance, ledgerTail, wallet }) {
+  syncWallet(id, { mainBalance, bonusBalance, ledgerTail, wallet, vault = 0 }) {
     this.adminPatch(id, u => {
       const hist = [...(u.wallet?.history || []), { at: Date.now(), total: mainBalance + bonusBalance }].slice(-6);
-      return { ...u, wallet: { mainBalance, bonusBalance, ledgerTail, syncedAt: Date.now(), history: hist } };
+      return { ...u, wallet: { mainBalance, bonusBalance, ledgerTail, vault, syncedAt: Date.now(), history: hist } };
     });
     // Also pushes the FULL wallet (mainBalance/bonusBalance/ledger/wager) to this account's own
     // Supabase row, so it follows the account to the next browser/device it signs into — see

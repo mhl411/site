@@ -1,5 +1,6 @@
 import { settle } from "./bank.js";
 import { RARITY } from "./players.js";
+import { recordLegacy, legacyDiscountPct } from "./legacy.js";
 import { Suspense, lazy, useCallback, useEffect, useRef, useState, useTransition } from "react";
 import RouteLoader from "./components/RouteLoader.jsx";
 import { sfx } from "./sfx.js";
@@ -249,23 +250,27 @@ export default function App() {
     const due = orders.filter(o => !o.credited && isDone(o, now));
     if (!due.length) return;
     const ids = new Set(due.map(o => o.id)), bought = due.filter(o => !o.fromBalance);
-    const gain = bought.filter(o => o.dest !== "game").reduce((a, o) => a + o.total, 0), all = bought.reduce((a, o) => a + o.total, 0);
+    const gain = bought.filter(o => o.dest !== "game" && o.dest !== "vault").reduce((a, o) => a + o.total, 0), all = bought.reduce((a, o) => a + o.total, 0);
     const toGame = due.filter(o => o.dest === "game").reduce((a, o) => a + o.total, 0);
+    const toVaultOrders = due.filter(o => o.dest === "vault");
+    const vaultBonusPct = L.seasonCarryover?.vaultBonus ?? 25;
+    const toVault = toVaultOrders.reduce((a, o) => a + o.total + Math.round(o.total * vaultBonusPct / 100), 0);
     // cashback of the rank the order was placed with, into the bonus wallet (purchased orders only — a balance withdrawal isn't a new purchase)
     const cb = bought.map(o => ({ o, n: Math.round((o.coins || 0) * (o.cashbackPct || 0) / 100) })).filter(x => x.n > 0);
     const cbSum = cb.reduce((a, x) => a + x.n, 0);
     // referral: the inviter earns 10% of this friend's order coins (paid at their next sign-in here)
     if (user?.referredBy) bought.forEach(o => auth.referralReward(user.referredBy, Math.round((o.coins || 0) * REF_PCT / 100)));
-    setS(v => ({ ...(gain > 0 ? creditMain(v, user?.id || "guest", gain, "DEPOSIT") : v), bonus: (v.bonus || 0) + cbSum,
+    setS(v => ({ ...(gain > 0 ? creditMain(v, user?.id || "guest", gain, "DEPOSIT") : v), bonus: (v.bonus || 0) + cbSum, vault: (v.vault || 0) + toVault,
       bonusLog: [...cb.map(x => ({ id: x.o.id + "c", t: Date.now(), kind: "cashback", amount: x.n, ref: x.o.id })), ...(v.bonusLog || [])].slice(0, 40),
       cup: addActivity(v.cup, all, "shop"),
       history: [...due.map(o => ({ id: o.id + "h", t: Date.now(), type: "exchange", coins: o.total, price: o.price, platform: o.platform, mode: o.modeLabel })), ...(v.history || [])].slice(0, 50) }));
     setAllOrders(v => v.map(o => (ids.has(o.id) ? { ...o, credited: true } : o)));
     if (gain) setToast({ kind: "exchange", currency: "coins", gain });
+    else if (toVault) setToast({ kind: "topup", currency: "coins", gain: toVault, label: "Added to your Season Vault" });
     else if (toGame) setToast({ kind: "topup", currency: "coins", gain: toGame, label: "Order recorded for the game account" });
     if (cbSum) setTimeout(() => setToast({ kind: "topup", currency: "coins", gain: cbSum, label: "Cashback to your bonus balance" }), 2600);
     track("credit", { turnover: all });
-    due.forEach(o => emitActivity({ kind: "order", text: o.dest === "game" ? `Your order of ${fmt(o.total)} coins is recorded for game account ${o.gameId}.` : `Your order of ${fmt(o.total)} coins was credited (${o.eta}).` }));
+    due.forEach(o => emitActivity({ kind: "order", text: o.dest === "game" ? `Your order of ${fmt(o.total)} coins is recorded for game account ${o.gameId}.` : o.dest === "vault" ? `Your order of ${fmt(o.total)} coins went to the Season Vault.` : `Your order of ${fmt(o.total)} coins was credited (${o.eta}).` }));
   }, [now]);
   const confirmOrder = (note, opt = {}) => {
     const d = orderDraft; if (!d) return;
@@ -276,7 +281,7 @@ export default function App() {
     const used = Math.min(d.bonusUsed || 0, s.bonus || 0);
     setS(v => ({ ...(fromBalance ? withdrawMain(v, user?.id || "guest", d.coins) : v), ...(fromBalance ? {} : { points: v.points - d.price }), bonus: Math.max(0, (v.bonus || 0) - used),
       bonusLog: used ? [{ id: d.id + "s", t: Date.now(), kind: "spent", amount: used, ref: d.id }, ...(v.bonusLog || [])].slice(0, 40) : v.bonusLog }));
-    const newOrder = { ...d, ...(note ? { note } : {}), dest: fromBalance ? "game" : (opt.dest === "game" ? "game" : "balance"), fromBalance, ...((fromBalance || opt.dest === "game") ? { gameId: opt.gameId, gameEmail: opt.gameEmail } : {}), user: user?.nickname || null, userId: user?.id || null, rank: tier.name, cashbackPct: user ? tier.cashback || 0 : 0, ...(tier.priority && user ? { priority: true } : {}), ...(L.autoOrders ? {} : { status: "pending" }), created: Date.now(), credited: false };
+    const newOrder = { ...d, ...(note ? { note } : {}), dest: fromBalance ? "game" : (opt.dest === "game" ? "game" : d.toVault ? "vault" : "balance"), fromBalance, ...((fromBalance || opt.dest === "game") ? { gameId: opt.gameId, gameEmail: opt.gameEmail } : {}), user: user?.nickname || null, userId: user?.id || null, rank: tier.name, cashbackPct: user ? tier.cashback || 0 : 0, ...(tier.priority && user ? { priority: true } : {}), ...(L.autoOrders ? {} : { status: "pending" }), created: Date.now(), credited: false };
     setAllOrders(v => [newOrder, ...v].slice(0, 300));
     if (user) syncCreateOrder(newOrder);
     if (d.eventBonus && !L.happyHour) setEvent(e => saveEvent({ ...e, used: true }));
@@ -326,8 +331,8 @@ export default function App() {
   // Player Pick: the kept card joins the club, the pack leaves the owned list.
   const keepPick = c => {
     const { uid, pack } = pick;
-    setS(v => ({ ...v, owned: v.owned.filter(o => o.uid !== uid), players: [c, ...v.players], opened: (v.opened || 0) + 1,
-      history: [{ id: Date.now() + Math.random(), t: Date.now(), type: "pack", pack: pack.name, best: `${c.rating} ${c.pos} ${c.name}` }, ...(v.history || [])].slice(0, 50) }));
+    setS(v => recordLegacy({ ...v, owned: v.owned.filter(o => o.uid !== uid), players: [c, ...v.players], opened: (v.opened || 0) + 1,
+      history: [{ id: Date.now() + Math.random(), t: Date.now(), type: "pack", pack: pack.name, best: `${c.rating} ${c.pos} ${c.name}` }, ...(v.history || [])].slice(0, 50) }, [c]));
     setPick(null);
     emitActivity({ kind: "pack", text: `You picked ${c.rating} ${c.pos} ${c.name} from ${pack.name}.` });
   };
@@ -355,7 +360,7 @@ export default function App() {
     const counts = !pack.hidden;
     const before = s.opened || 0, after = before + (counts ? 1 : 0);
     const earned = Math.floor(after / MILESTONE_GOAL) - Math.floor(before / MILESTONE_GOAL);
-    setS(v => ({
+    setS(v => recordLegacy({
       ...(gain > 0 ? creditMain(v, user?.id || "guest", gain, "DEPOSIT") : v),
       opened: (v.opened || 0) + (counts ? 1 : 0),
       owned: [...Array.from({ length: earned }, (_, k) => ({ uid: Date.now() + k + Math.random(), id: "milestone", currency: "reward" })), ...v.owned.filter(x => x.uid !== opening.uid)],
@@ -363,7 +368,7 @@ export default function App() {
       players: [...keep.map(tag), ...storage.slice(Math.max(0, 50 - (v.storage || []).length)).map(tag), ...v.players],
       storage: [...storage.slice(0, Math.max(0, 50 - (v.storage || []).length)).map(tag), ...(v.storage || [])],
       history: [{ id: Date.now() + Math.random(), t: Date.now(), type: "pack", pack: pack.name, best: top ? `${top.rating} ${top.pos} ${top.name}` : "" }, ...(v.history || [])].slice(0, 50),
-    }));
+    }, all));
     setOpening(null);
     logUserAction(user?.id, "pack", `Opened ${pack.name}`, { best: top ? `${top.rating} ${top.pos} ${top.name}` : null, kept: keep.length, stored: storage.length, sold: sold.length });
     if (top && top.rating >= 83) emitActivity({ kind: "pack", text: `You pulled ${top.rating} ${top.pos} ${top.name} from ${pack.name}.` });
@@ -390,6 +395,14 @@ export default function App() {
     if (sold.length) setToast({ kind: "sell", n: sold.length, gain });
   };
   const openReward = () => { const o = s.owned.find(x => x.id === "milestone"); if (o) open(o.uid); };
+  // Season Vault: moves demo coins out of the spendable balance and into a separate pot that
+  // carries over when the next in-site season starts, with an early-reservation bonus.
+  const depositToVault = amount => {
+    if (!(amount > 0) || s.coins < amount) return;
+    const bonus = Math.round(amount * ((L.seasonCarryover?.vaultBonus ?? 25) / 100));
+    setS(v => ({ ...withdrawMain(v, user?.id || "guest", amount), vault: (v.vault || 0) + amount + bonus }));
+    setToast({ kind: "topup", currency: "coins", gain: bonus, label: "Added to Season Vault" });
+  };
   // Squad Challenges: drafts per challenge, demo market buys, submit → reward walkout.
   const sbcDraft = (id, d) => setS(v => ({ ...v, sbcDraft: { ...(v.sbcDraft || {}), [id]: d } }));
   const sbcBuy = cards => {
@@ -459,9 +472,9 @@ export default function App() {
   // server-side wallet to read live.
   useEffect(() => {
     if (!user) return;
-    auth.syncWallet(user.id, { mainBalance: s.mainBalance ?? s.coins ?? 0, bonusBalance: s.bonusBalance || 0, ledgerTail: (s.ledger || []).slice(0, 30),
+    auth.syncWallet(user.id, { mainBalance: s.mainBalance ?? s.coins ?? 0, bonusBalance: s.bonusBalance || 0, ledgerTail: (s.ledger || []).slice(0, 30), vault: s.vault || 0,
       wallet: { mainBalance: s.mainBalance ?? s.coins ?? 0, bonusBalance: s.bonusBalance || 0, ledger: s.ledger || [], wager: s.wager || { target: 0, progress: 0 } } });
-  }, [user?.id, s.mainBalance, s.bonusBalance, s.ledger]);
+  }, [user?.id, s.mainBalance, s.bonusBalance, s.ledger, s.vault]);
   // Pushes everything else in `s` (owned cards, SBC storage/progress, squad, history, …) to
   // Supabase too — see supabase/club_data.sql — debounced by 1.5s so a burst of quick changes (a
   // pack opening's reveal sequence, SBC auto-fill) sends one request instead of dozens.
@@ -487,8 +500,10 @@ export default function App() {
   const [authAsk, setAuthAsk] = useState(null), [onboard, setOnboard] = useState(false), [dashTab, setDashTabNow] = useState("squad");
   const setDashTab = useCallback(v => { window.scrollTo({ top: 0, behavior: "instant" }); setDashTabNow(v); }, []);
   const volume = orders.filter(o => o.credited).reduce((a, o) => a + o.total, 0);
-  const tier = tierOf(volume, user?.vipTier), personalPct = Math.max(user ? tier.discount : 0, s.vip ? 15 : 0);
-  const personalLabel = s.vip && 15 >= tier.discount ? "Cup VIP" : tier.name;
+  const tier = tierOf(volume, user?.vipTier);
+  const legacyPct = legacyDiscountPct(s.legacyHall, L.seasonCarryover?.legendDiscountStep ?? 1, L.seasonCarryover?.legendDiscountMax ?? 15);
+  const personalPct = Math.max(user ? tier.discount : 0, s.vip ? 15 : 0) + legacyPct;
+  const personalLabel = (s.vip && 15 >= tier.discount ? "Cup VIP" : tier.name) + (legacyPct ? ` + Legacy ${legacyPct}%` : "");
   const needAuth = (reason, then) => { if (user) return then(); setAuthAsk({ reason, then }); };
   // Paid actions (pack opens, Arcade/Upgrader stakes, Draft entry, Coin Shop top-up/exchange)
   // are gated on having an account at all, not on reason text — a guest's wallet is always
@@ -675,7 +690,7 @@ export default function App() {
               <CoinCenter tab={coinTab} setTab={setCoinTab} orders={orders} coins={viewCoins} points={viewPoints} onDemoTopUp={onDemoTopUp} onOpen={setViewOrder}
                 onRepeat={user ? repeatOrder : null} onClear={() => setAllOrders(v => v.filter(o => o.userId !== user?.id || (!o.credited && o.status !== "cancelled")))}
                 below={<><Faq /><CoinInfo history={s.history || []} players={s.players} /></>}>
-                <CoinShop user={user} volume={volume} coins={viewCoins} bonusBalance={user ? s.bonus || 0 : 0} cashbackPct={user ? tier.cashback || 0 : 0} onSignIn={() => setAuthAsk({ reason: null })} points={viewPoints} orderCount={orders[0]?.id} discountPct={personalPct} discountLabel={personalLabel} defaultPlatform={user?.gaming.primary || null} codes={s.codes || []} freeSpins={s.freeSpins || 0} eventOn={eventOn} onUseFreeSpin={() => setS(v => ({ ...v, freeSpins: Math.max(0, (v.freeSpins || 0) - 1) }))} onTopUp={() => requireAccount(() => setTopUp(true))} onRedeem={redeem} onCreateOrder={d => requireAccount(() => setOrderDraft({ ...d, id: newOrderId() }))} />
+                <CoinShop user={user} volume={volume} coins={viewCoins} bonusBalance={user ? s.bonus || 0 : 0} cashbackPct={user ? tier.cashback || 0 : 0} onSignIn={() => setAuthAsk({ reason: null })} carryover={L.seasonCarryover} points={viewPoints} orderCount={orders[0]?.id} discountPct={personalPct} discountLabel={personalLabel} defaultPlatform={user?.gaming.primary || null} codes={s.codes || []} freeSpins={s.freeSpins || 0} eventOn={eventOn} onUseFreeSpin={() => setS(v => ({ ...v, freeSpins: Math.max(0, (v.freeSpins || 0) - 1) }))} onTopUp={() => requireAccount(() => setTopUp(true))} onRedeem={redeem} onCreateOrder={d => requireAccount(() => setOrderDraft({ ...d, id: newOrderId() }))} />
               </CoinCenter>
             </motion.div>
           ) : view === "arcade" ? (
@@ -687,7 +702,7 @@ export default function App() {
               )}
               <ArcadeHub coins={viewCoins} history={s.arcade || []} players={s.players} protectedIds={s.protected || []} excludeUids={sbcUids(s)}
                 onTakeCard={uid => setS(v => ({ ...v, players: v.players.filter(p => p.uid !== uid) }))}
-                onGiveCard={c => { setS(v => ({ ...v, players: [c, ...v.players] })); emitActivity({ kind: "pack", text: c.upgraded ? `Card Upgrader: ${c.first} ${c.name} (${RARITY[c.tier].label} ${c.rating}) joined your club.` : `Evolution Rush: ${c.first} ${c.name} evolved to ${RARITY[c.tier].label} ${c.rating} and joined your club.` }); }}
+                onGiveCard={c => { setS(v => recordLegacy({ ...v, players: [c, ...v.players] }, [c])); emitActivity({ kind: "pack", text: c.upgraded ? `Card Upgrader: ${c.first} ${c.name} (${RARITY[c.tier].label} ${c.rating}) joined your club.` : `Evolution Rush: ${c.first} ${c.name} evolved to ${RARITY[c.tier].label} ${c.rating} and joined your club.` }); }}
                 onSpend={n => setS(v => debitPlay(v, user?.id || "guest", n))}
                 onWin={n => setS(v => creditPlay(v, user?.id || "guest", n, v._betSplit))}
                 onAddDemo={() => requireAccount(() => doTopUp("coins", 500000))}
@@ -728,6 +743,7 @@ export default function App() {
           ) : (
             <motion.div key="club" variants={page} initial="hidden" animate="show" exit="exit">
               <ClubHub s={s} hub={hub} onHub={onHub} user={user} update={auth.update} tab={dashTab} setTab={setDashTab} orders={orders} volume={volume} now={Date.now()} onInspect={setInspect} onRecover={recover}
+                carryover={L.seasonCarryover} onVaultDeposit={depositToVault}
                 clubProps={{ owned: s.owned, players: s.players, storage: s.storage || [], protectedIds: s.protected || [], onProtect: toggleProtect, onOpen: open, onSell: sell, onStorageToClub: storageToClub, onSellStorage: sellStorage, onInspect: setInspect }}
                 onRepeat={user ? repeatOrder : null} onFixResubmit={resubmitOrder}
                 onReferralDemo={() => { const n = 1000000 * REF_PCT / 100; auth.update(u => ({ ...u, referral: { ...u.referral, invited: u.referral.invited + 1, earned: u.referral.earned + n } })); setS(v => ({ ...v, bonus: (v.bonus || 0) + n, bonusLog: [{ id: `r${Date.now()}`, t: Date.now(), kind: "referral", amount: n, ref: "demo" }, ...(v.bonusLog || [])].slice(0, 40) })); setToast({ kind: "topup", currency: "coins", gain: n, label: "Referral bonus" }); }}
