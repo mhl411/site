@@ -14,10 +14,11 @@ function Badge({ n }) {
   return <span className="absolute -right-2 -top-1 min-w-[16px] rounded-full border-2 border-bg-1 bg-gold px-1 text-center text-[9px] font-bold leading-[13px] text-[#3b2300]">{n > 99 ? "99+" : n}</span>;
 }
 
-function Tab({ on, label, Icon, badge, onClick, accent }) {
+function Tab({ on, label, Icon, badge, onClick, accent, disabled }) {
   return (
-    <button type="button" aria-current={on ? "page" : undefined} onClick={onClick} style={accent ? { "--acc": accentRgb(accent) } : undefined}
-      className={`pressable relative flex min-h-[44px] flex-col items-center justify-center gap-1 px-0.5 text-[9px] font-semibold leading-none tracking-tight transition-colors duration-hover ease-out ${on ? "text-fg-1" : "text-fg-3"}`}>
+    <button type="button" aria-current={on ? "page" : undefined} onClick={disabled ? undefined : onClick} disabled={disabled}
+      title={disabled ? `${label} — temporarily closed` : undefined} style={accent ? { "--acc": accentRgb(accent) } : undefined}
+      className={`pressable relative flex min-h-[44px] flex-col items-center justify-center gap-1 px-0.5 text-[9px] font-semibold leading-none tracking-tight transition-colors duration-hover ease-out ${disabled ? "cursor-not-allowed text-fg-3 opacity-40" : on ? "text-fg-1" : "text-fg-3"}`}>
       {on && <motion.span layoutId="mnav-line" transition={spring.snappy} aria-hidden="true" className={`absolute inset-x-3 top-0 h-[2px] rounded-full ${accent ? "bg-[rgb(var(--acc))] shadow-[0_0_12px_rgb(var(--acc)/.8)]" : "bg-brand shadow-[0_0_12px_rgb(var(--brand)/.8)]"}`} />}
       <span className={`relative inline-flex transition-transform duration-hover ease-out [&>svg]:h-4 [&>svg]:w-4 ${on ? `-translate-y-px ${accent ? "text-[rgb(var(--acc))]" : "text-brand"}` : ""}`}>
         <Icon className="h-4 w-4" /><Badge n={badge} />
@@ -33,7 +34,7 @@ function MobileNav({ view, setView, badges = {} }) {
   return (
     <nav aria-label="Main" className="glass fixed inset-x-0 bottom-0 z-[60] border-x-0 border-b-0 pb-[var(--safe-bottom)] md:hidden">
       <div className="mx-auto grid h-14 max-w-md grid-cols-7 gap-0.5 px-0.5">
-        {NAV.map(({ id, label, short, Icon, accent }) => <Tab key={id} on={view === id} label={short || label} Icon={Icon} accent={accent} badge={badges[id]} onClick={() => go(id)} />)}
+        {NAV.map(({ id, label, short, Icon, accent, disabled }) => <Tab key={id} on={view === id} label={short || label} Icon={Icon} accent={accent} badge={badges[id]} disabled={disabled} onClick={() => go(id)} />)}
       </div>
     </nav>
   );

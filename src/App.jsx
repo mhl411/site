@@ -12,6 +12,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import Background from "./components/Background.jsx";
 import { useLang } from "./i18n.js";
 import Header, { Disclaimer } from "./components/Header.jsx";
+import SimulationBadge from "./components/SimulationBadge.jsx";
 import MobileNav from "./components/MobileNav.jsx";
 import Toast, { ToastBody } from "./components/Toast.jsx";
 import { Button, Segmented } from "./ui/index.js";
@@ -696,6 +697,7 @@ export default function App() {
     <div className="relative min-h-dvh" style={{ paddingBottom: "var(--bottom-nav)" }}>
       <Background view={view} />
       <Disclaimer />
+      <SimulationBadge />
       <Header top={<EventBar event={event} onActivate={activateEvent} happy={L.happyHour} />} view={view} setView={setView} coins={viewCoins} points={viewPoints} badges={badges} user={user}
         onTopUp={() => requireAccount(() => setTopUp(true))}
         onClaimBonus={() => setAuthAsk({ reason: null })}

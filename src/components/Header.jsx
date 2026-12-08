@@ -19,7 +19,9 @@ import LangSwitcher from "./LangSwitcher.jsx";
 export const NAV = [
   { id: "store", get label() { return t("nav.store"); }, Icon: StoreIcon, main: true, accent: "#19f5a6" },
   { id: "coins", get label() { return t("nav.coins"); }, get short() { return t("nav.coinsShort"); }, Icon: p => <CoinIcon {...p} />, main: true, accent: "#fbbf24" },
-  { id: "arcade", get label() { return t("nav.arcade"); }, Icon: Gamepad2, accent: "#a78bfa" },
+  // 2026-12-08: temporarily closed (user's own request) — the tab stays visible, in its usual
+  // place, just non-clickable; nothing about Arcade itself was touched or removed.
+  { id: "arcade", get label() { return t("nav.arcade"); }, Icon: Gamepad2, accent: "#a78bfa", disabled: true },
   { id: "sbc", get label() { return t("nav.sbc"); }, get short() { return t("nav.sbcShort"); }, Icon: Puzzle, accent: "#38bdf8" },
   { id: "draft", get label() { return t("nav.draft"); }, Icon: Swords, main: true, accent: "#fb7185" },
   { id: "race", get label() { return t("nav.race"); }, Icon: Trophy, accent: "#f59e0b" },
@@ -104,13 +106,14 @@ function Balance({ coins, points, onTopUp }) {
 function DesktopNav({ view, setView, badges = {} }) {
   return (
     <nav aria-label="Main" className="hidden items-center gap-0.5 rounded-[12px] border border-line bg-bg-1/60 p-[3px] shadow-hairline md:flex">
-      {NAV.map(({ id, label, Icon, accent }) => {
+      {NAV.map(({ id, label, Icon, accent, disabled }) => {
         const on = view === id, b = badges[id] || 0;
         return (
-          <button key={id} type="button" onClick={() => setView(id)} aria-current={on ? "page" : undefined} title={label} aria-label={b ? `${label}, ${b} waiting` : label}
+          <button key={id} type="button" onClick={() => !disabled && setView(id)} disabled={disabled} aria-current={on ? "page" : undefined}
+            title={disabled ? `${label} — temporarily closed` : label} aria-label={disabled ? `${label}, temporarily closed` : b ? `${label}, ${b} waiting` : label}
             style={{ "--acc": accentRgb(accent) }}
             className={`pressable group relative flex h-8 items-center gap-1.5 whitespace-nowrap rounded-[9px] px-2.5 text-[13px] font-medium transition-colors duration-hover ease-out xl:px-3
-              ${on ? "text-fg-1" : "text-fg-3 hover:text-fg-1"}`}>
+              ${disabled ? "cursor-not-allowed opacity-40" : on ? "text-fg-1" : "text-fg-3 hover:text-fg-1"}`}>
             {on && (
               <motion.span layoutId="nav-pill" transition={spring.snappy} aria-hidden="true"
                 className="absolute inset-0 overflow-hidden rounded-[9px] border border-line-strong bg-[linear-gradient(180deg,rgb(var(--bg-3)),rgb(var(--bg-2)))] shadow-[inset_0_1px_0_rgb(255_255_255/.08),0_6px_16px_-8px_rgb(0_0_0/.8)]">
