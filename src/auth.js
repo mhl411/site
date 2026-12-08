@@ -124,7 +124,7 @@ export function pendingEmailLink() {
 export async function confirmEmailLink(tokenHash, type) {
   try {
     const sess = toSession(await sbAuth("/verify", { type, token_hash: tokenHash }));
-    history.replaceState(null, "", location.pathname);
+    try { history.replaceState(null, "", location.pathname); } catch {}
     if (!sess?.access_token) return { kind: "error", message: "The link expired. Ask for a new one." };
     // Some GoTrue responses to a token_hash verify omit the `user` object; fetch it so sess.id/email
     // are never missing (a missing id would make every later per-user lookup fail).
@@ -158,7 +158,7 @@ export async function consumeEmailLink() {
     const sess = { access_token: at, refresh_token: hash.get("refresh_token"), expires_at: Date.now() + (+hash.get("expires_in") || 3600) * 1000 };
     const u = await fetch(`${SB_URL}/auth/v1/user`, { headers: { apikey: SB_KEY, Authorization: `Bearer ${at}` } }).then(r => r.json()).catch(() => null);
     sess.id = u?.id; sess.email = u?.email;
-    history.replaceState(null, "", location.pathname);
+    try { history.replaceState(null, "", location.pathname); } catch {}
     writeSb(sess);
     if (type === "recovery") return { kind: "reset" };
     if (type === "email_change") return { kind: "email_change" };
