@@ -15,7 +15,7 @@ import Header, { Disclaimer } from "./components/Header.jsx";
 import MobileNav from "./components/MobileNav.jsx";
 import Toast, { ToastBody } from "./components/Toast.jsx";
 import { Button, Segmented } from "./ui/index.js";
-import { page, t as tr, getPerfSetting, setPerfSetting } from "./motion.js";
+import { page, t as tr, getPerfSetting, setPerfSetting, ease } from "./motion.js";
 import StoreCarousel from "./components/StoreCarousel.jsx";
 import MilestoneBar from "./components/MilestoneBar.jsx";
 import { leftFor, recordBuy, lightningState, canPreview, PREVIEW_COOLDOWN } from "./store.js";
@@ -57,7 +57,7 @@ import { useLive, usePromo, findPromo, setAdminView } from "./live.js";
 import * as bls from "./backendLedgerService.js";
 import { track, ledger } from "./metrics.js";
 import { marketPrice } from "./sbc.js";
-import { Wrench, Flame, ShieldCheck, Gift, Zap, Loader2 } from "lucide-react";
+import { Wrench, Flame, ShieldCheck, Gift, Zap, Loader2, Vault } from "lucide-react";
 import { seasonOf, seasonById, standings, CUP_PRIZES, registerActivityTurnover as addActivity, xpOf, xpBy } from "./cup.js";
 import { logUserAction, getUserLog } from "./activityLog.js";
 import { logDraftRun } from "./draftHistory.js";
@@ -651,6 +651,23 @@ export default function App() {
         <AnimatePresence mode="wait">
           {view === "store" ? (
             <motion.div key="store" variants={page} initial="hidden" animate="show" exit="exit" className="space-y-6 sm:space-y-10">
+              {/* Eternal Club headline: the site's main takeaway — coins never just expire, they
+                  carry over between seasons (src/legacy.js, CoinShop's EternalClubBanner, Club's
+                  Season Vault/Legacy Hall). Shown first, above everything else. */}
+              <motion.button type="button" onClick={() => setView("coins")}
+                initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, ease: ease.out }}
+                className="group relative mx-auto flex w-full max-w-4xl items-center gap-3 overflow-hidden rounded-[16px] border border-gold/30 bg-gradient-to-r from-[#0a0a0c] via-[#121008] to-[#0a0a0c] px-4 py-3 text-left shadow-[0_12px_40px_-20px_rgb(var(--gold)/.6)] transition-transform hover:-translate-y-0.5 sm:px-6 sm:py-4">
+                <span aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-70" style={{ background: "radial-gradient(45% 90% at 10% 50%, rgb(var(--gold)/.14), transparent 65%)" }} />
+                <Vault className="relative h-6 w-6 shrink-0 text-gold sm:h-7 sm:w-7" />
+                <span className="relative min-w-0 flex-1">
+                  <span className="block font-display text-[15px] font-black uppercase italic leading-tight text-fg-1 sm:text-[19px]">
+                    Your coins never just expire. <span className="text-gold-grad">They carry over between seasons.</span>
+                  </span>
+                  <span className="mt-0.5 hidden text-[12.5px] text-fg-3 sm:block">Season Vault + Legacy Hall of Fame — what makes Z1 different from a game's own career mode.</span>
+                </span>
+                <span className="relative shrink-0 rounded-full border border-gold/40 bg-gold/10 px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider text-gold transition-colors group-hover:bg-gold/20 sm:text-[12px]">See how →</span>
+              </motion.button>
+
               {/* store tabs: centred, in a lit frame so they read as the page's main switch */}
               <div className="flex flex-col items-center gap-3 text-center">
                 <div className="relative mx-auto w-fit max-w-full rounded-[18px] p-px [background:linear-gradient(90deg,transparent,rgb(var(--brand)/.55),rgb(168_85_247/.45),transparent)] shadow-[0_18px_50px_-24px_rgb(var(--brand)/.7)]">
