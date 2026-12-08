@@ -33,3 +33,10 @@ drop policy if exists "insert own wallet" on public.wallets;
 create policy "insert own wallet" on public.wallets for insert with check (auth.uid() = user_id);
 drop policy if exists "update own wallet" on public.wallets;
 create policy "update own wallet" on public.wallets for update using (auth.uid() = user_id);
+
+-- RLS policies alone are not enough — Postgres still checks the table's own GRANTs first, and this
+-- project's other RLS-only tables (profiles.sql) relied on Supabase's project-level default
+-- privileges, which it turns out do NOT always cover a brand-new table created via the SQL editor.
+-- Without this, every request hit "permission denied for table wallets" before RLS was ever
+-- evaluated, regardless of how correct the policies above are.
+grant select, insert, update on public.wallets to authenticated;

@@ -29,3 +29,7 @@ drop policy if exists "insert own club data" on public.club_data;
 create policy "insert own club data" on public.club_data for insert with check (auth.uid() = user_id);
 drop policy if exists "update own club data" on public.club_data;
 create policy "update own club data" on public.club_data for update using (auth.uid() = user_id);
+
+-- Same fix as wallet.sql: Postgres checks the table's own GRANTs before RLS, and this table never
+-- had one — requests were failing with "permission denied for table club_data" before RLS even ran.
+grant select, insert, update on public.club_data to authenticated;
