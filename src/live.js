@@ -5,7 +5,7 @@
 import { localizePacks } from "./i18n.js";
 import { useEffect, useState } from "react";
 import { PACKS, packById } from "./data.js";
-import { SLOTS, refreshPool, DROP_BUCKETS, setSellOverrides } from "./odds.js";
+import { SLOTS, refreshPool, DROP_BUCKETS, setSellOverrides, setMinRatings } from "./odds.js";
 import DB from "./db/players.json";
 import { CHALLENGES, challengeById, makeChallenge } from "./sbc.js";
 import { PRIZES } from "./components/BonusWheel.jsx";
@@ -39,8 +39,11 @@ export const DEFAULTS = {
   packs: {},                 // { [packId]: { coins, points, blurb, perAccount,
                               //   dropRates: { silver, gold, rareGold, topStars, special, icon } | null,
                               //   boosts: [{ pid, pct }],
-                              //   playerOdds: { [pid]: pct } | null } } — a per-player matrix,
-                              //   when set, replaces dropRates/boosts entirely for that pack.
+                              //   playerOdds: { [pid]: pct } | null,
+                              //   minRating: number | null } } — a per-player matrix, when set,
+                              //   replaces dropRates/boosts entirely for that pack. minRating
+                              //   overrides the pack's built-in "Guaranteed min. rating" floor
+                              //   (src/data.js PACKS[].floor), enforced for real by odds.js.
   customPacks: [],           // packs made in the panel
   sellOverrides: {},         // { [pid]: coins } — Pack Builder / Player Odds quick-sell edits
   weekly: null,              // [pid x4] Stars of the Week, null = weekly rotation
@@ -134,7 +137,7 @@ export function useLive() {
 
 // ---- applying the config to the data modules ----
 const BASE = {
-  packs: Object.fromEntries(PACKS.map(p => [p.id, { coins: p.coins, points: p.points, blurb: p.blurb, perAccount: p.perAccount, guarantee: p.guarantee }])),
+  packs: Object.fromEntries(PACKS.map(p => [p.id, { coins: p.coins, points: p.points, blurb: p.blurb, perAccount: p.perAccount, guarantee: p.guarantee, floor: p.floor || 0, min: p.min }])),
   slots: clone(SLOTS),
   prizes: clone(PRIZES),
   dbLen: DB.length,
@@ -197,6 +200,7 @@ export const THEMES = {
 function applyLive(c) {
   // packs: built-in edits
   PACKS.length = BASE.packLen;
+  const minRatings = {};
   for (const p of PACKS) {
     const b = BASE.packs[p.id], o = c.packs?.[p.id] || {};
     p.coins = o.coins ?? b.coins; p.points = o.points ?? b.points; p.blurb = o.blurb ?? b.blurb;
@@ -204,6 +208,9 @@ function applyLive(c) {
     const n = (BASE.slots[p.id] || []).length;
     SLOTS[p.id] = o.playerOdds && Object.keys(o.playerOdds).length ? slotsFromPlayerOdds(o.playerOdds, n)
       : o.dropRates ? slotsFromBuckets(o.dropRates, o.boosts, n) : clone(BASE.slots[p.id] || []);
+    const floor = o.minRating === "" || o.minRating == null ? (b.floor || 0) : +o.minRating || 0;
+    p.floor = floor; p.min = floor > 0 ? `${floor}+` : b.min;
+    if (floor > 0) minRatings[p.id] = floor;
   }
   for (const k of Object.keys(packById)) if (!BASE.packs[k]) delete packById[k];
   // packs: made in the panel
@@ -218,7 +225,9 @@ function applyLive(c) {
     PACKS.push(pack); packById[pack.id] = pack;
     SLOTS[pack.id] = cp.playerOdds && Object.keys(cp.playerOdds).length ? slotsFromPlayerOdds(cp.playerOdds, cp.items) : slotsFromBuckets(cp.dropRates, cp.boosts, cp.items);
     LOOKS[pack.id] = { ...LOOKS[t.look], kicker: "Z1 Special", title: words.length > 1 ? [words.slice(0, -1).join(" "), words[words.length - 1]] : [words[0]], badge: `${cp.items} items` };
+    if (cp.minRating) { pack.floor = +cp.minRating; minRatings[pack.id] = +cp.minRating; }
   }
+  setMinRatings(minRatings);
   // custom cards join the local database (packs, Draft, Evolution Rush)
   DB.length = BASE.dbLen;
   for (const p of c.players || []) DB.push({ ...p, stats: p.stats || statLine(p.pos, p.rating) });

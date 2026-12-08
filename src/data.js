@@ -12,93 +12,96 @@
 //   recommended    "Recommended" label in For You
 //   stock          lightning rounds: simulated stock per round of roundH hours
 //   hidden         not sold in the store (milestone reward)
+//   floor          Guaranteed min. rating: a hard OVR floor the generator enforces on every
+//                  card this pack draws (src/odds.js openPack/packEV), not just descriptive
+//                  text — admin-editable per pack ("Guaranteed min. rating" in Pack Editor).
 export const PACKS = [
   // ---------------------------------------------------------------- promo
   {
     id: "season-stars", tab: "promo", name: "Ultimate Season Stars", short: "Season Stars", tier: "Promo",
-    items: 1, rare: 1, guarantee: "1 Season Star or Legend", min: "86+",
+    items: 1, rare: 1, guarantee: "1 Season Star or Legend", min: "86+", floor: 86,
     blurb: "The best players of the season in one pack. One card, always a Season Star or Legend.",
-    coins: 227522, points: 2958, endsInH: 62, preview: true,
+    coins: 221081, points: 2874, endsInH: 62, preview: true,
     theme: { a: "#22d3ee", b: "#a855f7" },
   },
   {
     id: "legend-guarantee", tab: "promo", name: "Legend Guarantee", short: "Legend", tier: "Promo",
-    items: 1, rare: 1, guarantee: "1 Legend", min: "91+",
+    items: 1, rare: 1, guarantee: "1 Legend", min: "91+", floor: 91,
     blurb: "One card, always a Legend. Club only.",
-    coins: 684206, points: 8895, endsInH: 22, clubOnly: true,
+    coins: 699196, points: 9090, endsInH: 22, clubOnly: true,
     theme: { a: "#fde68a", b: "#f472b6" },
   },
   {
     id: "matchday", tab: "promo", name: "Matchday Stars", short: "Matchday", tier: "Promo",
-    items: 1, rare: 1, guarantee: "1 Season Star", min: "86+",
+    items: 1, rare: 1, guarantee: "1 Season Star", min: "86+", floor: 86,
     blurb: "This week's standout performers. One card, always this week's Season Star.",
-    coins: 193792, points: 2519, endsInH: 96,
+    coins: 188773, points: 2454, endsInH: 96,
     theme: { a: "#19f5a6", b: "#22d3ee" },
   },
   // -------------------------------------------------------------- for you
   {
     id: "daily-free", tab: "foryou", name: "Daily Free Pack", short: "Daily", tier: "Daily",
-    items: 1, rare: 0, guarantee: "1 random player", min: "50+",
+    items: 1, rare: 0, guarantee: "1 random player", min: "50+", floor: 50,
     blurb: "A free pick-me-up every day: one random player to get you going.",
     coins: 0, points: 0, free: true, clubOnly: true,
     theme: { a: "#38bdf8", b: "#19f5a6" },
   },
   {
     id: "starter", tab: "foryou", name: "Kick-off Starter", short: "Starter", tier: "For you",
-    items: 1, rare: 1, guarantee: "1 rare player 82+", min: "82+",
+    items: 1, rare: 1, guarantee: "1 rare player 82+", min: "82+", floor: 82,
     blurb: "A welcome offer at half price: one card, always rare 82+.",
-    coins: 68144, points: 886, was: { coins: 136288, points: 1772 }, recommended: true,
+    coins: 67130, points: 873, was: { coins: 134260, points: 1746 }, recommended: true,
     theme: { a: "#a3e635", b: "#19f5a6" },
   },
   // ------------------------------------------------------------- lightning
   {
     id: "lightning-gold", tab: "lightning", name: "Lightning Gold", short: "Lightning", tier: "Lightning",
-    items: 1, rare: 1, guarantee: "1 rare gold 84+", min: "84+",
+    items: 1, rare: 1, guarantee: "1 rare gold 84+", min: "84+", floor: 84,
     blurb: "A fast round of rare gold. One card, always rare 84+. Simulated stock drops through the round and refills when the next one starts.",
-    coins: 68826, points: 895, stock: 5000, roundH: 2,
+    coins: 129412, points: 1682, stock: 5000, roundH: 2,
     theme: { a: "#facc15", b: "#38bdf8" },
   },
   {
     id: "lightning-stars", tab: "lightning", name: "Lightning Stars", short: "L. Stars", tier: "Lightning",
-    items: 1, rare: 1, guarantee: "1 Season Star", min: "86+",
+    items: 1, rare: 1, guarantee: "1 Season Star", min: "86+", floor: 86,
     blurb: "One card, always a Season Star. Small simulated stock per round.",
-    coins: 206208, points: 2681, stock: 1500, roundH: 3,
+    coins: 203008, points: 2639, stock: 1500, roundH: 3,
     theme: { a: "#c084fc", b: "#22d3ee" },
   },
   // ---------------------------------------------------------------- classic
   {
     id: "bronze", tab: "classic", name: "Bronze Pack", short: "Bronze", tier: "Classic",
-    items: 1, rare: 0, guarantee: "1 bronze player", min: "50+",
+    items: 1, rare: 0, guarantee: "1 bronze player", min: "50+", floor: 50,
     blurb: "One bronze player for building your first squad.",
-    coins: 3417, points: 44,
+    coins: 3318, points: 43,
     theme: { a: "#fb923c", b: "#f97316" },
   },
   {
     id: "silver", tab: "classic", name: "Silver Pack", short: "Silver", tier: "Classic",
-    items: 1, rare: 0, guarantee: "1 silver player", min: "65+",
+    items: 1, rare: 0, guarantee: "1 silver player", min: "65+", floor: 65,
     blurb: "One silver player, with a small chance of a rare silver.",
-    coins: 5491, points: 71,
+    coins: 5342, points: 69,
     theme: { a: "#cbd5e1", b: "#94a3b8" },
   },
   {
     id: "gold-rare", tab: "classic", name: "Gold Rare Pack", short: "Gold Rare", tier: "Classic",
-    items: 1, rare: 1, guarantee: "1 rare gold player", min: "79+",
+    items: 1, rare: 1, guarantee: "1 rare gold player", min: "80+", floor: 80,
     blurb: "One gold player, almost always rare. One free preview a day.",
-    coins: 13601, points: 177, preview: true,
+    coins: 13269, points: 172, preview: true,
     theme: { a: "#fcd34d", b: "#f59e0b" },
   },
   {
     id: "premium-gold", tab: "classic", name: "Premium Gold Pack", short: "Premium", tier: "Classic",
-    items: 1, rare: 0, guarantee: "1 gold player", min: "75+",
+    items: 1, rare: 0, guarantee: "1 gold player", min: "75+", floor: 75,
     blurb: "One gold player, with a solid chance of a rare. A solid way to fill your bench.",
-    coins: 14679, points: 191,
+    coins: 14228, points: 185,
     theme: { a: "#e2e8f0", b: "#fcd34d" },
   },
   {
     id: "pick-86", tab: "promo", name: "86+ Player Pick", short: "Pick", tier: "Promo", pick: 1,
-    items: 4, rare: 4, guarantee: "You keep 1 of 4", min: "86+",
+    items: 4, rare: 4, guarantee: "You keep 1 of 4", min: "86+", floor: 86,
     blurb: "Four face-down cards rated 86+. Flip them and keep the one you want.",
-    coins: 381000, points: 4700, endsInH: 72,
+    coins: 312114, points: 4057, endsInH: 72,
     theme: { a: "#fde68a", b: "#19f5a6" },
   },
   // ---------------------------------------------------------------- reward

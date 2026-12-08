@@ -41,7 +41,7 @@ export function PackContents({ pack, className = "", compact = false }) {
         <span aria-hidden="true" className="text-fg-3">·</span>
         <span className="num text-fg-1">{pack.rare}★</span>
         <span aria-hidden="true" className="text-fg-3">·</span>
-        <span className="num" style={{ color: pack.theme.a }}>{pack.min}+</span>
+        <span className="num" style={{ color: pack.theme.a }}>{pack.min}</span>
       </div>
     );
   }

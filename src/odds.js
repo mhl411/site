@@ -185,36 +185,52 @@ const uid = () => `${Date.now().toString(36)}${(u++).toString(36)}${Math.floor(M
 // still reaches for the highest-rated real card it can find.
 const BAND_MID = { bronze: 55, bronzeRare: 60, silver: 70, silverRare: 75, gold: 82, rareGold: 85, special: 87, featured: 88, topStars: 91, icon: 95, legend: 95 };
 // The pool a slot key draws from: a built-in category (real-photo cards only — see setPool),
-// or, for an Admin "Featured Boost" key ("p:<pid>"), that one exact player.
-function poolFor(key) {
+// or, for an Admin "Featured Boost" key ("p:<pid>"), that one exact player. `floor`, when given,
+// is a hard minimum OVR this pack guarantees (src/data.js PACKS[].floor, admin-editable as
+// "Guaranteed min. rating") — applied even to the category's own matches and to every fallback
+// step below, so a guarantee can never be silently broken by a thin live pool substituting a
+// lower-rated real card. Only if filtering by floor would leave nothing at all does it relax,
+// so a pack always still produces a card rather than breaking.
+function poolFor(key, floor = 0) {
   const live = poolNow();
+  const atFloor = arr => (floor > 0 ? arr.filter(p => p.rating >= floor) : arr);
   if (key.startsWith("p:")) {
     const pid = key.slice(2), p = live.find(x => x.pid === pid) || DB.find(x => x.pid === pid);
     return p ? [p] : [];
   }
   const c = CATEGORIES[key];
-  const matched = c?.pool ? live.filter(c.pool) : [];
+  const matched = atFloor(c?.pool ? live.filter(c.pool) : []);
   if (matched.length) return matched;
-  // No live (real-photo) card matches this exact category. If the live pool has anything at
-  // all, use the real-photo cards closest to this category's own OVR band — a real face in a
-  // nearby rating beats a cartoon face in the right one, and keeps a cheap pack's economics
-  // from being wrecked by substituting a random expensive star for a missing cheap filler.
-  // Only once the live pool itself is empty (fully offline) does the local database apply.
+  // No live (real-photo) card matches this exact category at the required floor. If the live
+  // pool has anything at all, use the real-photo cards closest to this category's own OVR band
+  // (never below the floor) — a real face in a nearby rating beats a cartoon face in the right
+  // one, and keeps a cheap pack's economics from being wrecked by substituting a random
+  // expensive star for a missing cheap filler. Only once the live pool itself is empty (fully
+  // offline) does the local database apply.
   if (live !== DB && live.length) {
     const mid = BAND_MID[key] ?? 78;
-    const sorted = [...live].sort((a, b) => Math.abs(a.rating - mid) - Math.abs(b.rating - mid));
-    return sorted.slice(0, Math.max(5, Math.ceil(live.length * 0.15)));
+    const atF = atFloor(live);
+    const base = atF.length ? atF : live;
+    const sorted = [...base].sort((a, b) => Math.abs(a.rating - mid) - Math.abs(b.rating - mid));
+    return sorted.slice(0, Math.max(5, Math.ceil(base.length * 0.15)));
   }
   if (live !== DB && live.length) return live;
-  const localMatch = c?.pool ? DB.filter(c.pool) : [];
-  return localMatch.length ? localMatch : live;
+  const localMatch = atFloor(c?.pool ? DB.filter(c.pool) : []);
+  if (localMatch.length) return localMatch;
+  const localAtFloor = atFloor(DB);
+  return localAtFloor.length ? localAtFloor : (c?.pool ? DB.filter(c.pool) : live.length ? live : DB);
 }
+// Per-pack guaranteed minimum OVR (src/data.js PACKS[].floor by default; admin can override
+// live — see live.js applyLive). Keyed by pack id, 0/undefined = no enforced floor.
+let MIN_RATING = {};
+export const setMinRatings = m => { MIN_RATING = m || {}; };
+export const minRatingOf = id => MIN_RATING[id] || 0;
 // Every card drawn is a real player, never invented: a category with no exact match just
 // borrows the next closest real card from the whole pool instead of making one up.
 export function openPack(id) {
-  const picked = new Set();
+  const picked = new Set(), floor = minRatingOf(id);
   const out = SLOTS[id].map(slot => {
-    const pool = poolFor(weighted(slot));
+    const pool = poolFor(weighted(slot), floor);
     const fresh = pool.filter(p => !picked.has(p.pid));
     const p = (fresh.length ? fresh : pool)[Math.floor(Math.random() * (fresh.length ? fresh : pool).length)];
     picked.add(p.pid);
@@ -229,11 +245,11 @@ export function openPack(id) {
 // `opts.pick` treats the slots as a "pick 1 of N" pack (the player keeps only the best card).
 export function packEV(slots, opts = {}) {
   if (!slots?.length) return 0;
-  const trials = opts.trials || 500;
+  const trials = opts.trials || 500, floor = opts.minRating || 0;
   let total = 0;
   for (let i = 0; i < trials; i++) {
     const vals = slots.map(slot => {
-      const pool = poolFor(weighted(slot));
+      const pool = poolFor(weighted(slot), floor);
       const p = pool.length ? pool[Math.floor(Math.random() * pool.length)] : poolNow()[0];
       return p ? sellValue(p) : 0;
     });
@@ -252,23 +268,24 @@ export const rarityBucketOf = p => (p.icon || p.tier === "legend" ? "icon" : p.t
 // logic (poolFor + weighted, real card picks, no duplicate within one pack) and tallies how many
 // cards of each rarity came out, plus the measured RTP against a price — this is what truly
 // happens when a visitor opens this pack, not just an averaged expected value.
-export function simulateOpenings(slots, { pick = false, price = null, trials = 1000 } = {}) {
+export function simulateOpenings(slots, { pick = false, price = null, trials = 1000, minRating = 0 } = {}) {
   const counts = {};
   let totalValue = 0;
+  let belowFloor = 0;
   for (let i = 0; i < trials; i++) {
     const picked = new Set();
     const cards = slots.map(slot => {
-      const pool = poolFor(weighted(slot));
+      const pool = poolFor(weighted(slot), minRating);
       const fresh = pool.filter(p => !picked.has(p.pid));
       const p = (fresh.length ? fresh : pool)[Math.floor(Math.random() * (fresh.length ? fresh : pool).length)];
       if (p) picked.add(p.pid);
       return p;
     }).filter(Boolean);
     const kept = pick ? [cards.reduce((a, b) => (sellValue(b) > sellValue(a) ? b : a), cards[0])] : cards;
-    for (const p of kept) { const b = rarityBucketOf(p); counts[b] = (counts[b] || 0) + 1; totalValue += sellValue(p); }
+    for (const p of kept) { const b = rarityBucketOf(p); counts[b] = (counts[b] || 0) + 1; totalValue += sellValue(p); if (minRating && p.rating < minRating) belowFloor++; }
   }
   const ev = totalValue / trials;
-  return { trials, counts, ev: Math.round(ev), rtp: price > 0 ? +(100 * ev / price).toFixed(1) : null };
+  return { trials, counts, ev: Math.round(ev), rtp: price > 0 ? +(100 * ev / price).toFixed(1) : null, belowFloor };
 }
 
 // Draws a real player close to a rating band — used wherever a mode needs to fill a slot

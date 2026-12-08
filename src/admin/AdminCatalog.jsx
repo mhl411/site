@@ -5,7 +5,7 @@ import { Package, Plus, Star, RotateCcw, Trash2, UserPlus, Puzzle, TicketPercent
 import { getUserLog, userSummary, exportUserLog, CATEGORIES as ACTIVITY_CATEGORIES } from "../activityLog.js";
 import { PACKS } from "../data.js";
 import DB from "../db/players.json";
-import { packOdds, fmtPct, categoryInfo, DROP_BUCKETS, weeklyFeatured, packEV } from "../odds.js";
+import { packOdds, fmtPct, categoryInfo, DROP_BUCKETS, weeklyFeatured, packEV, SLOTS, simulateOpenings } from "../odds.js";
 import { bucketsOf, slotsFromBuckets, THEMES } from "../live.js";
 import { CHALLENGES, FORMATIONS, marketPrice } from "../sbc.js";
 import { NATIONS, CLUBS, RARITY, stats as statLine } from "../players.js";
@@ -47,12 +47,12 @@ export function Dialog({ open, onClose, title, children, width = 720 }) {
 // The Admin panel's Drop Rate Matrix: 6 rating-band buckets (per-card chance in %), up to 3
 // individually-boosted players, an auto-normalize-to-100% button, and a live expected-value /
 // RTP readout — the same numbers the store's own "Pack probabilities" modal will show once saved.
-function DropRateMatrix({ buckets, boosts, onBuckets, onBoosts, items, price, pick }) {
+function DropRateMatrix({ buckets, boosts, onBuckets, onBoosts, items, price, pick, minRating = 0 }) {
   const bucketSum = DROP_BUCKETS.reduce((a, k) => a + (+buckets[k] || 0), 0);
   const boostSum = (boosts || []).reduce((a, b) => a + (+b.pct || 0), 0);
   const total = bucketSum + boostSum;
   const slots = useMemo(() => slotsFromBuckets(buckets, boosts, items), [buckets, boosts, items]);
-  const ev = useMemo(() => packEV(slots, { pick }), [slots, pick]);
+  const ev = useMemo(() => packEV(slots, { pick, minRating }), [slots, pick, minRating]);
   const rtp = price > 0 ? +(100 * ev / price).toFixed(1) : null;
   const normalize = () => {
     if (bucketSum <= 0) return;
@@ -120,7 +120,7 @@ export function PacksSection({ L, save }) {
     <div className="space-y-5">
       <Panel title="Store packs" icon={Package} desc="Price, description, purchase limit and drop rates. Changes show in the store and its odds modal at once."
         right={<Btn tone="brand" icon={Plus} onClick={() => setCreate(true)}>Create new pack</Btn>}>
-        <Table head={["", "Pack", "Tab", "Coins", "Points", "Limit", "Top odds", ""]} min={860}>
+        <Table head={["", "Pack", "Tab", "Coins", "Points", "Limit", "Min OVR", "Top odds", ""]} min={940}>
           {shop.map(p => {
             const o = L.packs[p.id] || {}, top = packOdds(p.id).filter(([k]) => ["icon", "legend", "special", "featured", "topStars", "rareGold"].includes(k) || k.startsWith("p:")).slice(0, 2);
             return (
@@ -131,6 +131,7 @@ export function PacksSection({ L, save }) {
                 <td className="num text-gold">{p.free ? "Free" : fmt(p.coins)}</td>
                 <td className="num text-emerald">{p.free ? "—" : fmt(p.points)}</td>
                 <td className="num text-fg-2">{p.perAccount || "∞"}</td>
+                <td className="num text-fg-1">{p.floor ? `${p.floor}+` : "—"}</td>
                 <td className="text-[11.5px] text-fg-2">{top.map(([k, v]) => `${categoryInfo(k).label} ${fmtPct(v)}`).join(" · ")}</td>
                 <td className="text-right"><Btn size="sm" onClick={() => setEdit(p.id)}>Edit</Btn>
                   {p.custom && <Btn size="sm" tone="danger" icon={Trash2} className="ml-1.5" onClick={() => save(c => ({ ...c, customPacks: c.customPacks.filter(x => x.id !== p.id) }))} aria-label="Delete pack" />}</td>
@@ -158,11 +159,20 @@ function PackEditor({ id, L, save, onClose }) {
   if (p && (!f || f.id !== id)) {
     const o = L.packs[id] || {};
     setF({ id, coins: p.coins, points: p.points, blurb: p.blurb, perAccount: p.perAccount || "", useOdds: !!(o.dropRates || custom),
-      dropRates: o.dropRates || custom?.dropRates || bucketsOf(id), boosts: o.boosts || custom?.boosts || [] });
+      dropRates: o.dropRates || custom?.dropRates || bucketsOf(id), boosts: o.boosts || custom?.boosts || [],
+      minRating: custom ? (custom.minRating || "") : (o.minRating ?? (p.floor || "")) });
   }
+  const minRating = +f?.minRating || 0;
+  // Live EV/RTP + a quick "Run 200 openings" check, for a built-in pack's own slot table
+  // (not shown when Custom drop rates is on — DropRateMatrix already shows its own readout).
+  const builtinSlots = p && !custom && !f?.useOdds ? SLOTS[id] : null;
+  const builtinEv = useMemo(() => (builtinSlots ? packEV(builtinSlots, { pick: !!p?.pick, minRating }) : null), [builtinSlots, p, minRating]);
+  const builtinRtp = builtinEv != null && +f?.coins > 0 ? +(100 * builtinEv / +f.coins).toFixed(1) : null;
+  const [check, setCheck] = useState(null);
+  const runCheck = () => setCheck(simulateOpenings(builtinSlots, { pick: !!p.pick, price: +f.coins, trials: 1000, minRating }));
   const apply = () => {
-    if (custom) save(c => ({ ...c, customPacks: c.customPacks.map(x => (x.id === id ? { ...x, coins: +f.coins, points: +f.points, blurb: f.blurb, perAccount: +f.perAccount || 0, dropRates: f.dropRates, boosts: f.boosts } : x)) }));
-    else save(c => ({ ...c, packs: { ...c.packs, [id]: { ...(c.packs[id] || {}), coins: +f.coins, points: +f.points, blurb: f.blurb, perAccount: f.perAccount === "" ? null : +f.perAccount, dropRates: f.useOdds ? f.dropRates : null, boosts: f.useOdds ? f.boosts : null } } }));
+    if (custom) save(c => ({ ...c, customPacks: c.customPacks.map(x => (x.id === id ? { ...x, coins: +f.coins, points: +f.points, blurb: f.blurb, perAccount: +f.perAccount || 0, dropRates: f.dropRates, boosts: f.boosts, minRating: f.minRating === "" ? 0 : +f.minRating } : x)) }));
+    else save(c => ({ ...c, packs: { ...c.packs, [id]: { ...(c.packs[id] || {}), coins: +f.coins, points: +f.points, blurb: f.blurb, perAccount: f.perAccount === "" ? null : +f.perAccount, dropRates: f.useOdds ? f.dropRates : null, boosts: f.useOdds ? f.boosts : null, minRating: f.minRating === "" ? null : +f.minRating } } }));
     onClose();
   };
   return (
@@ -177,13 +187,33 @@ function PackEditor({ id, L, save, onClose }) {
               <Field label="Limit / account" hint="Empty = default"><Num value={f.perAccount} min={0} onChange={v => setF({ ...f, perAccount: v })} /></Field>
             </div>
             <Field label="Description"><Area value={f.blurb} maxLength={200} onChange={e => setF({ ...f, blurb: e.target.value })} /></Field>
+            <Field label="Guaranteed min. rating (OVR)" hint="A real floor the generator enforces on every card this pack draws — not just the store's guarantee text.">
+              <Num value={f.minRating} min={0} max={99} step={1} placeholder="No floor" onChange={v => setF({ ...f, minRating: v })} />
+            </Field>
             {(L.packs[id]?.playerOdds && Object.keys(L.packs[id].playerOdds).length) || custom?.playerOdds && Object.keys(custom.playerOdds).length ? (
               <p className="rounded-[10px] border border-gold/30 bg-gold/10 px-3 py-2 text-[12px] text-gold">
                 This pack has an active Pack Builder / Player Odds matrix — it draws from that, not these buckets. Clear it in "Pack Builder / Player Odds" → Reset to pack defaults to use buckets again.
               </p>
             ) : null}
             {!custom && <Switch on={f.useOdds} onChange={v => setF({ ...f, useOdds: v })} label="Custom drop rates" desc="Off = the built-in slot table (with its guarantees)." />}
-            {(f.useOdds || custom) && <DropRateMatrix buckets={f.dropRates} boosts={f.boosts} onBuckets={v => setF({ ...f, dropRates: v })} onBoosts={v => setF({ ...f, boosts: v })} items={p.items} price={+f.coins} pick={!!p.pick} />}
+            {(f.useOdds || custom) && <DropRateMatrix buckets={f.dropRates} boosts={f.boosts} onBuckets={v => setF({ ...f, dropRates: v })} onBoosts={v => setF({ ...f, boosts: v })} items={p.items} price={+f.coins} pick={!!p.pick} minRating={minRating} />}
+            {builtinSlots && (
+              <div className="space-y-2 rounded-[14px] border border-line bg-bg-2/40 p-4">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-[12.5px]">
+                  <span className="text-fg-2">Average drop: <b className="text-fg-1">{fmt(builtinEv)}</b></span>
+                  <span className={builtinRtp == null ? "text-fg-3" : builtinRtp >= 85 && builtinRtp <= 90 ? "text-emerald" : builtinRtp > 90 ? "text-danger" : "text-gold"}>
+                    RTP: <b>{builtinRtp == null ? "—" : `${builtinRtp}%`}</b>
+                  </span>
+                  <Btn size="sm" onClick={runCheck}>Run 1,000 openings</Btn>
+                </div>
+                {check && (
+                  <p className="text-[12px] text-fg-2">
+                    {check.trials} opened · avg {fmt(check.ev)} · RTP {check.rtp == null ? "—" : `${check.rtp}%`}
+                    {minRating > 0 && <span className={check.belowFloor ? "text-danger" : "text-emerald"}> · {check.belowFloor ? `${check.belowFloor} below ${minRating}+ (floor couldn't always be met from the current pool)` : `every card met the ${minRating}+ floor`}</span>}
+                  </p>
+                )}
+              </div>
+            )}
             <div className="flex justify-end gap-2 pt-2"><Btn onClick={onClose}>Cancel</Btn><Btn tone="brand" icon={Check} onClick={apply}>Save · live</Btn></div>
           </div>
         </div>
