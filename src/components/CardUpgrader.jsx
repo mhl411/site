@@ -14,6 +14,7 @@ import { sfx } from "../sfx.js";
 import { RARITY } from "../players.js";
 import { sellValue, livePool } from "../odds.js";
 import { ARCADE_ECONOMY_CONFIG, resolveGameRound } from "../arcadeEconomy.js";
+import { useMedia } from "../ui/hooks.js";
 import DB from "../db/players.json";
 
 // CS2-upgrader rules: a target must cost at least +15% over the stake (no downgrades), the
@@ -341,6 +342,16 @@ export default function CardUpgrader({ coins, history = [], players = [], protec
   const [mobileStep, setMobileStep] = useState("stake");
   const [fastSpin, setFastSpin] = useState(false);
   const flashRef = useRef(null), flashRefMobile = useRef(null), edgeRef = useRef(0), crossRef = useRef(0), resettingRef = useRef(false), pendingRef = useRef(null);
+  // Only the Reactor instance that's actually visible for the current viewport width is mounted
+  // (see the two <Reactor> call sites below) — both the mobile cockpit and the desktop 3-column
+  // layout exist in the DOM at the same breakpoint boundary, and running two full "Football
+  // Reactor" tweens (each writing an SVG transform attribute every animation frame) at once was
+  // real, measurable extra main-thread work on top of an already-heavy screen (60 target-card
+  // tiles, large eligible-card grids) — on a slow device this could starve requestAnimationFrame
+  // enough that the VISIBLE needle's updates get dropped, making the spin look frozen/instant
+  // even though the round still resolves correctly on its own clock. Unmounting the invisible
+  // one removes its tween entirely instead of just hiding it with CSS.
+  const isDesktop = useMedia("(min-width: 1024px)");
 
   const inputCard = virtualCard || (cardUid ? eligible.find(p => p.uid === cardUid) : null);
   const inputCardValue = inputCard ? sellValue(inputCard) : 0;
@@ -572,8 +583,8 @@ export default function CardUpgrader({ coins, history = [], players = [], protec
 
       {/* 2. compact wheel + the main action, both in the first screen */}
       <div className="mb-3 flex flex-col items-center gap-3 rounded-2xl border border-white/[.08] bg-gradient-to-b from-[#11151f] to-[#07080c] p-3">
-        <Reactor compact chance={reactorChance} mult={reactorMult} rollMode={reactorRollMode} ready={reactorReady} outcome={outcome}
-          rotTarget={rotTarget} rotDuration={rotDuration} onUpdate={handleUpdate} onComplete={handleComplete} onFlashRef={flashRefMobile} />
+        {!isDesktop && <Reactor compact chance={reactorChance} mult={reactorMult} rollMode={reactorRollMode} ready={reactorReady} outcome={outcome}
+          rotTarget={rotTarget} rotDuration={rotDuration} onUpdate={handleUpdate} onComplete={handleComplete} onFlashRef={flashRefMobile} />}
         <div className="flex w-full items-center gap-2">
           {spinning ? (
             <button disabled className="h-12 flex-1 rounded-xl bg-white/5 text-xs font-black uppercase tracking-wide text-slate-500">Spinning…</button>
@@ -755,7 +766,7 @@ export default function CardUpgrader({ coins, history = [], players = [], protec
           <ArrowLeftRight className="h-3 w-3" />Roll {rollMode === "under" ? "Under" : "Over"}
         </button>
         <div className="relative z-10">
-          <Reactor chance={reactorChance} mult={reactorMult} rollMode={reactorRollMode} ready={reactorReady} outcome={outcome} rotTarget={rotTarget} rotDuration={rotDuration} onUpdate={handleUpdate} onComplete={handleComplete} onFlashRef={flashRef} />
+          {isDesktop && <Reactor chance={reactorChance} mult={reactorMult} rollMode={reactorRollMode} ready={reactorReady} outcome={outcome} rotTarget={rotTarget} rotDuration={rotDuration} onUpdate={handleUpdate} onComplete={handleComplete} onFlashRef={flashRef} />}
           <AnimatePresence>
             {ripple > 0 && (
               <motion.div key={ripple} className="pointer-events-none absolute inset-0 m-auto h-24 w-24 rounded-full border-2 border-emerald-300/70"
