@@ -32,6 +32,8 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 const ALLOWED_ORIGINS = new Set([
   "https://mhl411.github.io",
+  "https://fc-zone.com",
+  "https://www.fc-zone.com",
   "https://claude.ai",
   "https://claude.site",
 ]);
