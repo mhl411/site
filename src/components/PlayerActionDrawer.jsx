@@ -79,7 +79,6 @@ function Body({ p, where, s, hub, lineup, bench, sbcSet, panel, setPanel, armSel
   const startXI = () => (freeFit ? putIn(freeFit.id) : toggle("slots"));
 
   const evoOk = EVO_TIERS.includes(p.tier) && !prot;
-  const sellOk = !p.clubOnly;
 
   return (
     <>
@@ -149,7 +148,7 @@ function Body({ p, where, s, hub, lineup, bench, sbcSet, panel, setPanel, armSel
 
         {/* 3. quick sell */}
         <Group title="Quick sell">
-          {sellOk ? (
+          {(
             <div className="rounded-[12px] border border-gold/25 bg-gold/[.05] p-3">
               <div className="flex items-center justify-between gap-3">
                 <div>
@@ -164,7 +163,7 @@ function Body({ p, where, s, hub, lineup, bench, sbcSet, panel, setPanel, armSel
                 {armSell ? `Confirm: sell for ${fmt(value)}` : `Quick sell for ${fmt(value)}`}
               </Button>
             </div>
-          ) : <p className="rounded-[12px] border border-line p-3 text-[12.5px] text-fg-3">Club only: this card can't be quick sold.</p>}
+          )}
         </Group>
 
         {/* 4. evolution rush */}

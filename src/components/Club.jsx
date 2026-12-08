@@ -65,12 +65,12 @@ export default function Club({ owned, players, storage = [], protectedIds = [], 
     const list = sorted.map(p => { const k = cardKey(p), dup = seen.has(k); seen.add(k); if (dup) dupes.push(p); return { p, dup }; });
     return { list, dupes, counts, unique: new Set(players.filter(p => p.pid).map(p => p.pid)).size };
   }, [players]);
-  // "Club only" cards (from club-only packs) cannot be quick sold.
-  const sellDupes = dupes.filter(p => !p.clubOnly);
+  // Every card can be quick sold, "Club only" included.
+  const sellDupes = dupes;
   const dupeValue = sellDupes.reduce((a, p) => a + sellValue(p), 0);
-  const clubValue = players.filter(p => !p.clubOnly).reduce((a, p) => a + sellValue(p), 0);
-  const allSellable = players.filter(p => !p.clubOnly && !prot.has(p.uid) && !xi.has(p.uid) && !sbc.has(p.uid)), allValue = allSellable.reduce((a, p) => a + sellValue(p), 0);
-  const storeSellable = storage.filter(p => !p.clubOnly);
+  const clubValue = players.reduce((a, p) => a + sellValue(p), 0);
+  const allSellable = players, allValue = allSellable.reduce((a, p) => a + sellValue(p), 0);
+  const storeSellable = storage;
   const storeValue = storeSellable.reduce((a, p) => a + sellValue(p), 0);
   const order = useMemo(() => Object.fromEntries(players.map((p, i) => [p.uid, i])), [players]);
   const matching = useMemo(() => list.filter(({ p, dup }) => matches(filter, p, dup) && (pos === "all" || LINE[pos].includes(p.pos)))
@@ -227,7 +227,7 @@ export default function Club({ owned, players, storage = [], protectedIds = [], 
             <motion.div initial={{ y: 80, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 80, opacity: 0 }} transition={spring.snappy}
               className="sticky bottom-3 z-30 mt-4 flex flex-wrap items-center gap-2 rounded-[14px] border border-line-strong bg-bg-1/95 p-2.5 shadow-e3 backdrop-blur-md">
               {(() => {
-                const picked = players.filter(p => sel.has(p.uid)), sellable = picked.filter(p => !p.clubOnly), gain = sellable.reduce((a, p) => a + sellValue(p), 0);
+                const picked = players.filter(p => sel.has(p.uid)), sellable = picked, gain = sellable.reduce((a, p) => a + sellValue(p), 0);
                 return (
                   <>
                     <span className="px-2 text-[13px] font-semibold text-fg-1">{`${picked.length} selected`}</span>
@@ -241,7 +241,6 @@ export default function Club({ owned, players, storage = [], protectedIds = [], 
                         {armSel ? `Confirm: sell ${sellable.length}` : `Quick sell selected (${sellable.length})`}
                       </Button>
                     </div>
-                    {picked.length > sellable.length && <p className="w-full px-2 text-[11px] text-fg-3">Club only cards are skipped when selling.</p>}
                   </>
                 );
               })()}
@@ -304,9 +303,7 @@ function SquadCard({ p, dup, count, w, index, onSell, prot, onProtect, onInspect
         ? <Badge variant="solid" tone="danger" size="sm" className="absolute -top-1.5 left-1/2 -translate-x-1/2 shadow-e1">Duplicate</Badge>
         : count > 1 && <Badge variant="solid" tone="neutral" size="sm" className="absolute -top-1.5 left-1/2 -translate-x-1/2 !bg-fg-1 !text-bg-0 shadow-e1">×{count}</Badge>}
       {/* touch: a button under the card; mouse: an overlay that appears on hover */}
-      {multi ? null : p.clubOnly ? (
-        <div className="mt-1.5 flex h-7 items-center justify-center rounded-field text-[11px] font-bold uppercase tracking-wider text-fg-3 ring-1 ring-inset ring-line [@media(hover:hover)_and_(pointer:fine)]:hidden">Club only</div>
-      ) : <button type="button" onClick={onSell} aria-label={`Sell ${p.name} for ${fmt(sellValue(p))} coins`}
+      {multi ? null : <button type="button" onClick={onSell} aria-label={`Sell ${p.name} for ${fmt(sellValue(p))} coins`}
         className={[
           "pressable mt-1.5 flex h-7 w-full items-center justify-center gap-1 rounded-field bg-bg-1/80 text-[11px] font-bold uppercase tracking-wider text-gold ring-1 ring-inset ring-gold/30",
           "transition-opacity duration-hover ease-out hover:bg-bg-0 focus-visible:opacity-100",

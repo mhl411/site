@@ -403,7 +403,7 @@ function Summary({ players, pack, clubKeys, onFinish, preview }) {
     const seen = new Set(clubKeys);
     return players.map(p => { const k = cardKey(p), d = seen.has(k); seen.add(k); return d; });
   }, [players, clubKeys]);
-  const sellable = !pack.clubOnly && !preview;
+  const sellable = !preview;
   const [choice, setChoice] = useState(() => Object.fromEntries(players.map((p, i) => [p.uid, dup[i] ? (sellable ? "sell" : "storage") : "club"])));
   const dupes = dup.filter(Boolean).length;
   const avg = Math.round(players.reduce((a, p) => a + p.rating, 0) / players.length);
@@ -440,7 +440,7 @@ function Summary({ players, pack, clubKeys, onFinish, preview }) {
           </dl>
           {!preview && (
             <p className="mx-auto mt-3 max-w-prose text-small text-fg-3">
-              {dupes ? "Choose what happens to each duplicate. " : ""}{sellable ? "Tap any card to mark it for quick sell." : "Club only: these players can't be quick-sold."}
+              {dupes ? "Choose what happens to each duplicate. " : ""}Tap any card to mark it for quick sell.
             </p>
           )}
           {preview && <p className="mx-auto mt-3 max-w-prose text-small text-fg-2">This is your free preview. Buy now to get exactly these players, or come back for the next free preview in 24 hours.</p>}

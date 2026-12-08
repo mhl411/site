@@ -438,7 +438,7 @@ export default function App() {
     buy(pack, currency, true);
   };
   const sell = uids => {
-    const set = new Set(uids), sold = s.players.filter(p => set.has(p.uid) && !p.clubOnly), ids = new Set(sold.map(p => p.uid)), gain = sold.reduce((a, p) => a + sellValue(p), 0); ledger("pack.quicksell", gain);
+    const set = new Set(uids), sold = s.players.filter(p => set.has(p.uid)), ids = new Set(sold.map(p => p.uid)), gain = sold.reduce((a, p) => a + sellValue(p), 0); ledger("pack.quicksell", gain);
     setS(v => ({ ...(gain > 0 ? creditMain(v, user?.id || "guest", gain, "DEPOSIT") : v), players: v.players.filter(p => !ids.has(p.uid)), recovery: addSold(v, sold) }));
     setToast({ kind: "sell", n: sold.length, gain });
     logUserAction(user?.id, "club", `Quick sold ${sold.length} card(s)`, { gain });
@@ -446,8 +446,8 @@ export default function App() {
   // Duplicate storage: move back to the club, or quick sell everything sellable.
   const storageToClub = () => setS(v => ({ ...v, players: [...(v.storage || []), ...v.players], storage: [] }));
   const sellStorage = () => {
-    const st = s.storage || [], sold = st.filter(p => !p.clubOnly), gain = sold.reduce((a, p) => a + sellValue(p), 0); ledger("pack.quicksell", gain);
-    setS(v => ({ ...(gain > 0 ? creditMain(v, user?.id || "guest", gain, "DEPOSIT") : v), storage: (v.storage || []).filter(p => p.clubOnly), recovery: addSold(v, sold) }));
+    const st = s.storage || [], sold = st, gain = sold.reduce((a, p) => a + sellValue(p), 0); ledger("pack.quicksell", gain);
+    setS(v => ({ ...(gain > 0 ? creditMain(v, user?.id || "guest", gain, "DEPOSIT") : v), storage: [], recovery: addSold(v, sold) }));
     if (sold.length) setToast({ kind: "sell", n: sold.length, gain });
   };
   const openReward = () => { const o = s.owned.find(x => x.id === "milestone"); if (o) open(o.uid); };

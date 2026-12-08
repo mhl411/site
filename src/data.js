@@ -5,7 +5,7 @@
 //   perAccount     purchases allowed per account (per refresh window when refreshH is set)
 //   refreshH       the purchase limit resets every N hours ("Refreshes in 04:18:52")
 //   endsInH        promo countdown
-//   clubOnly       players from this pack can't be quick-sold ("Club only")
+//   clubOnly       shows a "Club only" label on these players (quick-sell is still allowed)
 //   preview        one free preview every 24 hours
 //   free           costs nothing (daily free pack): one "Claim" button
 //   was            original coin / point price, shown struck through (one-time offers)
