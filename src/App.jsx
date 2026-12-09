@@ -684,12 +684,12 @@ export default function App() {
   // a request is used once: leaving the section forgets it
   useEffect(() => { if (view !== "arcade") setEvoReq(null); if (view !== "sbc") setSbcReq(null); }, [view]);
 
-  // Guides & Coaching: a booking request carries real USD pricing, but no money moves
-  // here and nothing touches the wallet — it's just recorded for admin visibility, the
-  // same way a Coin Shop order resend is ("Order resent — ...", no coins involved).
-  const onBookingOffer = d => {
-    logUserAction(user?.id, "coaching", `Booking request: ${d.title} (${(d.priceUsdCents / 100).toFixed(2)} USD)`, d);
-    setToast({ kind: "info", label: `Booking request sent — ${d.title}` });
+  // Guides: a digital-product purchase request carries real USD pricing, but no money
+  // moves here and nothing touches the wallet — it's just recorded for admin visibility,
+  // the same way a Coin Shop order resend is ("Order resent — ...", no coins involved).
+  const onProductOffer = d => {
+    logUserAction(user?.id, "product", `Purchase request: ${d.title} (${(d.priceUsdCents / 100).toFixed(2)} USD)`, d);
+    setToast({ kind: "info", label: `Purchase request sent — ${d.title}` });
   };
   const hubOvr = squadOvr(squadOf(hub, s.players).lineup);
   const recover = uid => {
@@ -733,7 +733,7 @@ export default function App() {
       {demoEconomyActive && <SimulationBadge />}
       {/* 2026-12-09: EventBar (pack/coin promos) hidden everywhere while Guides & Coaching
           is the only reachable product — the other tabs it would normally show on are closed. */}
-      <Header top={null} view={view} setView={setView} coins={viewCoins} points={viewPoints} badges={badges} user={user}
+      <Header top={null} demoEconomy={demoEconomyActive} view={view} setView={setView} coins={viewCoins} points={viewPoints} badges={badges} user={user}
         onTopUp={() => requireAccount(() => setTopUp(true))}
         onClaimBonus={() => setAuthAsk({ reason: null })}
         issueOrders={myIssues} onOpenIssue={() => { ackIssues(); openDash("orders"); }}
@@ -864,7 +864,7 @@ export default function App() {
           ) : view === "guides" ? (
             <motion.div key="guides" variants={page} initial="hidden" animate="show" exit="exit">
               <Suspense fallback={<RouteLoader show flash={null} />}>
-                <GuidesCoaching onSelectOffer={onBookingOffer} />
+                <GuidesCoaching onSelectOffer={onProductOffer} />
               </Suspense>
             </motion.div>
           ) : (
@@ -968,7 +968,7 @@ export default function App() {
         <div className="mx-auto flex max-w-content flex-col items-center gap-5 px-4 py-10 text-center sm:px-8 lg:flex-row lg:justify-between lg:text-left">
           <div className="max-w-prose">
             <div className="font-display text-[20px] font-bold tracking-[.1em] text-fg-1">Z<span className="text-brand">1</span></div>
-            <p className="mt-2 text-small text-fg-3">Football guides and 1-on-1 coaching training.</p>
+            <p className="mt-2 text-small text-fg-3">Football guides, training plans and a tactics tool.</p>
           </div>
           <div className="flex flex-col items-center gap-2 lg:items-end">
             <span className="text-label uppercase text-fg-3">Graphics</span>

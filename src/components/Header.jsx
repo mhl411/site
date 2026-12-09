@@ -168,7 +168,7 @@ function ClaimBonusButton({ onClick }) {
   );
 }
 
-function Header({ view, setView, coins, points, badges, onTopUp, account, top = null, user, onClaimBonus, issueOrders = [], onOpenIssue }) {
+function Header({ view, setView, coins, points, badges, onTopUp, account, top = null, user, onClaimBonus, issueOrders = [], onOpenIssue, demoEconomy = true }) {
   const { scrolled } = useScrollState(24);
   useLang(); // nav labels follow the interface language
   return (
@@ -183,8 +183,8 @@ function Header({ view, setView, coins, points, badges, onTopUp, account, top = 
           {user && issueOrders.length > 0 && <IssueBell orders={issueOrders} onClick={onOpenIssue} />}
           <LangSwitcher />
           <div className="hidden md:block"><SoundToggle /></div>
-          {!user && <ClaimBonusButton onClick={onClaimBonus} />}
-          <Balance coins={coins} points={points} onTopUp={onTopUp} />
+          {demoEconomy && !user && <ClaimBonusButton onClick={onClaimBonus} />}
+          {demoEconomy && <Balance coins={coins} points={points} onTopUp={onTopUp} />}
           {account}
         </div>
       </div>

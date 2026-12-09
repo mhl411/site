@@ -1,7 +1,9 @@
-// Data for the "Guides & Coaching" tab: short, practical guides plus a 1-on-1 coaching
-// booking catalogue. No game branding — invented coach handles and guide names only.
-// Pricing is real USD (shown, never charged here): a tier's checkout is left to whatever
-// real payment provider the site owner wires up outside this component.
+// Data for the "Guides" tab: free practical guides plus a catalogue of digital products
+// (pre-recorded/written analysis, downloadable PDFs, a premium guide library unlock, and a
+// software feature unlock for the Tactics Board tool). No live calls, no scheduling — every
+// paid item here is delivered as a file or an account unlock. Pricing is real USD (shown,
+// never charged here): checkout is left to whatever real payment provider the site owner
+// wires up outside this component.
 
 export const LEVELS = [
   { id: "base", label: "Base" },
@@ -77,31 +79,33 @@ export const GUIDES = [
   },
 ];
 
-// Invented coach handles — no real people, no club/brand names.
-export const COACHES = [
-  { id: "nx-ray", nick: "NX_Ray", spec: "Defending & 1v1s", format: "Match recording review", slots: "3 slots this week" },
-  { id: "k2-finisher", nick: "K2.Finisher", spec: "Attacking & finishing", format: "Live online session", slots: "Open today" },
-  { id: "pressbreaker", nick: "PressBreaker", spec: "Build-up & press resistance", format: "Match recording review", slots: "2 slots left" },
-  { id: "setpiece-mo", nick: "SetPiece.Mo", spec: "Set pieces & tactics", format: "Live online session", slots: "5 slots this week" },
-];
-
-// Real conditions shown up front, honestly — no promised rank or result, just what's
-// actually delivered: duration, language, the tool it runs on, and turnaround time.
-export const TIERS = [
+// Digital products: every one is delivered as a file or an account/tool unlock, never a
+// scheduled live call. `tab` groups them under the matching subtab in GuidesCoaching.jsx.
+export const DIGITAL_PRODUCTS = [
   {
-    id: "review", format: "Written review", title: "Match recording review",
-    desc: "Send a recording, get a written breakdown with timestamps.", priceUsdCents: 2900,
-    duration: "No live call", language: "English or Russian, your choice", tool: "Discord (file) + written notes", turnaround: "Delivered within 48h",
+    id: "review", tab: "review", format: "Video + written analysis", title: "Match recording breakdown",
+    desc: "Send a recording; get it back as an annotated video plus written notes with timestamps.",
+    priceUsdCents: 2900, delivery: "Downloadable video file + PDF notes", turnaround: "Delivered within 48h",
   },
   {
-    id: "session", format: "1-on-1 Lesson", title: "60-minute session (online)",
-    desc: "Live 1-on-1 session with screen share.", priceUsdCents: 5900,
-    duration: "60 minutes, live", language: "English or Russian, your choice", tool: "Discord screen share", turnaround: "Scheduled at booking",
+    id: "plan-4wk", tab: "plans", format: "PDF download", title: "4-Week Training Plan",
+    desc: "A structured 4-week improvement plan: sessions, drills and weekly targets.",
+    priceUsdCents: 1400, delivery: "PDF file", turnaround: "Delivered within 24h", file: "./downloads/Z1-4-Week-Training-Plan.pdf",
   },
   {
-    id: "package", format: "Online coaching", title: "4 sessions + a plan",
-    desc: "Four sessions plus a short written improvement plan.", priceUsdCents: 19900,
-    duration: "4 × 60 minutes, live", language: "English or Russian, your choice", tool: "Discord screen share", turnaround: "Plan delivered after session 1",
+    id: "plan-8wk", tab: "plans", format: "PDF download", title: "8-Week Training Plan",
+    desc: "An extended 8-week plan covering technique, fitness and tactical drills.",
+    priceUsdCents: 2200, delivery: "PDF file", turnaround: "Delivered within 24h", file: "./downloads/Z1-8-Week-Training-Plan.pdf",
+  },
+  {
+    id: "library", tab: "library", format: "Digital library access", title: "Premium Guide Pack",
+    desc: "11 extended guides on top of the 5 free guides on the site, each with steps, a common mistake and a 10-minute drill.",
+    priceUsdCents: 3900, delivery: "PDF file", turnaround: "Delivered within 24h", file: "./downloads/Z1-Premium-Guide-Pack.pdf",
+  },
+  {
+    id: "tactics-pro", tab: "tactics", format: "Web app unlock", title: "Tactics Board Pro",
+    desc: "Unlocks saving, exporting and unlimited custom formations in the Tactics Board tool below.",
+    priceUsdCents: 900, delivery: "Unlocked in your browser", turnaround: "Unlocked within 24h of purchase",
   },
 ];
 
