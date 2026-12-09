@@ -258,7 +258,8 @@ export default function App() {
   const [playersReady, setPlayersReady] = useState(() => !!cachedPlayers() || PLAYER_SOURCE === "local");
   useEffect(() => { let on = true; loadPlayers(part => { if (on && part.length) { setPool(part); setPlayerSource("thesportsdb"); setPlayersReady(true); } }).then(r => { if (!on) return; setPool(r.players); setPlayerSource(r.source); setPlayersReady(true); }); return () => { on = false; }; }, []);
   const [switching, startSwitch] = useTransition();
-  const [view, setViewNow] = useState("store"), [tab, setTabNow] = useState("promo");
+  // 2026-12-09: Guides is the landing tab now (user's request) — first thing shown on arrival.
+  const [view, setViewNow] = useState("guides"), [tab, setTabNow] = useState("promo");
   const [flash, setFlash] = useState(0);
   const viewRef = useRef("store");
   const setView = useCallback(v => {

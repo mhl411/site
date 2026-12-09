@@ -17,6 +17,8 @@ import LangSwitcher from "./LangSwitcher.jsx";
 // behind it (pitch green for packs, gold for coins, a violet arcade glow, and so on)
 // instead of every tab lighting up the same way.
 export const NAV = [
+  // 2026-12-09: moved to the front (user's request) — it's the site's landing tab now.
+  { id: "guides", label: "Guides", Icon: GraduationCap, main: true, accent: "#f472b6" },
   { id: "store", get label() { return t("nav.store"); }, Icon: StoreIcon, main: true, accent: "#19f5a6" },
   { id: "coins", get label() { return t("nav.coins"); }, get short() { return t("nav.coinsShort"); }, Icon: p => <CoinIcon {...p} />, main: true, accent: "#fbbf24" },
   // 2026-12-08: temporarily closed (user's own request) — the tab stays visible, in its usual
@@ -26,7 +28,6 @@ export const NAV = [
   { id: "draft", get label() { return t("nav.draft"); }, Icon: Swords, main: true, accent: "#fb7185" },
   { id: "race", get label() { return t("nav.race"); }, Icon: Trophy, accent: "#f59e0b" },
   { id: "club", get label() { return t("nav.club"); }, Icon: ClubIcon, main: true, accent: "#34d399" },
-  { id: "guides", label: "Guides", Icon: GraduationCap, accent: "#f472b6" },
 ];
 // "#rrggbb" -> "r g b", for rgb(var(--acc)/alpha) in the styles below.
 export function accentRgb(hex) {
@@ -172,7 +173,7 @@ function Header({ view, setView, coins, points, badges, onTopUp, account, top = 
       <div className="relative">
       <div aria-hidden="true" className={`glass absolute inset-0 border-x-0 border-t-0 transition-opacity duration-enter ease-out ${scrolled ? "opacity-100" : "opacity-0"}`} />
       <div className="relative mx-auto grid h-12 max-w-content grid-cols-[auto_1fr_auto] items-center gap-2 px-3 sm:h-[60px] sm:gap-6 sm:px-8">
-        <Logo onHome={() => setView("store")} />
+        <Logo onHome={() => setView("guides")} />
         <div className="flex justify-center"><DesktopNav view={view} setView={setView} badges={badges} /></div>
         <div className="flex items-center gap-1.5 sm:gap-3">
           {user && issueOrders.length > 0 && <IssueBell orders={issueOrders} onClick={onOpenIssue} />}
