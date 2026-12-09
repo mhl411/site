@@ -65,7 +65,7 @@ import { useLive, usePromo, findPromo, setAdminView } from "./live.js";
 import * as bls from "./backendLedgerService.js";
 import { track, ledger } from "./metrics.js";
 import { marketPrice } from "./sbc.js";
-import { Wrench, Flame, ShieldCheck, Gift, Zap, Loader2, Vault } from "lucide-react";
+import { Wrench, Flame, ShieldCheck, Gift, Zap, Loader2, Vault, Check } from "lucide-react";
 import { seasonOf, seasonById, standings, CUP_PRIZES, registerActivityTurnover as addActivity, xpOf, xpBy } from "./cup.js";
 import { logUserAction, getUserLog } from "./activityLog.js";
 import { logDraftRun } from "./draftHistory.js";
@@ -261,7 +261,8 @@ export default function App() {
   // 2026-12-09: Guides is the landing tab now (user's request) — first thing shown on
   // arrival, and the initial tab can also be set via ?tab=; an empty or unknown value
   // (including no param at all) falls back to "guides" too.
-  const NAV_IDS = NAV.map(n => n.id);
+  const NAV_IDS = NAV.filter(n => !n.disabled).map(n => n.id);
+  const demoEconomyActive = NAV.some(n => !n.disabled && n.id !== "guides");
   const initialTab = () => {
     if (typeof window === "undefined") return "guides";
     const q = new URLSearchParams(window.location.search).get("tab");
@@ -594,7 +595,9 @@ export default function App() {
     // The welcome bonus itself is credited by the scope-switch effect above (it owns moving `s`
     // to this account's own store in the first place, which must happen before any credit lands
     // on it) — this only drives the onboarding modal once sign-in is confirmed.
-    if (isNew && !u.welcomeBonusClaimed && !skipOnboard) setOnboard(true);
+    // 2026-12-09: the onboarding step only ever linked a gaming profile for the Coin Shop,
+    // which is closed along with the rest of the pack/coin economy — never show it now.
+    if (false && isNew && !u.welcomeBonusClaimed && !skipOnboard) setOnboard(true);
     const then = authAsk?.then || gateAsk?.then; setAuthAsk(null); setGateAsk(null);
     if (then) { if (isNew) afterOnboard.current = then; else setTimeout(then, 50); }
   };
@@ -686,7 +689,7 @@ export default function App() {
   // same way a Coin Shop order resend is ("Order resent — ...", no coins involved).
   const onBookingOffer = d => {
     logUserAction(user?.id, "coaching", `Booking request: ${d.title} (${(d.priceUsdCents / 100).toFixed(2)} USD)`, d);
-    setToast({ kind: "topup", currency: "coins", gain: 0, label: `Booking request sent — ${d.title}` });
+    setToast({ kind: "info", label: `Booking request sent — ${d.title}` });
   };
   const hubOvr = squadOvr(squadOf(hub, s.players).lineup);
   const recover = uid => {
@@ -722,9 +725,15 @@ export default function App() {
   return (
     <div className="relative min-h-dvh" style={{ paddingBottom: "var(--bottom-nav)" }}>
       <Background view={view} />
-      <Disclaimer />
-      <SimulationBadge />
-      <Header top={view === "guides" ? null : <EventBar event={event} onActivate={activateEvent} happy={L.happyHour} />} view={view} setView={setView} coins={viewCoins} points={viewPoints} badges={badges} user={user}
+      {/* 2026-12-09: both of these banners describe the demo coin/pack economy ("demo currency
+          only" / "nothing here is real") — while every tab but Guides & Coaching is closed,
+          showing them on the one real, paid product would be misleading, so they're hidden
+          until a disabled tab is reopened (demoEconomyActive below). */}
+      {demoEconomyActive && <Disclaimer />}
+      {demoEconomyActive && <SimulationBadge />}
+      {/* 2026-12-09: EventBar (pack/coin promos) hidden everywhere while Guides & Coaching
+          is the only reachable product — the other tabs it would normally show on are closed. */}
+      <Header top={null} view={view} setView={setView} coins={viewCoins} points={viewPoints} badges={badges} user={user}
         onTopUp={() => requireAccount(() => setTopUp(true))}
         onClaimBonus={() => setAuthAsk({ reason: null })}
         issueOrders={myIssues} onOpenIssue={() => { ackIssues(); openDash("orders"); }}
@@ -895,6 +904,8 @@ export default function App() {
           <ToastBody icon={<Trophy />} title={`Turnover Race finished · #${t.rank}`}
             detail={t.prize ? `+${fmt(t.prize.coins)} coins${t.prize.vip ? " + VIP 15% off" : t.prize.code ? ` + code ${t.prize.code}` : t.prize.spins ? ` + ${t.prize.spins} free spins` : ""}` : "Outside the top 10, no prize this time"}
             detailClass={t.prize ? "text-gold" : "text-fg-3"} />
+        ) : t.kind === "info" ? (
+          <ToastBody icon={<Check />} title={t.label} detailClass="text-fg-3" />
         ) : (
           <ToastBody icon={t.currency === "points" ? <PointsIcon /> : <CoinIcon />}
             title={t.kind === "sell" ? `Sold ${t.n} card${t.n > 1 ? "s" : ""}` : t.kind === "exchange" ? "Order completed" : t.label || "Balance topped up"}
@@ -957,13 +968,7 @@ export default function App() {
         <div className="mx-auto flex max-w-content flex-col items-center gap-5 px-4 py-10 text-center sm:px-8 lg:flex-row lg:justify-between lg:text-left">
           <div className="max-w-prose">
             <div className="font-display text-[20px] font-bold tracking-[.1em] text-fg-1">Z<span className="text-brand">1</span></div>
-            <p className="mt-2 text-small text-fg-3">Z1 does not accept or pay out real money.</p>
-            <p className="mt-2 text-[12px] text-fg-3">{playerSource === "thesportsdb"
-              ? <>Real player names, photos and club badges from <a href="https://www.thesportsdb.com" target="_blank" rel="noreferrer" className="link-underline hover:text-fg-2">TheSportsDB</a>. Ratings are Z1's own.</>
-              : "Real players; names and ratings are Z1's own (offline database)."}</p>
-            <span className="mt-3 flex flex-wrap gap-x-4 gap-y-1">
-              <a href="#ui" className="link-underline text-small text-fg-3 hover:text-fg-2">Design system (UI kit)</a>
-            </span>
+            <p className="mt-2 text-small text-fg-3">Football guides and 1-on-1 coaching training.</p>
           </div>
           <div className="flex flex-col items-center gap-2 lg:items-end">
             <span className="text-label uppercase text-fg-3">Graphics</span>
