@@ -138,33 +138,6 @@ function BookingSheet({ tier, onClose, onSelectOffer }) {
   );
 }
 
-const TERMS_TEXT = (
-  <div className="space-y-3 text-small text-fg-2">
-    <p>These terms cover guides and 1-on-1 coaching bookings on this page only.</p>
-    <p>Guides are free and open to everyone — no booking, no payment, no account needed.</p>
-    <p>A coaching booking only sends a request with your contact details to the coach. No payment is collected on this page; the coach (or the site, once a payment provider is connected) will arrange payment with you separately.</p>
-    <p>A session's result depends on the player — a coach can only promise effort and honest feedback, never a specific rank, outcome or result.</p>
-    <p>Questions about a booking: {CONTACT_EMAIL}.</p>
-  </div>
-);
-
-const REFUND_TEXT = (
-  <div className="space-y-3 text-small text-fg-2">
-    <p>Live session (60-minute session, or a session inside the 4-session package): free to reschedule or cancel up to 24 hours before the scheduled time. Cancelling with less notice, or not joining, forfeits that session.</p>
-    <p>Match recording review: refundable in full any time before the coach has started writing it. Once delivered, it isn't refundable.</p>
-    <p>4-session package: unused sessions can be refunded; a session already completed is not.</p>
-    <p>To request a change or a refund, contact {CONTACT_EMAIL} with your booking details.</p>
-  </div>
-);
-
-function PolicyModal({ open, onClose, title, children }) {
-  return (
-    <Modal open={open} onClose={onClose} label={title} title={title} accent="#10b981" width={480}>
-      <div className="px-6 pb-6">{children}</div>
-    </Modal>
-  );
-}
-
 // "Guides & Coaching": short, practical guides plus a booking flow for 1-on-1 coaching
 // tiers. Pure UI — no wallet, localStorage or admin writes; selecting a paid tier only
 // calls onSelectOffer(...), never moves coins or collects payment details itself.
@@ -172,7 +145,6 @@ export default function GuidesCoaching({ onSelectOffer }) {
   const [sub, setSub] = useState("guides");
   const [level, setLevel] = useState("all");
   const [tier, setTier] = useState(null);
-  const [policy, setPolicy] = useState(null); // "terms" | "refund" | null
   const pricingRef = useRef(null);
 
   const guides = GUIDES.filter(g => level === "all" || g.level === level);
@@ -228,12 +200,10 @@ export default function GuidesCoaching({ onSelectOffer }) {
         {tier && <BookingSheet tier={tier} onClose={() => setTier(null)} onSelectOffer={d => onSelectOffer?.(d)} />}
       </Modal>
 
-      <PolicyModal open={policy === "terms"} onClose={() => setPolicy(null)} title="Terms">{TERMS_TEXT}</PolicyModal>
-      <PolicyModal open={policy === "refund"} onClose={() => setPolicy(null)} title="Refund Policy">{REFUND_TEXT}</PolicyModal>
-
       <footer className="flex flex-col items-center gap-2 border-t border-line pt-5 text-[12.5px] text-fg-3 sm:flex-row sm:justify-center sm:gap-5">
-        <button type="button" onClick={() => setPolicy("terms")} className="inline-flex items-center gap-1.5 hover:text-fg-1"><FileText className="h-3.5 w-3.5" />Terms</button>
-        <button type="button" onClick={() => setPolicy("refund")} className="inline-flex items-center gap-1.5 hover:text-fg-1"><FileText className="h-3.5 w-3.5" />Refund Policy</button>
+        <a href="./terms.html" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 hover:text-fg-1"><FileText className="h-3.5 w-3.5" />Terms</a>
+        <a href="./privacy.html" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 hover:text-fg-1"><FileText className="h-3.5 w-3.5" />Privacy Policy</a>
+        <a href="./refund.html" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 hover:text-fg-1"><FileText className="h-3.5 w-3.5" />Refund Policy</a>
         <a href={`mailto:${CONTACT_EMAIL}`} className="inline-flex items-center gap-1.5 hover:text-fg-1"><Mail className="h-3.5 w-3.5" />{CONTACT_EMAIL}</a>
       </footer>
     </motion.div>
