@@ -274,9 +274,14 @@ export default function App() {
     if (v !== viewRef.current) { setFlash(f => f + 1); sfx.tap(); logUserAction(currentUserId(), "nav", `${viewRef.current} → ${v}`, { from: viewRef.current, to: v }); }   // brand flash + tick on every section switch
     viewRef.current = v;
     window.scrollTo({ top: 0, behavior: "instant" });
-    const url = new URL(window.location.href);
-    url.searchParams.set("tab", v);
-    window.history.replaceState(null, "", `${url.pathname}?${url.searchParams.toString()}${url.hash}`);
+    // Best-effort only: a sandboxed embed (e.g. the Claude artifact's iframe) can refuse
+    // history.replaceState with a SecurityError — that must never block the actual tab
+    // switch below, so it's isolated in its own try/catch.
+    try {
+      const url = new URL(window.location.href);
+      url.searchParams.set("tab", v);
+      window.history.replaceState(null, "", `${url.pathname}?${url.searchParams.toString()}${url.hash}`);
+    } catch { /* URL didn't update; the tab still switches */ }
     startSwitch(() => setViewNow(v));
   }, []);
   const setTab = useCallback(v => { window.scrollTo({ top: 0, behavior: "instant" }); startSwitch(() => setTabNow(v)); }, []);
