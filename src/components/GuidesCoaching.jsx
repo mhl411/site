@@ -1,9 +1,9 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { BookOpen, GraduationCap, Target, ShieldCheck, Flag, Compass, Video, CalendarClock, Send, Check, ArrowRight } from "lucide-react";
+import { BookOpen, GraduationCap, Target, ShieldCheck, Flag, Compass, Video, CalendarClock, Send, Check, ArrowRight, Mail, FileText, Clock, Globe2, MonitorPlay } from "lucide-react";
 import { Card, CardHeader, Badge, Segmented, Button, Input, Modal } from "../ui/index.js";
 import { page, ease } from "../motion.js";
-import { GUIDES, COACHES, TIERS, LEVELS } from "../guides.js";
+import { GUIDES, COACHES, TIERS, LEVELS, CONTACT_EMAIL } from "../guides.js";
 
 const TAG_ICON = { Defending: ShieldCheck, "Build-up": Compass, Attacking: Target, "Set pieces": Flag, Tactics: BookOpen };
 const usd = cents => `$${(cents / 100).toLocaleString("en-US", { minimumFractionDigits: cents % 100 ? 2 : 0 })}`;
@@ -13,7 +13,11 @@ function GuideCard({ g }) {
   const Icon = TAG_ICON[g.tag] || BookOpen;
   return (
     <Card tone={1} pad="md" className="flex flex-col gap-3">
-      <CardHeader icon={<Icon />} eyebrow={g.tag} title={g.title} action={<Badge tone={g.level === "adv" ? "gold" : g.level === "mid" ? "info" : "emerald"} size="sm">{LEVELS.find(l => l.id === g.level)?.label}</Badge>} />
+      <div className="flex items-center justify-between gap-2">
+        <Badge tone="emerald" size="sm">Free guide</Badge>
+        <Badge tone={g.level === "adv" ? "gold" : g.level === "mid" ? "info" : "neutral"} size="sm">{LEVELS.find(l => l.id === g.level)?.label}</Badge>
+      </div>
+      <CardHeader icon={<Icon />} eyebrow={g.tag} title={g.title} />
       <button type="button" onClick={() => setOpen(v => !v)} className="flex items-center gap-1.5 self-start text-small font-semibold text-brand">
         {open ? "Hide the breakdown" : "Show the breakdown"}
         <ArrowRight className={`h-3.5 w-3.5 transition-transform ${open ? "rotate-90" : ""}`} />
@@ -47,6 +51,27 @@ function CoachCard({ c }) {
         <Badge tone="brand" size="sm">{c.format}</Badge>
         <span className="text-[11px] text-fg-3">{c.slots}</span>
       </div>
+    </Card>
+  );
+}
+
+// Compact format/price card, shown up front (hero area) so the format and the real
+// conditions (duration, language, tool, turnaround) read without opening anything.
+function TierCard({ tp, onBook }) {
+  return (
+    <Card tone={1} pad="md" className="flex flex-col gap-3">
+      <div className="flex items-start justify-between gap-2">
+        <Badge tone="gold" size="sm">{tp.format}</Badge>
+        <span className="num font-display text-[1.375rem] font-black text-fg-1">{usd(tp.priceUsdCents)}</span>
+      </div>
+      <CardHeader icon={<CalendarClock />} title={tp.title} description={tp.desc} />
+      <ul className="space-y-1 text-[12.5px] text-fg-3">
+        <li className="flex items-center gap-1.5"><Clock className="h-3.5 w-3.5 shrink-0" />{tp.duration}</li>
+        <li className="flex items-center gap-1.5"><Globe2 className="h-3.5 w-3.5 shrink-0" />{tp.language}</li>
+        <li className="flex items-center gap-1.5"><MonitorPlay className="h-3.5 w-3.5 shrink-0" />{tp.tool}</li>
+        <li className="flex items-center gap-1.5"><Send className="h-3.5 w-3.5 shrink-0" />{tp.turnaround}</li>
+      </ul>
+      <Button variant="gold" size="md" block onClick={() => onBook(tp)}>Book this</Button>
     </Card>
   );
 }
@@ -113,6 +138,33 @@ function BookingSheet({ tier, onClose, onSelectOffer }) {
   );
 }
 
+const TERMS_TEXT = (
+  <div className="space-y-3 text-small text-fg-2">
+    <p>These terms cover guides and 1-on-1 coaching bookings on this page only.</p>
+    <p>Guides are free and open to everyone — no booking, no payment, no account needed.</p>
+    <p>A coaching booking only sends a request with your contact details to the coach. No payment is collected on this page; the coach (or the site, once a payment provider is connected) will arrange payment with you separately.</p>
+    <p>A session's result depends on the player — a coach can only promise effort and honest feedback, never a specific rank, outcome or result.</p>
+    <p>Questions about a booking: {CONTACT_EMAIL}.</p>
+  </div>
+);
+
+const REFUND_TEXT = (
+  <div className="space-y-3 text-small text-fg-2">
+    <p>Live session (60-minute session, or a session inside the 4-session package): free to reschedule or cancel up to 24 hours before the scheduled time. Cancelling with less notice, or not joining, forfeits that session.</p>
+    <p>Match recording review: refundable in full any time before the coach has started writing it. Once delivered, it isn't refundable.</p>
+    <p>4-session package: unused sessions can be refunded; a session already completed is not.</p>
+    <p>To request a change or a refund, contact {CONTACT_EMAIL} with your booking details.</p>
+  </div>
+);
+
+function PolicyModal({ open, onClose, title, children }) {
+  return (
+    <Modal open={open} onClose={onClose} label={title} title={title} accent="#10b981" width={480}>
+      <div className="px-6 pb-6">{children}</div>
+    </Modal>
+  );
+}
+
 // "Guides & Coaching": short, practical guides plus a booking flow for 1-on-1 coaching
 // tiers. Pure UI — no wallet, localStorage or admin writes; selecting a paid tier only
 // calls onSelectOffer(...), never moves coins or collects payment details itself.
@@ -120,11 +172,30 @@ export default function GuidesCoaching({ onSelectOffer }) {
   const [sub, setSub] = useState("guides");
   const [level, setLevel] = useState("all");
   const [tier, setTier] = useState(null);
+  const [policy, setPolicy] = useState(null); // "terms" | "refund" | null
+  const pricingRef = useRef(null);
 
   const guides = GUIDES.filter(g => level === "all" || g.level === level);
+  const goToPricing = () => { setSub("coaching"); pricingRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }); };
 
   return (
     <motion.div variants={page} initial="hidden" animate="show" exit="exit" className="space-y-6 sm:space-y-8">
+      {/* Hero: the whole first screen on arrival — title, one line, two actions. No promo
+          banners, timers or badges in here on purpose, so the offer reads clean. */}
+      <div className="flex flex-col items-center gap-4 pt-1 text-center sm:pt-3">
+        <h1 className="font-display text-[1.75rem] font-black uppercase italic leading-tight text-fg-1 sm:text-[2.25rem]">Guides & 1-on-1 coaching</h1>
+        <p className="max-w-lg text-small text-fg-3 sm:text-body">Match breakdowns, tactics and real online training — book a coach or read a free guide.</p>
+        <div className="flex w-full max-w-sm flex-col gap-2.5 sm:w-auto sm:flex-row">
+          <Button variant="gold" size="lg" block onClick={goToPricing}>Choose a lesson</Button>
+          <Button variant="outline" size="lg" block onClick={() => setSub("guides")}>Read guides</Button>
+        </div>
+      </div>
+
+      {/* Pricing strip: real formats and conditions, visible up front regardless of subtab. */}
+      <div ref={pricingRef} className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+        {TIERS.map(tp => <TierCard key={tp.id} tp={tp} onBook={setTier} />)}
+      </div>
+
       <div className="flex flex-col items-center gap-3 text-center">
         <div className="relative mx-auto w-fit max-w-full rounded-[18px] p-px [background:linear-gradient(90deg,transparent,rgb(var(--brand)/.55),rgb(56_189_248/.45),transparent)]">
           <div className="max-w-full rounded-[17px] bg-bg-0/90 p-1.5">
@@ -132,7 +203,6 @@ export default function GuidesCoaching({ onSelectOffer }) {
               options={[{ value: "guides", label: "Guides", icon: <BookOpen /> }, { value: "coaching", label: "1-on-1 Lessons", icon: <GraduationCap /> }]} />
           </div>
         </div>
-        <p className="text-small text-fg-3">Practical breakdowns and real coaching — not tied to your demo coin balance.</p>
       </div>
 
       <AnimatePresence mode="wait" initial={false}>
@@ -145,24 +215,10 @@ export default function GuidesCoaching({ onSelectOffer }) {
             </div>
           </motion.div>
         ) : (
-          <motion.div key="coaching" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.2, ease: ease.out }} className="space-y-8">
-            <div className="space-y-3">
-              <h3 className="font-display text-display-m uppercase text-fg-1">Coaches</h3>
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                {COACHES.map(c => <CoachCard key={c.id} c={c} />)}
-              </div>
-            </div>
-            <div className="space-y-3">
-              <h3 className="font-display text-display-m uppercase text-fg-1">Pricing</h3>
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-                {TIERS.map(tp => (
-                  <Card key={tp.id} tone={1} pad="md" className="flex flex-col gap-3">
-                    <CardHeader icon={<CalendarClock />} title={tp.title} description={tp.desc} />
-                    <div className="num font-display text-[1.75rem] font-black text-fg-1">{usd(tp.priceUsdCents)}</div>
-                    <Button variant="gold" size="md" block onClick={() => setTier(tp)}>Book this</Button>
-                  </Card>
-                ))}
-              </div>
+          <motion.div key="coaching" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.2, ease: ease.out }} className="space-y-3">
+            <h3 className="font-display text-display-m uppercase text-fg-1">Coaches</h3>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              {COACHES.map(c => <CoachCard key={c.id} c={c} />)}
             </div>
           </motion.div>
         )}
@@ -171,6 +227,15 @@ export default function GuidesCoaching({ onSelectOffer }) {
       <Modal open={!!tier} onClose={() => setTier(null)} label="Book a coaching tier" title={tier?.title} accent="#f59e0b" width={460}>
         {tier && <BookingSheet tier={tier} onClose={() => setTier(null)} onSelectOffer={d => onSelectOffer?.(d)} />}
       </Modal>
+
+      <PolicyModal open={policy === "terms"} onClose={() => setPolicy(null)} title="Terms">{TERMS_TEXT}</PolicyModal>
+      <PolicyModal open={policy === "refund"} onClose={() => setPolicy(null)} title="Refund Policy">{REFUND_TEXT}</PolicyModal>
+
+      <footer className="flex flex-col items-center gap-2 border-t border-line pt-5 text-[12.5px] text-fg-3 sm:flex-row sm:justify-center sm:gap-5">
+        <button type="button" onClick={() => setPolicy("terms")} className="inline-flex items-center gap-1.5 hover:text-fg-1"><FileText className="h-3.5 w-3.5" />Terms</button>
+        <button type="button" onClick={() => setPolicy("refund")} className="inline-flex items-center gap-1.5 hover:text-fg-1"><FileText className="h-3.5 w-3.5" />Refund Policy</button>
+        <a href={`mailto:${CONTACT_EMAIL}`} className="inline-flex items-center gap-1.5 hover:text-fg-1"><Mail className="h-3.5 w-3.5" />{CONTACT_EMAIL}</a>
+      </footer>
     </motion.div>
   );
 }

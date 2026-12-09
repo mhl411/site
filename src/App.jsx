@@ -11,7 +11,7 @@ import { PLAYER_SOURCE } from "./config.js";
 import { motion, AnimatePresence } from "framer-motion";
 import Background from "./components/Background.jsx";
 import { useLang } from "./i18n.js";
-import Header, { Disclaimer } from "./components/Header.jsx";
+import Header, { Disclaimer, NAV } from "./components/Header.jsx";
 import SimulationBadge from "./components/SimulationBadge.jsx";
 import MobileNav from "./components/MobileNav.jsx";
 import Toast, { ToastBody } from "./components/Toast.jsx";
@@ -258,14 +258,25 @@ export default function App() {
   const [playersReady, setPlayersReady] = useState(() => !!cachedPlayers() || PLAYER_SOURCE === "local");
   useEffect(() => { let on = true; loadPlayers(part => { if (on && part.length) { setPool(part); setPlayerSource("thesportsdb"); setPlayersReady(true); } }).then(r => { if (!on) return; setPool(r.players); setPlayerSource(r.source); setPlayersReady(true); }); return () => { on = false; }; }, []);
   const [switching, startSwitch] = useTransition();
-  // 2026-12-09: Guides is the landing tab now (user's request) — first thing shown on arrival.
-  const [view, setViewNow] = useState("guides"), [tab, setTabNow] = useState("promo");
+  // 2026-12-09: Guides is the landing tab now (user's request) — first thing shown on
+  // arrival, and the initial tab can also be set via ?tab=; an empty or unknown value
+  // (including no param at all) falls back to "guides" too.
+  const NAV_IDS = NAV.map(n => n.id);
+  const initialTab = () => {
+    if (typeof window === "undefined") return "guides";
+    const q = new URLSearchParams(window.location.search).get("tab");
+    return q && NAV_IDS.includes(q) ? q : "guides";
+  };
+  const [view, setViewNow] = useState(initialTab), [tab, setTabNow] = useState("promo");
   const [flash, setFlash] = useState(0);
-  const viewRef = useRef("store");
+  const viewRef = useRef(initialTab());
   const setView = useCallback(v => {
     if (v !== viewRef.current) { setFlash(f => f + 1); sfx.tap(); logUserAction(currentUserId(), "nav", `${viewRef.current} → ${v}`, { from: viewRef.current, to: v }); }   // brand flash + tick on every section switch
     viewRef.current = v;
     window.scrollTo({ top: 0, behavior: "instant" });
+    const url = new URL(window.location.href);
+    url.searchParams.set("tab", v);
+    window.history.replaceState(null, "", `${url.pathname}?${url.searchParams.toString()}${url.hash}`);
     startSwitch(() => setViewNow(v));
   }, []);
   const setTab = useCallback(v => { window.scrollTo({ top: 0, behavior: "instant" }); startSwitch(() => setTabNow(v)); }, []);
@@ -708,7 +719,7 @@ export default function App() {
       <Background view={view} />
       <Disclaimer />
       <SimulationBadge />
-      <Header top={<EventBar event={event} onActivate={activateEvent} happy={L.happyHour} />} view={view} setView={setView} coins={viewCoins} points={viewPoints} badges={badges} user={user}
+      <Header top={view === "guides" ? null : <EventBar event={event} onActivate={activateEvent} happy={L.happyHour} />} view={view} setView={setView} coins={viewCoins} points={viewPoints} badges={badges} user={user}
         onTopUp={() => requireAccount(() => setTopUp(true))}
         onClaimBonus={() => setAuthAsk({ reason: null })}
         issueOrders={myIssues} onOpenIssue={() => { ackIssues(); openDash("orders"); }}

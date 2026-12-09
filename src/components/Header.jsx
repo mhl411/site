@@ -18,7 +18,7 @@ import LangSwitcher from "./LangSwitcher.jsx";
 // instead of every tab lighting up the same way.
 export const NAV = [
   // 2026-12-09: moved to the front (user's request) — it's the site's landing tab now.
-  { id: "guides", label: "Guides", Icon: GraduationCap, main: true, accent: "#f472b6" },
+  { id: "guides", label: "Guides", Icon: GraduationCap, main: true, accent: "#10b981", highlight: true },
   { id: "store", get label() { return t("nav.store"); }, Icon: StoreIcon, main: true, accent: "#19f5a6" },
   { id: "coins", get label() { return t("nav.coins"); }, get short() { return t("nav.coinsShort"); }, Icon: p => <CoinIcon {...p} />, main: true, accent: "#fbbf24" },
   // 2026-12-08: temporarily closed (user's own request) — the tab stays visible, in its usual
@@ -108,14 +108,17 @@ function Balance({ coins, points, onTopUp }) {
 function DesktopNav({ view, setView, badges = {} }) {
   return (
     <nav aria-label="Main" className="hidden items-center gap-0.5 rounded-[12px] border border-line bg-bg-1/60 p-[3px] shadow-hairline md:flex">
-      {NAV.map(({ id, label, Icon, accent, disabled }) => {
+      {NAV.map(({ id, label, Icon, accent, disabled, highlight }) => {
         const on = view === id, b = badges[id] || 0;
         return (
           <button key={id} type="button" onClick={() => !disabled && setView(id)} disabled={disabled} aria-current={on ? "page" : undefined}
             title={disabled ? `${label} — temporarily closed` : label} aria-label={disabled ? `${label}, temporarily closed` : b ? `${label}, ${b} waiting` : label}
             style={{ "--acc": accentRgb(accent) }}
             className={`pressable group relative flex h-8 items-center gap-1.5 whitespace-nowrap rounded-[9px] px-2.5 text-[13px] font-medium transition-colors duration-hover ease-out xl:px-3
+              ${highlight && !on ? "ring-1 ring-inset ring-[rgb(var(--acc)/.35)]" : ""}
               ${disabled ? "cursor-not-allowed opacity-40" : on ? "text-fg-1" : "text-fg-3 hover:text-fg-1"}`}>
+            {/* a static dot marks this as the landing tab — no pulse, no gradient */}
+            {highlight && <span aria-hidden="true" className="absolute -right-0.5 -top-0.5 h-1.5 w-1.5 rounded-full bg-[rgb(var(--acc))]" />}
             {on && (
               <motion.span layoutId="nav-pill" transition={spring.snappy} aria-hidden="true"
                 className="absolute inset-0 overflow-hidden rounded-[9px] border border-line-strong bg-[linear-gradient(180deg,rgb(var(--bg-3)),rgb(var(--bg-2)))] shadow-[inset_0_1px_0_rgb(255_255_255/.08),0_6px_16px_-8px_rgb(0_0_0/.8)]">

@@ -85,8 +85,26 @@ export const COACHES = [
   { id: "setpiece-mo", nick: "SetPiece.Mo", spec: "Set pieces & tactics", format: "Live online session", slots: "5 slots this week" },
 ];
 
+// Real conditions shown up front, honestly — no promised rank or result, just what's
+// actually delivered: duration, language, the tool it runs on, and turnaround time.
 export const TIERS = [
-  { id: "review", title: "Match recording review", desc: "Send a recording, get a written breakdown with timestamps.", priceUsdCents: 2900 },
-  { id: "session", title: "60-minute session (online)", desc: "Live 1-on-1 session with screen share.", priceUsdCents: 5900 },
-  { id: "package", title: "4 sessions + a plan", desc: "Four sessions plus a short written improvement plan.", priceUsdCents: 19900 },
+  {
+    id: "review", format: "Written review", title: "Match recording review",
+    desc: "Send a recording, get a written breakdown with timestamps.", priceUsdCents: 2900,
+    duration: "No live call", language: "English or Russian, your choice", tool: "Discord (file) + written notes", turnaround: "Delivered within 48h",
+  },
+  {
+    id: "session", format: "1-on-1 Lesson", title: "60-minute session (online)",
+    desc: "Live 1-on-1 session with screen share.", priceUsdCents: 5900,
+    duration: "60 minutes, live", language: "English or Russian, your choice", tool: "Discord screen share", turnaround: "Scheduled at booking",
+  },
+  {
+    id: "package", format: "Online coaching", title: "4 sessions + a plan",
+    desc: "Four sessions plus a short written improvement plan.", priceUsdCents: 19900,
+    duration: "4 × 60 minutes, live", language: "English or Russian, your choice", tool: "Discord screen share", turnaround: "Plan delivered after session 1",
+  },
 ];
+
+// Support contact shown in the tab's footer. Placeholder on the owner's own domain —
+// swap src/guides.js's CONTACT_EMAIL for a real inbox before relying on it.
+export const CONTACT_EMAIL = "support@fc-zone.com";
