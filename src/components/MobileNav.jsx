@@ -33,7 +33,7 @@ function MobileNav({ view, setView, badges = {} }) {
   const go = id => { if (id !== view) { haptic(6); setView(id); } };
   return (
     <nav aria-label="Main" className="glass fixed inset-x-0 bottom-0 z-[60] border-x-0 border-b-0 pb-[var(--safe-bottom)] md:hidden">
-      <div className="mx-auto grid h-14 max-w-md grid-cols-7 gap-0.5 px-0.5">
+      <div className="mx-auto grid h-14 max-w-md gap-0.5 px-0.5" style={{ gridTemplateColumns: `repeat(${NAV.length}, minmax(0, 1fr))` }}>
         {NAV.map(({ id, label, short, Icon, accent, disabled }) => <Tab key={id} on={view === id} label={short || label} Icon={Icon} accent={accent} badge={badges[id]} disabled={disabled} onClick={() => go(id)} />)}
       </div>
     </nav>

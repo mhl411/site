@@ -44,6 +44,7 @@ import TurnoverRace from "./components/TurnoverRace.jsx";
 const ArcadeHub = lazy(() => import("./components/ArcadeHub.jsx"));
 const SquadChallenges = lazy(() => import("./components/SquadChallenges.jsx"));
 const DraftMode = lazy(() => import("./components/DraftMode.jsx"));
+const GuidesCoaching = lazy(() => import("./components/GuidesCoaching.jsx"));
 import PlayerPick from "./components/PlayerPick.jsx";
 import CardDetails from "./components/CardDetails.jsx";
 import WeeklyStars from "./components/WeeklyStars.jsx";
@@ -662,6 +663,14 @@ export default function App() {
   const onEvolve = uid => { setEvoReq({ uid, n: Date.now() }); setView("arcade"); };
   // a request is used once: leaving the section forgets it
   useEffect(() => { if (view !== "arcade") setEvoReq(null); if (view !== "sbc") setSbcReq(null); }, [view]);
+
+  // Guides & Coaching: a booking request carries real USD pricing, but no money moves
+  // here and nothing touches the wallet — it's just recorded for admin visibility, the
+  // same way a Coin Shop order resend is ("Order resent — ...", no coins involved).
+  const onBookingOffer = d => {
+    logUserAction(user?.id, "coaching", `Booking request: ${d.title} (${(d.priceUsdCents / 100).toFixed(2)} USD)`, d);
+    setToast({ kind: "topup", currency: "coins", gain: 0, label: `Booking request sent — ${d.title}` });
+  };
   const hubOvr = squadOvr(squadOf(hub, s.players).lineup);
   const recover = uid => {
     const c = (s.recovery?.list || []).find(p => p.uid === uid);
@@ -825,6 +834,12 @@ export default function App() {
             <motion.div key="race" variants={page} initial="hidden" animate="show" exit="exit">
               <TurnoverRace cup={cup} actions={cup.rounds || 0} onEndSeason={() => finishSeason(cup, Date.now())}
                 onArcade={() => setView("arcade")} onStore={() => setView("store")} />
+            </motion.div>
+          ) : view === "guides" ? (
+            <motion.div key="guides" variants={page} initial="hidden" animate="show" exit="exit">
+              <Suspense fallback={<RouteLoader show flash={null} />}>
+                <GuidesCoaching onSelectOffer={onBookingOffer} />
+              </Suspense>
             </motion.div>
           ) : (
             <motion.div key="club" variants={page} initial="hidden" animate="show" exit="exit">

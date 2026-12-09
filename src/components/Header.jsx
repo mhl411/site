@@ -1,6 +1,6 @@
 import { memo, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
-import { Gamepad2, ShieldCheck, Plus, Trophy, Puzzle, Swords, Volume2, VolumeX, Gift, Bell } from "lucide-react";
+import { Gamepad2, ShieldCheck, Plus, Trophy, Puzzle, Swords, Volume2, VolumeX, Gift, Bell, GraduationCap } from "lucide-react";
 import { sfx, useMuted } from "../sfx.js";
 import { CoinIcon, PointsIcon, ClubIcon, StoreIcon } from "./Icons.jsx";
 import LogoMark from "./LogoMark.jsx";
@@ -26,6 +26,7 @@ export const NAV = [
   { id: "draft", get label() { return t("nav.draft"); }, Icon: Swords, main: true, accent: "#fb7185" },
   { id: "race", get label() { return t("nav.race"); }, Icon: Trophy, accent: "#f59e0b" },
   { id: "club", get label() { return t("nav.club"); }, Icon: ClubIcon, main: true, accent: "#34d399" },
+  { id: "guides", label: "Guides", Icon: GraduationCap, accent: "#f472b6" },
 ];
 // "#rrggbb" -> "r g b", for rgb(var(--acc)/alpha) in the styles below.
 export function accentRgb(hex) {
