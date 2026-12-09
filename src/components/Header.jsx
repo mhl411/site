@@ -19,7 +19,9 @@ import LangSwitcher from "./LangSwitcher.jsx";
 export const NAV = [
   // 2026-12-09: moved to the front (user's request) — it's the site's landing tab now.
   { id: "guides", label: "Guides", Icon: GraduationCap, main: true, accent: "#10b981", highlight: true },
-  { id: "store", get label() { return t("nav.store"); }, Icon: StoreIcon, main: true, accent: "#19f5a6" },
+  // 2026-12-09: temporarily closed (user's own request), same soft-disable as Arcade below —
+  // tab stays visible in its usual place, just non-clickable; Store itself untouched.
+  { id: "store", get label() { return t("nav.store"); }, Icon: StoreIcon, main: true, accent: "#19f5a6", disabled: true },
   { id: "coins", get label() { return t("nav.coins"); }, get short() { return t("nav.coinsShort"); }, Icon: p => <CoinIcon {...p} />, main: true, accent: "#fbbf24" },
   // 2026-12-08: temporarily closed (user's own request) — the tab stays visible, in its usual
   // place, just non-clickable; nothing about Arcade itself was touched or removed.
