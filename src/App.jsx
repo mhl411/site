@@ -864,6 +864,7 @@ export default function App() {
                       <Button variant="gold" size="md" className="shrink-0" onClick={() => requireAccount(() => setTopUp(true))}>Top up balance</Button>
                     </motion.div>
                   )}
+                  {tab === "promo" && <StoreCarousel packs={list} {...packProps} />}
                   <VipSavingsBanner vipSub={vipSub} onOpenVip={openVipPromo}
                     headline="Opening packs without FC-ZONE VIP?"
                     compare={[
@@ -872,7 +873,6 @@ export default function App() {
                       { without: "1× Turnover Race credit", withVip: "2× Turnover Race credit on every pack" },
                     ]}
                     note="Plus entry into the daily 2,000,000-coin VIP draw." />
-                  {tab === "promo" && <StoreCarousel packs={list} {...packProps} />}
                   {tab === "promo" && <WeeklyStars onInspect={setInspect} onShowPack={() => { setTab("promo"); setTimeout(() => document.querySelector('[data-pack="matchday"]')?.scrollIntoView({ behavior: "smooth", block: "center" }), 350); }}  />}
 
                   {tab === "foryou" && <TabIntro title={t("tab.foryouTitle")} text={t("tab.foryouText")} />}
