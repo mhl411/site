@@ -6,9 +6,9 @@
 // honestly-labelled local demo settlement) — never invented or computed by this component.
 import { useEffect, useMemo, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Crown, Trophy, Lock, Clock3, CheckCircle2, Sparkles, ArrowRight, TriangleAlert } from "lucide-react";
+import { Crown, Trophy, Lock, Clock3, CheckCircle2, Sparkles, ArrowRight, TriangleAlert, Check } from "lucide-react";
 import { Card, CardHeader, Badge, Button } from "../ui/index.js";
-import { page, ease } from "../motion.js";
+import { page } from "../motion.js";
 import { fmt } from "../data.js";
 import { fmtLeft } from "./Timer.jsx";
 import { pullBracketState, submitPrediction, optionsFor } from "../bracket.js";
@@ -20,16 +20,62 @@ const LADDER = [
   { label: "4+ mistakes", value: "0", amount: 0, tone: "neutral" },
 ];
 
-function TeamSelect({ label, value, onChange, teams, disabled }) {
+// A small original emblem — initials over a deterministic gradient (hashed from the club name),
+// never a copied crest or competition logo (project rule: real clubs are named for factual
+// grouping only, see players.js's REAL_CLUB_LEAGUES — no branding/artwork is ever reused).
+function TeamBadge({ name, size = 28 }) {
+  const { hue, initials } = useMemo(() => {
+    let h = 0; for (let i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) >>> 0;
+    const words = name.split(" ").filter(Boolean);
+    const init = ((words[0]?.[0] || "") + (words[1]?.[0] || words[0]?.[1] || "")).toUpperCase();
+    return { hue: h % 360, initials: init };
+  }, [name]);
   return (
-    <label className="block">
-      <span className="mb-1 block text-[11px] font-semibold uppercase tracking-wider text-fg-3">{label}</span>
-      <select value={value || ""} onChange={e => onChange(e.target.value)} disabled={disabled}
-        className="h-11 w-full rounded-field border border-line bg-bg-0/70 px-3 text-[16px] font-semibold text-fg-1 outline-none focus:border-gold/60 disabled:opacity-50">
-        <option value="" disabled>Pick a team…</option>
-        {teams.map(t => <option key={t.id} value={t.id}>{t.name}</option>)}
-      </select>
-    </label>
+    <span aria-hidden="true" style={{ width: size, height: size, minWidth: size, background: `linear-gradient(135deg, hsl(${hue} 70% 42%), hsl(${(hue + 45) % 360} 70% 24%))` }}
+      className="grid shrink-0 place-items-center rounded-full text-[10.5px] font-black leading-none text-white/95 ring-1 ring-white/15">
+      {initials}
+    </span>
+  );
+}
+
+// One team row inside a group card: badge + name, with two compact tap targets ("1st"/"2nd")
+// that assign — or, tapped again, clear — that team's group placement. Replaces a native
+// <select> with something that reads at a glance and never needs drag-and-drop on a phone.
+function GroupTeamRow({ team, isFirst, isSecond, onPick, disabled }) {
+  return (
+    <div className={`flex items-center gap-2 rounded-field border px-2 py-1.5 transition-colors ${isFirst ? "border-gold/60 bg-gold/[.08]" : isSecond ? "border-emerald/50 bg-emerald/[.06]" : "border-line bg-bg-0/40"}`}>
+      <TeamBadge name={team.name} />
+      <span className="min-w-0 flex-1 truncate text-[12.5px] font-semibold text-fg-1">{team.name}</span>
+      <div className="flex shrink-0 gap-1">
+        <button type="button" disabled={disabled} aria-pressed={isFirst} onClick={() => onPick(team.id, 1)}
+          className={`grid h-7 w-[38px] place-items-center rounded-full border text-[10px] font-black uppercase tracking-wide transition-colors ${isFirst ? "border-gold bg-gold text-[#2b1a00]" : "border-line text-fg-3 hover:border-gold/50 hover:text-gold"} disabled:cursor-not-allowed disabled:opacity-40`}>
+          {isFirst ? <Check className="h-3.5 w-3.5" strokeWidth={3} /> : "1st"}
+        </button>
+        <button type="button" disabled={disabled} aria-pressed={isSecond} onClick={() => onPick(team.id, 2)}
+          className={`grid h-7 w-[38px] place-items-center rounded-full border text-[10px] font-black uppercase tracking-wide transition-colors ${isSecond ? "border-emerald bg-emerald text-[#07241a]" : "border-line text-fg-3 hover:border-emerald/50 hover:text-emerald"} disabled:cursor-not-allowed disabled:opacity-40`}>
+          {isSecond ? <Check className="h-3.5 w-3.5" strokeWidth={3} /> : "2nd"}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+// A knockout stage's picker: both candidate teams shown as full tap targets, one tap moves that
+// team into "winner" for this stage. Needs both of its feeder stages filled first (opts.length
+// stays below 2 until then), same rule the server's own bracket graph enforces.
+function MatchupPicker({ pick, opts, onPick, disabled }) {
+  if (opts.length < 2) return <p className="mt-2.5 text-[11px] leading-snug text-fg-3">Fill in the earlier stages first.</p>;
+  return (
+    <div className="mt-2.5 space-y-1.5">
+      {opts.map(o => (
+        <button key={o.id} type="button" disabled={disabled} aria-pressed={pick === o.id} onClick={() => onPick(o.id)}
+          className={`flex w-full items-center gap-2.5 rounded-field border px-2.5 py-2 text-left transition-colors ${pick === o.id ? "border-gold bg-gold/[.1]" : "border-line bg-bg-0/40 hover:border-gold/35"} disabled:cursor-not-allowed disabled:opacity-60`}>
+          <TeamBadge name={o.name} />
+          <span className="min-w-0 flex-1 truncate text-[12.5px] font-semibold text-fg-1">{o.name}</span>
+          {pick === o.id && <Check className="h-4 w-4 shrink-0 text-gold" strokeWidth={3} />}
+        </button>
+      ))}
+    </div>
   );
 }
 
@@ -54,13 +100,21 @@ export default function BracketPredictions({ user, vipSub, onSignIn, onOpenVip, 
   const locked = t?.status !== "open" || (t?.lockAt && now >= new Date(t.lockAt).getTime());
   const canEdit = active && !locked && !pred?.isSettled;
 
-  const setPick = (stageId, teamId) => setPicks(v => {
-    const next = { ...v, [stageId]: teamId };
-    // Clearing a group pick invalidates anything downstream that depended on it, same graph the
-    // server walks in settle_bracket_tournament — keeps the UI from showing a stale KO pick that
-    // no longer corresponds to a team actually in that slot.
-    for (const s of koStages) { const opts = optionsFor(s, stages, groups, next); if (next[s.id] && !opts.find(o => o.id === next[s.id])) delete next[s.id]; }
-    return next;
+  // Re-validates every knockout pick against the current group/earlier-stage picks, clearing any
+  // that no longer correspond to a team actually in that slot — same graph settle_bracket_
+  // tournament() walks server-side, so the UI never shows a stale KO pick.
+  const pruneKO = next => { for (const s of koStages) { const opts = optionsFor(s, stages, groups, next); if (next[s.id] && !opts.find(o => o.id === next[s.id])) delete next[s.id]; } return next; };
+
+  const setPick = (stageId, teamId) => setPicks(v => pruneKO({ ...v, [stageId]: teamId }));
+
+  // Tapping a group team's "1st"/"2nd" mini-button: tap again to clear, otherwise assign it to
+  // that place (and bump it out of the other place, if it was there) — a team can't be both.
+  const pickGroupPlace = (groupId, teamId, place) => setPicks(v => {
+    const key = `${groupId}${place}`, otherKey = `${groupId}${place === 1 ? 2 : 1}`;
+    const next = { ...v };
+    if (next[key] === teamId) delete next[key];
+    else { next[key] = teamId; if (next[otherKey] === teamId) delete next[otherKey]; }
+    return pruneKO(next);
   });
 
   const submit = async () => {
@@ -150,15 +204,19 @@ export default function BracketPredictions({ user, vipSub, onSignIn, onOpenVip, 
       {/* Groups */}
       <div>
         <h2 className="font-display text-[1.25rem] font-bold uppercase text-fg-1">Group stage</h2>
-        <p className="mt-0.5 text-[12.5px] text-fg-3">Pick who finishes 1st and 2nd in each group — both qualify for the knockout stage.</p>
+        <p className="mt-0.5 text-[12.5px] text-fg-3">Tap a team's 1st or 2nd button to place it — both qualify for the knockout stage. Tap again to clear.</p>
         <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {groups.map(g => (
             <Card key={g.id} tone={1} pad="md">
-              <div className="text-[13px] font-bold uppercase tracking-wide text-fg-1">{g.label}</div>
-              <ul className="mt-1.5 space-y-0.5 text-[12.5px] text-fg-3">{g.teams.map(te => <li key={te.id}>{te.name}</li>)}</ul>
-              <div className="mt-3 space-y-2.5">
-                <TeamSelect label="1st place" value={picks[`${g.id}1`]} onChange={v => setPick(`${g.id}1`, v)} teams={g.teams.filter(te => te.id !== picks[`${g.id}2`])} disabled={!canEdit} />
-                <TeamSelect label="2nd place" value={picks[`${g.id}2`]} onChange={v => setPick(`${g.id}2`, v)} teams={g.teams.filter(te => te.id !== picks[`${g.id}1`])} disabled={!canEdit} />
+              <div className="flex items-center justify-between">
+                <span className="text-[13px] font-bold uppercase tracking-wide text-fg-1">{g.label}</span>
+                <span className="text-[10.5px] font-semibold uppercase tracking-wider text-fg-3">1st · 2nd</span>
+              </div>
+              <div className="mt-2.5 space-y-1.5">
+                {g.teams.map(te => (
+                  <GroupTeamRow key={te.id} team={te} isFirst={picks[`${g.id}1`] === te.id} isSecond={picks[`${g.id}2`] === te.id}
+                    onPick={(teamId, place) => pickGroupPlace(g.id, teamId, place)} disabled={!canEdit} />
+                ))}
               </div>
             </Card>
           ))}
@@ -168,7 +226,7 @@ export default function BracketPredictions({ user, vipSub, onSignIn, onOpenVip, 
       {/* Knockout */}
       <div>
         <h2 className="font-display text-[1.25rem] font-bold uppercase text-fg-1">Knockout stage</h2>
-        <p className="mt-0.5 text-[12.5px] text-fg-3">Carry your group picks forward through the quarterfinals, semifinals and the final.</p>
+        <p className="mt-0.5 text-[12.5px] text-fg-3">Tap a team to carry it forward through the quarterfinals, semifinals and the final.</p>
         {["qf", "sf", "final"].map(round => {
           const rs = koStages.filter(s => s.round === round);
           if (!rs.length) return null;
@@ -179,10 +237,7 @@ export default function BracketPredictions({ user, vipSub, onSignIn, onOpenVip, 
                 return (
                   <Card key={s.id} tone={1} pad="md" className={round === "final" ? "border-gold/35 bg-gold/[.05] sm:col-span-2" : ""}>
                     <div className="flex items-center gap-1.5 text-[13px] font-bold uppercase tracking-wide text-fg-1">{round === "final" && <Trophy className="h-4 w-4 text-gold" />}{s.label}</div>
-                    <div className="mt-3">
-                      <TeamSelect label="Winner" value={picks[s.id]} onChange={v => setPick(s.id, v)} teams={opts} disabled={!canEdit || opts.length < 2} />
-                    </div>
-                    {opts.length < 2 && <p className="mt-2 text-[11px] text-fg-3">Fill in the earlier stages first.</p>}
+                    <MatchupPicker pick={picks[s.id]} opts={opts} onPick={teamId => setPick(s.id, teamId)} disabled={!canEdit} />
                   </Card>
                 );
               })}
