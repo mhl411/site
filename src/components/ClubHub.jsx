@@ -97,7 +97,7 @@ export default function ClubHub(props) {
               <VipPanel user={props.user} volume={props.volume} onSignIn={props.onSignIn} />
               <div className="space-y-5">
                 <BonusWallet bonus={s.bonus || 0} log={s.bonusLog || []} />
-                <SeasonVault coins={s.coins} vault={s.vault || 0} carryover={props.carryover} onDeposit={props.onVaultDeposit} />
+                <SeasonVault coins={s.coins} vault={s.vault || 0} carryover={props.carryover} onDeposit={props.onVaultDeposit} cap={props.vaultCap} isVip={props.vipActive} />
               </div>
             </div>
           )}
@@ -573,15 +573,18 @@ function LegacyHall({ hall, carryover }) {
 // Season Vault: a Coin Shop balance set aside for the next in-site season, with a bonus for
 // reserving early. Demo-currency only — no season has ended yet, so the projected amount is
 // just the admin's configured recalculation rate applied to what's in the Vault right now.
-function SeasonVault({ coins, vault, carryover, onDeposit }) {
+function SeasonVault({ coins, vault, carryover, onDeposit, cap, isVip }) {
   const [amt, setAmt] = useState("");
   const rate = carryover?.rate ?? 0.35, bonusPct = carryover?.vaultBonus ?? 25;
-  const n = Math.max(0, Math.min(coins, Math.round(Number(amt) || 0)));
+  const room = Math.max(0, (cap ?? Infinity) - vault);
+  const n = Math.max(0, Math.min(coins, room, Math.round(Number(amt) || 0)));
   const projected = Math.round(vault * rate);
   return (
     <div className="rounded-panel border border-line bg-bg-1/80 p-4 shadow-e2 sm:p-5">
-      <div className="flex items-center gap-2"><Vault className="h-4 w-4 text-gold" /><span className="font-display text-[13.5px] font-bold uppercase italic tracking-wide text-fg-1">Season Vault</span></div>
-      <p className="mt-1.5 text-[12.5px] leading-relaxed text-fg-2">Set balance aside for the next Z1 season instead of spending it now. It carries over when the new season starts, recalculated at this season's rate.</p>
+      <div className="flex items-center gap-2"><Vault className="h-4 w-4 text-gold" /><span className="font-display text-[13.5px] font-bold uppercase italic tracking-wide text-fg-1">Season Vault</span>
+        {isVip && <span className="rounded-md bg-gold/15 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-gold">VIP · full protection</span>}
+      </div>
+      <p className="mt-1.5 text-[12.5px] leading-relaxed text-fg-2">Set balance aside for the next Z1 season instead of spending it now. It carries over when the new season starts, recalculated at this season's rate.{cap != null && ` Cap: ${fmt(cap)} coins${isVip ? " (FC-ZONE VIP rate)" : " — subscribe to FC-ZONE VIP for a much higher cap"}.`}</p>
       <div className="mt-3 grid grid-cols-2 gap-3">
         <div className="rounded-field border border-line bg-bg-0/60 p-3">
           <div className="text-[11px] uppercase tracking-wider text-fg-3">In the Vault</div>

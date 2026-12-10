@@ -7,8 +7,9 @@ import { motion, AnimatePresence } from "framer-motion";
 import {
   LayoutDashboard, ClipboardList, SlidersHorizontal, Package, UserPlus, TicketPercent, Users, ArrowLeft, Sparkles, Wrench, BellRing,
   Coins, TrendingUp, MonitorSmartphone, Receipt, RotateCcw, Gamepad2, Monitor, Gamepad, Disc3, ShieldAlert, Zap, Radio, Menu, X, PiggyBank, AlertTriangle, Plus, Headset, Target, Wallet,
-  Swords, Trophy, ShieldCheck, Check, MessageSquareWarning, Send, Loader2, LogOut, Vault,
+  Swords, Trophy, ShieldCheck, Check, MessageSquareWarning, Send, Loader2, LogOut, Vault, Crown,
 } from "lucide-react";
+import { adminExecuteDailyDraw, adminProcessSeasonRollover } from "../vip.js";
 import SupportDesk, { waitingCount } from "./SupportDesk.jsx";
 import { useTickets, useOperatorHeartbeat } from "../support.js";
 import { useLive, setLive, DEFAULTS, DEFAULT_RATES } from "../live.js";
@@ -297,7 +298,12 @@ function OrdersSection({ L, save, s, setS, onToast }) {
             return (
               <tr key={o.id}>
                 <td className="num font-mono text-[12.5px] font-semibold">{o.id}</td>
-                <td>{o.user ? <b className="text-fg-1">{o.user}</b> : <span className="text-fg-3">гость</span>}{o.rank && o.rank !== "Starter" && <div className="mt-0.5 flex items-center gap-1"><Pill tone={o.priority ? "gold" : "info"}>{o.priority ? `${o.rank} · приоритет` : o.rank}</Pill></div>}</td>
+                <td>{o.user ? <b className="text-fg-1">{o.user}</b> : <span className="text-fg-3">гость</span>}
+                  {/* Badge shows whenever o.priority is true (a loyalty tier OR an active FC-ZONE
+                      VIP subscription — see supabase/vip.sql's create_order), not only for a
+                      named tier above Starter, so a VIP subscriber on a low-volume account still
+                      gets a visible badge here. */}
+                  {(o.priority || (o.rank && o.rank !== "Starter")) && <div className="mt-0.5 flex items-center gap-1"><Pill tone={o.priority ? "gold" : "info"}>{o.priority ? `${o.rank && o.rank !== "Starter" ? o.rank + " · " : ""}приоритет VIP` : o.rank}</Pill></div>}</td>
                 <td className="text-fg-2">{o.platform}</td>
                 <td className="num font-semibold text-gold">{fmt(o.total)}</td>
                 <td className="num text-fg-2">{fmt(o.price)} баллов</td>
@@ -594,6 +600,8 @@ function EconomySection({ L, save }) {
 
       <SeasonCarryoverPanel L={L} save={save} />
 
+      <VipPanel L={L} save={save} />
+
       <ProfitPanel L={L} />
 
       <BankPanel />
@@ -645,6 +653,69 @@ function SeasonCarryoverPanel({ L, save }) {
         <span className="font-semibold text-fg-2">Total coins reserved in Future Season Vaults, across every account: </span>
         <span className="font-display font-bold text-gold">{fmtK(totalVaulted)}</span>
         <span className="ml-2 text-[11.5px] text-fg-3">(sum of each account's last-synced Vault balance — see Users' synced wallet snapshots)</span>
+      </div>
+    </Panel>
+  );
+}
+
+// FC-ZONE VIP subscription (src/vip.js, supabase/vip.sql): dividend/draw/wheel/pricing config,
+// plus the two admin-triggered actions this project has no real cron for yet (execute_daily_
+// vip_draw, process_season_rollover) — same Live Support operator key every other admin-only
+// Supabase call already uses, never a new hardcoded credential. Per-pack vipOnly/
+// earlyAccessUntil/maxVipOpensPerDay fields live in the Pack Builder (AdminCatalog.jsx), not
+// here, next to that pack's other settings.
+function VipPanel({ L, save }) {
+  const v = L.vip || DEFAULTS.vip;
+  const set = patch => save(cfg => ({ ...cfg, vip: { ...(cfg.vip || DEFAULTS.vip), ...patch } }));
+  const [sectorsText, setSectorsText] = useState(() => JSON.stringify(v.wheel_sectors || [], null, 2));
+  const [sectorsErr, setSectorsErr] = useState("");
+  const [busy, setBusy] = useState(""); const [result, setResult] = useState("");
+  const run = (label, fn) => { setBusy(label); setResult(""); fn().then(r => setResult(JSON.stringify(r))).catch(e => setResult(`Error: ${e.message}`)).finally(() => setBusy("")); };
+  const saveSectors = () => {
+    try { const arr = JSON.parse(sectorsText); if (!Array.isArray(arr)) throw new Error("must be an array"); set({ wheel_sectors: arr }); setSectorsErr(""); }
+    catch (e) { setSectorsErr(e.message); }
+  };
+  return (
+    <Panel title="FC-ZONE VIP subscription" icon={Crown} desc="Demo-currency subscription (no real billing — see supabase/vip.sql's own header note). Every number here is read directly by the Supabase RPCs, so a change here changes what the real backend pays out, not just what the site displays.">
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Field label="Display price ($/mo)" hint="Shown on the subscribe screen only — no payment is wired to it"><Num min={0} step={100} value={(v.price_usd_cents ?? 999) / 100} onChange={n => set({ price_usd_cents: Math.round((n === "" ? 9.99 : n) * 100) })} /></Field>
+        <Field label="Weekly dividend (%)" hint="Of main balance, every 7 days"><Num min={0} max={20} step={0.5} value={v.dividend_rate_pct ?? 2} onChange={n => set({ dividend_rate_pct: n === "" ? 2 : Math.max(0, n) })} /></Field>
+        <Field label="Dividend cap (coins/payout)"><Num min={0} step={10000} value={v.dividend_max_payout ?? 500000} onChange={n => set({ dividend_max_payout: n === "" ? 500000 : Math.max(0, n) })} /></Field>
+        <Field label="Daily VIP draw pool (coins)"><Num min={0} step={100000} value={v.draw_pool_default ?? 2000000} onChange={n => set({ draw_pool_default: n === "" ? 2000000 : Math.max(0, n) })} /></Field>
+        <Field label="Supplier discount (%)" hint="Extra Coin Shop discount, stacks with every other discount"><Num min={0} max={50} step={1} value={v.supplier_discount_pct ?? 15} onChange={n => set({ supplier_discount_pct: n === "" ? 0 : Math.max(0, n) })} /></Field>
+        <Field label="VIP Wheel cooldown (hours)"><Num min={1} max={168} step={1} value={v.wheel_cooldown_hours ?? 24} onChange={n => set({ wheel_cooldown_hours: n === "" ? 24 : Math.max(1, n) })} /></Field>
+        <Field label="Season Vault cap — non-subscriber (coins)"><Num min={0} step={100000} value={v.vault_cap_base ?? 2000000} onChange={n => set({ vault_cap_base: n === "" ? 2000000 : Math.max(0, n) })} /></Field>
+        <Field label="Season Vault cap — FC-ZONE VIP (coins)"><Num min={0} step={1000000} value={v.vault_cap_vip ?? 20000000} onChange={n => set({ vault_cap_vip: n === "" ? 20000000 : Math.max(0, n) })} /></Field>
+      </div>
+
+      <div className="mt-4">
+        <div className="mb-1.5 flex items-center justify-between">
+          <label className="text-[12.5px] font-semibold text-fg-2">VIP Wheel sectors (JSON)</label>
+          <Btn size="sm" tone="brand" onClick={saveSectors}>Save sectors</Btn>
+        </div>
+        <Area rows={8} value={sectorsText} onChange={e => setSectorsText(e.target.value)} className="font-mono text-[12px]" />
+        <p className="mt-1.5 text-[11.5px] text-fg-3">Each sector is <code className="text-fg-2">{"{ kind: \"coins\", amount, weight }"}</code> or <code className="text-fg-2">{"{ kind: \"cardTier\", tier: \"gold\"|\"eliteGold\"|\"icon\", weight }"}</code> or <code className="text-fg-2">{"{ kind: \"pack\", packId, weight }"}</code>. Chance = weight / total weight — real server-side odds, same rule as the Bonus Wheel above.</p>
+        {sectorsErr && <p className="mt-1 text-[11.5px] text-danger">{sectorsErr}</p>}
+      </div>
+
+      <div className="mt-4 grid gap-3 rounded-[10px] border border-line bg-bg-2/40 p-4 sm:grid-cols-2">
+        <div>
+          <div className="text-[12.5px] font-semibold text-fg-2">Run today's VIP draw</div>
+          <p className="mt-0.5 text-[11.5px] text-fg-3">No real cron exists yet — trigger it by hand once a day (or wire a scheduled job to call the same RPC with the operator key).</p>
+          <Btn size="sm" tone="brand" className="mt-2" disabled={busy === "draw"} onClick={() => run("draw", () => adminExecuteDailyDraw())}>
+            {busy === "draw" ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : null}Run today's draw
+          </Btn>
+        </div>
+        <div>
+          <div className="text-[12.5px] font-semibold text-fg-2">Run season rollover</div>
+          <p className="mt-0.5 text-[11.5px] text-fg-3">Infrastructure for when a real season actually ends — no code calls this automatically yet. Idempotent: safe to click twice for the same season id.</p>
+          <div className="mt-2 flex gap-2">
+            <Btn size="sm" tone="brand" disabled={busy === "rollover"} onClick={() => run("rollover", () => adminProcessSeasonRollover(prompt("New season id (e.g. 2026-W51)") || ""))}>
+              {busy === "rollover" ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : null}Run rollover…
+            </Btn>
+          </div>
+        </div>
+        {result && <p className="sm:col-span-2 break-all rounded-field border border-line bg-bg-0/60 px-3 py-2 font-mono text-[11px] text-fg-2">{result}</p>}
       </div>
     </Panel>
   );

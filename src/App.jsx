@@ -65,10 +65,12 @@ import { useLive, usePromo, findPromo, setAdminView } from "./live.js";
 import * as bls from "./backendLedgerService.js";
 import { track, ledger } from "./metrics.js";
 import { marketPrice } from "./sbc.js";
-import { Wrench, Flame, ShieldCheck, Gift, Zap, Loader2, Vault, Check } from "lucide-react";
-import { seasonOf, seasonById, standings, CUP_PRIZES, registerActivityTurnover as addActivity, xpOf, xpBy } from "./cup.js";
+import { Wrench, Flame, ShieldCheck, Gift, Zap, Loader2, Vault, Check, Crown } from "lucide-react";
+import { seasonOf, seasonById, standings, CUP_PRIZES, registerActivityTurnover as addActivityRaw, xpOf, xpBy } from "./cup.js";
 import { logUserAction, getUserLog } from "./activityLog.js";
 import { logDraftRun } from "./draftHistory.js";
+import { pullSubscription, subscribeDemo, claimDividend, markDividendClaimedLocal, getDrawState, spinVipWheel, checkVipPackAccess } from "./vip.js";
+import VipHub from "./components/VipHub.jsx";
 
 // Legacy, pre-accounts-isolation shared key: every visitor's club/wallet state used to live in
 // this one unscoped slot. Read only once, as a one-time seed for whichever scope (guest or a
@@ -249,6 +251,56 @@ export default function App() {
     tick(); const t = setInterval(tick, 20000);
     return () => { on = false; clearInterval(t); };
   }, [user?.id]);
+  // FC-ZONE VIP subscription status (src/vip.js): real, server-checked when Supabase is
+  // reachable (pullSubscription calls get_my_subscription(), which independently re-checks
+  // auth.uid()'s own subscriptions row — a browser can't fake "active" by editing local state),
+  // local-only demo fallback otherwise. Re-pulled every 60s while signed in, same pattern as the
+  // orders/wallet polls above, so a dividend/wheel cooldown clearing on another device shows up
+  // here too.
+  const [vipSub, setVipSub] = useState({ active: false });
+  useEffect(() => {
+    if (!user) { setVipSub({ active: false }); return undefined; }
+    let on = true;
+    const tick = () => pullSubscription().then(row => { if (on) setVipSub(row); });
+    tick(); const t = setInterval(tick, 60000);
+    return () => { on = false; clearInterval(t); };
+  }, [user?.id]);
+  // 2x Turnover Race multiplier for an active FC-ZONE VIP subscriber (spec section 8): every
+  // call site that already registers turnover (shop/packs/draft/arcade) goes through this one
+  // wrapper, so the multiplier is applied exactly once, everywhere, without touching each call
+  // site individually. Dividends and the daily VIP draw's prize never call this at all (by
+  // design — see claim_weekly_dividend/execute_daily_vip_draw in supabase/vip.sql), so neither
+  // ever adds Race XP. Past turnover is never retroactively doubled: this only affects the
+  // delta being registered right now, at the moment vipSub.active is (or isn't) true.
+  const addActivity = (cup, amount, source) => addActivityRaw(cup, vipSub.active ? amount * 2 : amount, source);
+  // FC-ZONE VIP actions. Dividend/wheel payouts are always credited into the local wallet state
+  // here (the site's one source of truth for what a player can spend — see backendLedgerService
+  // comments elsewhere), whether or not Supabase also credited the account's shared wallet row;
+  // the next periodic wallet push (see the syncWallet effect) reconciles the two, same "snapshot,
+  // not authoritative ledger" model the wallet already documents everywhere else.
+  const onSubscribeVip = months => subscribeDemo(months).then(row => { setVipSub(row); return row; });
+  const onClaimVipDividend = () => claimDividend(s.mainBalance ?? s.coins ?? 0).then(({ payout }) => {
+    setS(v => creditMain(v, user?.id || "guest", payout, "VIP_DIVIDEND"));
+    markDividendClaimedLocal();
+    pullSubscription().then(setVipSub);
+    setToast({ kind: "topup", currency: "coins", gain: payout, label: "FC-ZONE VIP weekly dividend" });
+  }).catch(e => setToast({ kind: "vipLocked", detail: e.message }));
+  const onSpinVipWheel = () => spinVipWheel().then(({ reward }) => {
+    if (reward.kind === "coins") {
+      setS(v => creditMain(v, user?.id || "guest", reward.amount, "VIP_WHEEL_WIN"));
+      setToast({ kind: "topup", currency: "coins", gain: reward.amount, label: "VIP Wheel" });
+    } else if (reward.kind === "pack" && packById[reward.packId]) {
+      const uid = Date.now() + Math.random();
+      setS(v => ({ ...v, owned: [{ uid, id: reward.packId, currency: "reward" }, ...v.owned] }));
+      setOpening({ uid, pack: packById[reward.packId], players: openPack(reward.packId) });
+    } else if (reward.kind === "cardTier") {
+      const players = openPack(`vip-wheel-${reward.tier}`);
+      setS(v => recordLegacy({ ...v, players: [players[0], ...v.players] }, players));
+      emitActivity({ kind: "pack", text: `VIP Wheel: ${players[0].first ? players[0].first + " " : ""}${players[0].name} (${players[0].rating} ${players[0].pos}) joined your club.` });
+      setToast({ kind: "info", label: `VIP Wheel: ${players[0].name} joined your club` });
+    }
+    pullSubscription().then(setVipSub);
+  }).catch(e => setToast({ kind: "vipLocked", detail: e.message }));
   // tab switches run as transitions: the old screen stays interactive and, if the new one takes
   // a moment to render, the Z1 loader shows (see RouteLoader)
   // player data: cached real players right away, then a background fetch; local DB on any failure
@@ -362,7 +414,7 @@ export default function App() {
     const used = Math.min(d.bonusUsed || 0, s.bonus || 0);
     setS(v => ({ ...(fromBalance ? withdrawMain(v, user?.id || "guest", d.coins) : v), ...(fromBalance ? {} : { points: v.points - d.price }), bonus: Math.max(0, (v.bonus || 0) - used),
       bonusLog: used ? [{ id: d.id + "s", t: Date.now(), kind: "spent", amount: used, ref: d.id }, ...(v.bonusLog || [])].slice(0, 40) : v.bonusLog }));
-    const newOrder = { ...d, ...(note ? { note } : {}), dest: fromBalance ? "game" : (opt.dest === "game" ? "game" : d.toVault ? "vault" : "balance"), fromBalance, ...((fromBalance || opt.dest === "game") ? { gameId: opt.gameId, gameEmail: opt.gameEmail } : {}), user: user?.nickname || null, userId: user?.id || null, rank: tier.name, cashbackPct: user ? tier.cashback || 0 : 0, ...(tier.priority && user ? { priority: true } : {}), ...(L.autoOrders ? {} : { status: "pending" }), created: Date.now(), credited: false };
+    const newOrder = { ...d, ...(note ? { note } : {}), dest: fromBalance ? "game" : (opt.dest === "game" ? "game" : d.toVault ? "vault" : "balance"), fromBalance, ...((fromBalance || opt.dest === "game") ? { gameId: opt.gameId, gameEmail: opt.gameEmail } : {}), user: user?.nickname || null, userId: user?.id || null, rank: tier.name, cashbackPct: user ? tier.cashback || 0 : 0, ...((tier.priority || vipSub.active) && user ? { priority: true } : {}), ...(L.autoOrders ? {} : { status: "pending" }), created: Date.now(), credited: false };
     setAllOrders(v => [newOrder, ...v].slice(0, 300));
     if (user) syncCreateOrder(newOrder);
     if (d.eventBonus && !L.happyHour) setEvent(e => saveEvent({ ...e, used: true }));
@@ -393,21 +445,26 @@ export default function App() {
     if ((opening && !fromPreviewScreen) || (currency !== "free" && s[currency] < price)) return;
     if (leftFor(pack, buys, t) <= 0 || lightningState(pack, buys, t)?.soldOut) return;
     if (!playersReady) { setToast({ kind: "loading" }); return; }
-    const pv = previews[pack.id], fromPreview = pv && !pv.bought && t - pv.at < PREVIEW_COOLDOWN;
-    const uid = t + Math.random();
-    setS(v => ({
-      ...v,
-      ...(currency === "coins" ? debitPlay(v, user?.id || "guest", price) : currency === "points" ? { points: v.points - price } : {}),
-      ...(currency === "coins" ? { cup: addActivity(v.cup, price, "packs") } : {}),
-      buys: recordBuy(pack, v.buys || {}, t),
-      previews: fromPreview ? { ...(v.previews || {}), [pack.id]: { ...pv, bought: true } } : v.previews,
-      owned: [{ uid, id: pack.id, currency: currency === "free" ? "free" : currency }, ...v.owned],
-    }));
-    setToast(null);
-    track("pack", currency === "coins" ? { turnover: price, margin: price } : {});
-    if (currency === "coins") ledger("pack.sales", price);
-    if (pack.pick) { sfx.packOpen(); setPick({ uid, pack, cards: openPack(pack.id) }); return; }
-    setOpening({ uid, pack, players: fromPreview ? pv.players : openPack(pack.id), replay: fromPreview });
+    // VIP-only / early-access gate (FC-ZONE VIP spec section 7): server-checked when reachable
+    // (see src/vip.js's checkVipPackAccess), local fallback otherwise — most packs have neither
+    // flag set and this resolves instantly with no visible delay.
+    checkVipPackAccess(pack.id).then(() => {
+      const pv = previews[pack.id], fromPreview = pv && !pv.bought && t - pv.at < PREVIEW_COOLDOWN;
+      const uid = t + Math.random();
+      setS(v => ({
+        ...v,
+        ...(currency === "coins" ? debitPlay(v, user?.id || "guest", price) : currency === "points" ? { points: v.points - price } : {}),
+        ...(currency === "coins" ? { cup: addActivity(v.cup, price, "packs") } : {}),
+        buys: recordBuy(pack, v.buys || {}, t),
+        previews: fromPreview ? { ...(v.previews || {}), [pack.id]: { ...pv, bought: true } } : v.previews,
+        owned: [{ uid, id: pack.id, currency: currency === "free" ? "free" : currency }, ...v.owned],
+      }));
+      setToast(null);
+      track("pack", currency === "coins" ? { turnover: price, margin: price } : {});
+      if (currency === "coins") ledger("pack.sales", price);
+      if (pack.pick) { sfx.packOpen(); setPick({ uid, pack, cards: openPack(pack.id) }); return; }
+      setOpening({ uid, pack, players: fromPreview ? pv.players : openPack(pack.id), replay: fromPreview });
+    }).catch(e => setToast({ kind: "vipLocked", detail: e.message }));
   };
   // Player Pick: the kept card joins the club, the pack leaves the owned list.
   const keepPick = c => {
@@ -478,10 +535,22 @@ export default function App() {
   const openReward = () => { const o = s.owned.find(x => x.id === "milestone"); if (o) open(o.uid); };
   // Season Vault: moves demo coins out of the spendable balance and into a separate pot that
   // carries over when the next in-site season starts, with an early-reservation bonus.
+  // FC-ZONE VIP "uncrashable coins" (spec section 1): the Vault itself has always just been a
+  // coin amount, never a slot count (see src/club.js — there's no card-slot concept on it at
+  // all), so "11 slots instead of 3" is implemented as a much higher deposit cap for an active
+  // subscriber instead of inventing slots that don't exist anywhere else in this data model.
+  // Full protection from the season reset (the OTHER half of "uncrashable") is in
+  // process_season_rollover (supabase/vip.sql): a subscriber's vault AND main balance both carry
+  // over in full; everyone else's vault carries over at the admin's configured rate and their
+  // unprotected main balance resets. See this file's reply to the user for this adaptation.
+  const vaultCap = vipSub.active ? (L.vip?.vault_cap_vip ?? 20000000) : (L.vip?.vault_cap_base ?? 2000000);
   const depositToVault = amount => {
     if (!(amount > 0) || s.coins < amount) return;
-    const bonus = Math.round(amount * ((L.seasonCarryover?.vaultBonus ?? 25) / 100));
-    setS(v => ({ ...withdrawMain(v, user?.id || "guest", amount), vault: (v.vault || 0) + amount + bonus }));
+    const room = Math.max(0, vaultCap - (s.vault || 0));
+    const n = Math.min(amount, room);
+    if (n <= 0) { setToast({ kind: "vipLocked", detail: `Season Vault is at its ${fmt(vaultCap)}-coin cap for your account. Subscribe to FC-ZONE VIP for a much higher cap.` }); return; }
+    const bonus = Math.round(n * ((L.seasonCarryover?.vaultBonus ?? 25) / 100));
+    setS(v => ({ ...withdrawMain(v, user?.id || "guest", n), vault: (v.vault || 0) + n + bonus }));
     setToast({ kind: "topup", currency: "coins", gain: bonus, label: "Added to Season Vault" });
   };
   // Squad Challenges: drafts per challenge, demo market buys, submit → reward walkout.
@@ -583,8 +652,13 @@ export default function App() {
   const volume = orders.filter(o => o.credited).reduce((a, o) => a + o.total, 0);
   const tier = tierOf(volume, user?.vipTier);
   const legacyPct = legacyDiscountPct(s.legacyHall, L.seasonCarryover?.legendDiscountStep ?? 1, L.seasonCarryover?.legendDiscountMax ?? 15);
-  const personalPct = Math.max(user ? tier.discount : 0, s.vip ? 15 : 0) + legacyPct;
-  const personalLabel = (s.vip && 15 >= tier.discount ? "Cup VIP" : tier.name) + (legacyPct ? ` + Legacy ${legacyPct}%` : "");
+  // FC-ZONE VIP's "supplier price" (spec section 3): folded into the same discount number the
+  // Coin Shop already computes from (tier/legacy/old Turnover-Race "Cup VIP") — create_order's
+  // RPC independently re-derives and clamps this down server-side from the real subscription
+  // row, so a client can never grant itself this % by editing local state (see supabase/vip.sql).
+  const vipSubPct = vipSub.active ? (L.vip?.supplier_discount_pct ?? 0) : 0;
+  const personalPct = Math.max(user ? tier.discount : 0, s.vip ? 15 : 0) + legacyPct + vipSubPct;
+  const personalLabel = (s.vip && 15 >= tier.discount ? "Cup VIP" : tier.name) + (legacyPct ? ` + Legacy ${legacyPct}%` : "") + (vipSubPct ? ` + FC-ZONE VIP ${vipSubPct}%` : "");
   const needAuth = (reason, then) => { if (user) return then(); setAuthAsk({ reason, then }); };
   // Paid actions (pack opens, Arcade/Upgrader stakes, Draft entry, Coin Shop top-up/exchange)
   // are gated on having an account at all, not on reason text — a guest's wallet is always
@@ -855,7 +929,13 @@ export default function App() {
           ) : view === "race" ? (
             <motion.div key="race" variants={page} initial="hidden" animate="show" exit="exit">
               <TurnoverRace cup={cup} actions={cup.rounds || 0} onEndSeason={() => finishSeason(cup, Date.now())}
-                onArcade={() => setView("arcade")} onStore={() => setView("store")} />
+                onArcade={() => setView("arcade")} onStore={() => setView("store")} vipActive={vipSub.active} />
+            </motion.div>
+          ) : view === "vip" ? (
+            <motion.div key="vip" variants={page} initial="hidden" animate="show" exit="exit">
+              <VipHub user={user} vipSub={vipSub} cfg={L.vip} mainBalance={s.mainBalance ?? s.coins ?? 0}
+                onSignIn={() => setAuthAsk({ reason: null })} onSubscribe={onSubscribeVip}
+                onClaimDividend={onClaimVipDividend} onSpinWheel={onSpinVipWheel} />
             </motion.div>
           ) : view === "guides" ? (
             <motion.div key="guides" variants={page} initial="hidden" animate="show" exit="exit">
@@ -866,7 +946,7 @@ export default function App() {
           ) : (
             <motion.div key="club" variants={page} initial="hidden" animate="show" exit="exit">
               <ClubHub s={s} hub={hub} onHub={onHub} user={user} update={auth.update} tab={dashTab} setTab={setDashTab} orders={orders} volume={volume} now={Date.now()} onInspect={setInspect} onRecover={recover}
-                carryover={L.seasonCarryover} onVaultDeposit={depositToVault}
+                carryover={L.seasonCarryover} onVaultDeposit={depositToVault} vaultCap={vaultCap} vipActive={vipSub.active}
                 clubProps={{ owned: s.owned, players: s.players, storage: s.storage || [], protectedIds: s.protected || [], onProtect: toggleProtect, onOpen: open, onSell: sell, onStorageToClub: storageToClub, onSellStorage: sellStorage, onInspect: setInspect }}
                 onRepeat={user ? repeatOrder : null} onFixResubmit={resubmitOrder}
                 onReferralDemo={() => { const n = 1000000 * REF_PCT / 100; auth.update(u => ({ ...u, referral: { ...u.referral, invited: u.referral.invited + 1, earned: u.referral.earned + n } })); setS(v => ({ ...v, bonus: (v.bonus || 0) + n, bonusLog: [{ id: `r${Date.now()}`, t: Date.now(), kind: "referral", amount: n, ref: "demo" }, ...(v.bonusLog || [])].slice(0, 40) })); setToast({ kind: "topup", currency: "coins", gain: n, label: "Referral bonus" }); }}
@@ -902,6 +982,9 @@ export default function App() {
             detailClass={t.prize ? "text-gold" : "text-fg-3"} />
         ) : t.kind === "info" ? (
           <ToastBody icon={<Check />} title={t.label} detailClass="text-fg-3" />
+        ) : t.kind === "vipLocked" ? (
+          <ToastBody icon={<Crown />} title="FC-ZONE VIP pack" detail={t.detail || "Subscribe to open this pack."} detailClass="text-gold"
+            actions={<Button size="sm" onClick={() => { setView("vip"); closeToast(); }}>View VIP</Button>} />
         ) : (
           <ToastBody icon={t.currency === "points" ? <PointsIcon /> : <CoinIcon />}
             title={t.kind === "sell" ? `Sold ${t.n} card${t.n > 1 ? "s" : ""}` : t.kind === "exchange" ? "Order completed" : t.label || "Balance topped up"}
@@ -929,7 +1012,7 @@ export default function App() {
             className="fixed inset-0 z-[95] flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm" onClick={() => setJustCreated(null)}>
             <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 12 }} transition={{ duration: 0.25, ease: ease.out }}
               onClick={e => e.stopPropagation()}>
-              <RequestProgressView request={{ id: justCreated.id, coins: justCreated.total, status: "QUEUED" }} onClose={() => setJustCreated(null)} />
+              <RequestProgressView request={{ id: justCreated.id, coins: justCreated.total, status: "QUEUED", priority: justCreated.priority }} onClose={() => setJustCreated(null)} />
             </motion.div>
           </motion.div>
         )}

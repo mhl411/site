@@ -56,13 +56,35 @@ export const DEFAULTS = {
   // and `vaultBonus` only drive the projection shown to players, nothing is actually
   // recalculated until a season actually ends.
   seasonCarryover: { rate: 0.35, vaultBonus: 25, legendDiscountStep: 1, legendDiscountMax: 15 },
+  // FC-ZONE VIP subscription (src/vip.js, supabase/vip.sql). Demo-currency, no real billing —
+  // price_usd_cents is display-only. See supabase/vip.sql's own footer comment for every field.
+  vip: {
+    price_usd_cents: 999,
+    dividend_rate_pct: 2,
+    dividend_max_payout: 500000,
+    draw_pool_default: 2000000,
+    supplier_discount_pct: 15,
+    wheel_cooldown_hours: 24,
+    vault_cap_base: 2000000,
+    vault_cap_vip: 20000000,
+    wheel_sectors: [
+      { kind: "coins", amount: 25000, weight: 30 },
+      { kind: "coins", amount: 75000, weight: 20 },
+      { kind: "coins", amount: 200000, weight: 10 },
+      { kind: "cardTier", tier: "gold", weight: 20 },
+      { kind: "cardTier", tier: "eliteGold", weight: 12 },
+      { kind: "cardTier", tier: "icon", weight: 3 },
+      { kind: "coins", amount: 500000, weight: 4 },
+      { kind: "pack", packId: "legend-guarantee", weight: 1 },
+    ],
+  },
 };
 
 let cfg = null;
 const subs = new Set();
 const clone = v => JSON.parse(JSON.stringify(v));
 function read() {
-  try { const v = JSON.parse(localStorage.getItem(KEY)); return v ? { ...clone(DEFAULTS), ...v, rtp: { ...DEFAULTS.rtp, ...(v.rtp || {}) }, rates: { ...DEFAULT_RATES, ...(v.rates || {}) }, antiDrain: { ...DEFAULTS.antiDrain, ...(v.antiDrain || {}) }, welcomeBonus: { ...DEFAULTS.welcomeBonus, ...(v.welcomeBonus || {}) }, draft: { ...DRAFT_DEFAULTS, ...(v.draft || {}), rewards: (v.draft?.rewards || DRAFT_DEFAULTS.rewards).slice() } } : clone(DEFAULTS); }
+  try { const v = JSON.parse(localStorage.getItem(KEY)); return v ? { ...clone(DEFAULTS), ...v, rtp: { ...DEFAULTS.rtp, ...(v.rtp || {}) }, rates: { ...DEFAULT_RATES, ...(v.rates || {}) }, antiDrain: { ...DEFAULTS.antiDrain, ...(v.antiDrain || {}) }, welcomeBonus: { ...DEFAULTS.welcomeBonus, ...(v.welcomeBonus || {}) }, draft: { ...DRAFT_DEFAULTS, ...(v.draft || {}), rewards: (v.draft?.rewards || DRAFT_DEFAULTS.rewards).slice() }, vip: { ...DEFAULTS.vip, ...(v.vip || {}) } } : clone(DEFAULTS); }
   catch { return clone(DEFAULTS); }
 }
 export const live = () => cfg || (cfg = read());
@@ -126,7 +148,7 @@ export function useLive() {
       const at = new Date(row.updated_at).getTime();
       if (at <= lastRemoteAt) return;
       lastRemoteAt = at;
-      const next = { ...clone(DEFAULTS), ...row.data, rtp: { ...DEFAULTS.rtp, ...(row.data.rtp || {}) }, rates: { ...DEFAULT_RATES, ...(row.data.rates || {}) }, antiDrain: { ...DEFAULTS.antiDrain, ...(row.data.antiDrain || {}) }, welcomeBonus: { ...DEFAULTS.welcomeBonus, ...(row.data.welcomeBonus || {}) }, draft: { ...DRAFT_DEFAULTS, ...(row.data.draft || {}), rewards: (row.data.draft?.rewards || DRAFT_DEFAULTS.rewards).slice() } };
+      const next = { ...clone(DEFAULTS), ...row.data, rtp: { ...DEFAULTS.rtp, ...(row.data.rtp || {}) }, rates: { ...DEFAULT_RATES, ...(row.data.rates || {}) }, antiDrain: { ...DEFAULTS.antiDrain, ...(row.data.antiDrain || {}) }, welcomeBonus: { ...DEFAULTS.welcomeBonus, ...(row.data.welcomeBonus || {}) }, draft: { ...DRAFT_DEFAULTS, ...(row.data.draft || {}), rewards: (row.data.draft?.rewards || DRAFT_DEFAULTS.rewards).slice() }, vip: { ...DEFAULTS.vip, ...(row.data.vip || {}) } };
       cfg = next;
       try { localStorage.setItem(KEY, JSON.stringify(next)); } catch {}
       applyLive(next);
@@ -214,6 +236,10 @@ function applyLive(c) {
     const floor = o.minRating === "" || o.minRating == null ? (b.floor || 0) : +o.minRating || 0;
     p.floor = floor; p.min = floor > 0 ? `${floor}+` : b.min;
     if (floor > 0) minRatings[p.id] = floor;
+    // FC-ZONE VIP early access / VIP-only packs (spec section 7) — the real gate is
+    // check_vip_pack_access (supabase/vip.sql, src/vip.js), reading these same fields straight
+    // from admin_config; copied onto the PACKS entry too so the Store can show a lock badge.
+    p.vipOnly = !!o.vipOnly; p.earlyAccessUntil = o.earlyAccessUntil || null; p.maxVipOpensPerDay = o.maxVipOpensPerDay || null;
   }
   for (const k of Object.keys(packById)) if (!BASE.packs[k]) delete packById[k];
   // packs: made in the panel

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Clock3, Copy, Check, Loader2, PackageCheck, TimerOff, XCircle, X } from "lucide-react";
+import { Clock3, Copy, Check, Loader2, PackageCheck, TimerOff, XCircle, X, Crown } from "lucide-react";
 import { ease } from "../motion.js";
 import { fmt } from "../data.js";
 
@@ -46,7 +46,14 @@ export default function RequestProgressView({ request, onClose }) {
   return (
     <div className="mx-auto w-full max-w-[420px] rounded-[20px] border border-white/[.08] bg-[#151A23] p-5 text-[#E7EAF0] shadow-[0_20px_60px_-15px_rgba(0,0,0,.6)]" style={{ background: "#0B0E14" }}>
       <div className="flex items-center justify-between">
-        <span className="text-[11px] font-semibold uppercase tracking-[.14em] text-[#8891A1]">Coin Shop request</span>
+        <span className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[.14em] text-[#8891A1]">
+          Coin Shop request
+          {request?.priority && (
+            <span className="flex items-center gap-1 rounded-[6px] bg-[#F59E0B]/15 px-1.5 py-0.5 text-[10px] font-bold tracking-[.08em] text-[#F59E0B]">
+              <Crown className="h-3 w-3" />VIP PRIORITY
+            </span>
+          )}
+        </span>
         {onClose && (
           <button type="button" onClick={onClose} aria-label="Close"
             className="grid h-9 w-9 place-items-center rounded-[10px] text-[#8891A1] transition-colors hover:bg-white/[.06] hover:text-[#E7EAF0]">

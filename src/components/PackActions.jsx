@@ -1,4 +1,4 @@
-import { Eye, Check, Lock, Zap, Gift, Users, ShieldCheck, Star } from "lucide-react";
+import { Eye, Check, Lock, Zap, Gift, Users, ShieldCheck, Star, Crown } from "lucide-react";
 import BuyButtons from "./BuyButtons.jsx";
 import Timer from "./Timer.jsx";
 import { Button, Badge } from "../ui/index.js";
@@ -19,15 +19,20 @@ export function PackBadges({ pack, compact = false }) {
           style={{ background: `${t.a}1f`, color: t.a, "--tw-ring-color": `${t.a}55` }}>{pack.tier}</span>
         {pack.recommended && <span className="inline-flex h-4 items-center gap-0.5 rounded bg-brand/15 px-1.5 text-[9px] font-semibold uppercase tracking-wider text-brand"><Star className="h-2.5 w-2.5" /></span>}
         {pack.clubOnly && <span className="inline-flex h-4 items-center gap-0.5 rounded bg-white/[.06] px-1.5 text-[9px] font-semibold uppercase tracking-wider text-fg-3"><ShieldCheck className="h-2.5 w-2.5" /></span>}
+        {(pack.vipOnly || (pack.earlyAccessUntil && Date.now() < new Date(pack.earlyAccessUntil).getTime())) &&
+          <span className="inline-flex h-4 items-center gap-0.5 rounded bg-gold/15 px-1.5 text-[9px] font-semibold uppercase tracking-wider text-gold"><Crown className="h-2.5 w-2.5" /></span>}
       </div>
     );
   }
+  const earlyActive = pack.earlyAccessUntil && Date.now() < new Date(pack.earlyAccessUntil).getTime();
   return (
     <div className="flex flex-col items-start gap-1.5">
       <span className="inline-flex h-6 items-center rounded-md px-2 text-label font-semibold uppercase tracking-label ring-1 ring-inset"
         style={{ background: `${t.a}1f`, color: t.a, "--tw-ring-color": `${t.a}55` }}>{pack.tier}</span>
       {pack.recommended && <Badge tone="brand" variant="solid" size="sm" icon={<Star />}>Recommended</Badge>}
       {pack.clubOnly && <Badge tone="neutral" size="sm" icon={<ShieldCheck />}>Club only</Badge>}
+      {pack.vipOnly ? <Badge tone="gold" size="sm" icon={<Crown />}>FC-ZONE VIP only</Badge>
+        : earlyActive ? <Badge tone="gold" size="sm" icon={<Crown />}>VIP early access</Badge> : null}
     </div>
   );
 }

@@ -103,6 +103,12 @@ export const SLOTS = {
   "sbc-mega":         [...rep(3, { rareGold: 95, special: 5 }), ...rep(9, { rareGold: 50, gold: 50 })],
   "sbc-81":           [{ gold: 70, rareGold: 27, special: 3 }],
   "sbc-85x3":         rep(3, { rareGold: 94, special: 6 }),
+  // Not store-purchasable packs: synthetic single-slot tables so the VIP Wheel (src/vip.js,
+  // supabase/vip.sql's spin_vip_wheel) can draw a real card of the server-decided tier using
+  // this same, already-trusted openPack() path — see VipHub.jsx.
+  "vip-wheel-gold":      [{ gold: 100 }],
+  "vip-wheel-eliteGold": [{ topStars: 100 }],
+  "vip-wheel-icon":      [{ icon: 100 }],
 };
 
 // Chance that one opened pack holds at least one item of each category — scans whichever

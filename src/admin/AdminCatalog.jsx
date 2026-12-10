@@ -160,7 +160,8 @@ function PackEditor({ id, L, save, onClose }) {
     const o = L.packs[id] || {};
     setF({ id, coins: p.coins, points: p.points, blurb: p.blurb, perAccount: p.perAccount || "", useOdds: !!(o.dropRates || custom),
       dropRates: o.dropRates || custom?.dropRates || bucketsOf(id), boosts: o.boosts || custom?.boosts || [],
-      minRating: custom ? (custom.minRating || "") : (o.minRating ?? (p.floor || "")) });
+      minRating: custom ? (custom.minRating || "") : (o.minRating ?? (p.floor || "")),
+      vipOnly: !!o.vipOnly, earlyAccessUntil: o.earlyAccessUntil ? o.earlyAccessUntil.slice(0, 16) : "", maxVipOpensPerDay: o.maxVipOpensPerDay ?? "" });
   }
   const minRating = +f?.minRating || 0;
   // Live EV/RTP + a quick "Run 200 openings" check, for a built-in pack's own slot table
@@ -172,7 +173,8 @@ function PackEditor({ id, L, save, onClose }) {
   const runCheck = () => setCheck(simulateOpenings(builtinSlots, { pick: !!p.pick, price: +f.coins, trials: 1000, minRating }));
   const apply = () => {
     if (custom) save(c => ({ ...c, customPacks: c.customPacks.map(x => (x.id === id ? { ...x, coins: +f.coins, points: +f.points, blurb: f.blurb, perAccount: +f.perAccount || 0, dropRates: f.dropRates, boosts: f.boosts, minRating: f.minRating === "" ? 0 : +f.minRating } : x)) }));
-    else save(c => ({ ...c, packs: { ...c.packs, [id]: { ...(c.packs[id] || {}), coins: +f.coins, points: +f.points, blurb: f.blurb, perAccount: f.perAccount === "" ? null : +f.perAccount, dropRates: f.useOdds ? f.dropRates : null, boosts: f.useOdds ? f.boosts : null, minRating: f.minRating === "" ? null : +f.minRating } } }));
+    else save(c => ({ ...c, packs: { ...c.packs, [id]: { ...(c.packs[id] || {}), coins: +f.coins, points: +f.points, blurb: f.blurb, perAccount: f.perAccount === "" ? null : +f.perAccount, dropRates: f.useOdds ? f.dropRates : null, boosts: f.useOdds ? f.boosts : null, minRating: f.minRating === "" ? null : +f.minRating,
+      vipOnly: !!f.vipOnly, earlyAccessUntil: f.earlyAccessUntil ? new Date(f.earlyAccessUntil).toISOString() : null, maxVipOpensPerDay: f.maxVipOpensPerDay === "" ? null : +f.maxVipOpensPerDay } } }));
     onClose();
   };
   return (
@@ -190,6 +192,16 @@ function PackEditor({ id, L, save, onClose }) {
             <Field label="Guaranteed min. rating (OVR)" hint="A real floor the generator enforces on every card this pack draws — not just the store's guarantee text.">
               <Num value={f.minRating} min={0} max={99} step={1} placeholder="No floor" onChange={v => setF({ ...f, minRating: v })} />
             </Field>
+            {!custom && (
+              <div className="rounded-[10px] border border-gold/25 bg-gold/[.05] p-3">
+                <div className="mb-2 text-[12px] font-semibold uppercase tracking-wide text-gold">FC-ZONE VIP access (see supabase/vip.sql's check_vip_pack_access)</div>
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                  <Switch on={f.vipOnly} onChange={v => setF({ ...f, vipOnly: v })} label="VIP-only pack" desc="Only an active subscriber may open it." />
+                  <Field label="Early access until" hint="Empty = no early-access window"><input type="datetime-local" value={f.earlyAccessUntil} onChange={e => setF({ ...f, earlyAccessUntil: e.target.value })} className="h-9 w-full rounded-field border border-line bg-bg-0/60 px-2 text-[13px] text-fg-1" /></Field>
+                  <Field label="Max VIP opens / day" hint="Empty = no limit"><Num value={f.maxVipOpensPerDay} min={0} placeholder="No limit" onChange={v => setF({ ...f, maxVipOpensPerDay: v })} /></Field>
+                </div>
+              </div>
+            )}
             {(L.packs[id]?.playerOdds && Object.keys(L.packs[id].playerOdds).length) || custom?.playerOdds && Object.keys(custom.playerOdds).length ? (
               <p className="rounded-[10px] border border-gold/30 bg-gold/10 px-3 py-2 text-[12px] text-gold">
                 This pack has an active Pack Builder / Player Odds matrix — it draws from that, not these buckets. Clear it in "Pack Builder / Player Odds" → Reset to pack defaults to use buckets again.

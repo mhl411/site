@@ -132,7 +132,7 @@ function Row({ p, lead, index }) {
   );
 }
 
-export default function TurnoverRace({ cup, actions = 0, onEndSeason, onArcade, onStore }) {
+export default function TurnoverRace({ cup, actions = 0, onEndSeason, onArcade, onStore, vipActive }) {
   const turnover = xpOf(cup), by = xpBy(cup);
   const [howOpen, setHowOpen] = useState(false);
   const [now, setNow] = useState(Date.now());
@@ -153,7 +153,10 @@ export default function TurnoverRace({ cup, actions = 0, onEndSeason, onArcade, 
         <div aria-hidden="true" className="absolute inset-0 bg-[radial-gradient(60%_90%_at_50%_0%,rgb(var(--gold)/.16),transparent_70%)]" />
         <div className="relative flex flex-wrap items-end justify-between gap-4 p-5 sm:px-7 sm:py-5 xl:flex-nowrap">
           <div className="min-w-0">
-            <Badge tone="gold" dot pulse>Weekly season · live</Badge>
+            <div className="flex flex-wrap items-center gap-1.5">
+              <Badge tone="gold" dot pulse>Weekly season · live</Badge>
+              {vipActive && <Badge tone="gold" className="!bg-gold/15">2× VIP</Badge>}
+            </div>
             <h1 id="race-title" className="mt-2 font-display text-[clamp(2.2rem,4vw,3.2rem)] font-black uppercase italic leading-[.9] text-fg-1">
               Turnover <span className="text-gold-grad pr-1">Race</span>
             </h1>
