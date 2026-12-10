@@ -819,6 +819,7 @@ export default function App() {
       )}
 
       <main className="mx-auto max-w-content px-4 pb-16 pt-4 sm:px-8 sm:pt-10">
+        <VipPromoFloatingCard activeTab={view} vipSub={vipSub} onOpenVip={openVipPromo} />
         <AnimatePresence mode="wait">
           {view === "store" ? (
             <motion.div key="store" variants={page} initial="hidden" animate="show" exit="exit" className="space-y-6 sm:space-y-10">
@@ -878,7 +879,7 @@ export default function App() {
               <CoinCenter tab={coinTab} setTab={setCoinTab} orders={orders} coins={viewCoins} points={viewPoints} onDemoTopUp={onDemoTopUp} onOpen={setViewOrder}
                 onRepeat={user ? repeatOrder : null} onClear={() => setAllOrders(v => v.filter(o => o.userId !== user?.id || (!o.credited && o.status !== "cancelled")))}
                 below={<><Faq /><CoinInfo history={s.history || []} players={s.players} /></>}>
-                <CoinShop user={user} volume={volume} coins={viewCoins} bonusBalance={user ? s.bonus || 0 : 0} cashbackPct={user ? tier.cashback || 0 : 0} onSignIn={() => setAuthAsk({ reason: null })} carryover={L.seasonCarryover} points={viewPoints} orderCount={orders[0]?.id} discountPct={personalPct} discountLabel={personalLabel} defaultPlatform={user?.gaming.primary || null} codes={s.codes || []} freeSpins={s.freeSpins || 0} eventOn={eventOn} onUseFreeSpin={() => setS(v => ({ ...v, freeSpins: Math.max(0, (v.freeSpins || 0) - 1) }))} onTopUp={() => requireAccount(() => setTopUp(true))} onRedeem={redeem} onCreateOrder={d => requireAccount(() => setOrderDraft({ ...d, id: newOrderId() }))} />
+                <CoinShop user={user} volume={volume} coins={viewCoins} bonusBalance={user ? s.bonus || 0 : 0} cashbackPct={user ? tier.cashback || 0 : 0} onSignIn={() => setAuthAsk({ reason: null })} carryover={L.seasonCarryover} points={viewPoints} orderCount={orders[0]?.id} discountPct={personalPct} discountLabel={personalLabel} defaultPlatform={user?.gaming.primary || null} codes={s.codes || []} freeSpins={s.freeSpins || 0} eventOn={eventOn} onUseFreeSpin={() => setS(v => ({ ...v, freeSpins: Math.max(0, (v.freeSpins || 0) - 1) }))} onTopUp={() => requireAccount(() => setTopUp(true))} onRedeem={redeem} onCreateOrder={d => requireAccount(() => setOrderDraft({ ...d, id: newOrderId() }))} onOpenVip={openVipPromo} />
               </CoinCenter>
             </motion.div>
           ) : view === "arcade" ? (
@@ -1002,7 +1003,6 @@ export default function App() {
         snap={{ coins: s.coins || 0, orders: orders.slice(0, 5).map(o => ({ id: o.id, total: o.total, status: statusOf(o) })) }}
         onBonus={n => { setS(v => creditMain(v, user?.id || "guest", n, "DEPOSIT")); setToast({ kind: "topup", currency: "coins", gain: n, label: "Support bonus" }); }} />
       <RouteLoader show={switching} flash={flash} />
-      <VipPromoFloatingCard activeTab={view} vipSub={vipSub} onOpenVip={openVipPromo} />
       <MobileNav view={view} setView={setView} badges={badges} />
       <OrderModal draft={orderDraft} order={viewOrder ? orders.find(o => o.id === viewOrder) : null} points={s.points} onConfirm={confirmOrder}
         onClose={() => { setOrderDraft(null); setViewOrder(null); }} />

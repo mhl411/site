@@ -1,7 +1,7 @@
 import { CoinShopScene } from "./Scenes.jsx";
 import { useEffect, useId, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Disc3, Lock, Gamepad2, Gamepad, Monitor, Zap, Sparkles, TicketPercent, Clock, Check, ShieldCheck, Info, Gift, Wallet, CreditCard, Send, TriangleAlert, Vault } from "lucide-react";
+import { Disc3, Lock, Gamepad2, Gamepad, Monitor, Zap, Sparkles, TicketPercent, Clock, Check, ShieldCheck, Info, Gift, Wallet, CreditCard, Send, TriangleAlert, Vault, Crown, ArrowRight } from "lucide-react";
 import { GoldCoinIcon, CoinBundleVisual, bundleLevel } from "./CurrencyIcons.jsx";
 import { Boot, Ball } from "./FootballArt.jsx";
 import { PointsIcon } from "./Icons.jsx";
@@ -45,7 +45,7 @@ const kLabel = k => (k >= 1000 ? `${+(k / 1000).toFixed(2)}M` : `${k}K`);
 // the club, the Vault and the Legacy Hall all carry over between in-site seasons instead of
 // expiring. Demo-currency only (see "cs.demoOnly" badge above): no real season has ended
 // yet, so this explains what the carry-over will do, not a result that already happened.
-function EternalClubBanner({ carryover }) {
+function EternalClubBanner({ carryover, onOpenVip }) {
   const cards = [
     { icon: Vault, title: "Season Vault", text: "Set coins aside instead of spending them. They carry over, recalculated, when the next Z1 season starts — with an early-reservation bonus." },
     { icon: Sparkles, title: "Legacy Hall of Fame", text: "Every 92+ rated or Icon card you've ever earned is kept forever in My Club, even after you sell it, and grows a permanent Coin Shop discount." },
@@ -70,6 +70,17 @@ function EternalClubBanner({ carryover }) {
           ))}
         </div>
         {carryover && <p className="mt-4 text-[11.5px] text-fg-3">{`This season's Vault bonus: +${carryover.vaultBonus}% · recalculation rate ${Math.round(carryover.rate * 100)}% · Legacy discount up to ${carryover.legendDiscountMax}%.`}</p>}
+        {onOpenVip && (
+          <button type="button" onClick={onOpenVip}
+            className="pressable group mt-5 flex w-full items-center gap-3 rounded-card border border-gold/40 bg-gold/[.08] px-4 py-3 text-left transition-colors hover:bg-gold/[.14] sm:w-auto">
+            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-gold/20 text-gold"><Crown className="h-4.5 w-4.5" /></span>
+            <span className="min-w-0 flex-1">
+              <span className="block text-[13px] font-bold uppercase tracking-wide text-gold">Want your coins fully uncrashable? FC-ZONE VIP</span>
+              <span className="block text-[12px] text-fg-3">Season Vault is protected 100% + weekly dividends + more — see the full subscription</span>
+            </span>
+            <ArrowRight className="h-4 w-4 shrink-0 text-gold transition-transform group-hover:translate-x-1" />
+          </button>
+        )}
       </div>
     </section>
   );
@@ -154,7 +165,7 @@ const radioKeys = (items, value, set) => (e, i) => {
 
 // Coin Shop page: steps on the left, a sticky order summary on the right (desktop), a fixed
 // total bar above the bottom navigation (phones and tablets).
-export default function CoinShop({ points, coins = 0, onCreateOrder, onTopUp, orderCount = 0, discountPct = 0, discountLabel = "VIP", defaultPlatform = null, codes = [], freeSpins = 0, onUseFreeSpin, eventOn = false, onRedeem, user = null, volume = 0, bonusBalance = 0, cashbackPct = 0, onSignIn, carryover }) {
+export default function CoinShop({ points, coins = 0, onCreateOrder, onTopUp, orderCount = 0, discountPct = 0, discountLabel = "VIP", defaultPlatform = null, codes = [], freeSpins = 0, onUseFreeSpin, eventOn = false, onRedeem, user = null, volume = 0, bonusBalance = 0, cashbackPct = 0, onSignIn, carryover, onOpenVip }) {
   const [useBonus, setUseBonus] = useState(false);
   const [toVault, setToVault] = useState(false);
   const [paySource, setPaySource] = useState("points");
@@ -269,7 +280,7 @@ export default function CoinShop({ points, coins = 0, onCreateOrder, onTopUp, or
         </div>
       </Card>
 
-      <EternalClubBanner carryover={carryover} />
+      <EternalClubBanner carryover={carryover} onOpenVip={onOpenVip} />
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
         <div className="min-w-0 space-y-6">
