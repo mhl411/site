@@ -84,6 +84,102 @@ function DropZone({ label, sublabel, tone, team, highlight, disabled, armedAvail
   );
 }
 
+// --- Real tournament bracket tree (quarterfinals -> semifinals -> final -> champion), drawn
+// left to right with elbow connector lines, same shape every bracket app/TV graphic uses. Each
+// match box shows both candidate teams; clicking one picks them as that match's winner, which
+// both advances them into the next round's box and lights up the connector gold. Positions are
+// computed from fixed box/gap constants (not hardcoded pixels) so the geometry stays correct if
+// those constants ever change.
+const BOX_W = 208, BOX_H = 100, COL_GAP = 56, QF_GAP = 22, HEAD_H = 34;
+const qfTop = i => i * (BOX_H + QF_GAP);
+const centerOf = top => top + BOX_H / 2;
+const QF_CENTERS = [0, 1, 2, 3].map(qfTop).map(centerOf);
+const SF_CENTERS = [0, 1].map(i => (QF_CENTERS[2 * i] + QF_CENTERS[2 * i + 1]) / 2);
+const FINAL_CENTER = (SF_CENTERS[0] + SF_CENTERS[1]) / 2;
+const TREE_H = qfTop(3) + BOX_H;
+const colX = i => i * (BOX_W + COL_GAP);
+const TREE_W = colX(3) + BOX_W;
+
+function BracketMatchBox({ x, y, stage, opts, pick, onPick, disabled, champion }) {
+  const ready = opts.length >= 2;
+  return (
+    <div style={{ position: "absolute", left: x, top: y + HEAD_H, width: BOX_W, height: BOX_H }}
+      className={`flex flex-col overflow-hidden rounded-field border bg-bg-1 ${champion ? "border-gold/50" : "border-line"}`}>
+      {[0, 1].map(idx => {
+        const o = opts[idx];
+        const selected = o && pick === o.id;
+        return (
+          <button key={idx} type="button" disabled={disabled || !ready || !o} onClick={() => o && onPick(stage.id, o.id)}
+            className={`flex flex-1 items-center gap-2 px-2.5 text-left transition-colors ${idx === 0 ? "border-b border-line" : ""} ${
+              selected ? "bg-gold/[.16]" : "hover:bg-bg-0/40"
+            } disabled:cursor-not-allowed`}>
+            {o ? <TeamBadge name={o.name} size={24} /> : <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full border border-dashed border-line text-[9px] text-fg-3">?</span>}
+            <span className={`min-w-0 flex-1 truncate text-[12px] font-semibold ${o ? (selected ? "text-fg-1" : "text-fg-2") : "text-fg-3"}`}>{o ? o.name : "TBD"}</span>
+            {selected && <Check className="h-3.5 w-3.5 shrink-0 text-gold" strokeWidth={3} />}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+function ChampionBox({ x, y, team }) {
+  return (
+    <div style={{ position: "absolute", left: x, top: y + HEAD_H, width: BOX_W, height: BOX_H }}
+      className={`flex flex-col items-center justify-center gap-1 rounded-field border-2 px-3 text-center ${team ? "border-gold bg-gold/[.12]" : "border-dashed border-line bg-bg-0/40"}`}>
+      <Trophy className={`h-5 w-5 ${team ? "text-gold" : "text-fg-3"}`} />
+      {team ? (
+        <span className="truncate text-[12.5px] font-black uppercase text-fg-1">{team.name}</span>
+      ) : (
+        <span className="text-[10.5px] font-semibold uppercase tracking-wide text-fg-3">Champion</span>
+      )}
+    </div>
+  );
+}
+
+function BracketConnectors({ links }) {
+  return (
+    <svg className="pointer-events-none absolute inset-0" style={{ width: TREE_W, height: TREE_H + HEAD_H }}>
+      {links.map((l, i) => {
+        const y1 = l.y1 + HEAD_H, y2 = l.y2 + HEAD_H, midX = (l.x1 + l.x2) / 2;
+        return <path key={i} d={`M ${l.x1} ${y1} H ${midX} V ${y2} H ${l.x2}`} fill="none"
+          stroke={l.active ? "rgba(245,158,11,.65)" : "rgba(255,255,255,.14)"} strokeWidth={l.active ? 2 : 1.5} />;
+      })}
+    </svg>
+  );
+}
+
+function BracketTree({ stages, groups, picks, canEdit, onPick }) {
+  const qf = ["qf1", "qf2", "qf3", "qf4"].map(id => stages.find(s => s.id === id));
+  const sf = ["sf1", "sf2"].map(id => stages.find(s => s.id === id));
+  const final = stages.find(s => s.id === "final");
+  const champion = final && optionsFor(final, stages, groups, picks).find(o => o.id === picks.final) || null;
+
+  const links = [
+    ...qf.map((s, i) => ({ x1: colX(0) + BOX_W, y1: QF_CENTERS[i], x2: colX(1), y2: SF_CENTERS[Math.floor(i / 2)], active: !!picks[s.id] })),
+    ...sf.map((s, i) => ({ x1: colX(1) + BOX_W, y1: SF_CENTERS[i], x2: colX(2), y2: FINAL_CENTER, active: !!picks[s.id] })),
+    { x1: colX(2) + BOX_W, y1: FINAL_CENTER, x2: colX(3), y2: FINAL_CENTER, active: !!picks.final },
+  ];
+
+  const Head = ({ x, w, children }) => <div style={{ position: "absolute", left: x, top: 0, width: w }} className="text-[11px] font-bold uppercase tracking-wider text-fg-3">{children}</div>;
+
+  return (
+    <div className="overflow-x-auto pb-2">
+      <div style={{ position: "relative", width: TREE_W, height: TREE_H + HEAD_H, minWidth: TREE_W }}>
+        <BracketConnectors links={links} />
+        <Head x={colX(0)} w={BOX_W * 2}>Quarterfinals</Head>
+        <Head x={colX(1)} w={BOX_W * 2}>Semifinals</Head>
+        <Head x={colX(2)} w={BOX_W}>Final</Head>
+        <Head x={colX(3)} w={BOX_W}>Champion</Head>
+        {qf.map((s, i) => <BracketMatchBox key={s.id} x={colX(0)} y={qfTop(i)} stage={s} opts={optionsFor(s, stages, groups, picks)} pick={picks[s.id]} onPick={onPick} disabled={!canEdit} />)}
+        {sf.map((s, i) => <BracketMatchBox key={s.id} x={colX(1)} y={SF_CENTERS[i] - BOX_H / 2} stage={s} opts={optionsFor(s, stages, groups, picks)} pick={picks[s.id]} onPick={onPick} disabled={!canEdit} />)}
+        <BracketMatchBox x={colX(2)} y={FINAL_CENTER - BOX_H / 2} stage={final} opts={optionsFor(final, stages, groups, picks)} pick={picks.final} onPick={onPick} disabled={!canEdit} champion />
+        <ChampionBox x={colX(3)} y={FINAL_CENTER - BOX_H / 2} team={champion} />
+      </div>
+    </div>
+  );
+}
+
 export default function BracketPredictions({ user, vipSub, onSignIn, onOpenVip, onGoToBalance, onSimulateDemo }) {
   const [data, setData] = useState(null);
   const [picks, setPicks] = useState({});
@@ -112,7 +208,9 @@ export default function BracketPredictions({ user, vipSub, onSignIn, onOpenVip, 
   const pruneKO = next => { for (const s of koStages) { const opts = optionsFor(s, stages, groups, next); if (next[s.id] && !opts.find(o => o.id === next[s.id])) delete next[s.id]; } return next; };
 
   const setPick = (stageId, teamId) => setPicks(v => pruneKO({ ...v, [stageId]: teamId }));
-  const clearKO = stageId => setPicks(v => { const n = { ...v }; delete n[stageId]; return pruneKO(n); });
+  // Clicking an already-selected match winner again clears that pick (and, via pruneKO, any
+  // later-round pick that depended on them having won).
+  const togglePick = (stageId, teamId) => setPicks(v => { const n = { ...v }; if (n[stageId] === teamId) delete n[stageId]; else n[stageId] = teamId; return pruneKO(n); });
 
   // Dropping (or click-assigning) a team onto a group's "1st"/"2nd" zone: toggles off if it's
   // already there, otherwise assigns it and bumps it out of the other place if it was there —
@@ -248,51 +346,13 @@ export default function BracketPredictions({ user, vipSub, onSignIn, onOpenVip, 
         </div>
       </div>
 
-      {/* Knockout */}
+      {/* Knockout — a real bracket tree, left to right: quarterfinals -> semifinals -> final -> champion */}
       <div>
         <h2 className="font-display text-[1.25rem] font-bold uppercase text-fg-1">Knockout stage</h2>
-        <p className="mt-0.5 flex items-center gap-1.5 text-[12.5px] text-fg-3"><MousePointer2 className="h-3.5 w-3.5 shrink-0" />Drag the winning team onto the section on the right, through the quarterfinals, semifinals and the final.</p>
-        {["qf", "sf", "final"].map(round => {
-          const rs = koStages.filter(s => s.round === round);
-          if (!rs.length) return null;
-          return (
-            <div key={round} className="mt-3 space-y-3">
-              <h3 className="text-[11px] font-bold uppercase tracking-wider text-fg-3">{round === "qf" ? "Quarterfinals" : round === "sf" ? "Semifinals" : "Final"}</h3>
-              <div className="grid grid-cols-1 gap-3 xl:grid-cols-2">
-                {rs.map(s => {
-                  const opts = optionsFor(s, stages, groups, picks);
-                  const ready = opts.length >= 2;
-                  return (
-                    <Card key={s.id} tone={1} pad="md" className={round === "final" ? "border-gold/35 bg-gold/[.05]" : ""}>
-                      <div className="flex items-center gap-1.5 text-[13px] font-bold uppercase tracking-wide text-fg-1">{round === "final" && <Trophy className="h-4 w-4 text-gold" />}{s.label}</div>
-                      {!ready ? (
-                        <p className="mt-2.5 text-[11.5px] leading-snug text-fg-3">Fill in the earlier stages first.</p>
-                      ) : (
-                        <div className="mt-3 flex flex-col gap-4 sm:flex-row sm:items-stretch">
-                          <div className="flex flex-1 flex-col gap-2 sm:w-[42%] sm:flex-none">
-                            {opts.map(o => (
-                              <TeamCard key={o.id} team={o} armed={armed === o.id} disabled={!canEdit}
-                                badgeTag={picks[s.id] === o.id ? (round === "final" ? "CHAMPION" : "ADVANCES") : null}
-                                onDragStart={e => { e.dataTransfer.setData("text/plain", o.id); e.dataTransfer.effectAllowed = "move"; }}
-                                onClick={() => setArmed(a => a === o.id ? null : o.id)} />
-                            ))}
-                          </div>
-                          <DropZone label={round === "final" ? "CHAMPION" : "ADVANCES"} sublabel={round === "final" ? "Wins the whole bracket" : "Moves to the next round"} tone="gold" disabled={!canEdit}
-                            team={opts.find(o => picks[s.id] === o.id) || null}
-                            highlight={hoverZone === s.id} armedAvailable={!!armed && opts.some(o => o.id === armed)}
-                            onDragOver={() => setHoverZone(s.id)} onDragLeave={() => setHoverZone(h => h === s.id ? null : h)}
-                            onDrop={e => { const id = e.dataTransfer.getData("text/plain"); if (opts.some(o => o.id === id)) setPick(s.id, id); setHoverZone(null); setArmed(null); }}
-                            onClear={() => clearKO(s.id)}
-                            onClick={() => { if (picks[s.id]) clearKO(s.id); else if (armed && opts.some(o => o.id === armed)) { setPick(s.id, armed); setArmed(null); } }} />
-                        </div>
-                      )}
-                    </Card>
-                  );
-                })}
-              </div>
-            </div>
-          );
-        })}
+        <p className="mt-0.5 text-[12.5px] text-fg-3">Click the team you think wins each match — they advance along the bracket all the way to the champion.</p>
+        <Card tone={1} pad="md" className="mt-3">
+          <BracketTree stages={stages} groups={groups} picks={picks} canEdit={canEdit} onPick={togglePick} />
+        </Card>
       </div>
 
       {canEdit && (
