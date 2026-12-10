@@ -20,20 +20,26 @@ const LADDER = [
   { label: "4+ mistakes", value: "0", amount: 0, tone: "neutral" },
 ];
 
-// A small original emblem — initials over a deterministic gradient (hashed from the club name),
-// never a copied crest or competition logo (project rule: real clubs are named for factual
-// grouping only, see players.js's REAL_CLUB_LEAGUES — no branding/artwork is ever reused).
+// An original team emblem — a shield badge, gradient + inner ring + drop shadow, carrying the
+// club's initials (hashed from its name into a deterministic hue/shape, never a copied crest or
+// competition logo — project rule: real clubs are named for factual grouping only, see
+// players.js's REAL_CLUB_LEAGUES, no branding/artwork is ever reused).
 function TeamBadge({ name, size = 28 }) {
-  const { hue, initials } = useMemo(() => {
+  const { hue, hue2, initials } = useMemo(() => {
     let h = 0; for (let i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) >>> 0;
     const words = name.split(" ").filter(Boolean);
     const init = ((words[0]?.[0] || "") + (words[1]?.[0] || words[0]?.[1] || "")).toUpperCase();
-    return { hue: h % 360, initials: init };
+    return { hue: h % 360, hue2: (h >> 3) % 360, initials: init };
   }, [name]);
+  const h2 = Math.round(size * 1.18);
   return (
-    <span aria-hidden="true" style={{ width: size, height: size, minWidth: size, background: `linear-gradient(135deg, hsl(${hue} 70% 42%), hsl(${(hue + 45) % 360} 70% 24%))` }}
-      className="grid shrink-0 place-items-center rounded-full text-[10.5px] font-black leading-none text-white/95 ring-1 ring-white/15">
-      {initials}
+    <span aria-hidden="true" style={{
+      width: size, height: h2, minWidth: size,
+      background: `radial-gradient(125% 125% at 30% 15%, hsl(${hue} 85% 58%), hsl(${hue2} 75% 32%) 55%, hsl(${hue2} 70% 16%) 100%)`,
+      clipPath: "polygon(50% 0%, 96% 18%, 96% 62%, 50% 100%, 4% 62%, 4% 18%)",
+      boxShadow: "0 2px 5px rgb(0 0 0 / .5)",
+    }} className="relative grid shrink-0 place-items-center text-white ring-1 ring-inset ring-white/30">
+      <span style={{ fontSize: Math.max(8, size * 0.36) }} className="font-black italic leading-none [text-shadow:0_1px_1.5px_rgb(0_0_0_/_.65)]">{initials}</span>
     </span>
   );
 }
@@ -69,7 +75,7 @@ function BracketMatchBox({ x, y, stage, opts, pick, onPick, disabled, champion }
             className={`flex flex-1 items-center gap-2 px-2.5 text-left transition-colors ${idx === 0 ? "border-b border-line" : ""} ${
               selected ? "bg-gold/[.16]" : "hover:bg-bg-0/40"
             } disabled:cursor-not-allowed`}>
-            {o ? <TeamBadge name={o.name} size={24} /> : <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full border border-dashed border-line text-[9px] text-fg-3">?</span>}
+            {o ? <TeamBadge name={o.name} size={28} /> : <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full border border-dashed border-line text-[9px] text-fg-3">?</span>}
             <span className={`min-w-0 flex-1 truncate text-[11.5px] font-semibold ${o ? (selected ? "text-fg-1" : "text-fg-2") : "text-fg-3"}`}>{o ? o.name : "TBD"}</span>
             {selected && <Check className="h-3.5 w-3.5 shrink-0 text-gold" strokeWidth={3} />}
           </button>
@@ -85,7 +91,10 @@ function ChampionBox({ x, y, team }) {
       className={`flex flex-col items-center justify-center gap-1 rounded-field border-2 px-3 text-center ${team ? "border-gold bg-gold/[.12]" : "border-dashed border-line bg-bg-0/40"}`}>
       <Trophy className={`h-5 w-5 ${team ? "text-gold" : "text-fg-3"}`} />
       {team ? (
-        <span className="truncate text-[12px] font-black uppercase text-fg-1">{team.name}</span>
+        <>
+          <TeamBadge name={team.name} size={32} />
+          <span className="truncate text-[12px] font-black uppercase text-fg-1">{team.name}</span>
+        </>
       ) : (
         <span className="text-[10.5px] font-semibold uppercase tracking-wide text-fg-3">Champion</span>
       )}
