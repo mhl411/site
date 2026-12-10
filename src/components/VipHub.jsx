@@ -68,11 +68,15 @@ function StatCard({ icon, label, value, accent = "#F59E0B" }) {
 // FC-ZONE VIP hub: subscribe, weekly dividends, the daily VIP draw and the VIP Wheel — see
 // supabase/vip.sql for the server side of all four, and this file's own header-level honesty
 // notes repeated below at each demo-only spot.
-export default function VipHub({ user, vipSub, cfg, mainBalance, onSignIn, onSubscribe, onClaimDividend, onSpinWheel }) {
+export default function VipHub({ user, vipSub, cfg, mainBalance, onSignIn, onSubscribe, onClaimDividend, onSpinWheel, openSheetSignal }) {
   const [sub, setSub] = useState("overview");
   const [sheet, setSheet] = useState(false);
   const [draw, setDraw] = useState(null);
   const [busy, setBusy] = useState(false);
+
+  // a floating promo card elsewhere on the site can ask this tab to jump straight to
+  // the subscribe sheet (e.g. "Оформить FC-ZONE VIP") by bumping openSheetSignal
+  useEffect(() => { if (openSheetSignal && user && !vipSub?.active) setSheet(true); }, [openSheetSignal]);
 
   useEffect(() => {
     let on = true;

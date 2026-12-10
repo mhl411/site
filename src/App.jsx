@@ -71,6 +71,7 @@ import { logUserAction, getUserLog } from "./activityLog.js";
 import { logDraftRun } from "./draftHistory.js";
 import { pullSubscription, subscribeDemo, claimDividend, markDividendClaimedLocal, getDrawState, spinVipWheel, checkVipPackAccess } from "./vip.js";
 import VipHub from "./components/VipHub.jsx";
+import VipPromoFloatingCard from "./components/VipPromoFloatingCard.jsx";
 
 // Legacy, pre-accounts-isolation shared key: every visitor's club/wallet state used to live in
 // this one unscoped slot. Read only once, as a one-time seed for whichever scope (guest or a
@@ -279,6 +280,8 @@ export default function App() {
   // the next periodic wallet push (see the syncWallet effect) reconciles the two, same "snapshot,
   // not authoritative ledger" model the wallet already documents everywhere else.
   const onSubscribeVip = months => subscribeDemo(months).then(row => { setVipSub(row); return row; });
+  const [vipSheetSignal, setVipSheetSignal] = useState(0);
+  const openVipPromo = () => { setView("vip"); if (user) setVipSheetSignal(Date.now()); };
   const onClaimVipDividend = () => claimDividend(s.mainBalance ?? s.coins ?? 0).then(({ payout }) => {
     setS(v => creditMain(v, user?.id || "guest", payout, "VIP_DIVIDEND"));
     markDividendClaimedLocal();
@@ -935,7 +938,7 @@ export default function App() {
             <motion.div key="vip" variants={page} initial="hidden" animate="show" exit="exit">
               <VipHub user={user} vipSub={vipSub} cfg={L.vip} mainBalance={s.mainBalance ?? s.coins ?? 0}
                 onSignIn={() => setAuthAsk({ reason: null })} onSubscribe={onSubscribeVip}
-                onClaimDividend={onClaimVipDividend} onSpinWheel={onSpinVipWheel} />
+                onClaimDividend={onClaimVipDividend} onSpinWheel={onSpinVipWheel} openSheetSignal={vipSheetSignal} />
             </motion.div>
           ) : view === "guides" ? (
             <motion.div key="guides" variants={page} initial="hidden" animate="show" exit="exit">
@@ -999,6 +1002,7 @@ export default function App() {
         snap={{ coins: s.coins || 0, orders: orders.slice(0, 5).map(o => ({ id: o.id, total: o.total, status: statusOf(o) })) }}
         onBonus={n => { setS(v => creditMain(v, user?.id || "guest", n, "DEPOSIT")); setToast({ kind: "topup", currency: "coins", gain: n, label: "Support bonus" }); }} />
       <RouteLoader show={switching} flash={flash} />
+      <VipPromoFloatingCard activeTab={view} vipSub={vipSub} onOpenVip={openVipPromo} />
       <MobileNav view={view} setView={setView} badges={badges} />
       <OrderModal draft={orderDraft} order={viewOrder ? orders.find(o => o.id === viewOrder) : null} points={s.points} onConfirm={confirmOrder}
         onClose={() => { setOrderDraft(null); setViewOrder(null); }} />
