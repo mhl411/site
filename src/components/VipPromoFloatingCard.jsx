@@ -6,9 +6,10 @@ import { Ball, PitchLines } from "./FootballArt.jsx";
 import { ease } from "../motion.js";
 
 // Per-tab teaser line — only the sentence changes, the banner around it stays the same.
-// "guides" and "vip" are intentionally excluded by the caller: guides is the site's one real,
-// paid product (kept free of the demo-VIP pitch, same reasoning as Disclaimer/SimulationBadge
-// being hidden there — see pack-site-guides.md), and "vip" is the subscription page itself.
+// "guides" is intentionally excluded (see the show condition below): it's the site's one
+// real, paid product, kept free of the demo-VIP pitch for the same reason Disclaimer/
+// SimulationBadge are hidden there too — see pack-site-guides.md. Shown on every other tab,
+// "vip" included, per the user's explicit 2026-12-10 request to have it on literally every tab.
 const OFFERS = {
   store: "Unlock VIP packs with boosted odds and early access to new drops",
   coins: "Buy coins at the supplier price + skip the queue on delivery",
@@ -48,7 +49,7 @@ export default function VipPromoFloatingCard({ activeTab, vipSub, onOpenVip }) {
   const active = !!vipSub?.active;
   const daysLeft = active && vipSub.expiresAt ? (vipSub.expiresAt - Date.now()) / DAY : Infinity;
   const expiring = active && daysLeft <= 3;
-  const show = (!active || expiring) && activeTab !== "vip" && activeTab !== "guides";
+  const show = (!active || expiring) && activeTab !== "guides";
 
   if (!show) return null;
 
