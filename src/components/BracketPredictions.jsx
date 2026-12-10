@@ -11,7 +11,7 @@ import { Card, CardHeader, Badge, Button } from "../ui/index.js";
 import { page } from "../motion.js";
 import { fmt } from "../data.js";
 import { fmtLeft } from "./Timer.jsx";
-import { pullBracketState, submitPrediction, optionsFor } from "../bracket.js";
+import { pullBracketState, submitPrediction, optionsFor, clubMeta, clubIdFor } from "../bracket.js";
 
 const LADDER = [
   { label: "0 mistakes", value: "1,000,000", amount: 1000000, tone: "gold" },
@@ -20,26 +20,50 @@ const LADDER = [
   { label: "4+ mistakes", value: "0", amount: 0, tone: "neutral" },
 ];
 
-// An original team emblem — a shield badge, gradient + inner ring + drop shadow, carrying the
-// club's initials (hashed from its name into a deterministic hue/shape, never a copied crest or
-// competition logo — project rule: real clubs are named for factual grouping only, see
-// players.js's REAL_CLUB_LEAGUES, no branding/artwork is ever reused).
-function TeamBadge({ name, size = 28 }) {
-  const { hue, hue2, initials } = useMemo(() => {
-    let h = 0; for (let i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) >>> 0;
+// A country's flag, as plain CSS stripes/bars in its real national colours — flags are national
+// symbols, not a club's own branding, so this is just a factual "which country" marker, never a
+// copied federation/competition logo.
+const FLAG_STYLES = {
+  England: { bg: "linear-gradient(180deg,#fff 46%,#C8102E 46%,#C8102E 54%,#fff 54%)" },
+  Spain: { bg: "linear-gradient(180deg,#AA151B 25%,#F1BF00 25%,#F1BF00 75%,#AA151B 75%)" },
+  Germany: { bg: "linear-gradient(180deg,#000 33%,#DD0000 33%,#DD0000 66%,#FFCE00 66%)" },
+  France: { bg: "linear-gradient(90deg,#0055A4 33%,#fff 33%,#fff 66%,#EF4135 66%)" },
+  Italy: { bg: "linear-gradient(90deg,#009246 33%,#fff 33%,#fff 66%,#CE2B37 66%)" },
+};
+function FlagChip({ country, size = 11 }) {
+  const f = FLAG_STYLES[country];
+  if (!f) return null;
+  return <span title={country} style={{ width: size * 1.4, height: size, background: f.bg }} className="inline-block shrink-0 rounded-[2px] ring-1 ring-black/30" />;
+}
+
+// An original team emblem — a shield badge in the club's own real colours, with that club's
+// country flag shown as a small corner chip, and a plain geometric mark (not any copied crest or
+// competition logo) carrying the initials. Club colours and country are both factual (the same
+// "factual grouping only" rule as players.js's REAL_CLUB_LEAGUES) — the artwork itself is
+// original, never a reproduction of the real badge.
+function TeamBadge({ name, id, size = 28 }) {
+  const cid = id || clubIdFor(name);
+  const meta = clubMeta(cid);
+  const initials = useMemo(() => {
     const words = name.split(" ").filter(Boolean);
-    const init = ((words[0]?.[0] || "") + (words[1]?.[0] || words[0]?.[1] || "")).toUpperCase();
-    return { hue: h % 360, hue2: (h >> 3) % 360, initials: init };
+    return ((words[0]?.[0] || "") + (words[1]?.[0] || words[0]?.[1] || "")).toUpperCase();
   }, [name]);
   const h2 = Math.round(size * 1.18);
   return (
-    <span aria-hidden="true" style={{
-      width: size, height: h2, minWidth: size,
-      background: `radial-gradient(125% 125% at 30% 15%, hsl(${hue} 85% 58%), hsl(${hue2} 75% 32%) 55%, hsl(${hue2} 70% 16%) 100%)`,
-      clipPath: "polygon(50% 0%, 96% 18%, 96% 62%, 50% 100%, 4% 62%, 4% 18%)",
-      boxShadow: "0 2px 5px rgb(0 0 0 / .5)",
-    }} className="relative grid shrink-0 place-items-center text-white ring-1 ring-inset ring-white/30">
-      <span style={{ fontSize: Math.max(8, size * 0.36) }} className="font-black italic leading-none [text-shadow:0_1px_1.5px_rgb(0_0_0_/_.65)]">{initials}</span>
+    <span className="relative inline-flex shrink-0" style={{ width: size, height: h2 }}>
+      <span aria-hidden="true" style={{
+        width: size, height: h2,
+        background: `linear-gradient(155deg, ${meta.c1} 0%, ${meta.c1} 48%, ${meta.c2} 48%, ${meta.c2} 100%)`,
+        clipPath: "polygon(50% 0%, 96% 18%, 96% 62%, 50% 100%, 4% 62%, 4% 18%)",
+        boxShadow: "0 2px 5px rgb(0 0 0 / .5)",
+      }} className="grid place-items-center text-white ring-1 ring-inset ring-white/30">
+        <span style={{ fontSize: Math.max(8, size * 0.36) }} className="font-black italic leading-none [text-shadow:0_1px_1.5px_rgb(0_0_0_/_.65)]">{initials}</span>
+      </span>
+      {meta.country && (
+        <span className="absolute -bottom-1 -right-1.5">
+          <FlagChip country={meta.country} size={Math.max(8, size * 0.34)} />
+        </span>
+      )}
     </span>
   );
 }
@@ -75,7 +99,7 @@ function BracketMatchBox({ x, y, stage, opts, pick, onPick, disabled, champion }
             className={`flex flex-1 items-center gap-2 px-2.5 text-left transition-colors ${idx === 0 ? "border-b border-line" : ""} ${
               selected ? "bg-gold/[.16]" : "hover:bg-bg-0/40"
             } disabled:cursor-not-allowed`}>
-            {o ? <TeamBadge name={o.name} size={28} /> : <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full border border-dashed border-line text-[9px] text-fg-3">?</span>}
+            {o ? <TeamBadge name={o.name} id={o.id} size={28} /> : <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full border border-dashed border-line text-[9px] text-fg-3">?</span>}
             <span className={`min-w-0 flex-1 truncate text-[11.5px] font-semibold ${o ? (selected ? "text-fg-1" : "text-fg-2") : "text-fg-3"}`}>{o ? o.name : "TBD"}</span>
             {selected && <Check className="h-3.5 w-3.5 shrink-0 text-gold" strokeWidth={3} />}
           </button>
@@ -92,7 +116,7 @@ function ChampionBox({ x, y, team }) {
       <Trophy className={`h-5 w-5 ${team ? "text-gold" : "text-fg-3"}`} />
       {team ? (
         <>
-          <TeamBadge name={team.name} size={32} />
+          <TeamBadge name={team.name} id={team.id} size={32} />
           <span className="truncate text-[12px] font-black uppercase text-fg-1">{team.name}</span>
         </>
       ) : (

@@ -39,6 +39,34 @@ const TEAMS = {
   rma: "Real Madrid", bar: "Barcelona", atm: "Atletico Madrid", bay: "Bayern Munich",
   bvb: "Borussia Dortmund", psg: "Paris Saint-Germain", int: "Inter Milan", mil: "AC Milan",
 };
+
+// Club metadata for the badge: real, factual club colours (these are historical team colours,
+// not logo artwork) and the club's home country (also factual, shown via that country's flag
+// colours) — explicitly NOT a copy of any club's actual crest/logo, see TeamBadge in
+// BracketPredictions.jsx for how this is used.
+const CLUB_META = {
+  mci: { c1: "#6CABDD", c2: "#1C2C5B", country: "England" },
+  liv: { c1: "#C8102E", c2: "#00285E", country: "England" },
+  avl: { c1: "#670E36", c2: "#95BFE5", country: "England" },
+  new: { c1: "#241F20", c2: "#FFFFFF", country: "England" },
+  ars: { c1: "#EF0107", c2: "#063672", country: "England" },
+  mun: { c1: "#DA291C", c2: "#FBE122", country: "England" },
+  che: { c1: "#034694", c2: "#FFFFFF", country: "England" },
+  tot: { c1: "#132257", c2: "#FFFFFF", country: "England" },
+  rma: { c1: "#FEBE10", c2: "#1B1B3A", country: "Spain" },
+  bar: { c1: "#A50044", c2: "#004D98", country: "Spain" },
+  atm: { c1: "#CB3524", c2: "#272E61", country: "Spain" },
+  bay: { c1: "#DC052D", c2: "#0C0C0C", country: "Germany" },
+  bvb: { c1: "#FDE100", c2: "#000000", country: "Germany" },
+  psg: { c1: "#004170", c2: "#DA291C", country: "France" },
+  int: { c1: "#0068A8", c2: "#000000", country: "Italy" },
+  mil: { c1: "#FB090B", c2: "#000000", country: "Italy" },
+};
+export function clubMeta(id) { return CLUB_META[id] || { c1: "#6CABDD", c2: "#1B1B3A", country: "" }; }
+export function clubIdFor(name) {
+  const e = Object.entries(TEAMS).find(([, n]) => n === name);
+  return e ? e[0] : null;
+}
 const team = id => ({ id, name: TEAMS[id] });
 // id -> { label, round, teamA, teamB } for the fixed round-of-16 openers, or
 // { label, round, slotA, slotB } (slots reference an earlier stage's predicted winner) for
