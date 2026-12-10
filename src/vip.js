@@ -108,18 +108,41 @@ export function markDividendClaimedLocal() {
   const v = loadLocalVip(); v.lastDividendAt = Date.now(); saveLocalVip(v);
 }
 
+// Default 6-slot payout ladder, mirrored exactly from supabase/vip.sql's vip_draw_tiers() — a
+// real prize structure (grand prize + runner-ups + bonus slots), not one winner taking the
+// whole pool. If admin_config ever overrides vip.draw_tiers, use that instead (same as the
+// server does) so the local demo never shows a different ladder than Supabase would.
+export const DEFAULT_DRAW_TIERS = [
+  { rank: 1, label: "Grand Prize", pct: 50 },
+  { rank: 2, label: "2nd place", pct: 20 },
+  { rank: 3, label: "3rd place", pct: 15 },
+  { rank: 4, label: "Bonus slot", pct: 5 },
+  { rank: 5, label: "Bonus slot", pct: 5 },
+  { rank: 6, label: "Bonus slot", pct: 5 },
+];
+
 export async function getDrawState() {
   if (REMOTE) {
     try { return await rpc("get_vip_draw_state", {}, { auth: false }); } catch { /* fall through */ }
   }
   // Local-only approximation: a visible, honestly-labelled single-browser stand-in (no shared
-  // participant count exists without a server) — still shows the real configured pool and the
-  // chance formula, just computed against "1 subscriber" (yourself) when offline.
+  // participant list exists without a server) — still shows the real configured pool, the real
+  // tier ladder and the real chance formula, just computed against "1 subscriber" (yourself)
+  // when offline. Never fabricates other participants or past winners that didn't happen.
   const cfg = live().vip || {}, sub = deriveLocal(loadLocalVip());
   const now = Date.now(), d = new Date(now);
   const secondsLeftToday = Math.floor((Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() + 1) - now) / 1000);
-  return { poolCoins: cfg.draw_pool_default ?? 2000000, participants: sub.active ? 1 : 0,
-    yourChancePct: sub.active ? 100 : 0, isSubscriber: sub.active, secondsLeftToday, history: [], local: true };
+  const tiers = cfg.draw_tiers || DEFAULT_DRAW_TIERS;
+  const pool = cfg.draw_pool_default ?? 2000000;
+  const participants = sub.active ? 1 : 0;
+  const tierCount = tiers.length;
+  const yourChancePct = sub.active ? Math.round(100 * Math.min(tierCount, participants) / Math.max(1, participants)) : 0;
+  return {
+    poolCoins: pool, participants,
+    yourChancePct, isSubscriber: sub.active, secondsLeftToday,
+    tiers: tiers.map(t => ({ rank: t.rank, label: t.label, amount: Math.round(pool * t.pct / 100) })),
+    history: [], local: true,
+  };
 }
 
 // VIP Wheel spin. Returns { reward: {kind:"coins",amount} | {kind:"cardTier"|"pack",...}, remote }

@@ -1,15 +1,15 @@
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Crown, Gift, Dices, Flame, CheckCircle2, Clock3, TrendingUp, ShieldCheck, Zap, Users, Trophy } from "lucide-react";
+import { Crown, Gift, Dices, Flame, CheckCircle2, TrendingUp, ShieldCheck, Zap, Users, Trophy } from "lucide-react";
 import { Card, CardHeader, Badge, Segmented, Button, Modal } from "../ui/index.js";
 import { page, ease } from "../motion.js";
 import { CoinIcon } from "./Icons.jsx";
 import { fmt } from "../data.js";
 import { getDrawState } from "../vip.js";
 import VipSavingsBanner from "./VipSavingsBanner.jsx";
+import VipDrawHub from "./VipDrawHub.jsx";
 
 const usd = cents => `$${(cents / 100).toFixed(cents % 100 ? 2 : 0)}`;
-const fmtLeft = secs => { const h = Math.floor(secs / 3600), m = Math.floor((secs % 3600) / 60); return `${h}h ${String(m).padStart(2, "0")}m`; };
 
 const SECTIONS = [
   { value: "overview", label: "Overview", icon: <Crown /> },
@@ -54,15 +54,6 @@ function SubscribeSheet({ cfg, onClose, onSubscribe }) {
       <Button variant="gold" size="lg" block icon={<Crown className="h-4 w-4" />} onClick={() => onSubscribe(months).then(() => setDone(true))}>
         Activate FC-ZONE VIP
       </Button>
-    </div>
-  );
-}
-
-function StatCard({ icon, label, value, accent = "#F59E0B" }) {
-  return (
-    <div className="rounded-field border border-line bg-bg-0/60 p-3">
-      <div className="flex items-center gap-1.5 text-[11px] uppercase tracking-wider text-fg-3">{icon}{label}</div>
-      <div className="mt-0.5 font-display text-[18px] font-black" style={{ color: accent }}>{value}</div>
     </div>
   );
 }
@@ -153,34 +144,9 @@ export default function VipHub({ user, vipSub, cfg, mainBalance, onSignIn, onSub
             </Card>
           </motion.div>
         ) : sub === "draw" ? (
-          <motion.div key="draw" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.2, ease: ease.out }}>
-            <Card tone={1} pad="md" className="mx-auto max-w-md">
-              <CardHeader icon={<Users />} title="Daily VIP draw" />
-              <p className="mt-1.5 text-small text-fg-3">One prize pool, split only among today's active subscribers — your chance below is the real, published formula (100 / subscriber count), not a hidden number.</p>
-              {draw && (
-                <div className="mt-4 grid grid-cols-2 gap-3">
-                  <StatCard icon={<CoinIcon className="h-3.5 w-3.5" />} label="Today's pool" value={fmt(draw.poolCoins)} />
-                  <StatCard icon={<Users className="h-3.5 w-3.5" />} label="Subscribers today" value={draw.participants} accent="#10B981" />
-                  <StatCard icon={<Clock3 className="h-3.5 w-3.5" />} label="Draw in" value={fmtLeft(draw.secondsLeftToday)} accent="#94A3B8" />
-                  <StatCard icon={<Crown className="h-3.5 w-3.5" />} label="Your chance" value={`${draw.yourChancePct}%`} />
-                </div>
-              )}
-              {draw?.local && <p className="mt-2 text-[11px] text-fg-3">Demo preview (no shared backend reachable right now) — the chance formula is real, but "subscribers today" only reflects this browser until Supabase is reachable.</p>}
-              {!!draw?.history?.length && (
-                <div className="mt-4">
-                  <div className="text-[11px] uppercase tracking-wider text-fg-3">Recent winners</div>
-                  <ul className="mt-1.5 space-y-1 text-small text-fg-2">
-                    {draw.history.map(h => <li key={h.date} className="flex justify-between"><span>{h.date}</span><span className="num text-gold">{h.winner} · +{fmt(h.pool)}</span></li>)}
-                  </ul>
-                </div>
-              )}
-              {!active && (
-                <VipSavingsBanner className="mt-4" vipSub={vipSub} onOpenVip={() => setSheet(true)}
-                  headline="You're not entered in today's draw"
-                  compare={[{ without: "0% chance — not a subscriber", withVip: draw ? `${draw.yourChancePctIfSub ?? Math.round(100 / Math.max(1, (draw.participants || 0) + 1))}% chance, split only among subscribers` : "A real chance, split only among subscribers" }]}
-                  note="Plus Bracket Predictions: a perfect start-to-final bracket pays up to 1,000,000 coins." />
-              )}
-            </Card>
+          <motion.div key="draw" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.2, ease: ease.out }}
+            className="mx-auto max-w-md">
+            <VipDrawHub draw={draw} active={active} onOpenVip={() => setSheet(true)} />
           </motion.div>
         ) : (
           <motion.div key="wheel" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.2, ease: ease.out }}>

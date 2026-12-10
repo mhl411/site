@@ -52,6 +52,15 @@ create table if not exists public.vip_draws (
   participants_count   int not null default 0,
   winner_user_id       uuid references auth.users (id),
   winner_display_name  text,
+  -- 2026-12-10: multi-tier payout ladder (user asked for real prize PLACES, not one winner-takes-
+  -- all). One jsonb array, newest/rank-1-first: [{rank, displayName, amount}], filled by
+  -- execute_daily_vip_draw() below from admin_config.data->'vip'->'draw_tiers' (defaults to a
+  -- 50/20/15/5/5/5 ladder, see get_vip_draw_state()). winner_user_id/winner_display_name above
+  -- stay in sync with rank 1 only, kept for backward compatibility with anything reading them
+  -- directly. If there are fewer active subscribers than tiers, only the slots that could
+  -- actually be filled are paid — the rest of that day's pool is simply not distributed, never
+  -- invented winners.
+  winners_json         jsonb not null default '[]'::jsonb,
   status               text not null default 'pending',   -- 'pending' | 'done'
   executed_at          timestamptz,
   created_at           timestamptz not null default now()
@@ -209,13 +218,32 @@ end $$;
 -- 4. Daily VIP draw
 -- ---------------------------------------------------------------------------------------------
 
+-- Default payout ladder when admin_config.data->'vip'->'draw_tiers' isn't set: 6 real prize
+-- slots (not one winner taking the whole pool) — a grand prize, two runner-up places, and three
+-- smaller bonus slots, together summing to exactly 100% of the pool.
+create or replace function public.vip_draw_tiers(v_cfg jsonb) returns jsonb
+language sql immutable as $$
+  select coalesce(v_cfg->'vip'->'draw_tiers', '[
+    {"rank":1,"label":"Grand Prize","pct":50},
+    {"rank":2,"label":"2nd place","pct":20},
+    {"rank":3,"label":"3rd place","pct":15},
+    {"rank":4,"label":"Bonus slot","pct":5},
+    {"rank":5,"label":"Bonus slot","pct":5},
+    {"rank":6,"label":"Bonus slot","pct":5}
+  ]'::jsonb)
+$$;
+revoke all on function public.vip_draw_tiers(jsonb) from public, anon, authenticated;
+
 create or replace function public.get_vip_draw_state() returns jsonb
 language plpgsql security definer set search_path = public as $$
 declare v_uid uuid := auth.uid(); v_date date := (now() at time zone 'utc')::date; v_cfg jsonb; v_pool numeric;
   v_draw record; v_n int; v_active boolean; v_chance numeric; v_secs_left int; v_history jsonb;
+  v_tiers jsonb; v_tier_count int; v_tiers_out jsonb;
 begin
   select data into v_cfg from public.admin_config where id = 1;
   v_pool := coalesce((v_cfg->'vip'->>'draw_pool_default')::numeric, 2000000);
+  v_tiers := public.vip_draw_tiers(v_cfg);
+  v_tier_count := jsonb_array_length(v_tiers);
   select * into v_draw from public.vip_draws where draw_date = v_date;
   if v_draw.draw_date is null then
     insert into public.vip_draws (draw_date, prize_pool, participants_count, status)
@@ -225,12 +253,19 @@ begin
   end if;
   select count(*) into v_n from public.subscriptions where expires_at > now();
   v_active := v_uid is not null and exists (select 1 from public.subscriptions where user_id = v_uid and expires_at > now());
-  v_chance := case when v_active and v_n > 0 then round(100.0 / v_n, 2) else 0 end;
+  -- Chance of landing ANY of the (up to v_tier_count) paid slots, not just one: with v_n
+  -- subscribers competing for min(tiers, v_n) distinct random slots, each subscriber's real
+  -- chance of winning some slot is min(tiers, v_n) / v_n.
+  v_chance := case when v_active and v_n > 0 then round(100.0 * least(v_tier_count, v_n) / v_n, 2) else 0 end;
   v_secs_left := extract(epoch from ((date_trunc('day', now() at time zone 'utc') + interval '1 day') - (now() at time zone 'utc')))::int;
-  select coalesce(jsonb_agg(jsonb_build_object('date', draw_date, 'pool', prize_pool, 'winner', winner_display_name) order by draw_date desc), '[]'::jsonb)
+  select coalesce(jsonb_agg(jsonb_build_object('rank', (t->>'rank')::int, 'label', t->>'label',
+      'amount', round(v_pool * (t->>'pct')::numeric / 100)) order by (t->>'rank')::int), '[]'::jsonb)
+    into v_tiers_out from jsonb_array_elements(v_tiers) t;
+  select coalesce(jsonb_agg(jsonb_build_object('date', draw_date, 'pool', prize_pool,
+      'winner', winner_display_name, 'winners', winners_json) order by draw_date desc), '[]'::jsonb)
     into v_history from (select * from public.vip_draws where status = 'done' order by draw_date desc limit 5) d;
   return jsonb_build_object('poolCoins', v_draw.prize_pool, 'participants', v_n, 'yourChancePct', v_chance,
-    'isSubscriber', v_active, 'secondsLeftToday', v_secs_left, 'history', v_history, 'drawDate', v_date);
+    'isSubscriber', v_active, 'secondsLeftToday', v_secs_left, 'tiers', v_tiers_out, 'history', v_history, 'drawDate', v_date);
 end $$;
 
 -- Idempotent on purpose (spec requirement): row-locks the day's vip_draws record first, so two
@@ -240,33 +275,54 @@ end $$;
 -- order-issue email Edge Function) — until one is added, trigger this by hand from the Admin
 -- panel with the same Live Support operator key every other admin-only RPC already uses, never a
 -- hardcoded credential.
+-- Pays the real multi-tier ladder (see vip_draw_tiers() above), not a single winner-takes-all:
+-- picks up to len(tiers) DISTINCT random active subscribers, ranks them 1..N in that random
+-- order, and credits each their tier's share of the pool. Fewer active subscribers than tiers?
+-- Only the slots that exist get filled — the rest of the pool is simply not paid out that day,
+-- never an invented winner. Idempotent exactly as before (row-locked, status='done' short-
+-- circuits a retried/duplicate call).
 create or replace function public.execute_daily_vip_draw(p_key text, p_draw_date date default null) returns jsonb
 language plpgsql security definer set search_path = public as $$
 declare v_date date := coalesce(p_draw_date, (now() at time zone 'utc')::date); v_draw record;
-  v_winner uuid; v_nick text; v_wallet jsonb; v_n int;
+  v_cfg jsonb; v_tiers jsonb; v_n int; v_winners jsonb := '[]'::jsonb; v_row record; v_rank int := 0;
+  v_tier jsonb; v_amount numeric; v_wallet jsonb; v_first_name text; v_rank1_uid uuid;
 begin
   if not support_is_op(p_key) then raise exception 'bad key'; end if;
   select * into v_draw from public.vip_draws where draw_date = v_date for update;
   if v_draw.draw_date is null then raise exception 'no draw state for this date yet — call get_vip_draw_state first'; end if;
   if v_draw.status = 'done' then
-    return jsonb_build_object('alreadyExecuted', true, 'winner', v_draw.winner_display_name, 'pool', v_draw.prize_pool);
+    return jsonb_build_object('alreadyExecuted', true, 'winners', v_draw.winners_json, 'pool', v_draw.prize_pool);
   end if;
+  select data into v_cfg from public.admin_config where id = 1;
+  v_tiers := public.vip_draw_tiers(v_cfg);
   select count(*) into v_n from public.subscriptions where expires_at > now();
-  select user_id into v_winner from public.subscriptions where expires_at > now() order by random() limit 1;
-  if v_winner is null then
+  if v_n = 0 then
     update public.vip_draws set status = 'done', executed_at = now(), participants_count = 0 where draw_date = v_date;
-    return jsonb_build_object('winner', null, 'reason', 'no active subscribers');
+    return jsonb_build_object('winners', '[]'::jsonb, 'reason', 'no active subscribers');
   end if;
-  select nickname into v_nick from public.profiles where id = v_winner;
-  select data into v_wallet from public.wallets where user_id = v_winner for update;
-  if v_wallet is null then v_wallet := jsonb_build_object('mainBalance', 0, 'bonusBalance', 0, 'ledger', '[]'::jsonb, 'wager', jsonb_build_object('target', 0, 'progress', 0)); end if;
-  v_wallet := public.vip_credit_main(v_wallet, v_draw.prize_pool, 'VIP_DRAW_WIN');
-  insert into public.wallets (user_id, data) values (v_winner, v_wallet)
-    on conflict (user_id) do update set data = excluded.data, updated_at = now();
-  update public.vip_draws set status = 'done', executed_at = now(), winner_user_id = v_winner,
-    winner_display_name = coalesce(v_nick, 'A Z1 VIP member'), participants_count = v_n
+  for v_row in
+    select s.user_id, p.nickname
+    from public.subscriptions s left join public.profiles p on p.id = s.user_id
+    where s.expires_at > now() order by random() limit jsonb_array_length(v_tiers)
+  loop
+    v_rank := v_rank + 1;
+    v_tier := (select t from jsonb_array_elements(v_tiers) t where (t->>'rank')::int = v_rank limit 1);
+    v_amount := round(v_draw.prize_pool * (v_tier->>'pct')::numeric / 100);
+    select data into v_wallet from public.wallets where user_id = v_row.user_id for update;
+    if v_wallet is null then v_wallet := jsonb_build_object('mainBalance', 0, 'bonusBalance', 0, 'ledger', '[]'::jsonb, 'wager', jsonb_build_object('target', 0, 'progress', 0)); end if;
+    v_wallet := public.vip_credit_main(v_wallet, v_amount, 'VIP_DRAW_WIN');
+    insert into public.wallets (user_id, data) values (v_row.user_id, v_wallet)
+      on conflict (user_id) do update set data = excluded.data, updated_at = now();
+    v_first_name := coalesce(v_first_name, coalesce(v_row.nickname, 'A Z1 VIP member'));
+    if v_rank = 1 then v_rank1_uid := v_row.user_id; end if;
+    v_winners := v_winners || jsonb_build_object('rank', v_rank, 'label', v_tier->>'label',
+      'displayName', coalesce(v_row.nickname, 'A Z1 VIP member'), 'amount', v_amount);
+  end loop;
+  update public.vip_draws set status = 'done', executed_at = now(),
+    winner_user_id = v_rank1_uid, winner_display_name = v_first_name,
+    winners_json = v_winners, participants_count = v_n
     where draw_date = v_date;
-  return jsonb_build_object('winner', coalesce(v_nick, 'A Z1 VIP member'), 'pool', v_draw.prize_pool);
+  return jsonb_build_object('winners', v_winners, 'pool', v_draw.prize_pool);
 end $$;
 
 -- ---------------------------------------------------------------------------------------------
@@ -465,6 +521,8 @@ grant execute on function
 --   dividend_rate_pct      weekly payout, % of mainBalance                      default 2
 --   dividend_max_payout    cap on one weekly payout, coins                      default 500000
 --   draw_pool_default      daily VIP draw prize pool, coins                     default 2000000
+--   draw_tiers             [{rank,label,pct}, ...], must sum to 100              default 6-slot
+--                          50/20/15/5/5/5 ladder, see vip_draw_tiers() above
 --   supplier_discount_pct  extra Coin Shop discount for active subscribers      default 0
 --   wheel_cooldown_hours   VIP Wheel spin cooldown                              default 24
 --   wheel_sectors          [{ kind: "coins", amount, weight } |
