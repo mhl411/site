@@ -1,6 +1,6 @@
 import { memo, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
-import { Gamepad2, ShieldCheck, Plus, Trophy, Puzzle, Swords, Volume2, VolumeX, Gift, Bell, GraduationCap, Crown, GitBranch } from "lucide-react";
+import { Gamepad2, ShieldCheck, Plus, Trophy, Puzzle, Swords, Volume2, VolumeX, Gift, Bell, GraduationCap, GitBranch } from "lucide-react";
 import { sfx, useMuted } from "../sfx.js";
 import { CoinIcon, PointsIcon, ClubIcon, StoreIcon } from "./Icons.jsx";
 import LogoMark from "./LogoMark.jsx";
@@ -26,7 +26,9 @@ export const NAV = [
   { id: "sbc", get label() { return t("nav.sbc"); }, get short() { return t("nav.sbcShort"); }, Icon: Puzzle, accent: "#38bdf8" },
   { id: "draft", get label() { return t("nav.draft"); }, Icon: Swords, main: true, accent: "#fb7185" },
   { id: "race", get label() { return t("nav.race"); }, Icon: Trophy, accent: "#f59e0b" },
-  { id: "vip", label: "VIP", Icon: Crown, accent: "#F59E0B" },
+  // 2026-12-10: VIP moved out of the top nav (user's request) — it now lives in a pulsing
+  // floating edge tab on the right side of the screen instead (VipEdgeTab.jsx). The view id
+  // "vip" and every bit of its own logic (VipHub.jsx, subscribe sheet, etc.) are unchanged.
   { id: "bracket", label: "Bracket", Icon: GitBranch, accent: "#F59E0B" },
   { id: "club", get label() { return t("nav.club"); }, Icon: ClubIcon, main: true, accent: "#34d399" },
   // 2026-12-10: moved from first to last position (user's request); no longer the landing

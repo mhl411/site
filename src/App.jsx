@@ -74,6 +74,7 @@ import { settleLocalDemo as settleBracketLocalDemo } from "./bracket.js";
 import BracketPredictions from "./components/BracketPredictions.jsx";
 import VipHub from "./components/VipHub.jsx";
 import VipPromoFloatingCard from "./components/VipPromoFloatingCard.jsx";
+import VipEdgeTab from "./components/VipEdgeTab.jsx";
 import VipSavingsBanner from "./components/VipSavingsBanner.jsx";
 
 // Legacy, pre-accounts-isolation shared key: every visitor's club/wallet state used to live in
@@ -835,6 +836,11 @@ export default function App() {
           <Wrench className="mr-1.5 inline h-3.5 w-3.5" />Maintenance mode is on: visitors see the maintenance screen. <button type="button" className="underline" onClick={() => openAdmin()}>Open admin panel</button>
         </div>
       )}
+
+      {/* 2026-12-10: VIP's own top-nav tab was removed (user's request); this floating edge
+          tab is how VIP is opened now. Hidden on "vip" itself (already there) and on "guides"
+          (same Paddle-review exclusion as every other VIP promo surface). */}
+      {view !== "vip" && view !== "guides" && <VipEdgeTab onOpen={openVipPromo} />}
 
       <main className="mx-auto max-w-content px-4 pb-16 pt-4 sm:px-8 sm:pt-10">
         <VipPromoFloatingCard activeTab={view} vipSub={vipSub} onOpenVip={openVipPromo} />
