@@ -17,8 +17,6 @@ import LangSwitcher from "./LangSwitcher.jsx";
 // behind it (pitch green for packs, gold for coins, a violet arcade glow, and so on)
 // instead of every tab lighting up the same way.
 export const NAV = [
-  // 2026-12-09: moved to the front (user's request) — it's the site's landing tab now.
-  { id: "guides", label: "Guides", Icon: GraduationCap, main: true, accent: "#10b981", highlight: true },
   // 2026-12-10: reopened (user's own request) — the 2026-12-09 payment-processor closure
   // is reversed; nothing underneath any of these was ever touched or removed.
   { id: "store", get label() { return t("nav.store"); }, Icon: StoreIcon, main: true, accent: "#19f5a6" },
@@ -29,6 +27,9 @@ export const NAV = [
   { id: "race", get label() { return t("nav.race"); }, Icon: Trophy, accent: "#f59e0b" },
   { id: "vip", label: "VIP", Icon: Crown, accent: "#F59E0B" },
   { id: "club", get label() { return t("nav.club"); }, Icon: ClubIcon, main: true, accent: "#34d399" },
+  // 2026-12-10: moved from first to last position (user's request). Still the site's
+  // landing tab (see App.jsx's initialTab()) — that's independent of nav order.
+  { id: "guides", label: "Guides", Icon: GraduationCap, main: true, accent: "#10b981", highlight: true },
 ];
 // "#rrggbb" -> "r g b", for rgb(var(--acc)/alpha) in the styles below.
 export function accentRgb(hex) {
