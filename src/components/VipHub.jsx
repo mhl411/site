@@ -47,7 +47,7 @@ function SubscribeSheet({ cfg, onClose, onSubscribe }) {
       <div className="rounded-field border border-gold/25 bg-gold/[.06] px-3 py-2.5 text-small text-fg-2">
         FC-ZONE VIP — <b className="num text-gold">{usd(price)}</b> / month. This sheet only activates the demo subscription; no real payment is collected here (same as the rest of this site's checkout flows) — a real deployment would wire a payment provider's checkout into this button instead.
       </div>
-      <Segmented size="sm" label="Plan length" value={months} onChange={setMonths}
+      <Segmented size="sm" label="Plan length" value={months} onChange={setMonths} block
         options={[{ value: 1, label: "1 month" }, { value: 3, label: "3 months" }, { value: 12, label: "12 months" }]} />
       <Button variant="gold" size="lg" block icon={<Crown className="h-4 w-4" />} onClick={() => onSubscribe(months).then(() => setDone(true))}>
         Activate FC-ZONE VIP
@@ -190,7 +190,7 @@ export default function VipHub({ user, vipSub, cfg, mainBalance, onSignIn, onSub
         )}
       </AnimatePresence>
 
-      <Modal open={sheet} onClose={() => setSheet(false)} label="Subscribe to FC-ZONE VIP" title="FC-ZONE VIP" accent="#f59e0b" width={440}>
+      <Modal open={sheet} onClose={() => setSheet(false)} label="Subscribe to FC-ZONE VIP" title="FC-ZONE VIP" accent="#f59e0b" width={520}>
         <SubscribeSheet cfg={cfg} onClose={() => setSheet(false)} onSubscribe={onSubscribe} />
       </Modal>
     </motion.div>
