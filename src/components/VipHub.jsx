@@ -6,6 +6,7 @@ import { page, ease } from "../motion.js";
 import { CoinIcon } from "./Icons.jsx";
 import { fmt } from "../data.js";
 import { getDrawState } from "../vip.js";
+import VipSavingsBanner from "./VipSavingsBanner.jsx";
 
 const usd = cents => `$${(cents / 100).toFixed(cents % 100 ? 2 : 0)}`;
 const fmtLeft = secs => { const h = Math.floor(secs / 3600), m = Math.floor((secs % 3600) / 60); return `${h}h ${String(m).padStart(2, "0")}m`; };
@@ -132,7 +133,9 @@ export default function VipHub({ user, vipSub, cfg, mainBalance, onSignIn, onSub
               <CardHeader icon={<TrendingUp />} title="Weekly dividends" />
               <p className="mt-1.5 text-small text-fg-3">{(cfg.dividend_rate_pct ?? 2)}% of your main balance, paid every 7 days, capped at {fmt(cfg.dividend_max_payout ?? 500000)} coins per payout. Never counts toward the Turnover Race.</p>
               {!active ? (
-                <p className="mt-4 rounded-field border border-line bg-bg-0/60 p-3 text-small text-fg-3">Subscribe to start earning dividends.</p>
+                <VipSavingsBanner className="mt-4" vipSub={vipSub} onOpenVip={() => setSheet(true)}
+                  headline="You're not earning dividends yet"
+                  compare={[{ without: "0 coins/week", withVip: `+${fmt(Math.min(cfg.dividend_max_payout ?? 500000, Math.floor((mainBalance || 0) * (cfg.dividend_rate_pct ?? 2) / 100)))} coins/week on your current balance` }]} />
               ) : (
                 <div className="mt-4 space-y-3">
                   <div className="rounded-field border border-line bg-bg-0/60 p-3">
@@ -169,7 +172,11 @@ export default function VipHub({ user, vipSub, cfg, mainBalance, onSignIn, onSub
                   </ul>
                 </div>
               )}
-              {!active && <p className="mt-4 rounded-field border border-line bg-bg-0/60 p-3 text-small text-fg-3">Subscribe to enter today's draw.</p>}
+              {!active && (
+                <VipSavingsBanner className="mt-4" vipSub={vipSub} onOpenVip={() => setSheet(true)}
+                  headline="You're not entered in today's draw"
+                  compare={[{ without: "0% chance — not a subscriber", withVip: draw ? `${draw.yourChancePctIfSub ?? Math.round(100 / Math.max(1, (draw.participants || 0) + 1))}% chance, split only among subscribers` : "A real chance, split only among subscribers" }]} />
+              )}
             </Card>
           </motion.div>
         ) : (
@@ -178,7 +185,12 @@ export default function VipHub({ user, vipSub, cfg, mainBalance, onSignIn, onSub
               <CardHeader icon={<Dices />} title="VIP Wheel" />
               <p className="mt-1.5 text-small text-fg-3">One spin every {cfg.wheel_cooldown_hours ?? 24}h, weighted toward coins, high-rarity cards and the occasional pack — real odds, no hidden zero-chance sectors.</p>
               {!active ? (
-                <p className="mt-4 rounded-field border border-line bg-bg-0/60 p-3 text-small text-fg-3">Subscribe to unlock the VIP Wheel.</p>
+                <VipSavingsBanner className="mt-4" vipSub={vipSub} onOpenVip={() => setSheet(true)}
+                  headline="Only a VIP subscriber can spin this wheel"
+                  compare={[
+                    { without: "Coin Shop's Bonus Wheel (order-unlocked only)", withVip: "A private VIP Wheel, one spin every 24h" },
+                    { without: "Mixed-value sectors", withVip: "No empty/junk sectors — coins, packs and top cards only" },
+                  ]} />
               ) : (
                 <Button variant="gold" size="lg" block disabled={!vipSub.wheelReady || busy} className="mt-4"
                   onClick={() => run(onSpinWheel)}>

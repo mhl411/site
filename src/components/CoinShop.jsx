@@ -5,6 +5,7 @@ import { Disc3, Lock, Gamepad2, Gamepad, Monitor, Zap, Sparkles, TicketPercent, 
 import { GoldCoinIcon, CoinBundleVisual, bundleLevel } from "./CurrencyIcons.jsx";
 import { Boot, Ball } from "./FootballArt.jsx";
 import { PointsIcon } from "./Icons.jsx";
+import VipSavingsBanner from "./VipSavingsBanner.jsx";
 import { Button, Card, Badge, Input } from "../ui/index.js";
 import { useMedia } from "../ui/hooks.js";
 import { ease, spring, staggerDelay, canHover } from "../motion.js";
@@ -165,7 +166,7 @@ const radioKeys = (items, value, set) => (e, i) => {
 
 // Coin Shop page: steps on the left, a sticky order summary on the right (desktop), a fixed
 // total bar above the bottom navigation (phones and tablets).
-export default function CoinShop({ points, coins = 0, onCreateOrder, onTopUp, orderCount = 0, discountPct = 0, discountLabel = "VIP", defaultPlatform = null, codes = [], freeSpins = 0, onUseFreeSpin, eventOn = false, onRedeem, user = null, volume = 0, bonusBalance = 0, cashbackPct = 0, onSignIn, carryover, onOpenVip }) {
+export default function CoinShop({ points, coins = 0, onCreateOrder, onTopUp, orderCount = 0, discountPct = 0, discountLabel = "VIP", defaultPlatform = null, codes = [], freeSpins = 0, onUseFreeSpin, eventOn = false, onRedeem, user = null, volume = 0, bonusBalance = 0, cashbackPct = 0, onSignIn, carryover, onOpenVip, vipSub, vipSupplierPct = 0 }) {
   const [useBonus, setUseBonus] = useState(false);
   const [toVault, setToVault] = useState(false);
   const [paySource, setPaySource] = useState("points");
@@ -188,6 +189,12 @@ export default function CoinShop({ points, coins = 0, onCreateOrder, onTopUp, or
   const rates = live().rates, PL = PLATFORMS.map(p => ({ ...p, rate: rates[p.id] ?? p.rate })), P = PL.find(p => p.id === platform), M = MODES.find(m => m.id === mode);
   const base = Math.ceil((P.rate * k) / 100);
   const vipDisc = discountPct ? Math.round(base * discountPct / 100) : 0;
+  // What this exact order would cost with FC-ZONE VIP's supplier discount added on top of
+  // whatever discount the player already gets — a real, derived number from live.js's
+  // supplier_discount_pct, not an invented figure. Only meaningful (and only shown) for a
+  // non-subscriber, since an active subscriber's vipDisc above already includes it.
+  const vipOnlyDisc = (!vipSub?.active && vipSupplierPct > 0) ? Math.round(base * vipSupplierPct / 100) : 0;
+  const regularOrderPrice = base - vipDisc, vipOrderPrice = Math.max(0, regularOrderPrice - vipOnlyDisc);
   const disc = applied ? Math.round((base - vipDisc) * promoPct(applied) / 100) : 0;
   // bonus wallet: up to 30% of the order's coins, valued at this order's points-per-coin rate
   const bonusUsed = useBonus ? Math.min(bonusBalance, Math.floor(k * 1000 * BONUS_SPEND_MAX)) : 0;
@@ -455,6 +462,12 @@ export default function CoinShop({ points, coins = 0, onCreateOrder, onTopUp, or
                       onChange={e => { setPromo(e.target.value); setPromoErr(false); }} onKeyDown={e => e.key === "Enter" && applyPromo()}
                       suffix={<Button size="sm" variant="outline" onClick={applyPromo} className="uppercase tracking-wider">{t("cs.apply")}</Button>} />
                   </div>
+
+                  {vipOnlyDisc > 0 && (
+                    <VipSavingsBanner className="mt-5" vipSub={vipSub} onOpenVip={onOpenVip}
+                      headline="Savings with VIP on this order" regularPrice={regularOrderPrice} vipPrice={vipOrderPrice} unitLabel="pts"
+                      note="Plus priority order processing and a protected balance & Vault." />
+                  )}
 
                   <div className="mt-5 space-y-1.5 text-small">
                     {vipDisc > 0 && <div className="flex justify-between gap-3 text-gold"><span>{discountLabel}</span><span className="num">−{fmt(vipDisc)} pts ({discountPct}%)</span></div>}

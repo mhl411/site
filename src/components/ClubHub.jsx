@@ -11,6 +11,7 @@ import PlayerActionDrawer, { SbcList } from "./PlayerActionDrawer.jsx";
 import LinkAccounts from "./LinkAccounts.jsx";
 import { SecurityPanel } from "./SecurityPanel.jsx";
 import { CoinIcon } from "./Icons.jsx";
+import VipSavingsBanner from "./VipSavingsBanner.jsx";
 import { Button, Badge, Segmented } from "../ui/index.js";
 import { spring, ease } from "../motion.js";
 import { fmt, fmtShort } from "../data.js";
@@ -97,7 +98,7 @@ export default function ClubHub(props) {
               <VipPanel user={props.user} volume={props.volume} onSignIn={props.onSignIn} />
               <div className="space-y-5">
                 <BonusWallet bonus={s.bonus || 0} log={s.bonusLog || []} />
-                <SeasonVault coins={s.coins} vault={s.vault || 0} carryover={props.carryover} onDeposit={props.onVaultDeposit} cap={props.vaultCap} isVip={props.vipActive} />
+                <SeasonVault coins={s.coins} vault={s.vault || 0} carryover={props.carryover} onDeposit={props.onVaultDeposit} cap={props.vaultCap} vipCap={props.vipVaultCap} isVip={props.vipActive} vipSub={props.vipSub} onOpenVip={props.onOpenVip} />
               </div>
             </div>
           )}
@@ -573,7 +574,7 @@ function LegacyHall({ hall, carryover }) {
 // Season Vault: a Coin Shop balance set aside for the next in-site season, with a bonus for
 // reserving early. Demo-currency only — no season has ended yet, so the projected amount is
 // just the admin's configured recalculation rate applied to what's in the Vault right now.
-function SeasonVault({ coins, vault, carryover, onDeposit, cap, isVip }) {
+function SeasonVault({ coins, vault, carryover, onDeposit, cap, isVip, vipSub, onOpenVip, vipCap }) {
   const [amt, setAmt] = useState("");
   const rate = carryover?.rate ?? 0.35, bonusPct = carryover?.vaultBonus ?? 25;
   const room = Math.max(0, (cap ?? Infinity) - vault);
@@ -603,6 +604,14 @@ function SeasonVault({ coins, vault, carryover, onDeposit, cap, isVip }) {
         </Button>
       </div>
       {!!n && <p className="mt-2 text-[11.5px] text-fg-3">{`${fmt(n)} now → ${fmt(n + Math.round(n * bonusPct / 100))} in the Vault (early-reservation bonus included).`}</p>}
+      {!isVip && (
+        <VipSavingsBanner className="mt-3" vipSub={vipSub} onOpenVip={onOpenVip}
+          headline="Your balance and Vault aren't protected yet"
+          compare={[
+            { without: `Vault cap: ${fmt(cap ?? 2000000)} coins`, withVip: `Vault cap: ${fmt(vipCap ?? 20000000)} coins` },
+            { without: "Reset risk at season end", withVip: "Fully protected from the next season's reset" },
+          ]} />
+      )}
     </div>
   );
 }

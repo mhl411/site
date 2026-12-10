@@ -5,6 +5,7 @@ import { CUP_PRIZES, seasonOf, standings, xpOf, xpBy, XP_RATES } from "../cup.js
 import { fmtLeft } from "./Timer.jsx";
 import { CoinBundleVisual, GoldCoinIcon } from "./CurrencyIcons.jsx";
 import { Trophy } from "./FootballArt.jsx";
+import VipSavingsBanner from "./VipSavingsBanner.jsx";
 import { Button, Card, Badge } from "../ui/index.js";
 import { ease, spring } from "../motion.js";
 import { fmt, fmtShort } from "../data.js";
@@ -132,7 +133,7 @@ function Row({ p, lead, index }) {
   );
 }
 
-export default function TurnoverRace({ cup, actions = 0, onEndSeason, onArcade, onStore, vipActive }) {
+export default function TurnoverRace({ cup, actions = 0, onEndSeason, onArcade, onStore, vipActive, vipSub, onOpenVip }) {
   const turnover = xpOf(cup), by = xpBy(cup);
   const [howOpen, setHowOpen] = useState(false);
   const [now, setNow] = useState(Date.now());
@@ -201,6 +202,12 @@ export default function TurnoverRace({ cup, actions = 0, onEndSeason, onArcade, 
           </div>
         </div>
       </Card>
+
+      {!vipActive && (
+        <VipSavingsBanner vipSub={vipSub} onOpenVip={onOpenVip}
+          headline="Climbing with 1× XP"
+          compare={[{ without: "1× XP on every coin of turnover", withVip: "2× XP on every coin of turnover" }]} />
+      )}
 
       <div className="space-y-3">
         {/* places 4-10 + pinned own row */}

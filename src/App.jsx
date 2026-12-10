@@ -72,6 +72,7 @@ import { logDraftRun } from "./draftHistory.js";
 import { pullSubscription, subscribeDemo, claimDividend, markDividendClaimedLocal, getDrawState, spinVipWheel, checkVipPackAccess } from "./vip.js";
 import VipHub from "./components/VipHub.jsx";
 import VipPromoFloatingCard from "./components/VipPromoFloatingCard.jsx";
+import VipSavingsBanner from "./components/VipSavingsBanner.jsx";
 
 // Legacy, pre-accounts-isolation shared key: every visitor's club/wallet state used to live in
 // this one unscoped slot. Read only once, as a one-time seed for whichever scope (guest or a
@@ -863,6 +864,14 @@ export default function App() {
                       <Button variant="gold" size="md" className="shrink-0" onClick={() => requireAccount(() => setTopUp(true))}>Top up balance</Button>
                     </motion.div>
                   )}
+                  <VipSavingsBanner vipSub={vipSub} onOpenVip={openVipPromo}
+                    headline="Opening packs without FC-ZONE VIP?"
+                    compare={[
+                      { without: "Standard pack odds", withVip: "VIP-only packs with boosted drop rates" },
+                      { without: "New packs on general release", withVip: "Early access, ahead of everyone else" },
+                      { without: "1× Turnover Race credit", withVip: "2× Turnover Race credit on every pack" },
+                    ]}
+                    note="Plus entry into the daily 2,000,000-coin VIP draw." />
                   {tab === "promo" && <StoreCarousel packs={list} {...packProps} />}
                   {tab === "promo" && <WeeklyStars onInspect={setInspect} onShowPack={() => { setTab("promo"); setTimeout(() => document.querySelector('[data-pack="matchday"]')?.scrollIntoView({ behavior: "smooth", block: "center" }), 350); }}  />}
 
@@ -880,7 +889,7 @@ export default function App() {
               <CoinCenter tab={coinTab} setTab={setCoinTab} orders={orders} coins={viewCoins} points={viewPoints} onDemoTopUp={onDemoTopUp} onOpen={setViewOrder}
                 onRepeat={user ? repeatOrder : null} onClear={() => setAllOrders(v => v.filter(o => o.userId !== user?.id || (!o.credited && o.status !== "cancelled")))}
                 below={<><Faq /><CoinInfo history={s.history || []} players={s.players} /></>}>
-                <CoinShop user={user} volume={volume} coins={viewCoins} bonusBalance={user ? s.bonus || 0 : 0} cashbackPct={user ? tier.cashback || 0 : 0} onSignIn={() => setAuthAsk({ reason: null })} carryover={L.seasonCarryover} points={viewPoints} orderCount={orders[0]?.id} discountPct={personalPct} discountLabel={personalLabel} defaultPlatform={user?.gaming?.primary || null} codes={s.codes || []} freeSpins={s.freeSpins || 0} eventOn={eventOn} onUseFreeSpin={() => setS(v => ({ ...v, freeSpins: Math.max(0, (v.freeSpins || 0) - 1) }))} onTopUp={() => requireAccount(() => setTopUp(true))} onRedeem={redeem} onCreateOrder={d => requireAccount(() => setOrderDraft({ ...d, id: newOrderId() }))} onOpenVip={openVipPromo} />
+                <CoinShop user={user} volume={volume} coins={viewCoins} bonusBalance={user ? s.bonus || 0 : 0} cashbackPct={user ? tier.cashback || 0 : 0} onSignIn={() => setAuthAsk({ reason: null })} carryover={L.seasonCarryover} points={viewPoints} orderCount={orders[0]?.id} discountPct={personalPct} discountLabel={personalLabel} defaultPlatform={user?.gaming?.primary || null} codes={s.codes || []} freeSpins={s.freeSpins || 0} eventOn={eventOn} onUseFreeSpin={() => setS(v => ({ ...v, freeSpins: Math.max(0, (v.freeSpins || 0) - 1) }))} onTopUp={() => requireAccount(() => setTopUp(true))} onRedeem={redeem} onCreateOrder={d => requireAccount(() => setOrderDraft({ ...d, id: newOrderId() }))} onOpenVip={openVipPromo} vipSub={vipSub} vipSupplierPct={L.vip?.supplier_discount_pct ?? 0} />
               </CoinCenter>
             </motion.div>
           ) : view === "arcade" ? (
@@ -890,6 +899,9 @@ export default function App() {
                   RTP test mode: you are signed in as admin, so these games use your test RTP (Penalty {L.rtp.penalty}%, Crossbar {L.rtp.crossbar}%, Plinko {L.rtp.plinko}%, Evolution {L.rtp.evolution}%). Visitors play with the standard RTP.
                 </div>
               )}
+              <VipSavingsBanner className="mb-4" vipSub={vipSub} onOpenVip={openVipPromo}
+                headline="Playing the Arcade without FC-ZONE VIP?"
+                compare={[{ without: "1× Turnover Race credit on every stake", withVip: "2× Turnover Race credit on every stake" }]} />
               <Suspense fallback={<RouteLoader show flash={null} />}>
               <ArcadeHub coins={viewCoins} history={s.arcade || []} players={s.players} protectedIds={s.protected || []} excludeUids={sbcUids(s)}
                 onTakeCard={uid => setS(v => ({ ...v, players: v.players.filter(p => p.uid !== uid) }))}
@@ -907,6 +919,9 @@ export default function App() {
             </motion.div>
           ) : view === "sbc" ? (
             <motion.div key="sbc" variants={page} initial="hidden" animate="show" exit="exit">
+              <VipSavingsBanner className="mb-4" vipSub={vipSub} onOpenVip={openVipPromo}
+                headline="Completing Squad Challenges without FC-ZONE VIP?"
+                compare={[{ without: "1× Turnover Race credit on market buys", withVip: "2× Turnover Race credit + weekly dividends on the coins you hold" }]} />
               <Suspense fallback={<RouteLoader show flash={null} />}>
               <SquadChallenges players={s.players} storage={s.storage || []} protectedIds={s.protected || []} coins={viewCoins} done={s.sbcDone || {}} drafts={s.sbcDraft || {}} badges={s.badges || []} xiUids={inSquad(hub)}
                 onDraft={sbcDraft} onBuyCards={sbcBuy} onSubmit={sbcSubmit} onTopUp={() => requireAccount(() => setTopUp(true))} openReq={sbcReq} />
@@ -914,6 +929,9 @@ export default function App() {
             </motion.div>
           ) : view === "draft" ? (
             <motion.div key="draft" variants={page} initial="hidden" animate="show" exit="exit">
+              <VipSavingsBanner className="mb-4" vipSub={vipSub} onOpenVip={openVipPromo}
+                headline="Playing Football Draft without FC-ZONE VIP?"
+                compare={[{ without: "1× Turnover Race credit on entry", withVip: "2× Turnover Race credit + weekly dividends" }]} />
               <Suspense fallback={<RouteLoader show flash={null} />}>
               <DraftMode coins={viewCoins} tokens={s.draftTokens ?? 1} trophies={s.draftTrophies || 0} draft={s.draft || null}
                 onSave={d => setS(v => ({ ...v, draft: d }))}
@@ -934,7 +952,7 @@ export default function App() {
           ) : view === "race" ? (
             <motion.div key="race" variants={page} initial="hidden" animate="show" exit="exit">
               <TurnoverRace cup={cup} actions={cup.rounds || 0} onEndSeason={() => finishSeason(cup, Date.now())}
-                onArcade={() => setView("arcade")} onStore={() => setView("store")} vipActive={vipSub.active} />
+                onArcade={() => setView("arcade")} onStore={() => setView("store")} vipActive={vipSub.active} vipSub={vipSub} onOpenVip={openVipPromo} />
             </motion.div>
           ) : view === "vip" ? (
             <motion.div key="vip" variants={page} initial="hidden" animate="show" exit="exit">
@@ -951,7 +969,7 @@ export default function App() {
           ) : (
             <motion.div key="club" variants={page} initial="hidden" animate="show" exit="exit">
               <ClubHub s={s} hub={hub} onHub={onHub} user={user} update={auth.update} tab={dashTab} setTab={setDashTab} orders={orders} volume={volume} now={Date.now()} onInspect={setInspect} onRecover={recover}
-                carryover={L.seasonCarryover} onVaultDeposit={depositToVault} vaultCap={vaultCap} vipActive={vipSub.active}
+                carryover={L.seasonCarryover} onVaultDeposit={depositToVault} vaultCap={vaultCap} vipVaultCap={L.vip?.vault_cap_vip ?? 20000000} vipActive={vipSub.active} vipSub={vipSub} onOpenVip={openVipPromo}
                 clubProps={{ owned: s.owned, players: s.players, storage: s.storage || [], protectedIds: s.protected || [], onProtect: toggleProtect, onOpen: open, onSell: sell, onStorageToClub: storageToClub, onSellStorage: sellStorage, onInspect: setInspect }}
                 onRepeat={user ? repeatOrder : null} onFixResubmit={resubmitOrder}
                 onReferralDemo={() => { const n = 1000000 * REF_PCT / 100; auth.update(u => ({ ...u, referral: { ...u.referral, invited: u.referral.invited + 1, earned: u.referral.earned + n } })); setS(v => ({ ...v, bonus: (v.bonus || 0) + n, bonusLog: [{ id: `r${Date.now()}`, t: Date.now(), kind: "referral", amount: n, ref: "demo" }, ...(v.bonusLog || [])].slice(0, 40) })); setToast({ kind: "topup", currency: "coins", gain: n, label: "Referral bonus" }); }}
