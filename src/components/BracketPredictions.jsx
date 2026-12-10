@@ -6,7 +6,7 @@
 // honestly-labelled local demo settlement) — never invented or computed by this component.
 import { useEffect, useMemo, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Crown, Trophy, Lock, Clock3, CheckCircle2, Sparkles, ArrowRight, TriangleAlert, Check } from "lucide-react";
+import { Crown, Trophy, Lock, Clock3, CheckCircle2, Sparkles, ArrowRight, TriangleAlert, Check, X, MousePointer2 } from "lucide-react";
 import { Card, CardHeader, Badge, Button } from "../ui/index.js";
 import { page } from "../motion.js";
 import { fmt } from "../data.js";
@@ -38,43 +38,48 @@ function TeamBadge({ name, size = 28 }) {
   );
 }
 
-// One team row inside a group card: badge + name, with two compact tap targets ("1st"/"2nd")
-// that assign — or, tapped again, clear — that team's group placement. Replaces a native
-// <select> with something that reads at a glance and never needs drag-and-drop on a phone.
-function GroupTeamRow({ team, isFirst, isSecond, onPick, disabled }) {
+// A team's own field in the pool list: big emblem + name, draggable with the mouse onto a
+// DropZone, or click-to-arm (gold ring) as a tap/touch fallback — then click a zone to place it.
+function TeamCard({ team, armed, badgeTag, disabled, onDragStart, onClick }) {
   return (
-    <div className={`flex items-center gap-2 rounded-field border px-2 py-1.5 transition-colors ${isFirst ? "border-gold/60 bg-gold/[.08]" : isSecond ? "border-emerald/50 bg-emerald/[.06]" : "border-line bg-bg-0/40"}`}>
-      <TeamBadge name={team.name} />
-      <span className="min-w-0 flex-1 truncate text-[12.5px] font-semibold text-fg-1">{team.name}</span>
-      <div className="flex shrink-0 gap-1">
-        <button type="button" disabled={disabled} aria-pressed={isFirst} onClick={() => onPick(team.id, 1)}
-          className={`grid h-7 w-[38px] place-items-center rounded-full border text-[10px] font-black uppercase tracking-wide transition-colors ${isFirst ? "border-gold bg-gold text-[#2b1a00]" : "border-line text-fg-3 hover:border-gold/50 hover:text-gold"} disabled:cursor-not-allowed disabled:opacity-40`}>
-          {isFirst ? <Check className="h-3.5 w-3.5" strokeWidth={3} /> : "1st"}
-        </button>
-        <button type="button" disabled={disabled} aria-pressed={isSecond} onClick={() => onPick(team.id, 2)}
-          className={`grid h-7 w-[38px] place-items-center rounded-full border text-[10px] font-black uppercase tracking-wide transition-colors ${isSecond ? "border-emerald bg-emerald text-[#07241a]" : "border-line text-fg-3 hover:border-emerald/50 hover:text-emerald"} disabled:cursor-not-allowed disabled:opacity-40`}>
-          {isSecond ? <Check className="h-3.5 w-3.5" strokeWidth={3} /> : "2nd"}
-        </button>
-      </div>
+    <div draggable={!disabled} onDragStart={onDragStart} onClick={disabled ? undefined : onClick} role="button" aria-pressed={armed}
+      className={`flex items-center gap-3 rounded-field border px-3 py-2.5 transition-colors ${disabled ? "cursor-not-allowed opacity-50 border-line bg-bg-0/30" : armed ? "cursor-grab border-gold bg-gold/[.12] ring-1 ring-gold/40 active:cursor-grabbing" : "cursor-grab border-line bg-bg-0/50 hover:border-gold/35 active:cursor-grabbing"}`}>
+      <TeamBadge name={team.name} size={34} />
+      <span className="min-w-0 flex-1 truncate text-[13px] font-semibold text-fg-1">{team.name}</span>
+      {badgeTag && <span className={`shrink-0 rounded-full px-2 py-0.5 text-[9.5px] font-black uppercase tracking-wide ${badgeTag === "2ND" ? "bg-emerald/20 text-emerald" : "bg-gold/20 text-gold"}`}>{badgeTag}</span>}
+      {armed && <Check className="h-4 w-4 shrink-0 text-gold" strokeWidth={3} />}
     </div>
   );
 }
 
-// A knockout stage's picker: both candidate teams shown as full tap targets, one tap moves that
-// team into "winner" for this stage. Needs both of its feeder stages filled first (opts.length
-// stays below 2 until then), same rule the server's own bracket graph enforces.
-function MatchupPicker({ pick, opts, onPick, disabled }) {
-  if (opts.length < 2) return <p className="mt-2.5 text-[11px] leading-snug text-fg-3">Fill in the earlier stages first.</p>;
+// A large, hard-to-miss outcome section to the right of a group/matchup's team pool. Accepts a
+// team dropped by mouse (dragover highlights it in its own tone), or a click once a pool card is
+// armed. Clicking a filled zone (or its × button) clears that pick, same as removing a drop.
+function DropZone({ label, sublabel, tone, team, highlight, disabled, armedAvailable, onDragOver, onDragLeave, onDrop, onClear, onClick }) {
+  const filled = !!team;
+  const toneCls = tone === "emerald" ? { border: "border-emerald", bg: "bg-emerald/[.1]", text: "text-emerald" } : { border: "border-gold", bg: "bg-gold/[.1]", text: "text-gold" };
   return (
-    <div className="mt-2.5 space-y-1.5">
-      {opts.map(o => (
-        <button key={o.id} type="button" disabled={disabled} aria-pressed={pick === o.id} onClick={() => onPick(o.id)}
-          className={`flex w-full items-center gap-2.5 rounded-field border px-2.5 py-2 text-left transition-colors ${pick === o.id ? "border-gold bg-gold/[.1]" : "border-line bg-bg-0/40 hover:border-gold/35"} disabled:cursor-not-allowed disabled:opacity-60`}>
-          <TeamBadge name={o.name} />
-          <span className="min-w-0 flex-1 truncate text-[12.5px] font-semibold text-fg-1">{o.name}</span>
-          {pick === o.id && <Check className="h-4 w-4 shrink-0 text-gold" strokeWidth={3} />}
-        </button>
-      ))}
+    <div onDragOver={e => { if (!disabled) { e.preventDefault(); onDragOver(); } }} onDragLeave={onDragLeave}
+      onDrop={e => { if (!disabled) { e.preventDefault(); onDrop(e); } }} onClick={disabled ? undefined : onClick}
+      className={`flex min-h-[66px] flex-1 items-center gap-3 rounded-field border-2 px-4 py-3 transition-colors ${
+        filled ? `${toneCls.border} ${toneCls.bg} border-solid` : highlight ? `${toneCls.border} ${toneCls.bg} border-dashed` : "border-line/70 bg-bg-0/30 border-dashed"
+      } ${!disabled && (armedAvailable || filled) ? "cursor-pointer" : ""}`}>
+      {filled ? (
+        <>
+          <TeamBadge name={team.name} size={36} />
+          <span className="min-w-0 flex-1 truncate text-[14.5px] font-bold text-fg-1">{team.name}</span>
+          {!disabled && (
+            <button type="button" onClick={e => { e.stopPropagation(); onClear(); }} className="shrink-0 rounded-full p-1.5 text-fg-3 hover:bg-bg-0 hover:text-rose-300" aria-label="Clear pick">
+              <X className="h-4 w-4" />
+            </button>
+          )}
+        </>
+      ) : (
+        <div>
+          <div className={`text-[12.5px] font-black uppercase tracking-wider ${toneCls.text}`}>{label}</div>
+          {sublabel && <div className="mt-0.5 text-[11px] text-fg-3">{sublabel}</div>}
+        </div>
+      )}
     </div>
   );
 }
@@ -85,6 +90,8 @@ export default function BracketPredictions({ user, vipSub, onSignIn, onOpenVip, 
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [now, setNow] = useState(Date.now());
+  const [armed, setArmed] = useState(null);
+  const [hoverZone, setHoverZone] = useState(null);
 
   useEffect(() => { let on = true; pullBracketState().then(d => { if (on) { setData(d); if (d.myPrediction?.picks) setPicks(d.myPrediction.picks); } }); return () => { on = false; }; }, []);
   useEffect(() => { const i = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(i); }, []);
@@ -94,7 +101,6 @@ export default function BracketPredictions({ user, vipSub, onSignIn, onOpenVip, 
   const pred = data?.myPrediction;
   const stages = t?.stages || [];
   const groups = t?.groups || [];
-  const groupStages = stages.filter(s => s.round === "group");
   const koStages = stages.filter(s => s.round !== "group");
   const filledCount = stages.filter(s => picks[s.id]).length;
   const locked = t?.status !== "open" || (t?.lockAt && now >= new Date(t.lockAt).getTime());
@@ -106,9 +112,11 @@ export default function BracketPredictions({ user, vipSub, onSignIn, onOpenVip, 
   const pruneKO = next => { for (const s of koStages) { const opts = optionsFor(s, stages, groups, next); if (next[s.id] && !opts.find(o => o.id === next[s.id])) delete next[s.id]; } return next; };
 
   const setPick = (stageId, teamId) => setPicks(v => pruneKO({ ...v, [stageId]: teamId }));
+  const clearKO = stageId => setPicks(v => { const n = { ...v }; delete n[stageId]; return pruneKO(n); });
 
-  // Tapping a group team's "1st"/"2nd" mini-button: tap again to clear, otherwise assign it to
-  // that place (and bump it out of the other place, if it was there) — a team can't be both.
+  // Dropping (or click-assigning) a team onto a group's "1st"/"2nd" zone: toggles off if it's
+  // already there, otherwise assigns it and bumps it out of the other place if it was there —
+  // a team can't hold both. Used by both the drag-and-drop path and the click-to-arm fallback.
   const pickGroupPlace = (groupId, teamId, place) => setPicks(v => {
     const key = `${groupId}${place}`, otherKey = `${groupId}${place === 1 ? 2 : 1}`;
     const next = { ...v };
@@ -204,19 +212,36 @@ export default function BracketPredictions({ user, vipSub, onSignIn, onOpenVip, 
       {/* Groups */}
       <div>
         <h2 className="font-display text-[1.25rem] font-bold uppercase text-fg-1">Group stage</h2>
-        <p className="mt-0.5 text-[12.5px] text-fg-3">Tap a team's 1st or 2nd button to place it — both qualify for the knockout stage. Tap again to clear.</p>
-        <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <p className="mt-0.5 flex items-center gap-1.5 text-[12.5px] text-fg-3"><MousePointer2 className="h-3.5 w-3.5 shrink-0" />Drag a team with your mouse onto Winner or Advances — or click a team, then click a section. Both qualify for the knockout stage.</p>
+        <div className="mt-3 grid grid-cols-1 gap-3">
           {groups.map(g => (
             <Card key={g.id} tone={1} pad="md">
-              <div className="flex items-center justify-between">
-                <span className="text-[13px] font-bold uppercase tracking-wide text-fg-1">{g.label}</span>
-                <span className="text-[10.5px] font-semibold uppercase tracking-wider text-fg-3">1st · 2nd</span>
-              </div>
-              <div className="mt-2.5 space-y-1.5">
-                {g.teams.map(te => (
-                  <GroupTeamRow key={te.id} team={te} isFirst={picks[`${g.id}1`] === te.id} isSecond={picks[`${g.id}2`] === te.id}
-                    onPick={(teamId, place) => pickGroupPlace(g.id, teamId, place)} disabled={!canEdit} />
-                ))}
+              <span className="text-[14px] font-bold uppercase tracking-wide text-fg-1">{g.label}</span>
+              <div className="mt-3 flex flex-col gap-4 lg:flex-row lg:items-stretch">
+                <div className="grid flex-1 grid-cols-1 gap-2 sm:grid-cols-2 lg:w-[42%] lg:flex-none">
+                  {g.teams.map(te => (
+                    <TeamCard key={te.id} team={te} armed={armed === te.id} disabled={!canEdit}
+                      badgeTag={picks[`${g.id}1`] === te.id ? "1ST" : picks[`${g.id}2`] === te.id ? "2ND" : null}
+                      onDragStart={e => { e.dataTransfer.setData("text/plain", te.id); e.dataTransfer.effectAllowed = "move"; }}
+                      onClick={() => setArmed(a => a === te.id ? null : te.id)} />
+                  ))}
+                </div>
+                <div className="flex flex-1 flex-col gap-2.5">
+                  <DropZone label="WINNER" sublabel="Group 1st place" tone="gold" disabled={!canEdit}
+                    team={g.teams.find(te => picks[`${g.id}1`] === te.id) || null}
+                    highlight={hoverZone === `${g.id}1`} armedAvailable={!!armed && g.teams.some(te => te.id === armed)}
+                    onDragOver={() => setHoverZone(`${g.id}1`)} onDragLeave={() => setHoverZone(h => h === `${g.id}1` ? null : h)}
+                    onDrop={e => { const id = e.dataTransfer.getData("text/plain"); if (g.teams.some(te => te.id === id)) pickGroupPlace(g.id, id, 1); setHoverZone(null); setArmed(null); }}
+                    onClear={() => pickGroupPlace(g.id, picks[`${g.id}1`], 1)}
+                    onClick={() => { if (picks[`${g.id}1`]) pickGroupPlace(g.id, picks[`${g.id}1`], 1); else if (armed && g.teams.some(te => te.id === armed)) { pickGroupPlace(g.id, armed, 1); setArmed(null); } }} />
+                  <DropZone label="ADVANCES" sublabel="Group 2nd place — also qualifies" tone="emerald" disabled={!canEdit}
+                    team={g.teams.find(te => picks[`${g.id}2`] === te.id) || null}
+                    highlight={hoverZone === `${g.id}2`} armedAvailable={!!armed && g.teams.some(te => te.id === armed)}
+                    onDragOver={() => setHoverZone(`${g.id}2`)} onDragLeave={() => setHoverZone(h => h === `${g.id}2` ? null : h)}
+                    onDrop={e => { const id = e.dataTransfer.getData("text/plain"); if (g.teams.some(te => te.id === id)) pickGroupPlace(g.id, id, 2); setHoverZone(null); setArmed(null); }}
+                    onClear={() => pickGroupPlace(g.id, picks[`${g.id}2`], 2)}
+                    onClick={() => { if (picks[`${g.id}2`]) pickGroupPlace(g.id, picks[`${g.id}2`], 2); else if (armed && g.teams.some(te => te.id === armed)) { pickGroupPlace(g.id, armed, 2); setArmed(null); } }} />
+                </div>
               </div>
             </Card>
           ))}
@@ -226,21 +251,45 @@ export default function BracketPredictions({ user, vipSub, onSignIn, onOpenVip, 
       {/* Knockout */}
       <div>
         <h2 className="font-display text-[1.25rem] font-bold uppercase text-fg-1">Knockout stage</h2>
-        <p className="mt-0.5 text-[12.5px] text-fg-3">Tap a team to carry it forward through the quarterfinals, semifinals and the final.</p>
+        <p className="mt-0.5 flex items-center gap-1.5 text-[12.5px] text-fg-3"><MousePointer2 className="h-3.5 w-3.5 shrink-0" />Drag the winning team onto the section on the right, through the quarterfinals, semifinals and the final.</p>
         {["qf", "sf", "final"].map(round => {
           const rs = koStages.filter(s => s.round === round);
           if (!rs.length) return null;
           return (
-            <div key={round} className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-              {rs.map(s => {
-                const opts = optionsFor(s, stages, groups, picks);
-                return (
-                  <Card key={s.id} tone={1} pad="md" className={round === "final" ? "border-gold/35 bg-gold/[.05] sm:col-span-2" : ""}>
-                    <div className="flex items-center gap-1.5 text-[13px] font-bold uppercase tracking-wide text-fg-1">{round === "final" && <Trophy className="h-4 w-4 text-gold" />}{s.label}</div>
-                    <MatchupPicker pick={picks[s.id]} opts={opts} onPick={teamId => setPick(s.id, teamId)} disabled={!canEdit} />
-                  </Card>
-                );
-              })}
+            <div key={round} className="mt-3 space-y-3">
+              <h3 className="text-[11px] font-bold uppercase tracking-wider text-fg-3">{round === "qf" ? "Quarterfinals" : round === "sf" ? "Semifinals" : "Final"}</h3>
+              <div className="grid grid-cols-1 gap-3 xl:grid-cols-2">
+                {rs.map(s => {
+                  const opts = optionsFor(s, stages, groups, picks);
+                  const ready = opts.length >= 2;
+                  return (
+                    <Card key={s.id} tone={1} pad="md" className={round === "final" ? "border-gold/35 bg-gold/[.05]" : ""}>
+                      <div className="flex items-center gap-1.5 text-[13px] font-bold uppercase tracking-wide text-fg-1">{round === "final" && <Trophy className="h-4 w-4 text-gold" />}{s.label}</div>
+                      {!ready ? (
+                        <p className="mt-2.5 text-[11.5px] leading-snug text-fg-3">Fill in the earlier stages first.</p>
+                      ) : (
+                        <div className="mt-3 flex flex-col gap-4 sm:flex-row sm:items-stretch">
+                          <div className="flex flex-1 flex-col gap-2 sm:w-[42%] sm:flex-none">
+                            {opts.map(o => (
+                              <TeamCard key={o.id} team={o} armed={armed === o.id} disabled={!canEdit}
+                                badgeTag={picks[s.id] === o.id ? (round === "final" ? "CHAMPION" : "ADVANCES") : null}
+                                onDragStart={e => { e.dataTransfer.setData("text/plain", o.id); e.dataTransfer.effectAllowed = "move"; }}
+                                onClick={() => setArmed(a => a === o.id ? null : o.id)} />
+                            ))}
+                          </div>
+                          <DropZone label={round === "final" ? "CHAMPION" : "ADVANCES"} sublabel={round === "final" ? "Wins the whole bracket" : "Moves to the next round"} tone="gold" disabled={!canEdit}
+                            team={opts.find(o => picks[s.id] === o.id) || null}
+                            highlight={hoverZone === s.id} armedAvailable={!!armed && opts.some(o => o.id === armed)}
+                            onDragOver={() => setHoverZone(s.id)} onDragLeave={() => setHoverZone(h => h === s.id ? null : h)}
+                            onDrop={e => { const id = e.dataTransfer.getData("text/plain"); if (opts.some(o => o.id === id)) setPick(s.id, id); setHoverZone(null); setArmed(null); }}
+                            onClear={() => clearKO(s.id)}
+                            onClick={() => { if (picks[s.id]) clearKO(s.id); else if (armed && opts.some(o => o.id === armed)) { setPick(s.id, armed); setArmed(null); } }} />
+                        </div>
+                      )}
+                    </Card>
+                  );
+                })}
+              </div>
             </div>
           );
         })}
