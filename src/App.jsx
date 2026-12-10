@@ -313,15 +313,16 @@ export default function App() {
   const [playersReady, setPlayersReady] = useState(() => !!cachedPlayers() || PLAYER_SOURCE === "local");
   useEffect(() => { let on = true; loadPlayers(part => { if (on && part.length) { setPool(part); setPlayerSource("thesportsdb"); setPlayersReady(true); } }).then(r => { if (!on) return; setPool(r.players); setPlayerSource(r.source); setPlayersReady(true); }); return () => { on = false; }; }, []);
   const [switching, startSwitch] = useTransition();
-  // 2026-12-09: Guides is the landing tab now (user's request) — first thing shown on
-  // arrival, and the initial tab can also be set via ?tab=; an empty or unknown value
-  // (including no param at all) falls back to "guides" too.
+  // 2026-12-10: Coin Shop is the landing tab now (user's explicit request, overriding the
+  // 2026-12-09 "Guides is the landing tab" choice made for Paddle review purposes — flagged
+  // to the user). First thing shown on arrival; the initial tab can also be set via ?tab=,
+  // and an empty or unknown value (including no param at all) falls back to "coins" too.
   const NAV_IDS = NAV.filter(n => !n.disabled).map(n => n.id);
   const demoEconomyActive = NAV.some(n => !n.disabled && n.id !== "guides");
   const initialTab = () => {
-    if (typeof window === "undefined") return "guides";
+    if (typeof window === "undefined") return "coins";
     const q = new URLSearchParams(window.location.search).get("tab");
-    return q && NAV_IDS.includes(q) ? q : "guides";
+    return q && NAV_IDS.includes(q) ? q : "coins";
   };
   const [view, setViewNow] = useState(initialTab), [tab, setTabNow] = useState("promo");
   const [flash, setFlash] = useState(0);
@@ -879,7 +880,7 @@ export default function App() {
               <CoinCenter tab={coinTab} setTab={setCoinTab} orders={orders} coins={viewCoins} points={viewPoints} onDemoTopUp={onDemoTopUp} onOpen={setViewOrder}
                 onRepeat={user ? repeatOrder : null} onClear={() => setAllOrders(v => v.filter(o => o.userId !== user?.id || (!o.credited && o.status !== "cancelled")))}
                 below={<><Faq /><CoinInfo history={s.history || []} players={s.players} /></>}>
-                <CoinShop user={user} volume={volume} coins={viewCoins} bonusBalance={user ? s.bonus || 0 : 0} cashbackPct={user ? tier.cashback || 0 : 0} onSignIn={() => setAuthAsk({ reason: null })} carryover={L.seasonCarryover} points={viewPoints} orderCount={orders[0]?.id} discountPct={personalPct} discountLabel={personalLabel} defaultPlatform={user?.gaming.primary || null} codes={s.codes || []} freeSpins={s.freeSpins || 0} eventOn={eventOn} onUseFreeSpin={() => setS(v => ({ ...v, freeSpins: Math.max(0, (v.freeSpins || 0) - 1) }))} onTopUp={() => requireAccount(() => setTopUp(true))} onRedeem={redeem} onCreateOrder={d => requireAccount(() => setOrderDraft({ ...d, id: newOrderId() }))} onOpenVip={openVipPromo} />
+                <CoinShop user={user} volume={volume} coins={viewCoins} bonusBalance={user ? s.bonus || 0 : 0} cashbackPct={user ? tier.cashback || 0 : 0} onSignIn={() => setAuthAsk({ reason: null })} carryover={L.seasonCarryover} points={viewPoints} orderCount={orders[0]?.id} discountPct={personalPct} discountLabel={personalLabel} defaultPlatform={user?.gaming?.primary || null} codes={s.codes || []} freeSpins={s.freeSpins || 0} eventOn={eventOn} onUseFreeSpin={() => setS(v => ({ ...v, freeSpins: Math.max(0, (v.freeSpins || 0) - 1) }))} onTopUp={() => requireAccount(() => setTopUp(true))} onRedeem={redeem} onCreateOrder={d => requireAccount(() => setOrderDraft({ ...d, id: newOrderId() }))} onOpenVip={openVipPromo} />
               </CoinCenter>
             </motion.div>
           ) : view === "arcade" ? (
