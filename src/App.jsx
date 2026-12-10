@@ -595,9 +595,7 @@ export default function App() {
     // The welcome bonus itself is credited by the scope-switch effect above (it owns moving `s`
     // to this account's own store in the first place, which must happen before any credit lands
     // on it) — this only drives the onboarding modal once sign-in is confirmed.
-    // 2026-12-09: the onboarding step only ever linked a gaming profile for the Coin Shop,
-    // which is closed along with the rest of the pack/coin economy — never show it now.
-    if (false && isNew && !u.welcomeBonusClaimed && !skipOnboard) setOnboard(true);
+    if (isNew && !u.welcomeBonusClaimed && !skipOnboard) setOnboard(true);
     const then = authAsk?.then || gateAsk?.then; setAuthAsk(null); setGateAsk(null);
     if (then) { if (isNew) afterOnboard.current = then; else setTimeout(then, 50); }
   };
@@ -731,9 +729,7 @@ export default function App() {
           until a disabled tab is reopened (demoEconomyActive below). */}
       {demoEconomyActive && <Disclaimer />}
       {demoEconomyActive && <SimulationBadge />}
-      {/* 2026-12-09: EventBar (pack/coin promos) hidden everywhere while Guides & Coaching
-          is the only reachable product — the other tabs it would normally show on are closed. */}
-      <Header top={null} demoEconomy={demoEconomyActive} view={view} setView={setView} coins={viewCoins} points={viewPoints} badges={badges} user={user}
+      <Header top={view === "guides" ? null : <EventBar event={event} onActivate={activateEvent} happy={L.happyHour} />} demoEconomy={demoEconomyActive} view={view} setView={setView} coins={viewCoins} points={viewPoints} badges={badges} user={user}
         onTopUp={() => requireAccount(() => setTopUp(true))}
         onClaimBonus={() => setAuthAsk({ reason: null })}
         issueOrders={myIssues} onOpenIssue={() => { ackIssues(); openDash("orders"); }}
@@ -968,7 +964,13 @@ export default function App() {
         <div className="mx-auto flex max-w-content flex-col items-center gap-5 px-4 py-10 text-center sm:px-8 lg:flex-row lg:justify-between lg:text-left">
           <div className="max-w-prose">
             <div className="font-display text-[20px] font-bold tracking-[.1em] text-fg-1">Z<span className="text-brand">1</span></div>
-            <p className="mt-2 text-small text-fg-3">Football guides, training plans and a tactics tool.</p>
+            <p className="mt-2 text-small text-fg-3">Z1 does not accept or pay out real money.</p>
+            <p className="mt-2 text-[12px] text-fg-3">{playerSource === "thesportsdb"
+              ? <>Real player names, photos and club badges from <a href="https://www.thesportsdb.com" target="_blank" rel="noreferrer" className="link-underline hover:text-fg-2">TheSportsDB</a>. Ratings are Z1's own.</>
+              : "Real players; names and ratings are Z1's own (offline database)."}</p>
+            <span className="mt-3 flex flex-wrap gap-x-4 gap-y-1">
+              <a href="#ui" className="link-underline text-small text-fg-3 hover:text-fg-2">Design system (UI kit)</a>
+            </span>
           </div>
           <div className="flex flex-col items-center gap-2 lg:items-end">
             <span className="text-label uppercase text-fg-3">Graphics</span>

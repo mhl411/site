@@ -19,16 +19,15 @@ import LangSwitcher from "./LangSwitcher.jsx";
 export const NAV = [
   // 2026-12-09: moved to the front (user's request) — it's the site's landing tab now.
   { id: "guides", label: "Guides", Icon: GraduationCap, main: true, accent: "#10b981", highlight: true },
-  // 2026-12-09: closed (user's own request, for payment-processor compliance — Guides &
-  // Coaching is the only reachable product now) — tabs stay visible in their usual place,
-  // just non-clickable; nothing underneath any of them was touched or removed.
-  { id: "store", get label() { return t("nav.store"); }, Icon: StoreIcon, main: true, accent: "#19f5a6", disabled: true },
-  { id: "coins", get label() { return t("nav.coins"); }, get short() { return t("nav.coinsShort"); }, Icon: p => <CoinIcon {...p} />, main: true, accent: "#fbbf24", disabled: true },
-  { id: "arcade", get label() { return t("nav.arcade"); }, Icon: Gamepad2, accent: "#a78bfa", disabled: true },
-  { id: "sbc", get label() { return t("nav.sbc"); }, get short() { return t("nav.sbcShort"); }, Icon: Puzzle, accent: "#38bdf8", disabled: true },
-  { id: "draft", get label() { return t("nav.draft"); }, Icon: Swords, main: true, accent: "#fb7185", disabled: true },
-  { id: "race", get label() { return t("nav.race"); }, Icon: Trophy, accent: "#f59e0b", disabled: true },
-  { id: "club", get label() { return t("nav.club"); }, Icon: ClubIcon, main: true, accent: "#34d399", disabled: true },
+  // 2026-12-10: reopened (user's own request) — the 2026-12-09 payment-processor closure
+  // is reversed; nothing underneath any of these was ever touched or removed.
+  { id: "store", get label() { return t("nav.store"); }, Icon: StoreIcon, main: true, accent: "#19f5a6" },
+  { id: "coins", get label() { return t("nav.coins"); }, get short() { return t("nav.coinsShort"); }, Icon: p => <CoinIcon {...p} />, main: true, accent: "#fbbf24" },
+  { id: "arcade", get label() { return t("nav.arcade"); }, Icon: Gamepad2, accent: "#a78bfa" },
+  { id: "sbc", get label() { return t("nav.sbc"); }, get short() { return t("nav.sbcShort"); }, Icon: Puzzle, accent: "#38bdf8" },
+  { id: "draft", get label() { return t("nav.draft"); }, Icon: Swords, main: true, accent: "#fb7185" },
+  { id: "race", get label() { return t("nav.race"); }, Icon: Trophy, accent: "#f59e0b" },
+  { id: "club", get label() { return t("nav.club"); }, Icon: ClubIcon, main: true, accent: "#34d399" },
 ];
 // "#rrggbb" -> "r g b", for rgb(var(--acc)/alpha) in the styles below.
 export function accentRgb(hex) {
