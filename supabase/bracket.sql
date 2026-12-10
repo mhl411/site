@@ -25,15 +25,14 @@ create table if not exists public.bracket_tournaments (
   id                   uuid primary key default gen_random_uuid(),
   title                text not null,
   competition_label    text not null,
-  group_size           int not null default 4 check (group_size in (2, 4)),
-  -- 4 groups, each { id, label, teams: [{id,name}] } — group_size teams per group.
-  groups_json          jsonb not null,
-  -- Ordered stages from the opening stage to the final, each a node the player predicts:
-  -- [{ id, label, round: "group"|"ro16"|"qf"|"sf"|"final", slotA, slotB }], where slotA/slotB
-  -- reference either a group position ("A1") or a previous stage's winner ("qf1:winner") — the
-  -- client walks this graph to render the bracket and to carry an early pick through to later
-  -- rounds; the server only ever compares the player's full picks_json against
-  -- actual_results_json node-by-node, it never re-derives the graph itself.
+  -- Ordered stages from the opening round to the final, each a node the player predicts:
+  -- [{ id, label, round: "r16"|"qf"|"sf"|"final", teamA, teamB }] for the round-of-16's fixed
+  -- opening matchups, or [{ id, label, round, slotA, slotB }] (slotA/slotB reference an earlier
+  -- stage's winner) for every later round — a plain single-elimination bracket, 16 teams straight
+  -- through to the champion, no group stage. The client walks this graph to render the bracket
+  -- and to carry an early pick through to later rounds; the server only ever compares the
+  -- player's full picks_json against actual_results_json node-by-node, it never re-derives the
+  -- graph itself.
   bracket_stages_json  jsonb not null,
   -- Filled in once real results are known, same node-id shape as picks_json: { [stageId]: pick }.
   actual_results_json  jsonb,
@@ -114,7 +113,7 @@ begin
   return jsonb_build_object(
     'tournament', jsonb_build_object(
       'id', v_t.id, 'title', v_t.title, 'competitionLabel', v_t.competition_label,
-      'groupSize', v_t.group_size, 'groups', v_t.groups_json, 'stages', v_t.bracket_stages_json,
+      'stages', v_t.bracket_stages_json,
       'actualResults', v_t.actual_results_json, 'lockAt', v_t.lock_at, 'status', v_t.status),
     'vipActive', v_active,
     'myPrediction', case when v_pred.id is null then null else jsonb_build_object(
@@ -218,8 +217,6 @@ begin
     update public.bracket_tournaments set
       title = coalesce(p_tournament->>'title', title),
       competition_label = coalesce(p_tournament->>'competitionLabel', competition_label),
-      group_size = coalesce((p_tournament->>'groupSize')::int, group_size),
-      groups_json = coalesce(p_tournament->'groups', groups_json),
       bracket_stages_json = coalesce(p_tournament->'stages', bracket_stages_json),
       actual_results_json = coalesce(p_tournament->'actualResults', actual_results_json),
       lock_at = coalesce((p_tournament->>'lockAt')::timestamptz, lock_at),
@@ -227,9 +224,9 @@ begin
     where id = (p_tournament->>'id')::uuid
     returning id into v_id;
   else
-    insert into public.bracket_tournaments (title, competition_label, group_size, groups_json, bracket_stages_json, lock_at)
-      values (p_tournament->>'title', p_tournament->>'competitionLabel', coalesce((p_tournament->>'groupSize')::int, 4),
-        p_tournament->'groups', p_tournament->'stages', (p_tournament->>'lockAt')::timestamptz)
+    insert into public.bracket_tournaments (title, competition_label, bracket_stages_json, lock_at)
+      values (p_tournament->>'title', p_tournament->>'competitionLabel',
+        p_tournament->'stages', (p_tournament->>'lockAt')::timestamptz)
       returning id into v_id;
   end if;
   return jsonb_build_object('ok', true, 'id', v_id);

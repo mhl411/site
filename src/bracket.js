@@ -28,40 +28,42 @@ async function rpc(fn, args, { auth = false } = {}) {
 }
 
 // --- Local-only demo fixture --------------------------------------------------------------
-// One fixed demo tournament: 4 groups of 4 real clubs each (factual grouping only, same
-// already-established convention as src/players.js's REAL_CLUB_LEAGUES — no competition
-// branding, crests or copied odds). Stages: predict each group's 1st and 2nd place (8 picks),
-// then the 4 fixed-bracket quarterfinals, 2 semifinals and the final (7 more picks) — 15 total,
-// start to final, matching the project spec's own reward ladder.
-const GROUPS = [
-  { id: "A", label: "Group A", teams: [{ id: "mci", name: "Manchester City" }, { id: "liv", name: "Liverpool" }, { id: "avl", name: "Aston Villa" }, { id: "new", name: "Newcastle United" }] },
-  { id: "B", label: "Group B", teams: [{ id: "ars", name: "Arsenal" }, { id: "mun", name: "Manchester United" }, { id: "che", name: "Chelsea" }, { id: "tot", name: "Tottenham Hotspur" }] },
-  { id: "C", label: "Group C", teams: [{ id: "rma", name: "Real Madrid" }, { id: "bar", name: "Barcelona" }, { id: "atm", name: "Atletico Madrid" }, { id: "bay", name: "Bayern Munich" }] },
-  { id: "D", label: "Group D", teams: [{ id: "bvb", name: "Borussia Dortmund" }, { id: "psg", name: "Paris Saint-Germain" }, { id: "int", name: "Inter Milan" }, { id: "mil", name: "AC Milan" }] },
-];
-// id -> { label, round, slotA, slotB } — slots are either "<group>1"/"<group>2" (that group's
-// predicted 1st/2nd place) or "<stageId>" (that stage's predicted winner), same shape the
-// server-side bracket_stages_json carries so the client and the SQL migration agree on it.
+// A plain single-elimination bracket, 16 real clubs (factual grouping only, same already-
+// established convention as src/players.js's REAL_CLUB_LEAGUES — no competition branding,
+// crests or copied odds), straight from the round of 16 to the champion: 8 fixed opening
+// matchups (16 teams) -> 4 quarterfinals -> 2 semifinals -> 1 final = 15 stages total, matching
+// the project spec's own reward ladder. No group stage.
+const TEAMS = {
+  mci: "Manchester City", liv: "Liverpool", avl: "Aston Villa", new: "Newcastle United",
+  ars: "Arsenal", mun: "Manchester United", che: "Chelsea", tot: "Tottenham Hotspur",
+  rma: "Real Madrid", bar: "Barcelona", atm: "Atletico Madrid", bay: "Bayern Munich",
+  bvb: "Borussia Dortmund", psg: "Paris Saint-Germain", int: "Inter Milan", mil: "AC Milan",
+};
+const team = id => ({ id, name: TEAMS[id] });
+// id -> { label, round, teamA, teamB } for the fixed round-of-16 openers, or
+// { label, round, slotA, slotB } (slots reference an earlier stage's predicted winner) for
+// every later round — same shape the server-side bracket_stages_json carries so the client and
+// the SQL migration agree on it.
 const STAGES = [
-  { id: "A1", label: "Group A · 1st place", round: "group", group: "A", place: 1 },
-  { id: "A2", label: "Group A · 2nd place", round: "group", group: "A", place: 2 },
-  { id: "B1", label: "Group B · 1st place", round: "group", group: "B", place: 1 },
-  { id: "B2", label: "Group B · 2nd place", round: "group", group: "B", place: 2 },
-  { id: "C1", label: "Group C · 1st place", round: "group", group: "C", place: 1 },
-  { id: "C2", label: "Group C · 2nd place", round: "group", group: "C", place: 2 },
-  { id: "D1", label: "Group D · 1st place", round: "group", group: "D", place: 1 },
-  { id: "D2", label: "Group D · 2nd place", round: "group", group: "D", place: 2 },
-  { id: "qf1", label: "Quarterfinal 1", round: "qf", slotA: "A1", slotB: "B2" },
-  { id: "qf2", label: "Quarterfinal 2", round: "qf", slotA: "B1", slotB: "A2" },
-  { id: "qf3", label: "Quarterfinal 3", round: "qf", slotA: "C1", slotB: "D2" },
-  { id: "qf4", label: "Quarterfinal 4", round: "qf", slotA: "D1", slotB: "C2" },
+  { id: "r16_1", label: "Round of 16 · 1", round: "r16", teamA: "mci", teamB: "liv" },
+  { id: "r16_2", label: "Round of 16 · 2", round: "r16", teamA: "ars", teamB: "mun" },
+  { id: "r16_3", label: "Round of 16 · 3", round: "r16", teamA: "rma", teamB: "bar" },
+  { id: "r16_4", label: "Round of 16 · 4", round: "r16", teamA: "bvb", teamB: "psg" },
+  { id: "r16_5", label: "Round of 16 · 5", round: "r16", teamA: "avl", teamB: "new" },
+  { id: "r16_6", label: "Round of 16 · 6", round: "r16", teamA: "che", teamB: "tot" },
+  { id: "r16_7", label: "Round of 16 · 7", round: "r16", teamA: "atm", teamB: "bay" },
+  { id: "r16_8", label: "Round of 16 · 8", round: "r16", teamA: "int", teamB: "mil" },
+  { id: "qf1", label: "Quarterfinal 1", round: "qf", slotA: "r16_1", slotB: "r16_2" },
+  { id: "qf2", label: "Quarterfinal 2", round: "qf", slotA: "r16_3", slotB: "r16_4" },
+  { id: "qf3", label: "Quarterfinal 3", round: "qf", slotA: "r16_5", slotB: "r16_6" },
+  { id: "qf4", label: "Quarterfinal 4", round: "qf", slotA: "r16_7", slotB: "r16_8" },
   { id: "sf1", label: "Semifinal 1", round: "sf", slotA: "qf1", slotB: "qf2" },
   { id: "sf2", label: "Semifinal 2", round: "sf", slotA: "qf3", slotB: "qf4" },
   { id: "final", label: "Final", round: "final", slotA: "sf1", slotB: "sf2" },
 ];
 const DEMO_TOURNAMENT = {
   id: "demo-bracket-1", title: "Z1 Bracket — Winter Cup", competitionLabel: "Z1 invitational, 16 clubs",
-  groupSize: 4, groups: GROUPS, stages: STAGES, actualResults: null,
+  stages: STAGES, actualResults: null,
   lockAt: new Date(Date.now() + 5 * 86400000).toISOString(), status: "open",
 };
 export const REWARD_LADDER = { 0: 1000000, 1: 500000, "2to3": 100000, "4plus": 0 };
@@ -71,15 +73,16 @@ export function rewardFor(mistakes) {
   if (mistakes >= 2 && mistakes <= 3) return REWARD_LADDER["2to3"];
   return 0;
 }
-// Teams eligible for a given stage's picker, resolved from the fixed demo bracket graph so the
-// UI can walk group picks into later rounds the same way the server's settle function compares
-// node-by-node (it never re-derives the graph itself either — both sides just read picks_json).
-export function optionsFor(stage, stages, groups, picks) {
-  if (stage.round === "group") return groups.find(g => g.id === stage.group)?.teams || [];
+// The (up to) two teams eligible for a given stage's picker, resolved from the fixed bracket
+// graph so the UI can walk an early pick into later rounds the same way the server's settle
+// function compares node-by-node (it never re-derives the graph itself either — both sides just
+// read picks_json).
+export function optionsFor(stage, stages, picks) {
+  if (stage.round === "r16") return [team(stage.teamA), team(stage.teamB)];
   const resolve = slotId => {
-    if (/^[A-D][12]$/.test(slotId)) { const pick = picks[slotId]; const g = groups.find(x => x.id === slotId[0]); return g?.teams.find(t => t.id === pick) || null; }
-    const pick = picks[slotId]; const prev = stages.find(s => s.id === slotId); if (!prev) return null;
-    const opts = optionsFor(prev, stages, groups, picks); return opts.find(t => t.id === pick) || null;
+    const pick = picks[slotId]; if (!pick) return null;
+    const prev = stages.find(s => s.id === slotId); if (!prev) return null;
+    const opts = optionsFor(prev, stages, picks); return opts.find(t => t.id === pick) || null;
   };
   return [resolve(stage.slotA), resolve(stage.slotB)].filter(Boolean);
 }
@@ -135,9 +138,8 @@ export function settleLocalDemo() {
   let actual = local.actualResults;
   if (!actual) {
     actual = {};
-    for (const g of GROUPS) { const shuffled = [...g.teams].sort(() => Math.random() - 0.5); actual[`${g.id}1`] = shuffled[0].id; actual[`${g.id}2`] = shuffled[1].id; }
-    const winnerOf = stageId => { const s = STAGES.find(x => x.id === stageId); const opts = optionsFor(s, STAGES, GROUPS, actual); return opts[Math.floor(Math.random() * opts.length)]?.id; };
-    for (const s of STAGES.filter(x => x.round !== "group")) actual[s.id] = winnerOf(s.id);
+    const winnerOf = stageId => { const s = STAGES.find(x => x.id === stageId); const opts = optionsFor(s, STAGES, actual); return opts[Math.floor(Math.random() * opts.length)]?.id; };
+    for (const s of STAGES) actual[s.id] = winnerOf(s.id);
     local.actualResults = actual;
   }
   const mistakes = STAGES.filter(s => local.prediction[s.id] !== actual[s.id]).length;
