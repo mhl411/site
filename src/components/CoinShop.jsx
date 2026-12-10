@@ -42,6 +42,47 @@ export const volumeBonus = k => (k >= 5000 ? 10 : k >= 2000 ? 7 : k >= 1000 ? 5 
 const snap = k => Math.min(MAX, Math.max(MIN, Math.round(k / STEP) * STEP));
 const kLabel = k => (k >= 1000 ? `${+(k / 1000).toFixed(2)}M` : `${k}K`);
 
+// The single most prominent VIP block on the whole site (user's explicit spec: "особенно
+// отчётливо и крупно" in the Coin Shop specifically): the Bracket Predictions reward ladder,
+// in large contrasting type, right at the top of the page before anything else. Every number
+// here matches bracket.js's REWARD_LADDER / supabase/bracket.sql's settle_bracket_tournament()
+// exactly — nothing invented.
+function BracketTeaserBanner({ onOpenBracket, onOpenVip, vipActive }) {
+  const rows = [
+    { label: "0 mistakes", value: "1,000,000", hot: true },
+    { label: "1 mistake", value: "500,000", hot: true },
+    { label: "2–3 mistakes", value: "100,000", hot: false },
+    { label: "4+ mistakes", value: "0", hot: false },
+  ];
+  return (
+    <section aria-labelledby="bracket-teaser-title" className="relative overflow-hidden rounded-panel border-2 border-gold/60 bg-[#0e0b06] p-5 shadow-[0_0_0_1px_rgb(245_158_11/.25),0_20px_60px_-20px_rgb(245_158_11/.5)] sm:p-8">
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0" style={{ background: "radial-gradient(70% 120% at 85% 0%, rgb(245 158 11 / .22), transparent 60%)" }} />
+      <div className="relative">
+        <div className="flex flex-wrap items-center gap-2">
+          <Badge tone="gold" dot pulse className="!bg-gold/20 !text-[12px]">FC-ZONE VIP</Badge>
+          <Badge tone="gold" className="!bg-gold/25 !text-[12px]"><Crown className="mr-1 inline h-3 w-3" />ONLY VIP</Badge>
+        </div>
+        <h2 id="bracket-teaser-title" className="mt-3 font-display text-[clamp(1.9rem,4.6vw,3.25rem)] font-black uppercase italic leading-[.92] text-fg-1">
+          Build the bracket, start to final —<br /><span className="text-gold-grad">take up to 1,000,000 coins</span>
+        </h2>
+        <p className="mt-2 max-w-2xl text-body text-fg-2">Predict every stage of a Z1 tournament, from the group tables to the champion. Your reward depends on how many mistakes you make, across the whole bracket — only FC-ZONE VIP subscribers can enter.</p>
+        <div className="mt-5 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+          {rows.map(r => (
+            <div key={r.label} className={`rounded-field border p-3.5 text-center ${r.hot ? "border-gold/60 bg-gold/[.12]" : "border-line bg-bg-0/50"}`}>
+              <div className="text-[11px] font-semibold uppercase tracking-wider text-fg-3">{r.label}</div>
+              <div className={`mt-1 font-display text-[22px] font-black leading-none sm:text-[26px] ${r.hot ? "text-gold-grad" : "text-fg-3"}`}>{r.value}</div>
+            </div>
+          ))}
+        </div>
+        <div className="mt-6 flex flex-col gap-2.5 sm:flex-row">
+          <Button variant="gold" size="lg" icon={<Crown className="h-4 w-4" />} onClick={onOpenBracket}>Open Bracket Predictions</Button>
+          {!vipActive && <Button variant="outline" size="lg" onClick={onOpenVip}>Subscribe to FC-ZONE VIP</Button>}
+        </div>
+      </div>
+    </section>
+  );
+}
+
 // Eternal Club manifesto: what sets Z1 apart from a game's own, time-limited career mode —
 // the club, the Vault and the Legacy Hall all carry over between in-site seasons instead of
 // expiring. Demo-currency only (see "cs.demoOnly" badge above): no real season has ended
@@ -166,7 +207,7 @@ const radioKeys = (items, value, set) => (e, i) => {
 
 // Coin Shop page: steps on the left, a sticky order summary on the right (desktop), a fixed
 // total bar above the bottom navigation (phones and tablets).
-export default function CoinShop({ points, coins = 0, onCreateOrder, onTopUp, orderCount = 0, discountPct = 0, discountLabel = "VIP", defaultPlatform = null, codes = [], freeSpins = 0, onUseFreeSpin, eventOn = false, onRedeem, user = null, volume = 0, bonusBalance = 0, cashbackPct = 0, onSignIn, carryover, onOpenVip, vipSub, vipSupplierPct = 0 }) {
+export default function CoinShop({ points, coins = 0, onCreateOrder, onTopUp, orderCount = 0, discountPct = 0, discountLabel = "VIP", defaultPlatform = null, codes = [], freeSpins = 0, onUseFreeSpin, eventOn = false, onRedeem, user = null, volume = 0, bonusBalance = 0, cashbackPct = 0, onSignIn, carryover, onOpenVip, vipSub, vipSupplierPct = 0, onOpenBracket }) {
   const [useBonus, setUseBonus] = useState(false);
   const [toVault, setToVault] = useState(false);
   const [paySource, setPaySource] = useState("points");
@@ -286,6 +327,8 @@ export default function CoinShop({ points, coins = 0, onCreateOrder, onTopUp, or
 
         </div>
       </Card>
+
+      <BracketTeaserBanner onOpenBracket={onOpenBracket} onOpenVip={onOpenVip} vipActive={vipSub?.active} />
 
       <EternalClubBanner carryover={carryover} onOpenVip={onOpenVip} />
 

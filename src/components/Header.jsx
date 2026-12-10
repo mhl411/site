@@ -1,6 +1,6 @@
 import { memo, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
-import { Gamepad2, ShieldCheck, Plus, Trophy, Puzzle, Swords, Volume2, VolumeX, Gift, Bell, GraduationCap, Crown } from "lucide-react";
+import { Gamepad2, ShieldCheck, Plus, Trophy, Puzzle, Swords, Volume2, VolumeX, Gift, Bell, GraduationCap, Crown, GitBranch } from "lucide-react";
 import { sfx, useMuted } from "../sfx.js";
 import { CoinIcon, PointsIcon, ClubIcon, StoreIcon } from "./Icons.jsx";
 import LogoMark from "./LogoMark.jsx";
@@ -27,6 +27,7 @@ export const NAV = [
   { id: "draft", get label() { return t("nav.draft"); }, Icon: Swords, main: true, accent: "#fb7185" },
   { id: "race", get label() { return t("nav.race"); }, Icon: Trophy, accent: "#f59e0b" },
   { id: "vip", label: "VIP", Icon: Crown, accent: "#F59E0B" },
+  { id: "bracket", label: "Bracket", Icon: GitBranch, accent: "#F59E0B" },
   { id: "club", get label() { return t("nav.club"); }, Icon: ClubIcon, main: true, accent: "#34d399" },
   // 2026-12-10: moved from first to last position (user's request); no longer the landing
   // tab either (see App.jsx's initialTab()) — that moved to Coin Shop the same day.

@@ -206,7 +206,8 @@ export default function TurnoverRace({ cup, actions = 0, onEndSeason, onArcade, 
       {!vipActive && (
         <VipSavingsBanner vipSub={vipSub} onOpenVip={onOpenVip}
           headline="Climbing with 1× XP"
-          compare={[{ without: "1× XP on every coin of turnover", withVip: "2× XP on every coin of turnover" }]} />
+          compare={[{ without: "1× XP on every coin of turnover", withVip: "2× XP on every coin of turnover" }]}
+          note="Plus Bracket Predictions: a perfect start-to-final bracket pays up to 1,000,000 coins, VIP only." />
       )}
 
       <div className="space-y-3">

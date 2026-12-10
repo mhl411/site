@@ -610,7 +610,8 @@ function SeasonVault({ coins, vault, carryover, onDeposit, cap, isVip, vipSub, o
           compare={[
             { without: `Vault cap: ${fmt(cap ?? 2000000)} coins`, withVip: `Vault cap: ${fmt(vipCap ?? 20000000)} coins` },
             { without: "Reset risk at season end", withVip: "Fully protected from the next season's reset" },
-          ]} />
+          ]}
+          note="Plus Bracket Predictions: a perfect start-to-final bracket pays up to 1,000,000 coins, VIP only." />
       )}
     </div>
   );

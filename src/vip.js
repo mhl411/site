@@ -36,7 +36,7 @@ const emptySub = () => ({ active: false });
 export const loadLocalVip = () => { try { return JSON.parse(localStorage.getItem(KEY)) || emptySub(); } catch { return emptySub(); } };
 const saveLocalVip = v => { try { localStorage.setItem(KEY, JSON.stringify(v)); } catch {} };
 
-function deriveLocal(row) {
+export function deriveLocal(row) {
   const now = Date.now();
   const active = !!row.active && row.expiresAt > now;
   const nextDividendAt = (row.lastDividendAt || row.startedAt || now) + WEEK;

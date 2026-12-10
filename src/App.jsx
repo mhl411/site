@@ -70,6 +70,8 @@ import { seasonOf, seasonById, standings, CUP_PRIZES, registerActivityTurnover a
 import { logUserAction, getUserLog } from "./activityLog.js";
 import { logDraftRun } from "./draftHistory.js";
 import { pullSubscription, subscribeDemo, claimDividend, markDividendClaimedLocal, getDrawState, spinVipWheel, checkVipPackAccess } from "./vip.js";
+import { settleLocalDemo as settleBracketLocalDemo } from "./bracket.js";
+import BracketPredictions from "./components/BracketPredictions.jsx";
 import VipHub from "./components/VipHub.jsx";
 import VipPromoFloatingCard from "./components/VipPromoFloatingCard.jsx";
 import VipSavingsBanner from "./components/VipSavingsBanner.jsx";
@@ -305,6 +307,20 @@ export default function App() {
     }
     pullSubscription().then(setVipSub);
   }).catch(e => setToast({ kind: "vipLocked", detail: e.message }));
+  // Local-only demo settlement (no live backend reachable): bracket.js's settleLocalDemo() only
+  // computes the mistake count/reward, same split as every other VIP local fallback above — the
+  // actual wallet credit happens here, via the same creditMain() path, and is explicitly NOT
+  // routed through addActivity/cup (a bracket payout must never add to the Turnover Race).
+  const onSettleBracketDemo = () => {
+    const r = settleBracketLocalDemo();
+    if (r.rewardAmount > 0) {
+      setS(v => creditMain(v, user?.id || "guest", r.rewardAmount, "BRACKET_PREDICTION_WIN"));
+      setToast({ kind: "topup", currency: "coins", gain: r.rewardAmount, label: `Bracket Predictions · ${r.mistakesCount} mistake(s)` });
+    } else {
+      setToast({ kind: "info", label: `Bracket Predictions settled: ${r.mistakesCount} mistake(s), no reward this time` });
+    }
+    return r;
+  };
   // tab switches run as transitions: the old screen stays interactive and, if the new one takes
   // a moment to render, the Z1 loader shows (see RouteLoader)
   // player data: cached real players right away, then a background fetch; local DB on any failure
@@ -872,7 +888,7 @@ export default function App() {
                       { without: "New packs on general release", withVip: "Early access, ahead of everyone else" },
                       { without: "1× Turnover Race credit", withVip: "2× Turnover Race credit on every pack" },
                     ]}
-                    note="Plus entry into the daily 2,000,000-coin VIP draw." />
+                    note="Plus entry into the daily 2,000,000-coin VIP draw and Bracket Predictions — a perfect start-to-final bracket pays up to 1,000,000 coins." />
                   {tab === "promo" && <WeeklyStars onInspect={setInspect} onShowPack={() => { setTab("promo"); setTimeout(() => document.querySelector('[data-pack="matchday"]')?.scrollIntoView({ behavior: "smooth", block: "center" }), 350); }}  />}
 
                   {tab === "foryou" && <TabIntro title={t("tab.foryouTitle")} text={t("tab.foryouText")} />}
@@ -889,7 +905,7 @@ export default function App() {
               <CoinCenter tab={coinTab} setTab={setCoinTab} orders={orders} coins={viewCoins} points={viewPoints} onDemoTopUp={onDemoTopUp} onOpen={setViewOrder}
                 onRepeat={user ? repeatOrder : null} onClear={() => setAllOrders(v => v.filter(o => o.userId !== user?.id || (!o.credited && o.status !== "cancelled")))}
                 below={<><Faq /><CoinInfo history={s.history || []} players={s.players} /></>}>
-                <CoinShop user={user} volume={volume} coins={viewCoins} bonusBalance={user ? s.bonus || 0 : 0} cashbackPct={user ? tier.cashback || 0 : 0} onSignIn={() => setAuthAsk({ reason: null })} carryover={L.seasonCarryover} points={viewPoints} orderCount={orders[0]?.id} discountPct={personalPct} discountLabel={personalLabel} defaultPlatform={user?.gaming?.primary || null} codes={s.codes || []} freeSpins={s.freeSpins || 0} eventOn={eventOn} onUseFreeSpin={() => setS(v => ({ ...v, freeSpins: Math.max(0, (v.freeSpins || 0) - 1) }))} onTopUp={() => requireAccount(() => setTopUp(true))} onRedeem={redeem} onCreateOrder={d => requireAccount(() => setOrderDraft({ ...d, id: newOrderId() }))} onOpenVip={openVipPromo} vipSub={vipSub} vipSupplierPct={L.vip?.supplier_discount_pct ?? 0} />
+                <CoinShop user={user} volume={volume} coins={viewCoins} bonusBalance={user ? s.bonus || 0 : 0} cashbackPct={user ? tier.cashback || 0 : 0} onSignIn={() => setAuthAsk({ reason: null })} carryover={L.seasonCarryover} points={viewPoints} orderCount={orders[0]?.id} discountPct={personalPct} discountLabel={personalLabel} defaultPlatform={user?.gaming?.primary || null} codes={s.codes || []} freeSpins={s.freeSpins || 0} eventOn={eventOn} onUseFreeSpin={() => setS(v => ({ ...v, freeSpins: Math.max(0, (v.freeSpins || 0) - 1) }))} onTopUp={() => requireAccount(() => setTopUp(true))} onRedeem={redeem} onCreateOrder={d => requireAccount(() => setOrderDraft({ ...d, id: newOrderId() }))} onOpenVip={openVipPromo} vipSub={vipSub} vipSupplierPct={L.vip?.supplier_discount_pct ?? 0} onOpenBracket={() => setView("bracket")} />
               </CoinCenter>
             </motion.div>
           ) : view === "arcade" ? (
@@ -901,7 +917,8 @@ export default function App() {
               )}
               <VipSavingsBanner className="mb-4" vipSub={vipSub} onOpenVip={openVipPromo}
                 headline="Playing the Arcade without FC-ZONE VIP?"
-                compare={[{ without: "1× Turnover Race credit on every stake", withVip: "2× Turnover Race credit on every stake" }]} />
+                compare={[{ without: "1× Turnover Race credit on every stake", withVip: "2× Turnover Race credit on every stake" }]}
+                note="Plus Bracket Predictions: a perfect start-to-final bracket pays up to 1,000,000 coins, VIP only." />
               <Suspense fallback={<RouteLoader show flash={null} />}>
               <ArcadeHub coins={viewCoins} history={s.arcade || []} players={s.players} protectedIds={s.protected || []} excludeUids={sbcUids(s)}
                 onTakeCard={uid => setS(v => ({ ...v, players: v.players.filter(p => p.uid !== uid) }))}
@@ -921,7 +938,8 @@ export default function App() {
             <motion.div key="sbc" variants={page} initial="hidden" animate="show" exit="exit">
               <VipSavingsBanner className="mb-4" vipSub={vipSub} onOpenVip={openVipPromo}
                 headline="Completing Squad Challenges without FC-ZONE VIP?"
-                compare={[{ without: "1× Turnover Race credit on market buys", withVip: "2× Turnover Race credit + weekly dividends on the coins you hold" }]} />
+                compare={[{ without: "1× Turnover Race credit on market buys", withVip: "2× Turnover Race credit + weekly dividends on the coins you hold" }]}
+                note="Plus Bracket Predictions: a perfect start-to-final bracket pays up to 1,000,000 coins, VIP only." />
               <Suspense fallback={<RouteLoader show flash={null} />}>
               <SquadChallenges players={s.players} storage={s.storage || []} protectedIds={s.protected || []} coins={viewCoins} done={s.sbcDone || {}} drafts={s.sbcDraft || {}} badges={s.badges || []} xiUids={inSquad(hub)}
                 onDraft={sbcDraft} onBuyCards={sbcBuy} onSubmit={sbcSubmit} onTopUp={() => requireAccount(() => setTopUp(true))} openReq={sbcReq} />
@@ -931,7 +949,8 @@ export default function App() {
             <motion.div key="draft" variants={page} initial="hidden" animate="show" exit="exit">
               <VipSavingsBanner className="mb-4" vipSub={vipSub} onOpenVip={openVipPromo}
                 headline="Playing Football Draft without FC-ZONE VIP?"
-                compare={[{ without: "1× Turnover Race credit on entry", withVip: "2× Turnover Race credit + weekly dividends" }]} />
+                compare={[{ without: "1× Turnover Race credit on entry", withVip: "2× Turnover Race credit + weekly dividends" }]}
+                note="Plus Bracket Predictions: a perfect start-to-final bracket pays up to 1,000,000 coins, VIP only." />
               <Suspense fallback={<RouteLoader show flash={null} />}>
               <DraftMode coins={viewCoins} tokens={s.draftTokens ?? 1} trophies={s.draftTrophies || 0} draft={s.draft || null}
                 onSave={d => setS(v => ({ ...v, draft: d }))}
@@ -959,6 +978,11 @@ export default function App() {
               <VipHub user={user} vipSub={vipSub} cfg={L.vip} mainBalance={s.mainBalance ?? s.coins ?? 0}
                 onSignIn={() => setAuthAsk({ reason: null })} onSubscribe={onSubscribeVip}
                 onClaimDividend={onClaimVipDividend} onSpinWheel={onSpinVipWheel} openSheetSignal={vipSheetSignal} />
+            </motion.div>
+          ) : view === "bracket" ? (
+            <motion.div key="bracket" variants={page} initial="hidden" animate="show" exit="exit">
+              <BracketPredictions user={user} vipSub={vipSub} onSignIn={() => setAuthAsk({ reason: null })}
+                onOpenVip={openVipPromo} onGoToBalance={() => setView("coins")} onSimulateDemo={onSettleBracketDemo} />
             </motion.div>
           ) : view === "guides" ? (
             <motion.div key="guides" variants={page} initial="hidden" animate="show" exit="exit">

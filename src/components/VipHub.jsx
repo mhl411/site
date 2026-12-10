@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Crown, Gift, Dices, Flame, CheckCircle2, Clock3, TrendingUp, ShieldCheck, Zap, Users } from "lucide-react";
+import { Crown, Gift, Dices, Flame, CheckCircle2, Clock3, TrendingUp, ShieldCheck, Zap, Users, Trophy } from "lucide-react";
 import { Card, CardHeader, Badge, Segmented, Button, Modal } from "../ui/index.js";
 import { page, ease } from "../motion.js";
 import { CoinIcon } from "./Icons.jsx";
@@ -27,6 +27,7 @@ const BENEFITS = [
   { icon: Zap, title: "Priority orders", text: "Your Coin Shop orders jump the queue in the admin's order list." },
   { icon: Gift, title: "Early access & VIP packs", text: "Try new packs before anyone else, plus packs nobody else can open." },
   { icon: Crown, title: "2× Turnover Race", text: "Every coin of turnover you register counts double toward the weekly Race." },
+  { icon: Trophy, title: "Bracket Predictions", text: "Predict a tournament start to final. 0 mistakes pays 1,000,000 coins, 1 mistake 500,000, 2-3 mistakes 100,000." },
 ];
 
 function SubscribeSheet({ cfg, onClose, onSubscribe }) {
@@ -135,7 +136,8 @@ export default function VipHub({ user, vipSub, cfg, mainBalance, onSignIn, onSub
               {!active ? (
                 <VipSavingsBanner className="mt-4" vipSub={vipSub} onOpenVip={() => setSheet(true)}
                   headline="You're not earning dividends yet"
-                  compare={[{ without: "0 coins/week", withVip: `+${fmt(Math.min(cfg.dividend_max_payout ?? 500000, Math.floor((mainBalance || 0) * (cfg.dividend_rate_pct ?? 2) / 100)))} coins/week on your current balance` }]} />
+                  compare={[{ without: "0 coins/week", withVip: `+${fmt(Math.min(cfg.dividend_max_payout ?? 500000, Math.floor((mainBalance || 0) * (cfg.dividend_rate_pct ?? 2) / 100)))} coins/week on your current balance` }]}
+                  note="Plus Bracket Predictions: a perfect start-to-final bracket pays up to 1,000,000 coins." />
               ) : (
                 <div className="mt-4 space-y-3">
                   <div className="rounded-field border border-line bg-bg-0/60 p-3">
@@ -175,7 +177,8 @@ export default function VipHub({ user, vipSub, cfg, mainBalance, onSignIn, onSub
               {!active && (
                 <VipSavingsBanner className="mt-4" vipSub={vipSub} onOpenVip={() => setSheet(true)}
                   headline="You're not entered in today's draw"
-                  compare={[{ without: "0% chance — not a subscriber", withVip: draw ? `${draw.yourChancePctIfSub ?? Math.round(100 / Math.max(1, (draw.participants || 0) + 1))}% chance, split only among subscribers` : "A real chance, split only among subscribers" }]} />
+                  compare={[{ without: "0% chance — not a subscriber", withVip: draw ? `${draw.yourChancePctIfSub ?? Math.round(100 / Math.max(1, (draw.participants || 0) + 1))}% chance, split only among subscribers` : "A real chance, split only among subscribers" }]}
+                  note="Plus Bracket Predictions: a perfect start-to-final bracket pays up to 1,000,000 coins." />
               )}
             </Card>
           </motion.div>
@@ -190,7 +193,8 @@ export default function VipHub({ user, vipSub, cfg, mainBalance, onSignIn, onSub
                   compare={[
                     { without: "Coin Shop's Bonus Wheel (order-unlocked only)", withVip: "A private VIP Wheel, one spin every 24h" },
                     { without: "Mixed-value sectors", withVip: "No empty/junk sectors — coins, packs and top cards only" },
-                  ]} />
+                  ]}
+                  note="Plus Bracket Predictions: a perfect start-to-final bracket pays up to 1,000,000 coins." />
               ) : (
                 <Button variant="gold" size="lg" block disabled={!vipSub.wheelReady || busy} className="mt-4"
                   onClick={() => run(onSpinWheel)}>
