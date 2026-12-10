@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Crown, Gift, Dices, Flame, CheckCircle2, TrendingUp, ShieldCheck, Zap, Users, Trophy } from "lucide-react";
+import { Crown, Gift, Dices, Flame, CheckCircle2, TrendingUp, ShieldCheck, Zap, Users, Trophy, Medal } from "lucide-react";
 import { Card, CardHeader, Badge, Segmented, Button, Modal } from "../ui/index.js";
 import { page, ease } from "../motion.js";
 import { CoinIcon } from "./Icons.jsx";
@@ -28,6 +28,7 @@ const BENEFITS = [
   { icon: Gift, title: "Early access & VIP packs", text: "Try new packs before anyone else, plus packs nobody else can open." },
   { icon: Crown, title: "2× Turnover Race", text: "Every coin of turnover you register counts double toward the weekly Race." },
   { icon: Trophy, title: "Bracket Predictions", text: "Predict a tournament start to final. 0 mistakes pays 1,000,000 coins, 1 mistake 500,000, 2-3 mistakes 100,000." },
+  { icon: Medal, title: "2× Status ladder", text: "Your turnover counts double toward every Bronze → Diamond rank, reaching the next reward (10K → 50K → 150K → 500K → 1.5M → 5M) twice as fast." },
 ];
 
 function SubscribeSheet({ cfg, onClose, onSubscribe }) {

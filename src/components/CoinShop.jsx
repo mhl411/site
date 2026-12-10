@@ -509,7 +509,7 @@ export default function CoinShop({ points, coins = 0, onCreateOrder, onTopUp, or
                   {vipOnlyDisc > 0 && (
                     <VipSavingsBanner className="mt-5" vipSub={vipSub} onOpenVip={onOpenVip}
                       headline="Savings with VIP on this order" regularPrice={regularOrderPrice} vipPrice={vipOrderPrice} unitLabel="pts"
-                      note="Plus priority order processing and a protected balance & Vault." />
+                      note="Plus priority order processing, a protected balance & Vault, and 2× turnover toward your Status ladder (10K → 50K → 150K → 500K → 1.5M → 5M)." />
                   )}
 
                   <div className="mt-5 space-y-1.5 text-small">

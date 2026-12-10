@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Crown, X, ChevronDown, ShieldCheck, TrendingUp, Flame, Users, Dices, Zap, Gift, Trophy } from "lucide-react";
+import { Crown, X, ChevronDown, ShieldCheck, TrendingUp, Flame, Users, Dices, Zap, Gift, Trophy, Medal } from "lucide-react";
 import { Button, Card, Modal } from "../ui/index.js";
 import { Ball, PitchLines } from "./FootballArt.jsx";
 import { ease } from "../motion.js";
@@ -20,7 +20,7 @@ const OFFERS = {
   draft: "Earn weekly dividends and enter the daily 2,000,000-coin VIP draw",
   bracket: "Predict a tournament start to final and win up to 1,000,000 coins",
 };
-const DEFAULT_OFFER = "Subscribe to FC-ZONE VIP and unlock all 9 perks at once";
+const DEFAULT_OFFER = "Subscribe to FC-ZONE VIP and unlock all 10 perks at once";
 
 const BENEFITS = [
   { icon: ShieldCheck, tab: null, title: "Uncrashable coins", text: "Your balance and Season Vault are protected from the next season's reset, and the Vault's deposit cap jumps to 20,000,000." },
@@ -32,6 +32,7 @@ const BENEFITS = [
   { icon: Zap, tab: "coins", title: "Priority orders", text: "Your Coin Shop orders jump to the top of the queue in the admin's order list, ahead of regular orders." },
   { icon: Crown, tab: "race", title: "2× Turnover Race", text: "Every coin of turnover you register counts double toward the weekly Race — climb the leaderboard twice as fast." },
   { icon: Trophy, tab: "bracket", title: "Bracket Predictions", text: "Predict every stage of a tournament, start to final. 0 mistakes pays 1,000,000 coins, 1 mistake 500,000, 2-3 mistakes 100,000." },
+  { icon: Medal, tab: "club", title: "2× Status ladder", text: "Your turnover counts double toward every Bronze → Diamond rank, reaching the next one-time reward (10K → 50K → 150K → 500K → 1.5M → 5M) in half the time." },
 ];
 
 const COLLAPSE_KEY = "z1_vip_promo_collapsed";

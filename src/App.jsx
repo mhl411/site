@@ -70,6 +70,7 @@ import { seasonOf, seasonById, standings, CUP_PRIZES, registerActivityTurnover a
 import { logUserAction, getUserLog } from "./activityLog.js";
 import { logDraftRun } from "./draftHistory.js";
 import { pullSubscription, subscribeDemo, claimDividend, markDividendClaimedLocal, getDrawState, spinVipWheel, checkVipPackAccess } from "./vip.js";
+import { registerTurnover, claimRankRewards } from "./ranks.js";
 import { settleLocalDemo as settleBracketLocalDemo } from "./bracket.js";
 import BracketPredictions from "./components/BracketPredictions.jsx";
 import VipHub from "./components/VipHub.jsx";
@@ -277,7 +278,10 @@ export default function App() {
   // design — see claim_weekly_dividend/execute_daily_vip_draw in supabase/vip.sql), so neither
   // ever adds Race XP. Past turnover is never retroactively doubled: this only affects the
   // delta being registered right now, at the moment vipSub.active is (or isn't) true.
-  const addActivity = (cup, amount, source) => addActivityRaw(cup, vipSub.active ? amount * 2 : amount, source);
+  // Also reports the REAL (non-doubled) amount to the rank ladder's server-side turnover counter
+  // (supabase/ranks.sql's register_turnover) — the server re-derives the 2x VIP rate itself from
+  // the caller's own subscription row, it never trusts this client's vipSub.active flag for that.
+  const addActivity = (cup, amount, source) => { registerTurnover(source, amount); return addActivityRaw(cup, vipSub.active ? amount * 2 : amount, source); };
   // FC-ZONE VIP actions. Dividend/wheel payouts are always credited into the local wallet state
   // here (the site's one source of truth for what a player can spend — see backendLedgerService
   // comments elsewhere), whether or not Supabase also credited the account's shared wallet row;
@@ -322,6 +326,17 @@ export default function App() {
     }
     return r;
   };
+  // Rank ladder (Bronze..Diamond): pays every reached-but-unclaimed tier at once. The server
+  // (supabase/ranks.sql's claim_rank_rewards) is the one source of truth for which tiers are
+  // reached and their reward amount — this just credits whatever it already decided, same
+  // remote/local-fallback split as every VIP payout above.
+  const onClaimRankRewards = () => claimRankRewards().then(r => {
+    if (r.totalPaid > 0) {
+      setS(v => creditMain(v, user?.id || "guest", r.totalPaid, "RANK_REWARD"));
+      setToast({ kind: "topup", currency: "coins", gain: r.totalPaid, label: `Rank reward${r.claimed.length > 1 ? "s" : ""}: ${r.claimed.map(c => c.label).join(", ")}` });
+    }
+    return r;
+  });
   // tab switches run as transitions: the old screen stays interactive and, if the new one takes
   // a moment to render, the Z1 loader shows (see RouteLoader)
   // player data: cached real players right away, then a background fetch; local DB on any failure
@@ -1000,6 +1015,7 @@ export default function App() {
             <motion.div key="club" variants={page} initial="hidden" animate="show" exit="exit">
               <ClubHub s={s} hub={hub} onHub={onHub} user={user} update={auth.update} tab={dashTab} setTab={setDashTab} orders={orders} volume={volume} now={Date.now()} onInspect={setInspect} onRecover={recover}
                 carryover={L.seasonCarryover} onVaultDeposit={depositToVault} vaultCap={vaultCap} vipVaultCap={L.vip?.vault_cap_vip ?? 20000000} vipActive={vipSub.active} vipSub={vipSub} onOpenVip={openVipPromo}
+                onClaimRankRewards={onClaimRankRewards}
                 clubProps={{ owned: s.owned, players: s.players, storage: s.storage || [], protectedIds: s.protected || [], onProtect: toggleProtect, onOpen: open, onSell: sell, onStorageToClub: storageToClub, onSellStorage: sellStorage, onInspect: setInspect }}
                 onRepeat={user ? repeatOrder : null} onFixResubmit={resubmitOrder}
                 onReferralDemo={() => { const n = 1000000 * REF_PCT / 100; auth.update(u => ({ ...u, referral: { ...u.referral, invited: u.referral.invited + 1, earned: u.referral.earned + n } })); setS(v => ({ ...v, bonus: (v.bonus || 0) + n, bonusLog: [{ id: `r${Date.now()}`, t: Date.now(), kind: "referral", amount: n, ref: "demo" }, ...(v.bonusLog || [])].slice(0, 40) })); setToast({ kind: "topup", currency: "coins", gain: n, label: "Referral bonus" }); }}

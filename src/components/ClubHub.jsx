@@ -12,6 +12,7 @@ import LinkAccounts from "./LinkAccounts.jsx";
 import { SecurityPanel } from "./SecurityPanel.jsx";
 import { CoinIcon } from "./Icons.jsx";
 import VipSavingsBanner from "./VipSavingsBanner.jsx";
+import RankLadder from "./RankLadder.jsx";
 import { Button, Badge, Segmented } from "../ui/index.js";
 import { spring, ease } from "../motion.js";
 import { fmt, fmtShort } from "../data.js";
@@ -95,7 +96,10 @@ export default function ClubHub(props) {
           {tab === "history" && <HistoryTab {...props} />}
           {tab === "vip" && (
             <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_380px]">
-              <VipPanel user={props.user} volume={props.volume} onSignIn={props.onSignIn} />
+              <div className="space-y-5">
+                <VipPanel user={props.user} volume={props.volume} onSignIn={props.onSignIn} />
+                <RankLadder vipSub={props.vipSub} onOpenVip={props.onOpenVip} onClaim={props.onClaimRankRewards} />
+              </div>
               <div className="space-y-5">
                 <BonusWallet bonus={s.bonus || 0} log={s.bonusLog || []} />
                 <SeasonVault coins={s.coins} vault={s.vault || 0} carryover={props.carryover} onDeposit={props.onVaultDeposit} cap={props.vaultCap} vipCap={props.vipVaultCap} isVip={props.vipActive} vipSub={props.vipSub} onOpenVip={props.onOpenVip} />
