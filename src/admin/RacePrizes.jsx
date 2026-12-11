@@ -4,13 +4,52 @@
 // cross-device leaderboard. An account that has never opened the site signed in this season
 // simply has no row yet.
 import { useMemo, useState } from "react";
-import { Trophy, RotateCcw, Gift, Check } from "lucide-react";
-import { Panel, Btn, Table, Pill } from "./kit.jsx";
+import { Trophy, RotateCcw, Gift, Check, Medal } from "lucide-react";
+import { Panel, Field, Num, Btn, Table, Pill } from "./kit.jsx";
 import { backend } from "../auth.js";
 import { seasonOf, xpOf, CUP_PRIZES } from "../cup.js";
 import { fmt } from "../data.js";
+import { RANK_TIERS } from "../ranks.js";
 
-export default function RacePrizes({ user: me, onToast }) {
+// Rank/Status ladder (Bronze → Diamond, supabase/ranks.sql) admin bindings: the two per-call
+// anti-abuse limits register_turnover() reads from admin_config.data->'ranks' (see live.js's
+// DEFAULTS.ranks and ranks.sql's own footer comment for the exact key names), plus a read-only
+// view of the 6 server-seeded tiers. The tiers themselves have no live write path yet — they are
+// upserted by rank_tiers' own `on conflict do update` in ranks.sql, not read/written from here —
+// so this is a display only, not an editor, until a matching admin RPC exists.
+function RanksPanel({ L, save }) {
+  const r = L.ranks || { max_turnover_per_call: 2000000, min_call_interval_s: 1 };
+  const set = patch => save(cfg => ({ ...cfg, ranks: { ...(cfg.ranks || r), ...patch } }));
+  return (
+    <>
+      <Panel title="Rank / Status ladder · limits" icon={Medal}
+        desc="Anti-abuse limits for register_turnover() (supabase/ranks.sql) — a per-call ceiling and the minimum gap between one user's calls. Live for every visitor, not an admin-only test mode.">
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Field label="Max turnover per call (coins)" hint="Default 2,000,000">
+            <Num min={0} step={100000} value={r.max_turnover_per_call} onChange={v => set({ max_turnover_per_call: v === "" ? 2000000 : Math.max(0, v) })} />
+          </Field>
+          <Field label="Min. seconds between calls" hint="Default 1">
+            <Num min={0} step={1} value={r.min_call_interval_s} onChange={v => set({ min_call_interval_s: v === "" ? 1 : Math.max(0, v) })} />
+          </Field>
+        </div>
+      </Panel>
+      <Panel title="Rank tiers (read-only)" icon={Trophy}
+        desc="Server-seeded via the rank_tiers table's own upsert in supabase/ranks.sql — no live editor exists for these yet, so they're shown here, not edited. Change ranks.sql and redeploy to change a threshold or reward.">
+        <Table head={["Tier", "Turnover threshold", "Reward"]} min={480}>
+          {RANK_TIERS.map(t => (
+            <tr key={t.key}>
+              <td className="font-semibold capitalize text-fg-1">{t.label}</td>
+              <td className="num text-fg-2">{fmt(t.threshold)}</td>
+              <td className="num text-gold">{fmt(t.reward)}</td>
+            </tr>
+          ))}
+        </Table>
+      </Panel>
+    </>
+  );
+}
+
+export default function RacePrizes({ user: me, onToast, L, save }) {
   const [tick, setTick] = useState(0), refresh = () => setTick(t => t + 1);
   const seasonId = seasonOf().id;
   const top = useMemo(() => {
@@ -56,6 +95,7 @@ export default function RacePrizes({ user: me, onToast }) {
           })}
         </Table>
       </Panel>
+      <RanksPanel L={L} save={save} />
     </div>
   );
 }

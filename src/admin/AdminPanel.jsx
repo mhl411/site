@@ -5,9 +5,9 @@
 import { useEffect, useMemo, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
-  LayoutDashboard, ClipboardList, SlidersHorizontal, Package, UserPlus, TicketPercent, Users, ArrowLeft, Sparkles, Wrench, BellRing,
-  Coins, TrendingUp, MonitorSmartphone, Receipt, RotateCcw, Gamepad2, Monitor, Gamepad, Disc3, ShieldAlert, Zap, Radio, Menu, X, PiggyBank, AlertTriangle, Plus, Headset, Target, Wallet,
-  Swords, Trophy, ShieldCheck, Check, MessageSquareWarning, Send, Loader2, LogOut, Vault, Crown,
+  LayoutDashboard, ClipboardList, SlidersHorizontal, Package, Users, ArrowLeft, Sparkles, Wrench, BellRing,
+  Coins, TrendingUp, MonitorSmartphone, Receipt, RotateCcw, Gamepad2, Monitor, Gamepad, Disc3, ShieldAlert, Zap, Radio, Menu, X, PiggyBank, AlertTriangle, Plus, Headset, Wallet,
+  Swords, Trophy, ShieldCheck, Check, MessageSquareWarning, Send, Loader2, LogOut, Vault, Crown, Puzzle, GitBranch, GraduationCap, Shield,
 } from "lucide-react";
 import { adminExecuteDailyDraw, adminProcessSeasonRollover } from "../vip.js";
 import SupportDesk, { waitingCount } from "./SupportDesk.jsx";
@@ -29,20 +29,30 @@ import RacePrizes from "./RacePrizes.jsx";
 import ReportsSecurity from "./ReportsSecurity.jsx";
 import { logAdminAction } from "../auditLog.js";
 
+// The admin shell's top-level sections now mirror the site's own main nav tabs 1:1 (same ids,
+// same order, same Russian label where the site itself has one — see src/components/Header.jsx's
+// NAV export and src/translations.js's nav.* keys) so an operator instantly knows which admin
+// section matches which part of the site. "vip" has no site nav entry any more (it moved to a
+// floating edge tab, VipEdgeTab.jsx) but keeps its admin section since it's still a whole feature
+// to run. "Overview", "Users & Balances", "Support" and "Reports & Security" are cross-cutting
+// LiveOps tools that don't belong to any one site tab, so they sit in their own group below.
 const NAV = [
-  { id: "overview", label: "Overview & Live Metrics", short: "Overview", icon: LayoutDashboard },
-  { id: "orders", label: "Orders & Rates", short: "Orders", icon: ClipboardList },
-  { id: "economy", label: "Game Economy & RTP", short: "Economy", icon: SlidersHorizontal },
-  { id: "packs", label: "Pack & Store Builder", short: "Packs", icon: Package },
-  { id: "odds", label: "Pack Builder / Player Odds", short: "Player Odds", icon: Target },
-  { id: "content", label: "Cards & SBC Creator", short: "Content", icon: UserPlus },
-  { id: "promos", label: "Promo Codes", short: "Promos", icon: TicketPercent },
-  { id: "draft", label: "Football Draft", short: "Draft", icon: Swords },
-  { id: "race", label: "Turnover Race & Prizes", short: "Race", icon: Trophy },
-  { id: "users", label: "Users & Balances", short: "Users", icon: Users },
-  { id: "support", label: "Support (Live Chat)", short: "Support", icon: Headset },
-  { id: "security", label: "Reports & Security", short: "Security", icon: ShieldCheck },
+  { id: "store", label: "Магазин (Store/Packs)", short: "Магазин", icon: Package, group: "site" },
+  { id: "coins", label: "Монеты (Coin Shop + Orders)", short: "Монеты", icon: Coins, group: "site" },
+  { id: "arcade", label: "Аркада (Arcade)", short: "Аркада", icon: Gamepad2, group: "site" },
+  { id: "sbc", label: "Испытания (SBC)", short: "Испытания", icon: Puzzle, group: "site" },
+  { id: "draft", label: "Драфт (Draft)", short: "Драфт", icon: Swords, group: "site" },
+  { id: "race", label: "Гонка (Race + Ranks)", short: "Гонка", icon: Trophy, group: "site" },
+  { id: "bracket", label: "Bracket (Predictions)", short: "Bracket", icon: GitBranch, group: "site" },
+  { id: "club", label: "Клуб (Club: Vault)", short: "Клуб", icon: Shield, group: "site" },
+  { id: "guides", label: "Guides", short: "Guides", icon: GraduationCap, group: "site" },
+  { id: "vip", label: "FC-ZONE VIP", short: "VIP", icon: Crown, group: "site" },
+  { id: "overview", label: "Overview & Live Metrics", short: "Overview", icon: LayoutDashboard, group: "system" },
+  { id: "users", label: "Users & Balances", short: "Users", icon: Users, group: "system" },
+  { id: "support", label: "Support (Live Chat)", short: "Support", icon: Headset, group: "system" },
+  { id: "security", label: "Reports & Security", short: "Security", icon: ShieldCheck, group: "system" },
 ];
+const NAV_GROUPS = [["site", "Разделы сайта · Site tabs"], ["system", "Система · Users & Security"]];
 
 export default function AdminPanel({ s, setS, user, onExit, onSignOut, onToast, escToExit = false }) {
   const L = useLive();
@@ -75,23 +85,29 @@ export default function AdminPanel({ s, setS, user, onExit, onSignOut, onToast, 
           <button type="button" className="grid h-8 w-8 place-items-center rounded-lg text-fg-3 hover:bg-white/5 lg:hidden" onClick={() => setNav(false)} aria-label="Close menu"><X className="h-4 w-4" /></button>
         </div>
         <nav className="flex-1 space-y-1 overflow-y-auto p-3">
-          {NAV.map((n, i) => {
-            const on = n.id === sec;
-            return (
-              <button key={n.id} type="button" onClick={() => { setSec(n.id); setNav(false); window.scrollTo({ top: 0, behavior: "instant" }); }} aria-current={on ? "page" : undefined}
-                className={`relative flex w-full items-center gap-3 rounded-[10px] px-3 py-2.5 text-left text-[13.5px] font-medium transition-colors ${on ? "text-fg-1" : "text-fg-3 hover:bg-white/[.04] hover:text-fg-2"}`}>
-                {on && <motion.span layoutId="admin-nav" className="absolute inset-0 rounded-[10px] bg-brand/10 ring-1 ring-inset ring-brand/25" transition={{ type: "spring", stiffness: 500, damping: 40 }} />}
-                <span className="relative font-mono text-[10px] text-fg-3">{i + 1}</span>
-                <n.icon className={`relative h-[18px] w-[18px] ${on ? "text-brand" : ""}`} />
-                <span className="relative truncate">{n.label}</span>
-                {n.id === "support" && waiting > 0 && <span className="relative ml-auto grid h-5 min-w-5 place-items-center rounded-full bg-danger px-1.5 text-[11px] font-bold text-white">{waiting}</span>}
-                {n.id === "economy" && low && <span className="relative ml-auto h-2.5 w-2.5 shrink-0 animate-pulse rounded-full bg-gold" title="Low payout reserve" />}
-              </button>
-            );
-          })}
+          {NAV_GROUPS.map(([g, gLabel]) => (
+            <div key={g} className="mb-1">
+              <div className="mb-1 mt-2 px-3 text-[10px] font-bold uppercase tracking-[.16em] text-fg-3 first:mt-0">{gLabel}</div>
+              {NAV.filter(n => n.group === g).map(n => {
+                const i = NAV.indexOf(n);
+                const on = n.id === sec;
+                return (
+                  <button key={n.id} type="button" onClick={() => { setSec(n.id); setNav(false); window.scrollTo({ top: 0, behavior: "instant" }); }} aria-current={on ? "page" : undefined}
+                    className={`relative flex w-full items-center gap-3 rounded-[10px] px-3 py-2.5 text-left text-[13.5px] font-medium transition-colors ${on ? "text-fg-1" : "text-fg-3 hover:bg-white/[.04] hover:text-fg-2"}`}>
+                    {on && <motion.span layoutId="admin-nav" className="absolute inset-0 rounded-[10px] bg-brand/10 ring-1 ring-inset ring-brand/25" transition={{ type: "spring", stiffness: 500, damping: 40 }} />}
+                    <span className="relative font-mono text-[10px] text-fg-3">{i + 1}</span>
+                    <n.icon className={`relative h-[18px] w-[18px] shrink-0 ${on ? "text-brand" : ""}`} />
+                    <span className="relative truncate whitespace-nowrap">{n.label}</span>
+                    {n.id === "support" && waiting > 0 && <span className="relative ml-auto grid h-5 min-w-5 shrink-0 place-items-center rounded-full bg-danger px-1.5 text-[11px] font-bold text-white">{waiting}</span>}
+                    {n.id === "arcade" && low && <span className="relative ml-auto h-2.5 w-2.5 shrink-0 animate-pulse rounded-full bg-gold" title="Low payout reserve" />}
+                  </button>
+                );
+              })}
+            </div>
+          ))}
         </nav>
         {low && (
-          <button type="button" onClick={() => { setSec("economy"); setNav(false); window.scrollTo({ top: 0, behavior: "instant" }); }} className="mx-3 mb-2 flex items-start gap-2 rounded-[10px] border border-gold/40 bg-gold/10 px-3 py-2 text-left text-[12px] text-gold">
+          <button type="button" onClick={() => { setSec("arcade"); setNav(false); window.scrollTo({ top: 0, behavior: "instant" }); }} className="mx-3 mb-2 flex items-start gap-2 rounded-[10px] border border-gold/40 bg-gold/10 px-3 py-2 text-left text-[12px] text-gold">
             <AlertTriangle className="mt-px h-4 w-4 shrink-0" />
             <span><b className="block">Low payout reserve</b>Prize pool {fmtK(bank.pool)} is within 10% of the {fmtK(bank.floor)} floor.</span>
           </button>
@@ -127,14 +143,16 @@ export default function AdminPanel({ s, setS, user, onExit, onSignOut, onToast, 
           <AnimatePresence mode="wait">
             <motion.div key={sec} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.22 }} className="mx-auto max-w-[1280px]">
               {sec === "overview" ? <Overview {...props} />
-                : sec === "orders" ? <OrdersSection {...props} />
-                : sec === "economy" ? <EconomySection {...props} />
-                : sec === "packs" ? <PacksSection {...props} />
-                : sec === "odds" ? <PlayerDropMatrix {...props} />
-                : sec === "content" ? <ContentSection {...props} />
-                : sec === "promos" ? <PromosSection {...props} />
+                : sec === "store" ? <StoreSection {...props} />
+                : sec === "coins" ? <CoinsSection {...props} />
+                : sec === "arcade" ? <ArcadeSection {...props} />
+                : sec === "sbc" ? <ContentSection {...props} />
                 : sec === "draft" ? <DraftControl {...props} />
                 : sec === "race" ? <RacePrizes {...props} />
+                : sec === "bracket" ? <BracketSection {...props} />
+                : sec === "club" ? <SeasonCarryoverPanel {...props} />
+                : sec === "guides" ? <GuidesSection {...props} />
+                : sec === "vip" ? <VipPanel {...props} />
                 : sec === "support" ? <SupportDesk {...props} />
                 : sec === "security" ? <ReportsSecurity {...props} />
                 : <UsersSection {...props} />}
@@ -361,6 +379,80 @@ function OrdersSection({ L, save, s, setS, onToast }) {
   );
 }
 
+// Welcome bonus + wagering: the demo-economy sign-up credit and how fast bonus money unlocks to
+// a withdrawable main balance. Moved here (from the old Game Economy & RTP tab) since it's a
+// wallet/coin-shop concern, not an arcade-RTP one. No real payments or withdrawals exist — this
+// only governs the site's own simulated coins.
+function WalletWageringPanel({ L, save }) {
+  return (
+    <Panel title="Wallet & wagering" icon={Wallet} desc="Controls the demo-economy welcome bonus and how fast bonus money unlocks to a withdrawable main balance. No real payments or real withdrawals exist — this only governs the site's own simulated coins.">
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Field label="Welcome bonus (coins)" hint="Credited once at sign-up"><Num min={0} step={5000} value={L.welcomeBonus.amount} onChange={v => save(c => ({ ...c, welcomeBonus: { ...c.welcomeBonus, amount: v === "" ? 0 : Math.max(0, v) } }))} /></Field>
+        <div>
+          <div className="mb-1.5 text-[12px] font-semibold text-fg-2">Welcome bonus goes to</div>
+          <Select value={L.welcomeBonus.wallet} onChange={e => save(c => ({ ...c, welcomeBonus: { ...c.welcomeBonus, wallet: e.target.value } }))}>
+            <option value="bonus">Bonus wallet (site-only, locks until wagered)</option>
+            <option value="main">Main wallet (withdrawable immediately)</option>
+          </Select>
+        </div>
+      </div>
+      <Slider label="Wager multiplier" min={1} max={10} step={1} value={L.wagerMultiplier} onChange={v => save(c => ({ ...c, wagerMultiplier: v }))}
+        color="rgb(var(--gold))" />
+      <p className="mt-2 text-[11.5px] text-fg-3">A bonus-wallet win stays locked in the bonus wallet until the player has wagered {L.wagerMultiplier}× the bonus amount; it then converts to the withdrawable main wallet.</p>
+    </Panel>
+  );
+}
+
+// ---------------------------------------------------------------- Монеты · Coin Shop (site tab "coins")
+// Mirrors the site's Coin Shop tab: order management (moved here as-is, in full, from the old
+// "Orders & Rates" section — same admin_orders_list/admin_set_order RPCs, same 5 statuses), rates,
+// promo codes (players redeem these in the Coin Shop's own promo field) and welcome-bonus/wagering.
+function CoinsSection(props) {
+  return (
+    <div className="space-y-5">
+      <OrdersSection {...props} />
+      <WalletWageringPanel {...props} />
+      <PromosSection {...props} />
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------- Магазин · Store/Packs (site tab "store")
+function StoreSection(props) {
+  return (
+    <div className="space-y-5">
+      <PacksSection {...props} />
+      <PlayerDropMatrix {...props} />
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------- Bracket (site tab "bracket")
+// No admin UI for Bracket Predictions exists yet in this codebase — admin_upsert_bracket_
+// tournament / lock_bracket_tournament / settle_bracket_tournament (see src/bracket.js) have no
+// admin-panel caller anywhere today. That's a separate, larger feature; this reorg only moves
+// what already exists, so it's a placeholder rather than a half-built tournament editor.
+function BracketSection() {
+  return (
+    <Panel title="Bracket Predictions · tournament admin" icon={GitBranch}
+      desc="This VIP-only tournament game (src/components/BracketPredictions.jsx, src/bracket.js) has no admin UI yet in this project — creating/locking/settling a tournament calls admin_upsert_bracket_tournament / lock_bracket_tournament / settle_bracket_tournament directly from src/bracket.js, with no caller wired into this panel. Building that editor is a separate, larger pass; this section is a placeholder so operators know where it will live.">
+      <p className="text-[13px] text-fg-2">Nothing to configure here yet — no settings were moved or invented for this tab.</p>
+    </Panel>
+  );
+}
+
+// ---------------------------------------------------------------- Guides (site tab "guides")
+// The Guides & Coaching tab (training-plan PDFs, premium guide pack, tactics board, video
+// reviews) is static content with no admin_config binding anywhere in the codebase today.
+function GuidesSection() {
+  return (
+    <Panel title="Guides & Coaching · digital products" icon={GraduationCap}
+      desc="The site's Guides tab is static content (training plans, the premium guide pack, the tactics board, video reviews) with nothing stored in admin_config. There is nothing configurable here, so no settings were invented for this tab.">
+      <p className="text-[13px] text-fg-2">No live settings exist for Guides yet.</p>
+    </Panel>
+  );
+}
+
 // Operator's "report a problem" dialog for one order: a quick reason, free text, a choice of
 // where the order lands (still fixable vs rejected-with-refund), and the send button that fires
 // the (stubbed) email alongside the in-account notice.
@@ -550,7 +642,13 @@ function BankPanel() {
   );
 }
 
-function EconomySection({ L, save }) {
+// ---------------------------------------------------------------- Аркада · Arcade (site tab "arcade")
+// RTP sliders for Crossbar/Penalty/Plinko/Evolution/Card Upgrader, the bank/reserve, net-profit
+// ledger, anti-drain cooldown and the Bonus Wheel's own 8 sectors — every RTP/bank/game-economy
+// control that used to live under "Game Economy & RTP" is still here, just renamed to match the
+// site's own Arcade tab. Wallet/wagering, Season Carry-Over and FC-ZONE VIP moved to their own
+// matching sections below (Coins, Club, FC-ZONE VIP).
+function ArcadeSection({ L, save }) {
   const [wheel, setWheel] = useState(() => (L.wheel || PRIZES.map(p => ({ label: p.label, sub: p.sub, coins: p.coins ?? null, weight: p.weight }))));
   const [uniformRtp, setUniformRtp] = useState(90);
   const total = wheel.reduce((a, p) => a + (+p.weight || 0), 0);
@@ -581,26 +679,6 @@ function EconomySection({ L, save }) {
         </div>
         <p className="mt-3 text-[11.5px] text-fg-3">Penalty: scoring chance per zone. Crossbar: the zones keep their size on screen; the runner's speed in each zone changes how much of every sweep it spends there. Plinko: pocket chances (its lowest pocket pays x0.2, so it starts at 20%; now {(PLINKO_RTP * 100).toFixed(1)}%). Evolution Rush: how long rounds run. Card Upgrader: scales the chance shown before every spin.</p>
       </Panel>
-
-      <Panel title="Wallet & wagering" icon={Wallet} desc="Controls the demo-economy welcome bonus and how fast bonus money unlocks to a withdrawable main balance. No real payments or real withdrawals exist — this only governs the site's own simulated coins.">
-        <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Welcome bonus (coins)" hint="Credited once at sign-up"><Num min={0} step={5000} value={L.welcomeBonus.amount} onChange={v => save(c => ({ ...c, welcomeBonus: { ...c.welcomeBonus, amount: v === "" ? 0 : Math.max(0, v) } }))} /></Field>
-          <div>
-            <div className="mb-1.5 text-[12px] font-semibold text-fg-2">Welcome bonus goes to</div>
-            <Select value={L.welcomeBonus.wallet} onChange={e => save(c => ({ ...c, welcomeBonus: { ...c.welcomeBonus, wallet: e.target.value } }))}>
-              <option value="bonus">Bonus wallet (site-only, locks until wagered)</option>
-              <option value="main">Main wallet (withdrawable immediately)</option>
-            </Select>
-          </div>
-        </div>
-        <Slider label="Wager multiplier" min={1} max={10} step={1} value={L.wagerMultiplier} onChange={v => save(c => ({ ...c, wagerMultiplier: v }))}
-          color="rgb(var(--gold))" />
-        <p className="mt-2 text-[11.5px] text-fg-3">A bonus-wallet win stays locked in the bonus wallet until the player has wagered {L.wagerMultiplier}× the bonus amount; it then converts to the withdrawable main wallet.</p>
-      </Panel>
-
-      <SeasonCarryoverPanel L={L} save={save} />
-
-      <VipPanel L={L} save={save} />
 
       <ProfitPanel L={L} />
 

@@ -29,6 +29,11 @@ export const DEFAULTS = {
   wheelMin: 1000,            // order size in K that unlocks a wheel spin
   rtp: { penalty: 90, crossbar: 90, plinko: 90.2, evolution: 90, upgrade: 90 },
   antiDrain: { from: 500000, cut: 5 },
+  // Rank/Status ladder limits (supabase/ranks.sql's register_turnover): a per-call ceiling and a
+  // minimum gap between one user's calls — admin_config.data->'ranks', read straight by that RPC.
+  // The 6 rank tiers themselves (bronze..diamond, thresholds/rewards) are server-seeded via the
+  // rank_tiers table's own upsert in ranks.sql, not here — see src/ranks.js's RANK_TIERS export.
+  ranks: { max_turnover_per_call: 2000000, min_call_interval_s: 1 },
   draft: DRAFT_DEFAULTS,     // { cost, rewards: [5 coin values by wins 0-4], winMod: 70-110 }
   // Strict ledger / wallet-split rules (backendLedgerService.js): the registration bonus's
   // amount and which wallet it lands in, and how much turnover on bonus money is required
@@ -84,7 +89,7 @@ let cfg = null;
 const subs = new Set();
 const clone = v => JSON.parse(JSON.stringify(v));
 function read() {
-  try { const v = JSON.parse(localStorage.getItem(KEY)); return v ? { ...clone(DEFAULTS), ...v, rtp: { ...DEFAULTS.rtp, ...(v.rtp || {}) }, rates: { ...DEFAULT_RATES, ...(v.rates || {}) }, antiDrain: { ...DEFAULTS.antiDrain, ...(v.antiDrain || {}) }, welcomeBonus: { ...DEFAULTS.welcomeBonus, ...(v.welcomeBonus || {}) }, draft: { ...DRAFT_DEFAULTS, ...(v.draft || {}), rewards: (v.draft?.rewards || DRAFT_DEFAULTS.rewards).slice() }, vip: { ...DEFAULTS.vip, ...(v.vip || {}) } } : clone(DEFAULTS); }
+  try { const v = JSON.parse(localStorage.getItem(KEY)); return v ? { ...clone(DEFAULTS), ...v, rtp: { ...DEFAULTS.rtp, ...(v.rtp || {}) }, rates: { ...DEFAULT_RATES, ...(v.rates || {}) }, antiDrain: { ...DEFAULTS.antiDrain, ...(v.antiDrain || {}) }, welcomeBonus: { ...DEFAULTS.welcomeBonus, ...(v.welcomeBonus || {}) }, draft: { ...DRAFT_DEFAULTS, ...(v.draft || {}), rewards: (v.draft?.rewards || DRAFT_DEFAULTS.rewards).slice() }, vip: { ...DEFAULTS.vip, ...(v.vip || {}) }, ranks: { ...DEFAULTS.ranks, ...(v.ranks || {}) } } : clone(DEFAULTS); }
   catch { return clone(DEFAULTS); }
 }
 export const live = () => cfg || (cfg = read());
@@ -148,7 +153,7 @@ export function useLive() {
       const at = new Date(row.updated_at).getTime();
       if (at <= lastRemoteAt) return;
       lastRemoteAt = at;
-      const next = { ...clone(DEFAULTS), ...row.data, rtp: { ...DEFAULTS.rtp, ...(row.data.rtp || {}) }, rates: { ...DEFAULT_RATES, ...(row.data.rates || {}) }, antiDrain: { ...DEFAULTS.antiDrain, ...(row.data.antiDrain || {}) }, welcomeBonus: { ...DEFAULTS.welcomeBonus, ...(row.data.welcomeBonus || {}) }, draft: { ...DRAFT_DEFAULTS, ...(row.data.draft || {}), rewards: (row.data.draft?.rewards || DRAFT_DEFAULTS.rewards).slice() }, vip: { ...DEFAULTS.vip, ...(row.data.vip || {}) } };
+      const next = { ...clone(DEFAULTS), ...row.data, rtp: { ...DEFAULTS.rtp, ...(row.data.rtp || {}) }, rates: { ...DEFAULT_RATES, ...(row.data.rates || {}) }, antiDrain: { ...DEFAULTS.antiDrain, ...(row.data.antiDrain || {}) }, welcomeBonus: { ...DEFAULTS.welcomeBonus, ...(row.data.welcomeBonus || {}) }, draft: { ...DRAFT_DEFAULTS, ...(row.data.draft || {}), rewards: (row.data.draft?.rewards || DRAFT_DEFAULTS.rewards).slice() }, vip: { ...DEFAULTS.vip, ...(row.data.vip || {}) }, ranks: { ...DEFAULTS.ranks, ...(row.data.ranks || {}) } };
       cfg = next;
       try { localStorage.setItem(KEY, JSON.stringify(next)); } catch {}
       applyLive(next);
