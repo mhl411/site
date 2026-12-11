@@ -26,6 +26,7 @@ import { PacksSection, ContentSection, PromosSection, UsersSection, Dialog } fro
 import PlayerDropMatrix from "./PlayerDropMatrix.jsx";
 import DraftControl from "./DraftControl.jsx";
 import RacePrizes from "./RacePrizes.jsx";
+import BracketTournaments from "./BracketTournaments.jsx";
 import ReportsSecurity from "./ReportsSecurity.jsx";
 import { logAdminAction } from "../auditLog.js";
 
@@ -149,7 +150,7 @@ export default function AdminPanel({ s, setS, user, onExit, onSignOut, onToast, 
                 : sec === "sbc" ? <ContentSection {...props} />
                 : sec === "draft" ? <DraftControl {...props} />
                 : sec === "race" ? <RacePrizes {...props} />
-                : sec === "bracket" ? <BracketSection {...props} />
+                : sec === "bracket" ? <BracketTournaments {...props} />
                 : sec === "club" ? <SeasonCarryoverPanel {...props} />
                 : sec === "guides" ? <GuidesSection {...props} />
                 : sec === "vip" ? <VipPanel {...props} />
@@ -424,20 +425,6 @@ function StoreSection(props) {
       <PacksSection {...props} />
       <PlayerDropMatrix {...props} />
     </div>
-  );
-}
-
-// ---------------------------------------------------------------- Bracket (site tab "bracket")
-// No admin UI for Bracket Predictions exists yet in this codebase — admin_upsert_bracket_
-// tournament / lock_bracket_tournament / settle_bracket_tournament (see src/bracket.js) have no
-// admin-panel caller anywhere today. That's a separate, larger feature; this reorg only moves
-// what already exists, so it's a placeholder rather than a half-built tournament editor.
-function BracketSection() {
-  return (
-    <Panel title="Bracket Predictions · tournament admin" icon={GitBranch}
-      desc="This VIP-only tournament game (src/components/BracketPredictions.jsx, src/bracket.js) has no admin UI yet in this project — creating/locking/settling a tournament calls admin_upsert_bracket_tournament / lock_bracket_tournament / settle_bracket_tournament directly from src/bracket.js, with no caller wired into this panel. Building that editor is a separate, larger pass; this section is a placeholder so operators know where it will live.">
-      <p className="text-[13px] text-fg-2">Nothing to configure here yet — no settings were moved or invented for this tab.</p>
-    </Panel>
   );
 }
 

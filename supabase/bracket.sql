@@ -232,6 +232,25 @@ begin
   return jsonb_build_object('ok', true, 'id', v_id);
 end $$;
 
+-- Convenience for an operator: the Admin panel's tournament list needs every tournament, not
+-- just the single latest open/locked one get_bracket_tournament_state returns — this is the one
+-- genuinely missing read path. Cheap per-row prediction count via a correlated subquery (this
+-- table is small — a handful of tournaments, ever).
+create or replace function public.admin_list_bracket_tournaments(p_key text) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare v_out jsonb;
+begin
+  if not support_is_op(p_key) then raise exception 'bad key'; end if;
+  select coalesce(jsonb_agg(jsonb_build_object(
+      'id', bt.id, 'title', bt.title, 'competitionLabel', bt.competition_label,
+      'status', bt.status, 'lockAt', bt.lock_at, 'createdAt', bt.created_at,
+      'predictionCount', (select count(*) from public.bracket_predictions bp where bp.tournament_id = bt.id)
+    ) order by bt.created_at desc), '[]'::jsonb)
+    into v_out
+    from public.bracket_tournaments bt;
+  return v_out;
+end $$;
+
 -- ---------------------------------------------------------------------------------------------
 -- Grants
 -- ---------------------------------------------------------------------------------------------
@@ -240,5 +259,5 @@ grant execute on function public.get_bracket_tournament_state(uuid) to anon, aut
 grant execute on function public.submit_bracket_prediction(uuid, jsonb) to authenticated;
 grant execute on function
   public.settle_bracket_tournament(text, uuid), public.lock_bracket_tournament(text, uuid),
-  public.admin_upsert_bracket_tournament(text, jsonb)
+  public.admin_upsert_bracket_tournament(text, jsonb), public.admin_list_bracket_tournaments(text)
   to anon, authenticated;

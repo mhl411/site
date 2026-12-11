@@ -89,6 +89,10 @@ const STAGES = [
   { id: "sf2", label: "Semifinal 2", round: "sf", slotA: "qf3", slotB: "qf4" },
   { id: "final", label: "Final", round: "final", slotA: "sf1", slotB: "sf2" },
 ];
+// Exported for the Admin panel's tournament creator (real 16-club roster + a team picker), and
+// so the preset generator below can read the live site's own shape for reference. Not used by
+// BracketPredictions.jsx itself, which keeps its own local STAGES/TEAMS closures above.
+export { TEAMS, STAGES };
 const DEMO_TOURNAMENT = {
   id: "demo-bracket-1", title: "Z1 Bracket — Winter Cup", competitionLabel: "Z1 invitational, 16 clubs",
   stages: STAGES, actualResults: null,
@@ -185,4 +189,75 @@ export async function adminSettleTournament(tournamentId) {
 export async function adminLockTournament(tournamentId) {
   const key = getOpKey(); if (!key) throw new Error("set the Live Support operator key first");
   return rpc("lock_bracket_tournament", { p_key: key, p_tournament_id: tournamentId });
+}
+
+// Every tournament ever created (admin_list_bracket_tournaments) — the one genuinely missing
+// read path; get_bracket_tournament_state only ever returns a single tournament. Admin-only,
+// same operator-key gate as the two calls above.
+export async function adminListTournaments() {
+  const key = getOpKey(); if (!key) throw new Error("set the Live Support operator key first");
+  return rpc("admin_list_bracket_tournaments", { p_key: key });
+}
+
+// Create (no `id`) or update (with `id`) a tournament. `payload` mirrors admin_upsert_bracket_
+// tournament's jsonb shape 1:1: { id?, title, competitionLabel, stages, actualResults?, lockAt,
+// status? }. The SQL side coalesces every field against the existing row on update, so a partial
+// payload (e.g. just { id, actualResults }) never clobbers title/stages/lockAt/status.
+export async function adminUpsertTournament(payload) {
+  const key = getOpKey(); if (!key) throw new Error("set the Live Support operator key first");
+  return rpc("admin_upsert_bracket_tournament", { p_key: key, p_tournament: payload });
+}
+
+// ---------------------------------------------------------------------------------------------
+// Admin tournament-creator preset generator — builds a fresh bracket_stages_json array from a
+// flat set of real club ids, grouped into 4 groups of 2 or 4. This is a SEPARATE shape from the
+// live site's own hardcoded 16-team STAGES above (that one has no group stage at all — it was
+// removed from the player-facing bracket earlier in this project's history), built fresh here
+// only for the admin's tournament creator per the spec's "4 groups of 2 or 4 teams" ask. Both
+// shapes are just a flat ordered array of { id, label, round, teamA/teamB | slotA/slotB } nodes,
+// exactly what admin_upsert_bracket_tournament / settle_bracket_tournament already expect — the
+// server never special-cases either shape, it only ever diffs picks against actual_results by
+// stage id, so this is a pure client-side convenience with no server-side changes needed.
+//
+// groupSize 2: each group of 2 teams IS already a single match — map each straight to one of the
+// 4 quarterfinal slots (labelled as that group's own match), no separate group-stage node needed.
+// groupSize 4: each group of 4 needs its own "qualify" stage(s) first (1st place + 2nd place,
+// each a pick among that group's 4 teams), which then feed the Round-of-16 bracket via
+// slotA/slotB referencing the group stage's node ids — group stage, then R16, then QF, SF, final.
+export function buildGroupStagePreset({ groupSize, groups }) {
+  if (![2, 4].includes(groupSize)) throw new Error("groupSize must be 2 or 4");
+  if (!Array.isArray(groups) || groups.length !== 4) throw new Error("exactly 4 groups are required");
+  groups.forEach((g, i) => {
+    if (!Array.isArray(g.teamIds) || g.teamIds.length !== groupSize)
+      throw new Error(`group ${g.name || i + 1} needs exactly ${groupSize} teams`);
+  });
+  const stages = [];
+
+  if (groupSize === 2) {
+    // 4 groups of 2 = 8 teams straight into the quarterfinals, QF -> SF -> Final = 7 stages.
+    groups.forEach((g, i) => {
+      stages.push({ id: `qf${i + 1}`, label: `${g.name || `Group ${"ABCD"[i]}`} · QF`, round: "qf", teamA: g.teamIds[0], teamB: g.teamIds[1] });
+    });
+    stages.push({ id: "sf1", label: "Semifinal 1", round: "sf", slotA: "qf1", slotB: "qf2" });
+    stages.push({ id: "sf2", label: "Semifinal 2", round: "sf", slotA: "qf3", slotB: "qf4" });
+    stages.push({ id: "final", label: "Final", round: "final", slotA: "sf1", slotB: "sf2" });
+    return stages;
+  }
+
+  // groupSize 4: 4 groups of 4 = 16 teams. Each group picks a 1st and 2nd place (two synthetic
+  // "pick one of these 4" nodes) -> 8 qualifiers. Crossed the usual way (A1-B2, B1-A2, C1-D2,
+  // D1-C2) that's already down to 4 quarterfinal matches (8 teams), then 2 semifinals, then the
+  // final: 4*2 (group) + 4 (qf, fed by slotA/slotB pairs of group nodes) + 2 (sf) + 1 (final) =
+  // 15 stages total.
+  groups.forEach((g, i) => {
+    const label = g.name || `Group ${"ABCD"[i]}`;
+    stages.push({ id: `grp${i + 1}_1st`, label: `${label} · 1st place`, round: "group", groupPick: g.teamIds });
+    stages.push({ id: `grp${i + 1}_2nd`, label: `${label} · 2nd place`, round: "group", groupPick: g.teamIds });
+  });
+  const pairs = [["grp1_1st", "grp2_2nd"], ["grp2_1st", "grp1_2nd"], ["grp3_1st", "grp4_2nd"], ["grp4_1st", "grp3_2nd"]];
+  pairs.forEach(([a, b], i) => stages.push({ id: `qf${i + 1}`, label: `Quarterfinal ${i + 1}`, round: "qf", slotA: a, slotB: b }));
+  stages.push({ id: "sf1", label: "Semifinal 1", round: "sf", slotA: "qf1", slotB: "qf2" });
+  stages.push({ id: "sf2", label: "Semifinal 2", round: "sf", slotA: "qf3", slotB: "qf4" });
+  stages.push({ id: "final", label: "Final", round: "final", slotA: "sf1", slotB: "sf2" });
+  return stages;
 }
