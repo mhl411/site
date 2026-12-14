@@ -20,7 +20,7 @@ export default function LinkAccounts({ user, update, compact }) {
       {LINKS.map(l => {
         const val = user.gaming[l.key], d = draft[l.key] ?? "", ok = l.re.test(d.trim()), primary = user.gaming.primary === l.platform && !!val;
         return (
-          <div key={l.key} className={`rounded-2xl border p-4 transition ${primary ? "border-neon-mint/50 bg-neon-mint/[.06]" : "border-white/10 bg-white/[.03]"}`}>
+          <div key={l.key} className={`rounded-card border p-4 transition ${primary ? "border-brand/50 bg-brand/[.06]" : "border-white/10 bg-white/[.03]"}`}>
             <div className="flex items-center gap-3">
               <div className="grid h-10 w-10 place-items-center rounded-xl" style={{ background: `${l.color}22`, color: l.color }}><l.icon className="h-5 w-5" /></div>
               <div className="min-w-0 flex-1">
@@ -28,12 +28,12 @@ export default function LinkAccounts({ user, update, compact }) {
                 <div className="text-xs text-slate-400">{val ? <>Linked: <b className="text-white">{val}</b></> : `Link your public ${l.field}`}</div>
               </div>
               {val && (primary
-                ? <span className="flex items-center gap-1 rounded-md bg-neon-mint/15 px-2 py-1 text-[11px] font-bold uppercase tracking-wider text-neon-mint"><Star className="h-3 w-3" />Main</span>
+                ? <span className="flex items-center gap-1 rounded-md bg-brand/15 px-2 py-1 text-[11px] font-bold uppercase tracking-wider text-brand"><Star className="h-3 w-3" />Main</span>
                 : <button onClick={() => setPrimary(l.platform)} className="rounded-md border border-white/15 px-2 py-1 text-[11px] font-semibold text-slate-300 hover:bg-white/10">Make main</button>)}
             </div>
             <div className="mt-3 flex gap-2">
               <input value={d} onChange={e => setDraft(x => ({ ...x, [l.key]: e.target.value }))} placeholder={l.field} maxLength={32}
-                className="h-10 min-w-0 flex-1 rounded-lg border border-white/10 bg-ink-950 px-3 text-sm outline-none focus:border-neon-mint/60" aria-label={l.field} />
+                className="h-10 min-w-0 flex-1 rounded-lg border border-white/10 bg-ink-950 px-3 text-sm outline-none focus:border-brand/60" aria-label={l.field} />
               {val && d === val
                 ? <button onClick={() => { save(l.key, ""); setDraft(x => ({ ...x, [l.key]: "" })); }} className="rounded-lg border border-white/10 px-3 text-xs font-semibold text-slate-300 hover:bg-white/5">Unlink</button>
                 : <button disabled={!ok} onClick={() => save(l.key, d.trim())} className="rounded-lg bg-white px-4 text-xs font-bold uppercase tracking-wider text-black disabled:opacity-30">{val ? "Update" : "Link"}</button>}
@@ -43,18 +43,18 @@ export default function LinkAccounts({ user, update, compact }) {
         );
       })}
 
-      <div className={`flex flex-wrap items-center gap-3 rounded-2xl border p-4 ${user.telegramBot.linked ? "border-sky-400/40 bg-sky-400/[.06]" : "border-white/10 bg-white/[.03]"}`}>
+      <div className={`flex flex-wrap items-center gap-3 rounded-card border p-4 ${user.telegramBot.linked ? "border-brand/40 bg-brand/[.06]" : "border-white/10 bg-white/[.03]"}`}>
         <div className="grid h-10 w-10 place-items-center rounded-xl bg-[#229ED9]/20 text-[#229ED9]"><Send className="h-5 w-5" /></div>
         <div className="min-w-0 flex-1">
           <div className="font-semibold">Telegram bot notifications</div>
           <div className="text-xs text-slate-400">Order status updates from @Z1Bot (demo: notifications appear on the site).</div>
         </div>
         {user.telegramBot.linked
-          ? <motion.span initial={{ scale: .6 }} animate={{ scale: 1 }} className="flex items-center gap-1 rounded-md bg-sky-400/15 px-2.5 py-1 text-xs font-bold text-sky-300"><Check className="h-3.5 w-3.5" />Linked</motion.span>
+          ? <motion.span initial={{ scale: .6 }} animate={{ scale: 1 }} className="flex items-center gap-1 rounded-md bg-brand/15 px-2.5 py-1 text-xs font-bold text-brand"><Check className="h-3.5 w-3.5" />Linked</motion.span>
           : <button onClick={linkBot} disabled={bot} className="flex items-center gap-1.5 rounded-lg bg-[#229ED9] px-3 py-2 text-xs font-bold text-white">{bot ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Send className="h-3.5 w-3.5" />}Connect @Z1Bot</button>}
       </div>
 
-      {!compact && <p className="flex gap-1.5 text-[11px] leading-relaxed text-slate-500"><ShieldCheck className="mt-px h-3.5 w-3.5 shrink-0 text-neon-mint" />Only public IDs are stored. Z1 never asks for PlayStation, Xbox or Steam passwords, sign-in codes or backup codes. Your main platform is pre-selected in the Coin Shop calculator.</p>}
+      {!compact && <p className="flex gap-1.5 text-[11px] leading-relaxed text-slate-500"><ShieldCheck className="mt-px h-3.5 w-3.5 shrink-0 text-brand" />Only public IDs are stored. Z1 never asks for PlayStation, Xbox or Steam passwords, sign-in codes or backup codes. Your main platform is pre-selected in the Coin Shop calculator.</p>}
     </div>
   );
 }

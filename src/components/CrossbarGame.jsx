@@ -111,34 +111,32 @@ export default function CrossbarGame({ stake, coins, onSpend, onWin, onRecord, o
   const zoneBox = ([a, b], cls, extra) => <div className={`absolute inset-x-0 ${cls}`} style={{ bottom: `${a}%`, height: `${b - a}%`, ...extra }} />;
 
   return (
-    <section className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
-      <div className="min-w-0 rounded-2xl border border-white/[.08] bg-[#0d1119]/90 p-4 sm:p-6">
+    <section className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
+      <div className="min-w-0 rounded-card border border-white/10 bg-bg-1 p-3 sm:p-4">
         <div className="mb-4">
-          <div className="font-display text-3xl font-black uppercase italic leading-none">Crossbar <span className="text-amber-300">Challenge</span></div>
+          <div className="font-display text-2xl font-bold uppercase leading-none">Crossbar <span className="text-amber-300">Challenge</span></div>
           <div className="mt-1 text-xs text-slate-400">Stop the runner on the meter. Hit the gold line to ring the crossbar.</div>
         </div>
 
         <div className="game-surface fit-cross mx-auto flex max-w-[720px] gap-3 sm:gap-4">
           {/* scene */}
           <motion.div animate={shake} className="relative min-w-0 flex-1">
-            <div ref={scene} className="relative aspect-[560/430] w-full select-none overflow-hidden rounded-2xl">
-              <div className="absolute inset-x-0 bottom-0 top-[64%] bg-[repeating-linear-gradient(90deg,#14532d_0_12.5%,#166534_12.5%_25%)]" />
-              <div className="absolute inset-x-0 bottom-0 top-[64%] bg-gradient-to-b from-black/50 to-transparent" />
+            <div ref={scene} className="relative aspect-[560/430] w-full select-none overflow-hidden rounded-card bg-bg-0">
+              <div className="absolute inset-x-0 bottom-0 top-[64%] bg-[#12201A]" />
               <svg className="absolute inset-x-0 bottom-0 top-[64%] h-[36%] w-full" viewBox="0 0 560 155" preserveAspectRatio="none">
-                <path d="M60 4 L500 4 L540 150 L20 150 Z" fill="none" stroke="#fff" strokeOpacity=".5" strokeWidth="2" />
-                <path d="M160 4 L400 4 L410 40 L150 40 Z" fill="none" stroke="#fff" strokeOpacity=".5" strokeWidth="2" />
+                <path d="M60 4 L500 4 L540 150 L20 150 Z" fill="none" stroke="#fff" strokeOpacity=".15" strokeWidth="1.5" />
+                <path d="M160 4 L400 4 L410 40 L150 40 Z" fill="none" stroke="#fff" strokeOpacity=".15" strokeWidth="1.5" />
                 <ellipse cx="280" cy="105" rx="5" ry="2.5" fill="#fff" opacity=".8" />
               </svg>
-              <CornerFlag className="absolute bottom-[34%] left-0 w-[6%]" color="#fcd34d" />
-              <CornerFlag className="absolute bottom-[34%] right-0 w-[6%] -scale-x-100" color="#fcd34d" />
+              <CornerFlag className="absolute bottom-[34%] left-0 w-[6%]" color="#C9A24B" />
+              <CornerFlag className="absolute bottom-[34%] right-0 w-[6%] -scale-x-100" color="#C9A24B" />
               <div className="absolute left-0 top-0 w-full"><Goal className="w-full" /></div>
               {/* accented metal crossbar */}
-              <div className="absolute rounded-full" style={{ left: `${BAR.l}%`, width: `${BAR.r - BAR.l}%`, top: `${BAR.t}%`, height: `${BAR.h}%`,
-                background: "linear-gradient(180deg,#fefce8 0%,#e5e7eb 22%,#9ca3af 48%,#f8fafc 62%,#6b7280 100%)", boxShadow: "0 0 0 1px rgba(0,0,0,.35), 0 0 18px rgba(252,211,77,.55), 0 4px 8px rgba(0,0,0,.5)" }}>
-                <div className="absolute inset-x-[2%] top-[18%] h-[22%] rounded-full bg-white/80" />
-                <div className="absolute inset-0 rounded-full ring-2 ring-amber-300/70" />
+              <div className="absolute rounded-sm" style={{ left: `${BAR.l}%`, width: `${BAR.r - BAR.l}%`, top: `${BAR.t}%`, height: `${BAR.h}%`,
+                background: "#D9DCE0", boxShadow: "0 0 0 1px rgba(0,0,0,.35)" }}>
+                <div className="absolute inset-0 rounded-sm ring-2 ring-[#C9A24B]" />
               </div>
-              <motion.div animate={barFx} initial={{ opacity: 0 }} className="pointer-events-none absolute rounded-full bg-amber-200 blur-md" style={{ left: `${BAR.l}%`, width: `${BAR.r - BAR.l}%`, top: `${BAR.t - 2}%`, height: `${BAR.h + 4}%` }} />
+              <motion.div animate={barFx} initial={{ opacity: 0 }} className="pointer-events-none absolute rounded-sm bg-amber-200" style={{ left: `${BAR.l}%`, width: `${BAR.r - BAR.l}%`, top: `${BAR.t - 2}%`, height: `${BAR.h + 4}%` }} />
               {/* ball */}
               <div className="absolute -translate-x-1/2 -translate-y-1/2" style={{ left: `${BALL.x}%`, top: `${BALL.y}%`, width: `${BALL.w}%` }}>
                 <motion.div animate={ball}><Ball className="w-full" /></motion.div>
@@ -149,7 +147,7 @@ export default function CrossbarGame({ stake, coins, onSpend, onWin, onRecord, o
                   <motion.div key={res.v} className="pointer-events-none absolute left-1/2 top-[9%]" exit={{ opacity: 0 }}>
                     {Array.from({ length: 26 }, (_, i) => {
                       const a = Math.PI + (i / 25) * Math.PI + (Math.random() - .5) * .3, d = 40 + Math.random() * 110;
-                      return <motion.span key={i} className="absolute h-[3px] w-4 rounded-full" style={{ background: i % 3 ? "#fde68a" : "#fff", boxShadow: "0 0 6px #fcd34d", rotate: `${(a * 180) / Math.PI}deg` }}
+                      return <motion.span key={i} className="absolute h-[3px] w-4 rounded-sm" style={{ background: i % 3 ? "#E3C77A" : "#fff", rotate: `${(a * 180) / Math.PI}deg` }}
                         initial={{ x: 0, y: 0, opacity: 1 }} animate={{ x: Math.cos(a) * d, y: Math.sin(a) * d * .8 + 30, opacity: 0 }} transition={{ duration: .8, ease: "easeOut" }} />;
                     })}
                   </motion.div>
@@ -160,36 +158,36 @@ export default function CrossbarGame({ stake, coins, onSpend, onWin, onRecord, o
                 {phase === "done" && res && (
                   <motion.div key={res.v} className="absolute inset-0 grid place-items-center bg-black/45" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
                     <motion.div initial={{ scale: 2.2, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: "spring", stiffness: 380, damping: 18 }} className="text-center">
-                      <div className={`font-display text-[clamp(32px,7vw,64px)] font-black uppercase italic leading-none ${res.zone === "bar" ? "text-amber-300" : res.zone === "goal" ? "text-neon-mint" : "text-white"}`}
-                        style={{ textShadow: res.zone === "bar" ? "0 0 26px #fcd34d, 3px 4px 0 #000" : "3px 4px 0 #000" }}>{LABEL[res.zone]}</div>
-                      <div className={`mt-1 font-display text-2xl font-bold ${res.payout ? "text-amber-200" : "text-slate-300"}`} style={{ textShadow: "2px 2px 0 #000" }}>
+                      <div className={`font-display text-[clamp(32px,7vw,64px)] font-bold uppercase leading-none ${res.zone === "bar" ? "text-amber-300" : res.zone === "goal" ? "text-brand" : "text-white"}`}
+                        >{LABEL[res.zone]}</div>
+                      <div className={`mt-1 font-display text-2xl font-bold ${res.payout ? "text-amber-200" : "text-slate-300"}`}>
                         {res.payout ? `+${fmt(res.payout)} coins · x${res.mult}` : "No win this time"}</div>
                     </motion.div>
                   </motion.div>
                 )}
               </AnimatePresence>
               {phase === "idle" && (
-                <div className="pointer-events-none absolute inset-0 grid place-items-center bg-black/40"><div className="rounded-xl border border-white/15 bg-black/60 px-5 py-3 font-display text-lg font-bold uppercase tracking-[.18em] text-white">{stake > coins ? "Not enough coins" : `Start a shot · ${short(stake)}`}</div></div>
+                <div className="pointer-events-none absolute inset-0 grid place-items-center bg-black/40"><div className="rounded-md border border-white/15 bg-black/60 px-5 py-3 font-display text-lg font-bold uppercase tracking-[.06em] text-white">{stake > coins ? "Not enough coins" : `Start a shot · ${short(stake)}`}</div></div>
               )}
             </div>
           </motion.div>
 
           {/* vertical aiming meter */}
           <div className="flex w-12 shrink-0 flex-col items-center sm:w-16">
-            <div className="mb-1 text-[9px] font-bold uppercase tracking-wider text-rose-300">Over</div>
-            <div ref={track} className="relative w-7 flex-1 overflow-visible rounded-full border border-white/15 bg-black/50 sm:w-9" style={{ minHeight: 180 }}>
-              <div className="absolute inset-0 overflow-hidden rounded-full">
-                {zoneBox(VIS.goal, "bg-gradient-to-t from-emerald-700 to-emerald-400/80")}
-                {zoneBox(VIS.over, "bg-gradient-to-t from-rose-500/80 to-rose-700")}
-                {zoneBox(VIS.bar, "bg-gradient-to-r from-amber-200 via-yellow-300 to-amber-400", { boxShadow: "0 0 14px #fcd34d, inset 0 0 6px #fff" })}
+            <div className="mb-1 text-[10px] font-bold uppercase tracking-[.06em] text-rose-300">Over</div>
+            <div ref={track} className="relative w-7 flex-1 overflow-visible rounded-sm border border-white/15 bg-bg-0 sm:w-9" style={{ minHeight: 180 }}>
+              <div className="absolute inset-0 overflow-hidden rounded-sm">
+                {zoneBox(VIS.goal, "bg-emerald-600")}
+                {zoneBox(VIS.over, "bg-rose-700")}
+                {zoneBox(VIS.bar, "bg-[#C9A24B]")}
                 {[...Array(9)].map((_, i) => <div key={i} className="absolute inset-x-0 h-px bg-black/30" style={{ bottom: `${(i + 1) * 10}%` }} />)}
               </div>
               <div ref={runner} className="absolute inset-x-[-9px] bottom-0 h-3" style={{ willChange: "transform" }}>
-                <div className="h-full rounded-sm border border-black/60 bg-white shadow-[0_0_10px_#fff]" />
+                <div className="h-full rounded-sm border border-black/60 bg-white" />
                 <div className="absolute -left-2 top-1/2 h-0 w-0 -translate-y-1/2 border-y-[6px] border-l-[7px] border-y-transparent border-l-white" />
               </div>
             </div>
-            <div className="mt-1 text-[9px] font-bold uppercase tracking-wider text-emerald-300">Goal</div>
+            <div className="mt-1 text-[10px] font-bold uppercase tracking-[.06em] text-emerald-300">Goal</div>
           </div>
         </div>
 
@@ -207,11 +205,11 @@ export default function CrossbarGame({ stake, coins, onSpend, onWin, onRecord, o
         <div className="flex items-center justify-center gap-1.5 text-[11px] text-slate-500"><Keyboard className="h-3.5 w-3.5" />Space bar starts and shoots</div>
 
         </div>
-        <div className="rounded-2xl border border-white/[.08] bg-[#11151f]/90 p-5">
+        <div className="rounded-card border border-white/10 bg-bg-1 p-4">
           <div className="mb-3 flex items-center gap-2 font-display text-xl font-bold uppercase"><TrophyIcon className="h-5 w-5 text-amber-300" />{tx("ar.payouts")}</div>
           <ul className="space-y-1.5 text-sm">
             {[["bar", "Crossbar (gold line)", "bg-amber-300"], ["goal", "Into the net", "bg-emerald-400"], ["over", "Over the bar", "bg-rose-500"]].map(([z, label, dot]) => (
-              <li key={z} className={`flex items-center justify-between rounded-lg px-3 py-1.5 ${res?.zone === z && phase === "done" ? "bg-neon-mint/15 ring-1 ring-neon-mint/50" : "bg-white/[.03]"}`}>
+              <li key={z} className={`flex items-center justify-between rounded-md px-3 py-1.5 ${res?.zone === z && phase === "done" ? "bg-brand/15 ring-1 ring-brand/50" : "bg-white/[.03]"}`}>
                 <span className="flex items-center gap-2"><span className={`h-2.5 w-2.5 rounded-sm ${dot}`} />{label}</span>
                 <span className={crossbarMult(z) ? "font-bold text-amber-200" : "text-slate-500"}>{crossbarMult(z) ? `x${crossbarMult(z)} · ${fmt(Math.round(stake * crossbarMult(z)))}` : "—"}</span>
               </li>
@@ -219,7 +217,7 @@ export default function CrossbarGame({ stake, coins, onSpend, onWin, onRecord, o
           </ul>
           <p className="mt-3 flex gap-1.5 text-[11px] leading-relaxed text-slate-500"><Info className="mt-px h-3.5 w-3.5 shrink-0" />Of every sweep the runner spends {+CB_ZONES.goal[1].toFixed(1)}% of the time in the net zone, {+(CB_ZONES.bar[1] - CB_ZONES.bar[0]).toFixed(1)}% on the gold bar and {+(100 - CB_ZONES.over[0]).toFixed(1)}% over it: that is the chance of each result. It rushes across the gold bar, so it's hard to catch.</p>
         </div>
-        <div className="rounded-2xl border border-white/[.08] bg-[#11151f]/90 p-5 text-[12px] leading-relaxed text-slate-400">
+        <div className="rounded-card border border-white/10 bg-bg-1 p-4 text-[12px] leading-relaxed text-slate-400">
           Arcade coins are the same free demo currency as the rest of Z1. They have no real value, can't be bought with money and can't be cashed out.
         </div>
       </aside>

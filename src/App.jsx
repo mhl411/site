@@ -861,28 +861,27 @@ export default function App() {
         <VipPromoFloatingCard activeTab={view} vipSub={vipSub} onOpenVip={openVipPromo} />
         <AnimatePresence mode="wait">
           {view === "store" ? (
-            <motion.div key="store" variants={page} initial="hidden" animate="show" exit="exit" className="space-y-6 sm:space-y-10">
+            <motion.div key="store" variants={page} initial="hidden" animate="show" exit="exit" className="space-y-4 sm:space-y-6">
               {/* Eternal Club headline: the site's main takeaway — coins never just expire, they
                   carry over between seasons (src/legacy.js, CoinShop's EternalClubBanner, Club's
                   Season Vault/Legacy Hall). Shown first, above everything else. */}
               <motion.button type="button" onClick={() => setView("coins")}
                 initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, ease: ease.out }}
-                className="group relative mx-auto flex w-full max-w-4xl items-center gap-3 overflow-hidden rounded-[16px] border border-gold/30 bg-gradient-to-r from-[#0a0a0c] via-[#121008] to-[#0a0a0c] px-4 py-3 text-left shadow-[0_12px_40px_-20px_rgb(var(--gold)/.6)] transition-transform hover:-translate-y-0.5 sm:px-6 sm:py-4">
-                <span aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-70" style={{ background: "radial-gradient(45% 90% at 10% 50%, rgb(var(--gold)/.14), transparent 65%)" }} />
+                className="group relative mx-auto flex w-full max-w-4xl items-center gap-3 overflow-hidden rounded-card border border-gold/40 bg-bg-1 px-3 py-2.5 text-left transition-colors hover:bg-bg-2 sm:px-4 sm:py-3">
                 <Vault className="relative h-6 w-6 shrink-0 text-gold sm:h-7 sm:w-7" />
                 <span className="relative min-w-0 flex-1">
-                  <span className="block font-display text-[15px] font-black uppercase italic leading-tight text-fg-1 sm:text-[19px]">
+                  <span className="block font-display text-[15px] font-bold uppercase leading-tight text-fg-1 sm:text-[19px]">
                     Your coins never just expire. <span className="text-gold-grad">They carry over between seasons.</span>
                   </span>
                   <span className="mt-0.5 hidden text-[12.5px] text-fg-3 sm:block">Season Vault + Legacy Hall of Fame — what makes Z1 different from a game's own career mode.</span>
                 </span>
-                <span className="relative shrink-0 rounded-full border border-gold/40 bg-gold/10 px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider text-gold transition-colors group-hover:bg-gold/20 sm:text-[12px]">See how →</span>
+                <span className="relative shrink-0 whitespace-nowrap rounded-[4px] border border-gold/40 px-2.5 py-1.5 text-[11px] font-bold uppercase tracking-wide text-gold sm:text-[12px]">See how →</span>
               </motion.button>
 
               {/* store tabs: centred, in a lit frame so they read as the page's main switch */}
               <div className="flex flex-col items-center gap-3 text-center">
-                <div className="relative mx-auto w-fit max-w-full rounded-[18px] p-px [background:linear-gradient(90deg,transparent,rgb(var(--brand)/.55),rgb(168_85_247/.45),transparent)] shadow-[0_18px_50px_-24px_rgb(var(--brand)/.7)]">
-                  <div className="max-w-full rounded-[17px] bg-bg-0/90 p-1.5">
+                <div className="relative mx-auto w-fit max-w-full rounded-card border border-line">
+                  <div className="max-w-full rounded-card bg-bg-1 p-1">
                     <Segmented size="lg" label="Pack category" value={tab} onChange={setTab}
                       options={tabs.map(t => ({ value: t.id, label: t.label, icon: t.icon, accent: t.accent, badge: t.id === "foryou" && dailyReady ? "Free" : PACKS.filter(p => p.tab === t.id && !p.hidden).length }))} />
                   </div>
@@ -896,8 +895,8 @@ export default function App() {
                 <motion.div key={tab} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0, transition: tr.enter }} exit={{ opacity: 0, transition: tr.exit }} className="space-y-5 sm:space-y-10">
                   {viewCoins < 15000 && (
                     <motion.div initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} transition={tr.enter} role="status"
-                      className="flex flex-col gap-3 rounded-card border border-gold/25 bg-gold/[.06] px-4 py-3 shadow-hairline sm:flex-row sm:items-center sm:justify-between sm:px-5">
-                      <span className="flex items-start gap-3 text-small text-[rgb(254_243_199)] sm:items-center"><CoinIcon className="h-6 w-6 shrink-0" />Running low on coins. Top up your demo balance for free, or sell duplicates in your club.</span>
+                      className="flex flex-col gap-3 rounded-card border border-gold/30 bg-bg-1 px-3 py-2.5 sm:flex-row sm:items-center sm:justify-between sm:px-5">
+                      <span className="flex items-start gap-3 text-small text-fg-2 sm:items-center"><CoinIcon className="h-6 w-6 shrink-0" />Running low on coins. Top up your demo balance for free, or sell duplicates in your club.</span>
                       <Button variant="gold" size="md" className="shrink-0" onClick={() => requireAccount(() => setTopUp(true))}>Top up balance</Button>
                     </motion.div>
                   )}
@@ -1033,7 +1032,7 @@ export default function App() {
         {xpPing && (
           <motion.button key={xpPing.k} type="button" onClick={() => { setXpPing(null); setView("race"); }}
             initial={{ opacity: 0, y: -14, scale: 0.9 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: -10 }} transition={{ type: "spring", stiffness: 420, damping: 30 }}
-            className="pointer-events-auto rounded-full border border-gold/40 bg-bg-1/95 px-3.5 py-1.5 text-[13px] font-bold text-gold shadow-e2 backdrop-blur-md">
+            className="pointer-events-auto rounded-[4px] border border-gold/40 bg-bg-1 px-3 py-1.5 text-[13px] font-bold text-gold">
             <span className="num">{`+${xpPing.n.toLocaleString("en-US")} XP`}</span> <span>to the weekly Race!</span>
           </motion.button>
         )}
@@ -1078,7 +1077,7 @@ export default function App() {
       <AnimatePresence>
         {justCreated && (
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.2, ease: ease.out }}
-            className="fixed inset-0 z-[95] flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm" onClick={() => setJustCreated(null)}>
+            className="fixed inset-0 z-[95] flex items-center justify-center bg-black/70 p-4" onClick={() => setJustCreated(null)}>
             <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 12 }} transition={{ duration: 0.25, ease: ease.out }}
               onClick={e => e.stopPropagation()}>
               <RequestProgressView request={{ id: justCreated.id, coins: justCreated.total, status: "QUEUED", priority: justCreated.priority }} onClose={() => setJustCreated(null)} />
@@ -1139,7 +1138,7 @@ export default function App() {
 // Full-screen notice while the Admin panel's maintenance switch is on (admins skip it).
 function Maintenance() {
   return (
-    <div className="fixed inset-0 z-[110] grid place-items-center bg-bg-0/95 p-6 text-center backdrop-blur" role="alertdialog" aria-label="Maintenance">
+    <div className="fixed inset-0 z-[110] grid place-items-center bg-bg-0 p-6 text-center" role="alertdialog" aria-label="Maintenance">
       <div className="max-w-md">
         <div className="mx-auto grid h-16 w-16 place-items-center rounded-2xl bg-gold/15 text-gold ring-1 ring-inset ring-gold/30"><Wrench className="h-8 w-8" /></div>
         <h1 className="mt-5 font-display text-display-l uppercase">Technical works</h1>

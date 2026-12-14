@@ -56,7 +56,7 @@ export function GoldCoinGlyph({ id }) {
 export function GoldCoinIcon({ className = "h-5 w-5", glow = true, title }) {
   const id = useSid();
   return (
-    <svg viewBox="0 0 64 64" className={`${className} shrink-0 ${glow ? "drop-shadow-[0_0_6px_rgba(251,191,36,.55)]" : ""}`} role={title ? "img" : undefined} aria-label={title} aria-hidden={title ? undefined : true}>
+    <svg viewBox="0 0 64 64" className={`${className} shrink-0 `} role={title ? "img" : undefined} aria-label={title} aria-hidden={title ? undefined : true}>
       <GoldCoinGlyph id={id} />
     </svg>
   );
@@ -65,7 +65,7 @@ export function GoldCoinIcon({ className = "h-5 w-5", glow = true, title }) {
 export function ProPointsIcon({ className = "h-5 w-5", glow = true, title }) {
   const id = useSid();
   return (
-    <svg viewBox="0 0 64 64" className={`${className} shrink-0 ${glow ? "drop-shadow-[0_0_6px_rgba(25,245,166,.6)]" : ""}`} role={title ? "img" : undefined} aria-label={title} aria-hidden={title ? undefined : true}>
+    <svg viewBox="0 0 64 64" className={`${className} shrink-0 `} role={title ? "img" : undefined} aria-label={title} aria-hidden={title ? undefined : true}>
       <defs>
         <linearGradient id={`${id}p`} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#B9FFE6" /><stop offset=".5" stopColor="#19F5A6" /><stop offset="1" stopColor="#08B276" /></linearGradient>
         <linearGradient id={`${id}b`} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#B9FFE6" /><stop offset="1" stopColor="#0E9F6E" /></linearGradient>

@@ -61,9 +61,9 @@ export default function StoreCarousel({ packs, ...featuredProps }) {
           <div className="flex items-center gap-2" role="tablist" aria-label="Choose promo">
             {packs.map((p, k) => (
               <button key={p.id} type="button" role="tab" aria-selected={k === i} aria-label={p.name} onClick={() => { setDir(k > i ? 1 : -1); setI(k); }}
-                className="relative h-1.5 w-8 overflow-hidden rounded-full bg-white/[.12] transition-colors hover:bg-white/25 sm:w-12">
+                className="relative h-1.5 w-8 overflow-hidden rounded-sm bg-white/[.12] transition-colors hover:bg-white/25 sm:w-12">
                 {k === i && (
-                  <span key={`${i}-${playing}`} className="absolute inset-0 origin-left rounded-full"
+                  <span key={`${i}-${playing}`} className="absolute inset-0 origin-left rounded-sm"
                     style={{ background: p.theme.a, transform: playing ? undefined : "scaleX(1)", animation: playing ? `carousel-progress ${INTERVAL}ms linear both` : "none" }} />
                 )}
               </button>

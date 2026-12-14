@@ -48,13 +48,12 @@ export default function SquadChallenges({ players, storage = [], protectedIds = 
   const status = c => ({ left: leftFor(c, done, now), rep: repeatOf(c), started: Object.values(drafts[c.id] || {}).some(Boolean) });
   return (
     <div className="space-y-3">
-      <Card as="section" tone={1} pad="none" radius="panel" className="overflow-hidden" aria-labelledby="sbc-title">
-        <div aria-hidden="true" className="absolute inset-0 bg-[radial-gradient(60%_100%_at_100%_0%,rgb(var(--brand)/.14),transparent_60%),radial-gradient(50%_80%_at_0%_100%,rgb(244_114_182/.1),transparent_60%)]" />
+      <Card as="section" tone={1} pad="none" radius="card" className="overflow-hidden" aria-labelledby="sbc-title">
         <div className="relative flex flex-wrap items-center justify-between gap-4 p-4 sm:px-6 sm:py-3">
           <div className="min-w-0 max-w-4xl">
             <span className="xl:hidden"><Badge tone="brand" icon={<Puzzle />}>{tx("sbc.badge")}</Badge></span>
-            <h1 id="sbc-title" className="mt-2 font-display xl:mt-0 text-[clamp(1.9rem,3.2vw,2.6rem)] font-black uppercase italic leading-[.9] text-fg-1">
-              {tx("sbc.t1")} <span className="text-brand-grad pr-1">{tx("sbc.t2")}</span>
+            <h1 id="sbc-title" className="mt-2 font-display xl:mt-0 text-[clamp(1.9rem,3.2vw,2.6rem)] font-black uppercase leading-[.9] text-fg-1">
+              {tx("sbc.t1")} <span className="text-brand pr-1">{tx("sbc.t2")}</span>
             </h1>
             <p className="mt-1 text-[13px] leading-snug text-fg-2">{tx("sbc.intro")}</p>
           </div>
@@ -89,7 +88,7 @@ function Stamp({ small }) {
   return (
     <div aria-hidden="true" className={`pointer-events-none absolute inset-0 z-10 grid place-items-center`}>
       <motion.div initial={{ scale: 1.6, opacity: 0, rotate: -24 }} animate={{ scale: 1, opacity: 1, rotate: -12 }} transition={spring.pop}
-        className={`rounded-lg border-[3px] border-brand bg-bg-0/70 font-display font-black uppercase tracking-[.2em] text-brand shadow-[0_0_24px_rgb(var(--brand)/.5)] ${small ? "px-2 py-0.5 text-[13px]" : "px-4 py-1.5 text-[1.6rem]"}`}>
+        className={`rounded-lg border-2 border-brand bg-bg-0/80 font-display font-bold uppercase tracking-[.06em] text-brand ${small ? "px-2 py-0.5 text-[13px]" : "px-4 py-1.5 text-[1.6rem]"}`}>
         Completed
       </motion.div>
     </div>
@@ -117,8 +116,8 @@ function ChallengeCard({ c, i, st, now, onOpen }) {
   const used = st.left <= 0, once = st.rep.kind === "once";
   return (
     <motion.li initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, delay: i * 0.08, ease: ease.out }}>
-      <Card tone={1} pad="none" interactive spot={c.accent} className="flex h-full flex-col overflow-hidden">
-        <div className="relative grid h-24 place-items-center overflow-hidden border-b border-line" style={{ background: `radial-gradient(70% 80% at 50% 40%, ${c.accent}33, transparent 70%)` }}>
+      <Card tone={1} pad="none" interactive className="flex h-full flex-col overflow-hidden">
+        <div className="relative grid h-24 place-items-center overflow-hidden border-b border-line" style={{ background: `${c.accent}1f` }}>
           <RewardArt c={c} />
           {c.level && <div className="absolute left-2 top-2"><Badge tone={LEVEL_TONE[c.level]} variant="solid" size="sm">{c.level}</Badge></div>}
           {used && once && <Stamp small />}
@@ -128,7 +127,7 @@ function ChallengeCard({ c, i, st, now, onOpen }) {
           <div className="flex items-baseline justify-between gap-2"><h3 className="font-display text-[1.2rem] font-bold uppercase leading-none text-fg-1">{c.name}</h3>
             <span className="shrink-0 text-[11px] text-fg-3">{FORMATIONS[c.formation].label}</span></div>
           <p className="mt-1 line-clamp-1 text-[12px] leading-snug text-fg-2" title={c.blurb}>{c.blurb}</p>
-          <div className="mt-2 flex items-center gap-1.5 rounded-field border border-gold/25 bg-gold/[.06] px-2.5 py-1.5 text-[12px] font-semibold leading-snug text-gold" title={c.reward.label}><Gift className="h-3.5 w-3.5 shrink-0" /><span className="truncate">{c.reward.label}</span></div>
+          <div className="mt-2 flex items-center gap-1.5 rounded-field border border-line bg-bg-2 px-2.5 py-1.5 text-[12px] font-semibold leading-snug text-gold" title={c.reward.label}><Gift className="h-3.5 w-3.5 shrink-0" /><span className="truncate">{c.reward.label}</span></div>
           <ul className="mt-2 space-y-0.5 text-[11.5px] leading-snug text-fg-2">
             {c.req.filter(r => r.id !== "n").map(r => <li key={r.id} className="flex items-start gap-2"><span className="mt-[5px] h-1 w-1 shrink-0 rotate-45 bg-fg-3" />{r.label}</li>)}
             {c.bricks && <li className="flex items-start gap-2 text-fg-3"><Lock className="mt-px h-3 w-3 shrink-0" />{Object.keys(c.bricks).length} locked slot{Object.keys(c.bricks).length > 1 ? "s" : ""}</li>}
@@ -136,7 +135,7 @@ function ChallengeCard({ c, i, st, now, onOpen }) {
           <div className="mt-auto pt-3">
             {!used ? (
               <>
-                <Button variant="primary" size="sm" block sheen onClick={onOpen} className="uppercase tracking-[.08em]">{st.started ? "Continue squad" : "Start"}</Button>
+                <Button variant="primary" size="sm" block onClick={onOpen} className="uppercase tracking-[.08em]">{st.started ? "Continue squad" : "Start"}</Button>
                 {st.rep.kind === "cooldown" && c.perAccount > 1 && <div className="mt-1 text-center text-[11px] text-fg-3">{st.left} of {c.perAccount} left · resets in <Timer to={refreshAt(c, now)} className="font-semibold text-fg-2" /></div>}
               </>
             ) : once ? (
@@ -158,24 +157,23 @@ function GroupCard({ g, status, onOpen }) {
   const stages = CHALLENGES.filter(c => c.group === g.id).sort((a, b) => a.stage - b.stage);
   const doneN = stages.filter(c => status(c).left <= 0).length, complete = doneN === stages.length;
   return (
-    <Card as="section" tone={1} pad="none" radius="panel" spot={g.accent} className="overflow-hidden" aria-labelledby={`grp-${g.id}`}>
-      <div aria-hidden="true" className="absolute inset-0 bg-[radial-gradient(50%_90%_at_10%_50%,rgb(253_230_138/.16),transparent_70%)]" />
+    <Card as="section" tone={1} pad="none" radius="card" className="overflow-hidden" aria-labelledby={`grp-${g.id}`}>
       <div className="relative grid gap-4 p-4 sm:px-6 sm:py-3 lg:grid-cols-[120px_minmax(0,1fr)]">
         <div className="relative flex flex-col items-center text-center">
-          <div className="race-float decor-loop relative"><PlayerCard p={rewardPreview(g.final)} w={cardW(REWARD_H)} glow />{complete && <Stamp small />}</div>
+          <div className="relative"><PlayerCard p={rewardPreview(g.final)} w={cardW(REWARD_H)} glow={false} />{complete && <Stamp small />}</div>
           <Badge tone="gold" variant="solid" size="sm" className="mt-2" icon={<Layers />}>Group · {stages.length} stages</Badge>
         </div>
         <div className="min-w-0">
           <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-1">
             <div className="min-w-0">
-              <h2 id={`grp-${g.id}`} className="font-display text-[clamp(1.5rem,2.6vw,2rem)] font-black uppercase italic leading-none text-fg-1">{g.name}</h2>
+              <h2 id={`grp-${g.id}`} className="font-display text-[clamp(1.5rem,2.6vw,2rem)] font-black uppercase leading-none text-fg-1">{g.name}</h2>
               <p className="mt-1 text-[13px] text-fg-2">{g.blurb}</p>
             </div>
             <div className="flex items-baseline gap-2 text-[12px]"><span className="text-fg-2">Stages completed</span><span className="num font-display text-[1.15rem] font-bold leading-none text-gold">{doneN} / {stages.length}</span></div>
           </div>
           <div className="mt-2">
             <div className="mt-1.5 grid gap-1" style={{ gridTemplateColumns: `repeat(${stages.length}, minmax(0,1fr))` }}>
-              {stages.map(c => <div key={c.id} className={`h-1.5 rounded-full ${status(c).left <= 0 ? "bg-[linear-gradient(90deg,rgb(var(--gold)),#fde68a)]" : "bg-white/[.08]"}`} />)}
+              {stages.map(c => <div key={c.id} className={`h-1.5 rounded-full ${status(c).left <= 0 ? "bg-gold" : "bg-white/[.08]"}`} />)}
             </div>
           </div>
           <ol className="mt-3 grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
@@ -185,7 +183,7 @@ function GroupCard({ g, status, onOpen }) {
                 <li key={c.id}>
                   <button type="button" disabled={ok} onClick={() => onOpen(c.id)}
                     className={`pressable group relative flex h-full w-full flex-col rounded-card border px-3 py-2 text-left transition-colors duration-hover ${ok ? "border-brand/40 bg-brand/[.06]" : "border-line bg-bg-2/40 hover:border-line-strong hover:bg-bg-2/70"}`}>
-                    <span className="flex items-center justify-between gap-2"><span className="text-[11px] font-semibold uppercase tracking-label text-fg-3">Stage {c.stage}</span>
+                    <span className="flex items-center justify-between gap-2"><span className="text-[11px] font-semibold uppercase tracking-[.06em] text-fg-3">Stage {c.stage}</span>
                       {ok ? <BadgeCheck className="h-4 w-4 text-brand" /> : <ChevronRight className="h-4 w-4 text-fg-3 transition-transform group-hover:translate-x-0.5" />}</span>
                     <span className="mt-0.5 font-display text-[1.1rem] font-bold uppercase leading-none text-fg-1">{c.name}</span>
                     <span className="mt-1 line-clamp-1 text-[11px] text-fg-2">{c.req.filter(r => r.id !== "n").map(r => r.label).join(" · ") || "—"}</span>
@@ -271,7 +269,7 @@ function Workspace({ ch, pool, storageCount, coins, draft, available, xiUids, on
               <ul className="mt-4 space-y-2">
                 {ev.req.map(r => (
                   <li key={r.id} className={`flex items-center gap-3 rounded-field border px-3 py-2.5 transition-colors duration-300 ${r.ok ? "border-brand/50 bg-brand/[.08]" : "border-line bg-bg-2/40"}`}>
-                    <span className={`grid h-6 w-6 shrink-0 place-items-center rounded-full transition-colors duration-300 ${r.ok ? "bg-brand text-bg-0 shadow-[0_0_12px_rgb(var(--brand)/.7)]" : "bg-danger/15 text-danger"}`}>
+                    <span className={`grid h-6 w-6 shrink-0 place-items-center rounded-full transition-colors duration-300 ${r.ok ? "bg-brand text-bg-0" : "bg-danger/15 text-danger"}`}>
                       <AnimatePresence mode="wait" initial={false}>
                         <motion.span key={r.ok ? "y" : "n"} initial={{ scale: 0.3, rotate: -45 }} animate={{ scale: 1, rotate: 0 }} exit={{ scale: 0.3 }} transition={spring.pop}>
                           {r.ok ? <Check className="h-3.5 w-3.5" strokeWidth={3} /> : <X className="h-3.5 w-3.5" strokeWidth={3} />}
@@ -285,9 +283,9 @@ function Workspace({ ch, pool, storageCount, coins, draft, available, xiUids, on
               </ul>
               <div className="mt-4 flex items-center gap-3 rounded-field border border-gold/25 bg-gold/[.06] p-3">
                 <div className="shrink-0"><RewardArt c={ch} h={64} /></div>
-                <div className="min-w-0 text-small"><div className="text-[11px] uppercase tracking-label text-fg-3">Reward</div><div className="font-semibold text-gold">{ch.reward.label}</div></div>
+                <div className="min-w-0 text-small"><div className="text-[11px] uppercase tracking-[.06em] text-fg-3">Reward</div><div className="font-semibold text-gold">{ch.reward.label}</div></div>
               </div>
-              <Button variant={ev.ok && available ? "gold" : "outline"} size="lg" block sheen={ev.ok} magnetic={ev.ok} className="mt-4 uppercase tracking-[.08em]"
+              <Button variant={ev.ok && available ? "gold" : "outline"} size="lg" block className="mt-4 uppercase tracking-[.08em]"
                 disabled={!ev.ok || !available || !!burning} icon={ev.ok ? <Sparkles /> : <Lock />} onClick={() => setConfirm(true)}>
                 {!available ? "Limit reached" : ev.ok ? "Submit squad" : "Meet all requirements"}
               </Button>
@@ -319,7 +317,7 @@ function Workspace({ ch, pool, storageCount, coins, draft, available, xiUids, on
           )}
           <div className="mt-4 grid grid-cols-2 gap-2">
             <Button variant="ghost" size="lg" onClick={() => setConfirm(false)}>Cancel</Button>
-            <Button variant="gold" size="lg" sheen onClick={submit} data-autofocus>Exchange</Button>
+            <Button variant="gold" size="lg" onClick={submit} data-autofocus>Exchange</Button>
           </div>
         </div>
       </Modal>
@@ -394,7 +392,7 @@ function AutoFill({ open, ch, squad, pool, onClose, onFill }) {
     <Modal open={open} onClose={onClose} title="Auto-fill" width={460}>
       <div className="space-y-3 px-4 pb-6 pt-4 sm:px-6">
         <div>
-          <div className="mb-1.5 text-[11px] font-semibold uppercase tracking-label text-fg-3">Use first</div>
+          <div className="mb-1.5 text-[11px] font-semibold uppercase tracking-[.06em] text-fg-3">Use first</div>
           <Segmented block size="md" label="Sort" value={order} onChange={setOrder} options={[{ value: "low", label: "Lowest rating" }, { value: "high", label: "Highest rating" }]} />
         </div>
         <Toggle on={storageFirst} set={setStorageFirst}>Use SBC storage first</Toggle>
@@ -415,7 +413,7 @@ function Meter({ label, v, t, max, min, suffix = "" }) {
       <div className="flex items-baseline justify-between text-small"><span className="text-fg-2">{label}</span>
         <span className={`num font-display text-[1.4rem] font-bold leading-none ${ok && t ? "text-brand" : "text-fg-1"}`}>{v}<span className="text-[.75em] text-fg-3">{suffix}</span></span></div>
       <div className="relative mt-2 h-2 overflow-hidden rounded-full bg-white/[.07]">
-        <div className={`h-full origin-left rounded-full transition-transform duration-500 ease-out ${ok ? "bg-brand" : "bg-[linear-gradient(90deg,rgb(var(--danger)),rgb(var(--gold)))]"}`} style={{ transform: `scaleX(${f(v)})` }} />
+        <div className={`h-full origin-left rounded-full transition-transform duration-500 ease-out ${ok ? "bg-brand" : "bg-gold"}`} style={{ transform: `scaleX(${f(v)})` }} />
         {t > 0 && <div className="absolute inset-y-0 w-0.5 bg-white" style={{ left: `${f(t) * 100}%` }} title={`Required ${t}`} />}
       </div>
       {t > 0 && <div className="mt-1 text-right text-[11px] text-fg-3">required {t}</div>}
@@ -462,8 +460,8 @@ function Picker({ open, ch, slotId, squad, pool, storageCount, used, usedKeys = 
               <ul className="mt-4 grid grid-cols-3 gap-2 sm:grid-cols-5">
                 {list.map(p => (
                   <li key={p.uid} className="relative">
-                    <button type="button" onClick={() => onPick(p)} aria-label={`Pick ${p.first} ${p.name}, ${p.rating} ${p.pos}${p.protected ? ", protected" : ""}`} className="pressable w-full rounded-[10px] transition-transform duration-hover hover:-translate-y-1"><PlayerCard p={p} w={96} glow={false} /></button>
-                    {p.protected && <span className="absolute -right-1 -top-1 grid h-6 w-6 place-items-center rounded-full bg-brand text-bg-0 shadow-e1" title="Protected"><Shield className="h-3.5 w-3.5" /></span>}
+                    <button type="button" onClick={() => onPick(p)} aria-label={`Pick ${p.first} ${p.name}, ${p.rating} ${p.pos}${p.protected ? ", protected" : ""}`} className="pressable w-full rounded-card transition-transform duration-hover hover:-translate-y-1"><PlayerCard p={p} w={96} glow={false} /></button>
+                    {p.protected && <span className="absolute -right-1 -top-1 grid h-6 w-6 place-items-center rounded-full bg-brand text-bg-0" title="Protected"><Shield className="h-3.5 w-3.5" /></span>}
                   </li>
                 ))}
               </ul>
@@ -535,15 +533,15 @@ function Burn({ rects, accent, onDone }) {
   return (
     <div ref={layer} className="fixed inset-0 z-[90]" role="status" aria-live="polite">
       <span className="sr-only">Exchanging your squad…</span>
-      <div className="absolute inset-0 bg-bg-0/70 backdrop-blur-[2px]" />
+      <div className="absolute inset-0 bg-bg-0/70" />
       {rects.map(({ id, p, r }) => (
         <div key={id} data-card className="absolute" style={{ left: r.left, top: r.top, width: r.width }}>
           <PlayerCard p={p} w={r.width} glow={false} />
-          <div data-flash className="absolute inset-0 rounded-[10px] opacity-0" style={{ background: "radial-gradient(circle, #fff7d6, #fbbf24 45%, transparent 75%)", mixBlendMode: "screen" }} />
+          <div data-flash className="absolute inset-0 rounded-card opacity-0" style={{ background: "rgb(var(--gold) / .35)" }} />
         </div>
       ))}
-      {sparks.map(s => <span key={s.key} data-spark data-sx={s.sx} data-sy={s.sy} data-d={s.d} className="absolute left-0 top-0 h-2 w-2 rounded-full bg-gold opacity-0 shadow-[0_0_10px_#fbbf24]" />)}
-      <div data-core className="absolute left-1/2 top-1/2 h-40 w-40 rounded-full opacity-0" style={{ background: `radial-gradient(circle, #fffbea, #fbbf24 35%, ${accent}66 60%, transparent 72%)` }} />
+      {sparks.map(s => <span key={s.key} data-spark data-sx={s.sx} data-sy={s.sy} data-d={s.d} className="absolute left-0 top-0 h-2 w-2 rounded-full bg-gold opacity-0" />)}
+      <div data-core className="absolute left-1/2 top-1/2 h-40 w-40 rounded-full opacity-0" style={{ background: "rgb(var(--gold) / .25)" }} />
       <div data-ring className="absolute left-1/2 top-1/2 h-24 w-24 rounded-full border-4 border-gold opacity-0" />
     </div>
   );

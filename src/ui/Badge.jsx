@@ -17,10 +17,10 @@ const SOFT = {
 const SOLID = {
   neutral: "bg-bg-3 text-fg-1 ring-line-strong",
   brand: "bg-brand text-bg-0 ring-transparent",
-  gold: "bg-gold text-[#3b2300] ring-transparent",
-  emerald: "bg-emerald text-[#022c22] ring-transparent",
-  danger: "bg-danger text-[#3f0a14] ring-transparent",
-  info: "bg-info text-[#082f49] ring-transparent",
+  gold: "bg-gold text-[#1F1500] ring-transparent",
+  emerald: "bg-emerald text-bg-0 ring-transparent",
+  danger: "bg-danger text-bg-0 ring-transparent",
+  info: "bg-info text-bg-0 ring-transparent",
 };
 const DOT = { neutral: "bg-fg-3", brand: "bg-brand", gold: "bg-gold", emerald: "bg-emerald", danger: "bg-danger", info: "bg-info" };
 const SIZE = { sm: "h-5 px-1.5 text-[10px] gap-1", md: "h-6 px-2 text-label gap-1.5" };
@@ -28,10 +28,9 @@ const SIZE = { sm: "h-5 px-1.5 text-[10px] gap-1", md: "h-6 px-2 text-label gap-
 export default function Badge({ tone = "neutral", variant = "soft", size = "md", dot = false, pulse = false, icon, className = "", children }) {
   const colors = (variant === "solid" ? SOLID : SOFT)[tone];
   return (
-    <span className={`inline-flex shrink-0 items-center whitespace-nowrap rounded-md font-semibold uppercase tracking-label ring-1 ring-inset ${SIZE[size]} ${colors} ${className}`}>
+    <span className={`inline-flex shrink-0 items-center whitespace-nowrap num rounded-[4px] font-semibold uppercase tracking-label ring-1 ring-inset ${SIZE[size]} ${colors} ${className}`}>
       {dot && (
         <span className="relative inline-flex h-1.5 w-1.5">
-          {pulse && <span className={`decor-loop absolute inset-0 animate-glow rounded-full ${DOT[tone]} opacity-60`} />}
           <span className={`relative h-1.5 w-1.5 rounded-full ${variant === "solid" ? "bg-current" : DOT[tone]}`} />
         </span>
       )}

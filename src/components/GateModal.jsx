@@ -13,12 +13,12 @@ export default function GateModal({ open, onClose, onCreate }) {
     <Modal open={open} onClose={onClose} label="Create a Z1 account" accent="#19f5a6" width={440}>
       <div className="flex flex-col items-center gap-4 p-6 text-center sm:p-7">
         <motion.div initial={{ scale: 0.6, rotate: -8, opacity: 0 }} animate={{ scale: 1, rotate: 0, opacity: 1 }} transition={spring.pop}
-          className="grid h-16 w-16 place-items-center rounded-full bg-neon-mint/15 ring-1 ring-inset ring-neon-mint/30">
-          <Gift className="h-8 w-8 text-neon-mint" />
+          className="grid h-16 w-16 place-items-center rounded-card border border-line bg-bg-2">
+          <Gift className="h-8 w-8 text-brand" />
         </motion.div>
-        <h3 className="font-display text-[1.4rem] font-black uppercase italic leading-tight text-fg-1">Registered clubs only</h3>
-        <p className="text-small text-fg-2">Create an account in 10 seconds and get <b className="text-neon-mint">50,000 bonus coins</b> to play with.</p>
-        <Button variant="primary" size="lg" sheen icon={<Sparkles className="h-4 w-4" />} className="w-full" onClick={onCreate}>Create account & get 50K</Button>
+        <h3 className="font-display text-[1.4rem] font-bold uppercase leading-tight text-fg-1">Registered clubs only</h3>
+        <p className="text-small text-fg-2">Create an account in 10 seconds and get <b className="text-brand">50,000 bonus coins</b> to play with.</p>
+        <Button variant="primary" size="lg" icon={<Sparkles className="h-4 w-4" />} className="w-full" onClick={onCreate}>Create account & get 50K</Button>
       </div>
     </Modal>
   );

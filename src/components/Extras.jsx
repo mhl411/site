@@ -87,7 +87,7 @@ export function HelpChat({ raised = false }) {
         {open && (
           <motion.div ref={panel} role="dialog" aria-label="Help chat" variants={popover} initial="hidden" animate="show" exit="exit"
             style={{ transformOrigin: "bottom right" }}
-            className="glass absolute bottom-[60px] right-0 flex h-[min(520px,calc(100dvh-var(--bottom-nav)-140px))] w-[min(360px,calc(100vw-2rem))] flex-col overflow-hidden rounded-card shadow-e3">
+            className="surface-2 absolute bottom-[60px] right-0 flex h-[min(520px,calc(100dvh-var(--bottom-nav)-140px))] w-[min(360px,calc(100vw-2rem))] flex-col overflow-hidden rounded-card">
             <div className="flex items-center gap-3 border-b border-line px-4 py-3">
               <span className="relative grid h-9 w-9 place-items-center rounded-full bg-brand/15 text-brand">
                 <Bot className="h-5 w-5" />
@@ -100,10 +100,10 @@ export function HelpChat({ raised = false }) {
             <div className="flex-1 space-y-2 overflow-y-auto overscroll-contain p-4" aria-live="polite">
               {msgs.map((m, i) => (
                 <motion.div key={i} variants={fadeUp} initial="hidden" animate="show"
-                  className={`max-w-[85%] rounded-2xl px-3.5 py-2 text-[14px] leading-relaxed ${m.from === "me" ? "ml-auto rounded-br-md bg-brand text-bg-0" : "rounded-bl-md border border-line bg-bg-2/80 text-fg-1"}`}>{m.text}</motion.div>
+                  className={`max-w-[85%] rounded-card px-3.5 py-2 text-[14px] leading-relaxed ${m.from === "me" ? "ml-auto rounded-br-md bg-brand text-bg-0" : "rounded-bl-md border border-line bg-bg-2/80 text-fg-1"}`}>{m.text}</motion.div>
               ))}
               {typing && (
-                <div className="flex w-fit gap-1 rounded-2xl rounded-bl-md border border-line bg-bg-2/80 px-3.5 py-3" aria-label="Typing">
+                <div className="flex w-fit gap-1 rounded-card rounded-bl-md border border-line bg-bg-2/80 px-3.5 py-3" aria-label="Typing">
                   {[0, 1, 2].map(i => <span key={i} className="h-1.5 w-1.5 animate-float-sm rounded-full bg-fg-3" style={{ animationDuration: "800ms", animationDelay: `${i * 150}ms` }} />)}
                 </div>
               )}
@@ -112,19 +112,19 @@ export function HelpChat({ raised = false }) {
             <div className="no-scrollbar flex gap-1.5 overflow-x-auto px-3 pb-2">
               {FAQ.slice(1, 6).map(f => (
                 <button key={f.q} type="button" onClick={() => ask(f.q)}
-                  className="pressable shrink-0 rounded-full border border-line px-3 py-1.5 text-[12px] text-fg-2 transition-colors duration-hover ease-out hover:border-brand/50 hover:text-fg-1">{f.q}</button>
+                  className="pressable shrink-0 rounded-field border border-line px-3 py-1.5 text-[12px] text-fg-2 transition-colors duration-hover ease-out hover:border-brand/50 hover:text-fg-1">{f.q}</button>
               ))}
             </div>
             <form onSubmit={e => { e.preventDefault(); ask(input); }} className="flex items-center gap-2 border-t border-line p-3">
               <input value={input} onChange={e => setInput(e.target.value)} placeholder="Ask about Z1…" aria-label="Message" data-autofocus
-                className="h-10 min-w-0 flex-1 rounded-field border border-line bg-bg-2/80 px-3 text-[14px] text-fg-1 outline-none transition-[border-color,box-shadow] duration-hover ease-out placeholder:text-fg-3 focus:border-brand/60 focus:shadow-[0_0_0_3px_rgb(var(--brand)/.14)]" />
+                className="h-10 min-w-0 flex-1 rounded-field border border-line bg-bg-2/80 px-3 text-[14px] text-fg-1 outline-none transition-[border-color,box-shadow] duration-hover ease-out placeholder:text-fg-3 focus:border-brand/60" />
               <button type="submit" aria-label="Send" className="pressable grid h-10 w-10 place-items-center rounded-field bg-brand text-bg-0"><Send className="h-4 w-4" /></button>
             </form>
           </motion.div>
         )}
       </AnimatePresence>
       <button ref={fab} type="button" onClick={() => setOpen(o => !o)} aria-label={open ? "Close help chat" : "Open help chat"} aria-expanded={open}
-        className={`relative grid h-12 w-12 place-items-center rounded-full bg-brand-fill text-bg-0 shadow-[inset_0_1px_0_rgb(255_255_255/.45),0_10px_28px_-8px_rgb(var(--brand)/.7)] transition-[transform,opacity] duration-enter ease-out ${hidden ? "fab-hide" : ""}`}>
+        className={`relative grid h-12 w-12 place-items-center rounded-card bg-brand text-bg-0 transition-[transform,opacity] duration-enter ease-out ${hidden ? "fab-hide" : ""}`}>
         <AnimatePresence mode="wait" initial={false}>
           <motion.span key={open ? "x" : "c"} initial={{ rotate: -90, opacity: 0 }} animate={{ rotate: 0, opacity: 1 }} exit={{ rotate: 90, opacity: 0 }} transition={{ duration: .16 }}>
             {open ? <X className="h-5 w-5" /> : <MessageCircle className="h-5 w-5" />}

@@ -55,9 +55,8 @@ function TeamBadge({ name, id, size = 28 }) {
         width: size, height: h2,
         background: `linear-gradient(155deg, ${meta.c1} 0%, ${meta.c1} 48%, ${meta.c2} 48%, ${meta.c2} 100%)`,
         clipPath: "polygon(50% 0%, 96% 18%, 96% 62%, 50% 100%, 4% 62%, 4% 18%)",
-        boxShadow: "0 2px 5px rgb(0 0 0 / .5)",
       }} className="grid place-items-center text-white ring-1 ring-inset ring-white/30">
-        <span style={{ fontSize: Math.max(8, size * 0.36) }} className="font-black italic leading-none [text-shadow:0_1px_1.5px_rgb(0_0_0_/_.65)]">{initials}</span>
+        <span style={{ fontSize: Math.max(8, size * 0.36) }} className="font-black leading-none">{initials}</span>
       </span>
       {meta.country && (
         <span className="absolute -bottom-1 -right-1.5">
@@ -152,7 +151,7 @@ function BracketTree({ stages, picks, canEdit, onPick }) {
     { x1: colX(3) + BOX_W, y1: FINAL_CENTER, x2: colX(4), y2: FINAL_CENTER, active: !!picks.final },
   ];
 
-  const Head = ({ x, w, children }) => <div style={{ position: "absolute", left: x, top: 0, width: w }} className="text-[11px] font-bold uppercase tracking-wider text-fg-3">{children}</div>;
+  const Head = ({ x, w, children }) => <div style={{ position: "absolute", left: x, top: 0, width: w }} className="text-[11px] font-bold uppercase tracking-wide text-fg-3">{children}</div>;
 
   return (
     <div className="overflow-x-auto pb-2">
@@ -226,23 +225,22 @@ export default function BracketPredictions({ user, vipSub, onSignIn, onOpenVip, 
   return (
     <motion.div variants={page} initial="hidden" animate="show" exit="exit" className="space-y-6 sm:space-y-8">
       {/* Hero */}
-      <Card tone={1} pad="none" radius="panel" className="relative overflow-hidden">
-        <span aria-hidden="true" className="pointer-events-none absolute inset-0" style={{ background: "radial-gradient(60% 100% at 15% 0%, rgb(245 158 11 / .16), transparent 65%)" }} />
+      <Card tone={1} pad="none" radius="card" className="relative overflow-hidden">
         <div className="relative p-5 sm:p-8">
           <div className="flex flex-wrap items-center gap-2">
-            <Badge tone="gold" dot pulse>{t.competitionLabel}</Badge>
+            <Badge tone="gold" dot>{t.competitionLabel}</Badge>
             <Badge tone="gold" className="!bg-gold/20"><Crown className="mr-1 inline h-3 w-3" />ONLY VIP</Badge>
           </div>
-          <h1 className="mt-3 font-display text-[clamp(1.9rem,4.4vw,3rem)] font-black uppercase italic leading-[.95] text-fg-1">
-            Build the bracket, start to final —<br /><span className="text-gold-grad">win up to 1,000,000 coins</span>
+          <h1 className="mt-3 font-display text-[clamp(1.9rem,4.4vw,3rem)] font-black uppercase leading-[.95] text-fg-1">
+            Build the bracket, start to final —<br /><span className="text-gold">win up to 1,000,000 coins</span>
           </h1>
           <p className="mt-2 max-w-xl text-small text-fg-2">Predict every match of {t.title}, from the round of 16 all the way to the champion. Your reward depends on how many of the {stages.length} matches you get right — the fewer mistakes, the bigger the payout.</p>
 
           <div className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-4">
             {LADDER.map(r => (
-              <div key={r.label} className={`rounded-field border p-3 ${r.amount > 0 ? "border-gold/35 bg-gold/[.07]" : "border-line bg-bg-0/50"}`}>
-                <div className="text-[10.5px] font-semibold uppercase tracking-wider text-fg-3">{r.label}</div>
-                <div className={`mt-0.5 font-display text-[18px] font-black ${r.amount > 0 ? "text-gold" : "text-fg-3"}`}>{r.value}</div>
+              <div key={r.label} className={`rounded-field border p-3 ${r.amount > 0 ? "border-gold/30 bg-bg-1" : "border-line bg-bg-1"}`}>
+                <div className="text-[10.5px] font-semibold uppercase tracking-wide text-fg-3">{r.label}</div>
+                <div className={`mt-0.5 num font-display text-[18px] font-bold ${r.amount > 0 ? "text-gold" : "text-fg-3"}`}>{r.value}</div>
               </div>
             ))}
           </div>
@@ -271,8 +269,8 @@ export default function BracketPredictions({ user, vipSub, onSignIn, onOpenVip, 
         <Card tone={2} pad="md" className="border border-emerald/35">
           <CardHeader icon={<Trophy />} title="Your bracket result" />
           <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3">
-            <div className="rounded-field border border-line bg-bg-0/60 p-3"><div className="text-[11px] uppercase tracking-wider text-fg-3">Mistakes</div><div className="mt-0.5 font-display text-[20px] font-black text-fg-1">{pred.mistakesCount}</div></div>
-            <div className="rounded-field border border-emerald/30 bg-emerald/[.08] p-3"><div className="text-[11px] uppercase tracking-wider text-fg-3">Reward</div><div className="mt-0.5 flex items-center gap-1 font-display text-[20px] font-black text-emerald">+{fmt(pred.rewardAmount)}</div></div>
+            <div className="rounded-field border border-line bg-bg-0/60 p-3"><div className="text-[11px] uppercase tracking-wide text-fg-3">Mistakes</div><div className="mt-0.5 font-display text-[20px] font-black text-fg-1">{pred.mistakesCount}</div></div>
+            <div className="rounded-field border border-emerald/30 bg-emerald/[.08] p-3"><div className="text-[11px] uppercase tracking-wide text-fg-3">Reward</div><div className="mt-0.5 flex items-center gap-1 font-display text-[20px] font-black text-emerald">+{fmt(pred.rewardAmount)}</div></div>
           </div>
           <Button variant="outline" size="md" className="mt-4" icon={<ArrowRight />} onClick={onGoToBalance}>Go to my balance</Button>
         </Card>
@@ -294,7 +292,7 @@ export default function BracketPredictions({ user, vipSub, onSignIn, onOpenVip, 
       </div>
 
       {canEdit && (
-        <div className="sticky bottom-4 z-10 flex flex-col items-stretch gap-2 rounded-panel border border-gold/35 bg-bg-1/95 p-4 shadow-e2 sm:flex-row sm:items-center sm:justify-between">
+        <div className="sticky bottom-4 z-10 flex flex-col items-stretch gap-2 rounded-card border border-gold/30 bg-bg-1 p-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="text-small text-fg-2">{filledCount === stages.length ? "Your bracket is complete." : `${stages.length - filledCount} stage(s) left to fill in.`}</div>
           <Button variant="gold" size="lg" disabled={busy || filledCount < stages.length} onClick={submit} icon={<Lock className="h-4 w-4" />}>
             {pred ? "Update my bracket" : "Lock in my bracket"}

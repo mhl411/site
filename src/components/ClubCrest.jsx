@@ -39,20 +39,17 @@ export default function ClubCrest({ crest, className = "h-16 w-16", glow = true,
   const path = OUTLINE[shape] || OUTLINE.shield;
   return (
     <svg viewBox="0 0 100 120" className={className} role={title ? "img" : undefined} aria-label={title} aria-hidden={title ? undefined : true}
-      style={glow ? { filter: `drop-shadow(0 6px 18px ${c1}55)` } : undefined}>
+      >
       <defs>
-        <linearGradient id={`g${id}`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={c2} /><stop offset="1" stopColor={c2} stopOpacity=".82" /></linearGradient>
-        <linearGradient id={`s${id}`} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#fff" stopOpacity=".35" /><stop offset=".45" stopColor="#fff" stopOpacity="0" /></linearGradient>
         <clipPath id={`c${id}`}><path d={path} /></clipPath>
       </defs>
-      <path d={path} fill={`url(#g${id})`} />
+      <path d={path} fill={c2} />
       <g clipPath={`url(#c${id})`}>
         <path d="M0 0 H100 V14 H0 Z" fill={c1} opacity=".9" />
         <path d="M0 102 H100 V120 H0 Z" fill={c1} opacity=".25" />
       </g>
       <g transform="translate(50 62) scale(.82) translate(-50 -60)"><Symbol id={symbol} fill={c1} stroke={c2} /></g>
-      <path d={path} fill={`url(#s${id})`} />
-      <path d={path} fill="none" stroke={c1} strokeWidth="4" />
+            <path d={path} fill="none" stroke={c1} strokeWidth="4" />
       <path d={path} fill="none" stroke="#fff" strokeOpacity=".25" strokeWidth="1" transform="translate(50 60) scale(.9) translate(-50 -60)" />
     </svg>
   );

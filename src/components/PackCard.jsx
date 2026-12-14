@@ -62,20 +62,15 @@ export default function PackCard({ pack, coins, points, buys, previews, now, onB
       viewport={{ once: true, amount: 0.15 }}
       transition={{ duration: dur.enter * 1.6, delay: staggerDelay(index), ease: ease.out }}
       aria-labelledby={`pack-${pack.id}`}
-      className="group surface-1 relative isolate flex min-w-0 flex-col overflow-hidden rounded-panel transition-[border-color,box-shadow] duration-hover ease-out hover:border-line-strong hover:shadow-e3"
+      className="group surface-1 relative isolate flex min-w-0 flex-col overflow-hidden rounded-panel transition-colors duration-hover ease-out hover:border-line-strong"
     >
-      <span aria-hidden="true" className="absolute inset-x-8 top-0 z-[1] h-px" style={{ background: `linear-gradient(90deg, transparent, ${t.a}, ${t.b}, transparent)` }} />
-      <span aria-hidden="true" className="pointer-events-none absolute left-1/2 top-0 h-64 w-[130%] -translate-x-1/2 opacity-60 transition-opacity duration-enter ease-out group-hover:opacity-100"
-        style={{ background: `radial-gradient(50% 70% at 50% 0%, ${t.a}30, transparent)` }} />
+      <span aria-hidden="true" className="absolute inset-x-0 top-0 z-[1] h-px" style={{ background: t.a, opacity: .6 }} />
 
       {/* stage */}
       <div className="relative flex h-[128px] items-center justify-center pt-4 [perspective:1100px] sm:h-[250px] sm:pt-10"
         {...handlers}
         onPointerEnter={e => fine(e) && setHover(true)}
         onPointerLeave={e => { handlers.onPointerLeave(e); setHover(false); }}>
-        <span aria-hidden="true" className="absolute bottom-5 left-1/2 h-5 w-32 -translate-x-1/2 rounded-[50%] bg-black/70 blur-md" />
-        <span aria-hidden="true" className="absolute bottom-3 left-1/2 h-2 w-36 -translate-x-1/2 rounded-[50%] blur-md transition-opacity duration-enter ease-out"
-          style={{ background: t.a, opacity: hover ? 0.7 : 0.35 }} />
         <motion.div animate={{ y: hover ? -8 : 0, scale: hover ? 1.04 : 1 }} transition={spring.soft}>
           <PackVisual pack={pack} w={sm ? 128 : 68} rx={rx} ry={ry} gx={gx} gy={gy} hovered={hover} />
         </motion.div>

@@ -21,7 +21,7 @@ export default function RouteLoader({ show, flash }) {
   const quick = !!live && !show;
   return (
     <div key={quick ? `f${live}` : "loop"} role="status" aria-live="polite" aria-label="Loading"
-      className={`${quick ? "route-flash" : "route-loader"} pointer-events-none fixed inset-0 z-[80] grid place-items-center bg-[#050507]/80 backdrop-blur-md`}>
+      className={`${quick ? "route-flash" : "route-loader"} pointer-events-none fixed inset-0 z-[80] grid place-items-center bg-bg-0/90`}>
       <div className="relative grid place-items-center">
         {/* orbit rings */}
         <svg viewBox="0 0 200 200" className="route-ring absolute h-[78px] w-[78px]" aria-hidden="true">
@@ -35,9 +35,9 @@ export default function RouteLoader({ show, flash }) {
           <circle cx="100" cy="100" r="88" fill="none" stroke="#fcd34d" strokeOpacity=".7" strokeWidth="4" strokeLinecap="round" strokeDasharray="60 512" />
         </svg>
         {/* monogram tile */}
-        <div className="route-tile relative grid h-11 w-11 place-items-center overflow-hidden rounded-[12px] border border-brand/40 bg-bg-1 shadow-[0_10px_30px_-10px_rgb(var(--brand)/.7)]">
+        <div className="route-tile relative grid h-11 w-11 place-items-center overflow-hidden rounded-card border border-brand/40 bg-bg-1">
           <LogoMark draw />
-          <span className="route-sweep pointer-events-none absolute inset-y-0 -left-1/2 w-1/2 bg-gradient-to-r from-transparent via-white/25 to-transparent" />
+          <span className="route-sweep pointer-events-none absolute inset-y-0 -left-1/2 w-1/2 bg-white/10" />
         </div>
       </div>
     </div>

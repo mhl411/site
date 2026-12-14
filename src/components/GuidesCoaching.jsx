@@ -125,7 +125,7 @@ export default function GuidesCoaching({ onSelectOffer }) {
       {/* Hero: the whole first screen on arrival — title, one line, two actions. No promo
           banners, timers or badges in here on purpose, so the offer reads clean. */}
       <div className="flex flex-col items-center gap-4 pt-1 text-center sm:pt-3">
-        <h1 className="font-display text-[1.75rem] font-black uppercase italic leading-tight text-fg-1 sm:text-[2.25rem]">Guides &amp; digital products</h1>
+        <h1 className="font-display text-[1.75rem] font-black uppercase leading-tight text-fg-1 sm:text-[2.25rem]">Guides &amp; digital products</h1>
         <p className="max-w-lg text-small text-fg-3 sm:text-body">Free guides, plus downloadable training plans, video breakdowns and a tactics tool.</p>
         <div className="flex w-full max-w-sm flex-col gap-2.5 sm:w-auto sm:flex-row">
           <Button variant="gold" size="lg" block onClick={() => setSub("plans")}>Browse digital products</Button>
@@ -134,8 +134,8 @@ export default function GuidesCoaching({ onSelectOffer }) {
       </div>
 
       <div className="flex flex-col items-center gap-3 text-center">
-        <div className="relative mx-auto w-fit max-w-full rounded-[18px] p-px [background:linear-gradient(90deg,transparent,rgb(var(--brand)/.55),rgb(56_189_248/.45),transparent)]">
-          <div className="max-w-full rounded-[17px] bg-bg-0/90 p-1.5">
+        <div className="relative mx-auto w-fit max-w-full">
+          <div className="max-w-full rounded-card border border-line bg-bg-1 p-1">
             <Segmented size="lg" label="Section" value={sub} onChange={setSub} options={SECTIONS} />
           </div>
         </div>

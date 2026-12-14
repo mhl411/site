@@ -50,7 +50,7 @@ export default function ProfileWidget({ user, volume, coins, club, bonus = 0, on
   if (!user) {
     return (
       <button type="button" onClick={onSignIn}
-        className="pressable flex h-7 shrink-0 items-center justify-center gap-1.5 rounded-[8px] bg-brand-fill px-2 text-[12px] font-semibold text-bg-0 shadow-[inset_0_1px_0_rgb(255_255_255/.45),0_8px_24px_-10px_rgb(var(--brand)/.7)] transition-shadow duration-hover ease-out hover:shadow-[inset_0_1px_0_rgb(255_255_255/.5),0_12px_30px_-10px_rgb(var(--brand)/.85)] sm:h-9 sm:rounded-[10px] sm:px-3.5 sm:text-[13px]">
+        className="pressable flex h-7 shrink-0 items-center justify-center gap-1.5 rounded-field bg-brand px-2 text-[12px] font-semibold text-bg-0 transition-colors duration-hover ease-out hover:bg-brand/90">
         <LogIn className="h-3.5 w-3.5 sm:h-4 sm:w-4" aria-hidden="true" />
         <span className="sr-only sm:not-sr-only">Sign in</span>
       </button>
@@ -63,14 +63,14 @@ export default function ProfileWidget({ user, volume, coins, club, bonus = 0, on
   return (
     <div ref={ref} className="relative shrink-0">
       <button ref={trigger} type="button" onClick={() => setOpen(o => !o)} aria-haspopup="menu" aria-expanded={open} aria-label={`${club?.name || "My Club"}: account menu`}
-        className="pressable flex h-7 items-center gap-2 rounded-[8px] border border-line bg-bg-1/70 p-0.5 shadow-hairline transition-colors duration-hover ease-out hover:border-line-strong sm:h-9 sm:rounded-[10px] sm:pr-2">
+        className="pressable flex h-7 items-center gap-2 rounded-field border border-line bg-bg-1/70 p-0.5 transition-colors duration-hover ease-out hover:border-line-strong sm:h-9  sm:pr-2">
         <span className="relative">
           <ClubCrest crest={club?.crest} className="h-6 w-6 sm:h-8 sm:w-8" glow={false} />
           {club?.ovr ? <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 rounded bg-brand px-0.5 font-display text-[9px] font-black leading-[11px] text-bg-0 2xl:hidden">{club.ovr}</span> : null}
           {daily && <span className="absolute -right-0.5 -top-0.5 h-3 w-3 rounded-full border-2 border-bg-1 bg-gold" aria-label="Daily bonus available" />}
         </span>
         <span className="hidden min-w-[96px] text-left leading-tight 2xl:block">
-          <span className="block max-w-[150px] truncate font-display text-[13px] font-black uppercase italic text-fg-1" data-no-i18n>{club?.name}</span>
+          <span className="block max-w-[150px] truncate font-display text-[13px] font-bold uppercase text-fg-1" data-no-i18n>{club?.name}</span>
           <span className="mt-0.5 flex items-center gap-1.5 text-[11px] font-semibold">
             <span className="flex items-center gap-1 text-gold"><GoldCoinIcon className="h-3 w-3" glow={false} /><span className="num">{fmtShort(coins)}</span></span>
             <span className="rounded bg-brand/15 px-1 font-display text-[10.5px] font-black text-brand">{club?.ovr || "—"} OVR</span>
@@ -83,11 +83,11 @@ export default function ProfileWidget({ user, volume, coins, club, bonus = 0, on
         {open && (
           <motion.div ref={menu} role="menu" aria-label="Account" variants={popover} initial="hidden" animate="show" exit="exit"
             style={{ transformOrigin: "top right" }}
-            className="glass absolute right-0 top-[calc(100%+10px)] z-50 w-[min(18rem,calc(100vw-2rem))] overflow-hidden rounded-card shadow-e3">
+            className="surface-2 absolute right-0 top-[calc(100%+10px)] z-50 w-[min(18rem,calc(100vw-2rem))] overflow-hidden rounded-card">
             <div className="flex items-center gap-3 border-b border-line p-4">
               <ClubCrest crest={club?.crest} className="h-12 w-12" glow={false} />
               <div className="min-w-0">
-                <div className="truncate font-display text-[15px] font-black uppercase italic text-fg-1" data-no-i18n>{club?.name}</div>
+                <div className="truncate font-display text-[15px] font-bold uppercase text-fg-1" data-no-i18n>{club?.name}</div>
                 <div className="flex items-center gap-1.5"><span className="truncate font-semibold text-fg-1">{user.nickname}</span>{user.verified !== false && <span className="flex shrink-0 items-center gap-0.5 rounded-full bg-emerald/15 px-1.5 py-0.5 text-[10px] font-bold text-emerald"><BadgeCheck className="h-3 w-3" />Verified</span>}</div>
                 <div className="truncate text-small text-fg-3">{user.telegram && user.contact === "telegram" ? user.telegram : user.email || `via ${user.provider}`}</div>
               </div>
@@ -101,8 +101,8 @@ export default function ProfileWidget({ user, volume, coins, club, bonus = 0, on
                 <span className="text-fg-2">{t.name}</span>
                 <span className="text-small font-semibold" style={{ color: t.color }}>{t.cashback ? `${t.discount}% off · ${t.cashback}% cashback` : "Base rate"}</span>
               </div>
-              <div className="h-1.5 overflow-hidden rounded-full bg-white/10">
-                <div className="h-full origin-left rounded-full" style={{ transform: `scaleX(${Math.max(0.03, t.progress)})`, background: t.color }} />
+              <div className="h-1.5 overflow-hidden rounded-sm bg-bg-3">
+                <div className="h-full origin-left rounded-sm" style={{ transform: `scaleX(${Math.max(0.03, t.progress)})`, background: t.color }} />
               </div>
               <div className="text-[12px] text-fg-3">{t.next ? `${fmt(t.toNext)} more coins in orders to ${t.next.name}` : "Top tier reached"}</div>
             </div>

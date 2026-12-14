@@ -25,7 +25,7 @@ export default function BuyButtons({ pack, coins, points, onBuy, onTopUp, big = 
   return (
     <div className="flex w-full min-w-0 gap-1.5 sm:gap-2">
       {canC ? (
-        <Button variant="gold" size={size} magnetic sheen className={`min-w-0 flex-[1.4] ${compact ? cpad : pad}`}
+        <Button variant="gold" size={size} magnetic className={`min-w-0 flex-[1.4] ${compact ? cpad : pad}`}
           icon={<CoinIcon />} onClick={() => onBuy(pack, "coins")} aria-label={`Buy ${pack.name} for ${fmt(pack.coins)} coins`}>
           {num(pack.coins)}
         </Button>

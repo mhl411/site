@@ -92,17 +92,14 @@ export default function Club({ owned, players, storage = [], protectedIds = [], 
   return (
     <div className="space-y-section-sm">
       {/* header */}
-      {!embedded && <Card as="section" tone={1} pad="none" radius="panel" className="overflow-hidden" aria-labelledby="club-title">
-        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[230px] opacity-45 [mask-image:linear-gradient(90deg,transparent,#000_45%)] sm:h-[300px] md:left-auto md:w-[72%] md:opacity-100 md:[mask-image:linear-gradient(90deg,transparent,#000_30%)]">
-          <TrophyRoomScene className="h-full w-full" />
-        </div>
-        <div className="relative grid min-h-[230px] gap-6 p-5 sm:min-h-[300px] sm:p-8 lg:grid-cols-[1fr_auto] lg:items-center">
+      {!embedded && <Card as="section" tone={1} pad="none" radius="card" className="overflow-hidden" aria-labelledby="club-title">
+        <div className="relative grid gap-4 p-4 sm:p-6 lg:grid-cols-[1fr_auto] lg:items-center">
           <div className="flex min-w-0 items-center gap-4 sm:gap-6">
 
             <div className="min-w-0">
-              <div className="text-label uppercase text-fg-3">Your trophy room</div>
-              <h1 id="club-title" className="mt-1 font-display text-[clamp(2.5rem,6vw,3.5rem)] font-black uppercase italic leading-none text-fg-1">
-                My <span className="text-brand-grad pr-1">Club</span>
+              <div className="text-[11px] font-semibold uppercase tracking-[.06em] text-fg-3">Your trophy room</div>
+              <h1 id="club-title" className="mt-1 font-display text-[clamp(2.5rem,6vw,3.5rem)] font-black uppercase leading-none text-fg-1">
+                My <span className="text-brand pr-1">Club</span>
               </h1>
               <p className="mt-2 text-small text-fg-2">{players.length} cards · {owned.length} unopened {owned.length === 1 ? "pack" : "packs"}</p>
             </div>
@@ -149,8 +146,8 @@ export default function Club({ owned, players, storage = [], protectedIds = [], 
           <ul className="grid justify-center gap-x-2 gap-y-3 sm:justify-start sm:gap-x-3" style={{ gridTemplateColumns: `repeat(auto-fill, ${cardW}px)` }}>
             {storage.map(p => (
               <li key={p.uid} className="relative">
-                <PlayerCard p={p} w={cardW} glow={RARITY[p.tier].neon} />
-                {p.clubOnly && <Badge variant="solid" tone="neutral" size="sm" className="absolute -top-1.5 left-1/2 -translate-x-1/2 whitespace-nowrap !bg-fg-1 !text-bg-0 shadow-e1">Club only</Badge>}
+                <PlayerCard p={p} w={cardW} glow={false} />
+                {p.clubOnly && <Badge variant="solid" tone="neutral" size="sm" className="absolute -top-1.5 left-1/2 -translate-x-1/2 whitespace-nowrap !bg-fg-1 !text-bg-0">Club only</Badge>}
               </li>
             ))}
           </ul>
@@ -178,7 +175,7 @@ export default function Club({ owned, players, storage = [], protectedIds = [], 
             <AnimatePresence>
               {!multi && sellDupes.length > 0 && (
                 <motion.div key="sell" initial={{ opacity: 0, scale: 0.92 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.92 }} transition={spring.snappy}>
-                  <Button variant="gold" size="lg" sheen magnetic onClick={() => onSell(sellDupes.map(p => p.uid))}
+                  <Button variant="gold" size="lg" onClick={() => onSell(sellDupes.map(p => p.uid))}
                     iconRight={<span className="inline-flex items-center gap-1 rounded-md bg-black/15 px-2 py-0.5 font-sans text-small font-bold"><CoinIcon className="h-4 w-4" />+{fmt(dupeValue)}</span>}>
                     Quick sell {sellDupes.length}
                   </Button>
@@ -225,7 +222,7 @@ export default function Club({ owned, players, storage = [], protectedIds = [], 
         <AnimatePresence>
           {multi && (
             <motion.div initial={{ y: 80, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 80, opacity: 0 }} transition={spring.snappy}
-              className="sticky bottom-3 z-30 mt-4 flex flex-wrap items-center gap-2 rounded-[14px] border border-line-strong bg-bg-1/95 p-2.5 shadow-e3 backdrop-blur-md">
+              className="sticky bottom-3 z-30 mt-4 flex flex-wrap items-center gap-2 rounded-card border border-line-strong bg-bg-1/95 p-2.5">
               {(() => {
                 const picked = players.filter(p => sel.has(p.uid)), sellable = picked, gain = sellable.reduce((a, p) => a + sellValue(p), 0);
                 return (
@@ -252,7 +249,7 @@ export default function Club({ owned, players, storage = [], protectedIds = [], 
   );
 }
 
-// One unopened pack. The pack tilts with the mouse; "Open" uses the pack's colour.
+// One unopened pack. The pack "Open" uses the pack's colour.
 function OwnedPack({ pack, index, w, onOpen }) {
   const ref = useRef(null);
   usePauseOffscreen(ref);
@@ -260,11 +257,11 @@ function OwnedPack({ pack, index, w, onOpen }) {
     <motion.li ref={ref} layout
       initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, scale: 0.9, transition: { duration: 0.18, ease: ease.in } }}
       transition={{ duration: 0.45, delay: staggerDelay(index), ease: ease.out }}>
-      <Card tone={1} pad="none" interactive spot={hexToRgb(pack.theme.a)} className="flex h-full flex-col items-center gap-1.5 p-1.5 [perspective:900px] sm:p-2">
+      <Card tone={1} pad="none" interactive className="flex h-full flex-col items-center gap-1.5 p-1.5 [perspective:900px] sm:p-2">
         <PackVisual pack={pack} w={w} particles={false} interactive />
         <div className="w-full min-w-0 truncate text-center font-display text-[11px] font-bold uppercase leading-none text-fg-1 sm:text-[12px]" title={pack.name}>{pack.name}</div>
-        <Button size="sm" block onClick={onOpen} aria-label={`Open ${pack.name}`} className="mt-auto !h-7 !px-1 !text-[11px] uppercase tracking-[.12em] !text-bg-0"
-          style={{ background: `linear-gradient(135deg, #fff, ${pack.theme.a})`, boxShadow: `inset 0 1px 0 rgb(255 255 255 / .6), 0 8px 24px -10px ${pack.theme.a}` }}>
+        <Button size="sm" block onClick={onOpen} aria-label={`Open ${pack.name}`} className="mt-auto !h-7 !px-1 !text-[11px] uppercase tracking-[.06em] !text-bg-0"
+          style={{ background: pack.theme.a }}>
           Open
         </Button>
       </Card>
@@ -281,31 +278,31 @@ function SquadCard({ p, dup, count, w, index, onSell, prot, onProtect, onInspect
       exit={{ opacity: 0, scale: 0.6, y: -24, transition: { duration: 0.25, ease: ease.in } }}
       transition={spring.soft}>
       <button type="button" onClick={onCard || onInspect} aria-pressed={multi ? picked : undefined} aria-label={multi ? `${picked ? "Unselect" : "Select"} ${p.first} ${p.name}` : `Details: ${p.first} ${p.name}, ${p.rating}`}
-        className={`block rounded-[12px] outline-none transition-[transform,opacity] focus-visible:ring-2 focus-visible:ring-brand ${multi && !picked ? "opacity-60" : ""} ${multi && picked ? "ring-2 ring-brand ring-offset-2 ring-offset-bg-0" : ""}`}>
-        <PlayerCard p={p} w={w} glow={RARITY[p.tier].neon} interactive={!multi} />
+        className={`block rounded-card outline-none transition-[transform,opacity] focus-visible:ring-2 focus-visible:ring-brand ${multi && !picked ? "opacity-60" : ""} ${multi && picked ? "ring-2 ring-brand ring-offset-2 ring-offset-bg-0" : ""}`}>
+        <PlayerCard p={p} w={w} glow={false} interactive={!multi} />
       </button>
-      {multi && <span aria-hidden="true" className={`pointer-events-none absolute left-1.5 top-1.5 z-20 grid h-6 w-6 place-items-center rounded-md shadow-e1 ${picked ? "bg-brand text-bg-0" : "bg-bg-0/85 text-fg-3 ring-1 ring-line"}`}>{picked ? <CheckSquare className="h-4 w-4" /> : <Square className="h-4 w-4" />}</span>}
+      {multi && <span aria-hidden="true" className={`pointer-events-none absolute left-1.5 top-1.5 z-20 grid h-6 w-6 place-items-center rounded-md ${picked ? "bg-brand text-bg-0" : "bg-bg-0/85 text-fg-3 ring-1 ring-line"}`}>{picked ? <CheckSquare className="h-4 w-4" /> : <Square className="h-4 w-4" />}</span>}
       {/* status: green shield = in the squad, yellow puzzle = in a Squad Challenge squad */}
       {(xi || inSbc) && (
         <span className="absolute -right-1.5 -top-1.5 z-10 flex gap-0.5">
-          {xi && <span className="grid h-6 w-6 place-items-center rounded-full bg-emerald text-bg-0 shadow-e1" title="In your squad"><Shield className="h-3.5 w-3.5" /></span>}
-          {inSbc && <span className="grid h-6 w-6 place-items-center rounded-full bg-gold text-bg-0 shadow-e1" title="In a Squad Challenge squad"><Puzzle className="h-3.5 w-3.5" /></span>}
+          {xi && <span className="grid h-6 w-6 place-items-center rounded-full bg-emerald text-bg-0" title="In your squad"><Shield className="h-3.5 w-3.5" /></span>}
+          {inSbc && <span className="grid h-6 w-6 place-items-center rounded-full bg-gold text-bg-0" title="In a Squad Challenge squad"><Puzzle className="h-3.5 w-3.5" /></span>}
         </span>
       )}
       {/* protect: Squad Challenges auto-fill and templates never use protected cards */}
       {onProtect && !multi && (
         <button type="button" onClick={onProtect} aria-pressed={prot} aria-label={prot ? `Unprotect ${p.name}` : `Protect ${p.name} from Squad Challenges`} title={prot ? "Protected from Squad Challenges" : "Protect from Squad Challenges"}
-          className={`pressable absolute -left-1.5 -top-1.5 z-10 grid h-7 w-7 place-items-center rounded-full shadow-e1 transition-colors ${prot ? "bg-brand text-bg-0" : "bg-bg-0/80 text-fg-3 ring-1 ring-line hover:text-fg-1 [@media(hover:hover)_and_(pointer:fine)]:opacity-0 [@media(hover:hover)_and_(pointer:fine)]:group-hover:opacity-100"}`}>
+          className={`pressable absolute -left-1.5 -top-1.5 z-10 grid h-7 w-7 place-items-center rounded-full transition-colors ${prot ? "bg-brand text-bg-0" : "bg-bg-0/80 text-fg-3 ring-1 ring-line hover:text-fg-1 [@media(hover:hover)_and_(pointer:fine)]:opacity-0 [@media(hover:hover)_and_(pointer:fine)]:group-hover:opacity-100"}`}>
           <Lock className="h-3.5 w-3.5" />
         </button>
       )}
       {dup
-        ? <Badge variant="solid" tone="danger" size="sm" className="absolute -top-1.5 left-1/2 -translate-x-1/2 shadow-e1">Duplicate</Badge>
-        : count > 1 && <Badge variant="solid" tone="neutral" size="sm" className="absolute -top-1.5 left-1/2 -translate-x-1/2 !bg-fg-1 !text-bg-0 shadow-e1">×{count}</Badge>}
+        ? <Badge variant="solid" tone="danger" size="sm" className="absolute -top-1.5 left-1/2 -translate-x-1/2">Duplicate</Badge>
+        : count > 1 && <Badge variant="solid" tone="neutral" size="sm" className="absolute -top-1.5 left-1/2 -translate-x-1/2 !bg-fg-1 !text-bg-0">×{count}</Badge>}
       {/* touch: a button under the card; mouse: an overlay that appears on hover */}
       {multi ? null : <button type="button" onClick={onSell} aria-label={`Sell ${p.name} for ${fmt(sellValue(p))} coins`}
         className={[
-          "pressable mt-1.5 flex h-7 w-full items-center justify-center gap-1 rounded-field bg-bg-1/80 text-[11px] font-bold uppercase tracking-wider text-gold ring-1 ring-inset ring-gold/30",
+          "pressable mt-1.5 flex h-7 w-full items-center justify-center gap-1 rounded-field bg-bg-1 text-[11px] font-bold uppercase tracking-wider text-gold ring-1 ring-inset ring-gold/30",
           "transition-opacity duration-hover ease-out hover:bg-bg-0 focus-visible:opacity-100",
           "[@media(hover:hover)_and_(pointer:fine)]:absolute [@media(hover:hover)_and_(pointer:fine)]:inset-x-2.5 [@media(hover:hover)_and_(pointer:fine)]:bottom-2.5",
           "[@media(hover:hover)_and_(pointer:fine)]:mt-0 [@media(hover:hover)_and_(pointer:fine)]:w-auto [@media(hover:hover)_and_(pointer:fine)]:bg-bg-0/85",
@@ -319,7 +316,7 @@ function SquadCard({ p, dup, count, w, index, onSell, prot, onProtect, onInspect
 
 function Empty({ text }) {
   return (
-    <div className="flex flex-col items-center gap-3 rounded-panel border border-dashed border-line-strong bg-bg-1/40 px-6 py-12 text-center text-body text-fg-2">
+    <div className="flex flex-col items-center gap-3 rounded-card border border-dashed border-line-strong bg-bg-1/40 px-6 py-12 text-center text-body text-fg-2">
       <Whistle className="w-16 opacity-80" />{text}
     </div>
   );

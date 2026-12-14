@@ -113,8 +113,8 @@ export default function PackActions({ pack, coins, points, buys, previews, now, 
             <span className={`inline-flex items-center gap-1.5 font-semibold text-fg-1`}><Zap className={compact ? "h-3 w-3 text-gold" : "h-4 w-4 text-gold"} />{soldOut ? (compact ? "Sold out" : "Sold out this round") : <><span className="num">{fmt(ls.left)}</span>{!compact && <> of <span className="num">{fmt(ls.total)}</span></>}</>}</span>
             {!compact && <span className="text-[11px] text-fg-3">Simulated stock (demo)</span>}
           </div>
-          <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-white/[.07]">
-            <div className="h-full origin-left rounded-full bg-[linear-gradient(90deg,rgb(var(--danger)),rgb(var(--gold)))] transition-transform duration-page ease-out" style={{ transform: `scaleX(${ls.left / ls.total})` }} />
+          <div className="mt-1.5 h-1.5 overflow-hidden rounded-sm bg-bg-3">
+            <div className="h-full origin-left rounded-sm bg-gold transition-transform duration-page ease-out" style={{ transform: `scaleX(${ls.left / ls.total})` }} />
           </div>
         </div>
       )}
@@ -154,7 +154,7 @@ export default function PackActions({ pack, coins, points, buys, previews, now, 
       ) : soldOut ? (
         <Button variant="outline" size="md" block disabled icon={<Zap />} className={compact ? "!h-9 !text-[11px]" : ""}>{compact ? "Sold out" : "Sold out · next round soon"}</Button>
       ) : pack.free ? (
-        <Button variant="primary" size={big ? "lg" : "md"} block magnetic sheen icon={<Gift />} onClick={() => onBuy(pack, "free")} className={`uppercase tracking-[.08em] ${compact ? "!h-9 !text-[11px]" : ""}`}>{compact ? "Claim free" : "Claim free pack"}</Button>
+        <Button variant="primary" size={big ? "lg" : "md"} block magnetic icon={<Gift />} onClick={() => onBuy(pack, "free")} className={`uppercase tracking-[.08em] ${compact ? "!h-9 !text-[11px]" : ""}`}>{compact ? "Claim free" : "Claim free pack"}</Button>
       ) : pvOpen ? (
         <div className="space-y-1.5">
           {!compact && <div className="text-[12px] font-semibold uppercase tracking-label text-brand">Buy the pack you previewed</div>}

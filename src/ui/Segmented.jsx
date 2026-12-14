@@ -58,7 +58,7 @@ export default function Segmented({ options, value, onChange, size = "md", tone 
   const tight = !block && options.length <= 5;
   return (
     <div role="radiogroup" aria-label={label}
-      className={`relative gap-1 rounded-[12px] border border-line bg-bg-1/70 p-1 shadow-hairline ${block ? "flex w-full" : tight ? "grid w-full grid-flow-col auto-cols-fr sm:inline-flex sm:w-fit sm:max-w-full sm:overflow-x-auto sm:no-scrollbar sm:scroll-px-3 sm:[mask-image:linear-gradient(90deg,transparent_0,#000_12px,#000_calc(100%-12px),transparent_100%)] sm:[-webkit-mask-image:linear-gradient(90deg,transparent_0,#000_12px,#000_calc(100%-12px),transparent_100%)]" : "w-fit max-w-full overflow-x-auto no-scrollbar scroll-px-3 [mask-image:linear-gradient(90deg,transparent_0,#000_12px,#000_calc(100%-12px),transparent_100%)] [-webkit-mask-image:linear-gradient(90deg,transparent_0,#000_12px,#000_calc(100%-12px),transparent_100%)]"} ${className}`}>
+      className={`relative gap-1 rounded-card border border-line bg-bg-1 p-1 ${block ? "flex w-full" : tight ? "grid w-full grid-flow-col auto-cols-fr sm:inline-flex sm:w-fit sm:max-w-full sm:overflow-x-auto sm:no-scrollbar sm:scroll-px-3 sm:[mask-image:linear-gradient(90deg,transparent_0,#000_12px,#000_calc(100%-12px),transparent_100%)] sm:[-webkit-mask-image:linear-gradient(90deg,transparent_0,#000_12px,#000_calc(100%-12px),transparent_100%)]" : "w-fit max-w-full overflow-x-auto no-scrollbar scroll-px-3 [mask-image:linear-gradient(90deg,transparent_0,#000_12px,#000_calc(100%-12px),transparent_100%)] [-webkit-mask-image:linear-gradient(90deg,transparent_0,#000_12px,#000_calc(100%-12px),transparent_100%)]"} ${className}`}>
       {options.map((o, i) => {
         const on = o.value === value;
         return (
@@ -70,13 +70,11 @@ export default function Segmented({ options, value, onChange, size = "md", tone 
               ${on ? "text-fg-1" : "text-fg-3 hover:text-fg-2"} ${o.disabled ? "cursor-not-allowed opacity-40" : ""}`}>
             {on && (
               <motion.span layoutId={`seg-${id}`} transition={spring.snappy} aria-hidden="true"
-                className="absolute inset-0 overflow-hidden rounded-field border border-line-strong bg-[linear-gradient(180deg,rgb(var(--bg-3)),rgb(var(--bg-2)))] shadow-[inset_0_1px_0_rgb(255_255_255/.08),0_4px_12px_-4px_rgb(0_0_0/.6)]">
-                {o.accent && <span aria-hidden="true" className="absolute inset-0 opacity-80" style={{ background: "radial-gradient(70% 140% at 50% 115%, rgb(var(--acc)/.28), transparent)" }} />}
-                <span className={o.accent ? "absolute inset-x-3 -bottom-px h-px" : `absolute inset-x-3 -bottom-px h-px bg-gradient-to-r ${LINE[tone]}`}
-                  style={o.accent ? { background: "linear-gradient(90deg,transparent,rgb(var(--acc)),transparent)" } : undefined} />
+                className="absolute inset-0 overflow-hidden rounded-field bg-bg-3">
+                <span className="absolute inset-x-0 bottom-0 h-[2px] bg-brand" />
               </motion.span>
             )}
-            {o.icon && <span className={`relative inline-flex shrink-0 transition-colors duration-hover ease-out [&>svg]:h-3 [&>svg]:w-3 sm:[&>svg]:h-[1.1em] sm:[&>svg]:w-[1.1em] ${tight ? "max-[389px]:hidden" : ""} ${o.accent ? (on ? "text-[rgb(var(--acc))]" : "group-hover:text-[rgb(var(--acc))]") : ""}`}>{o.icon}</span>}
+            {o.icon && <span className={`relative inline-flex shrink-0 transition-colors duration-hover ease-out [&>svg]:h-3 [&>svg]:w-3 sm:[&>svg]:h-[1.1em] sm:[&>svg]:w-[1.1em] ${tight ? "max-[389px]:hidden" : ""} ${on ? "text-brand" : ""}`}>{o.icon}</span>}
             <span className="relative min-w-0 truncate">{o.label}</span>
             {o.badge != null && (
               tight ? (
@@ -84,8 +82,8 @@ export default function Segmented({ options, value, onChange, size = "md", tone 
               ) : null
             )}
             {o.badge != null && (
-              <span className={`relative shrink-0 rounded-md px-1.5 font-sans text-[11px] font-semibold tracking-normal ${tight ? "hidden sm:inline" : ""} ${on ? (o.accent ? "" : "bg-brand/15 text-brand") : "bg-white/[.06] text-fg-3"}`}
-                style={on && o.accent ? { background: "rgb(var(--acc)/.15)", color: "rgb(var(--acc))" } : undefined}>{o.badge}</span>
+              <span className={`relative shrink-0 num rounded-[4px] px-1.5 font-sans text-[11px] font-semibold tracking-normal ${tight ? "hidden sm:inline" : ""} ${on ? "bg-brand/15 text-brand" : "bg-bg-3 text-fg-3"}`}
+                >{o.badge}</span>
             )}
           </button>
         );

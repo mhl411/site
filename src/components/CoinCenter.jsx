@@ -40,9 +40,9 @@ export default function CoinCenter({ tab, setTab, orders, coins, points, onDemoT
 function TopUpStrip({ coins, points, onDemoTopUp }) {
   const [kind, setKind] = useState("points");
   return (
-    <section className="rounded-panel border border-line bg-bg-1/80 p-4 shadow-e2 sm:p-5" aria-labelledby="topup-title">
+    <section className="rounded-panel border border-line bg-bg-1 p-4 sm:p-5" aria-labelledby="topup-title">
       <div className="flex flex-wrap items-center gap-3">
-        <h2 id="topup-title" className="flex items-center gap-2 font-display text-[1.15rem] font-black uppercase italic text-fg-1"><Gift className="h-5 w-5 text-gold" />Free demo top-up</h2>
+        <h2 id="topup-title" className="flex items-center gap-2 font-display text-[1.15rem] font-bold uppercase text-fg-1"><Gift className="h-5 w-5 text-gold" />Free demo top-up</h2>
         <div role="radiogroup" aria-label="Currency" className="flex gap-1 rounded-[10px] border border-line bg-bg-0/50 p-1">
           {[["points", "Points", PointsIcon], ["coins", "Coins", CoinIcon]].map(([id, l, I]) => (
             <button key={id} type="button" role="radio" aria-checked={kind === id} onClick={() => setKind(id)}
@@ -74,9 +74,9 @@ function OrdersTable({ orders, onOpen, onRepeat, onClear }) {
   const date = d => new Date(d).toLocaleString(getLang(), { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
   const st = o => (isCancelled(o) ? "cancelled" : o.credited || stageIndex(o, now) === STAGES.length - 1 ? "completed" : o.status === "pending" ? "pending" : "processing");
   return (
-    <section className="rounded-panel border border-line bg-bg-1/80 p-4 shadow-e2 sm:p-6" aria-labelledby="ord-all">
+    <section className="rounded-panel border border-line bg-bg-1 p-4 sm:p-6" aria-labelledby="ord-all">
       <div className="flex flex-wrap items-center gap-3">
-        <h2 id="ord-all" className="font-display text-[1.4rem] font-black uppercase italic text-fg-1">My orders</h2>
+        <h2 id="ord-all" className="font-display text-[1.4rem] font-bold uppercase text-fg-1">My orders</h2>
         <span className="text-[12.5px] text-fg-3">{`${orders.length} total`}</span>
         {orders.some(o => o.credited || isCancelled(o)) && <button type="button" onClick={onClear} className="ml-auto flex items-center gap-1.5 rounded-[10px] border border-line px-3 py-1.5 text-[12.5px] font-semibold text-fg-3 hover:text-fg-1"><X className="h-3.5 w-3.5" />Clear finished</button>}
       </div>

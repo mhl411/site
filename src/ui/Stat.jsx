@@ -42,7 +42,7 @@ const TONE = { fg: "text-fg-1", brand: "text-brand", gold: "text-gold", emerald:
 export default function Stat({ label, value, icon, hint, delta, tone = "fg", progress, format, className = "" }) {
   const up = typeof delta === "string" ? !delta.trim().startsWith("-") && !delta.trim().startsWith("−") : delta >= 0;
   return (
-    <div className={`relative rounded-field border border-line bg-bg-2/50 p-4 shadow-hairline ${className}`}>
+    <div className={`relative rounded-card border border-line bg-bg-2 p-3 ${className}`}>
       <div className="flex items-center justify-between gap-2">
         <span className="text-label uppercase text-fg-3">{label}</span>
         {icon && <span className="text-fg-3 [&>svg]:h-4 [&>svg]:w-4">{icon}</span>}
@@ -54,8 +54,8 @@ export default function Stat({ label, value, icon, hint, delta, tone = "fg", pro
         {delta != null && <span className={`text-small font-semibold ${up ? "text-emerald" : "text-danger"}`}>{delta}</span>}
       </div>
       {progress != null && (
-        <div className="mt-3 h-1 overflow-hidden rounded-full bg-white/[.06]">
-          <div className="h-full origin-left rounded-full bg-brand transition-transform duration-page ease-out" style={{ transform: `scaleX(${Math.max(0, Math.min(1, progress))})` }} />
+        <div className="mt-3 h-1 overflow-hidden rounded-[2px] bg-bg-3">
+          <div className="h-full origin-left rounded-[2px] bg-brand transition-transform duration-page ease-out" style={{ transform: `scaleX(${Math.max(0, Math.min(1, progress))})` }} />
         </div>
       )}
       {hint && <p className="mt-2 text-small text-fg-3">{hint}</p>}

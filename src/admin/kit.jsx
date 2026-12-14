@@ -3,7 +3,7 @@ import { motion } from "framer-motion";
 
 export function Panel({ title, icon: Icon, desc, right, children, className = "" }) {
   return (
-    <section className={`rounded-[16px] border border-line bg-bg-1/80 p-4 shadow-hairline sm:p-5 ${className}`}>
+    <section className={`rounded-card border border-line bg-bg-1 p-4 sm:p-5 ${className}`}>
       {(title || right) && (
         <header className="mb-4 flex flex-wrap items-start gap-3">
           {Icon && <span className="grid h-9 w-9 shrink-0 place-items-center rounded-[10px] bg-brand/10 text-brand ring-1 ring-inset ring-brand/20"><Icon className="h-[18px] w-[18px]" /></span>}

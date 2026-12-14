@@ -31,7 +31,7 @@ import { Shirt, Archive, Crown } from "lucide-react";
 // ease [0.16, 1, 0.3, 1]. Everything animated is opacity or transform.
 export const EASE = [0.16, 1, 0.3, 1];
 const T = { led: 0, project: 1.2, card: 2.4, fill: 3.5, step: 0.35, done: 5.3 };
-const GLOW = { gold: "#F59E0B", weekly: "#F59E0B", bronze: "#F59E0B", star: "#FBBF24", legend: "#FDE68A", silver: "#F5D78E" };
+const GLOW = { gold: "#B8893A", weekly: "#B8893A", bronze: "#B07A4A", star: "#C9A24B", legend: "#D8C48A", silver: "#B9C0CA" };
 const COLS = 16, ROWS = 10;
 const COLS_SM = 10, ROWS_SM = 6; // phones: a quarter of the dots, still reads as the flag
 const SPRING = { type: "spring", stiffness: 260, damping: 20 };
@@ -86,8 +86,8 @@ function LedFlag({ leds, size, cols, big }) {
         const col = k % cols, row = Math.floor(k / cols), lit = c && lum(c) > 0.09;
         return (
           <motion.span key={k} className={`block rounded-full ${flicker.has(k) && lit ? "led-flicker" : ""}`}
-            style={{ width: size, height: size, background: lit ? `radial-gradient(circle at 38% 34%, #fff 0 18%, ${c} 46%)` : "#141418",
-              boxShadow: lit ? (big ? `0 0 ${size * 0.7}px ${size * 0.12}px ${c}cc, 0 0 ${size * 2.2}px ${c}55` : `0 0 ${size * 0.9}px ${size * 0.15}px ${c}aa`) : "inset 0 0 0 1px rgba(255,255,255,.04)" }}
+            style={{ width: size, height: size, background: lit ? c : "#141418",
+              boxShadow: lit ? "none" : "inset 0 0 0 1px rgba(255,255,255,.04)" }}
             variants={{ off: { opacity: 0, scale: 0.4 }, on: { opacity: lit ? 1 : 0.55, scale: 1, transition: { delay: 0.18 + col * 0.042 + row * 0.006, duration: 0.42, ease: EASE } } }} />
         );
       })}
@@ -107,7 +107,7 @@ function ObsidianCard({ p, glow, w, start, sm }) {
   const h = Math.round(w * 1.48), path = shieldPath(w, h);
   const { rx, ry, gx, gy, handlers } = useTilt({ baseY: 0, baseX: 0, max: 9 });
   const [hover, setHover] = useState(false);
-  const glint = useMotionTemplate`radial-gradient(60% 45% at ${gx}% ${gy}%, rgba(255,255,255,.10), transparent 70%)`;
+  const glint = useMotionTemplate`radial-gradient(60% 45% at ${gx}% ${gy}%, rgba(255,255,255,.05), transparent 70%)`;
   const s = w / 300; // type scales with the card
   const at = n => ({ delay: start + n * T.step });
   const show = (n, extra = {}) => ({ initial: { opacity: 0, ...extra.from }, animate: { opacity: 1, x: 0, y: 0, scale: 1 }, transition: { ...at(n), duration: 0.9, ease: EASE } });
@@ -120,8 +120,6 @@ function ObsidianCard({ p, glow, w, start, sm }) {
     <motion.div className="relative" style={{ width: w, height: h, perspective: 1200 }} {...handlers}
       onPointerEnter={e => e.pointerType !== "touch" && setHover(true)} onPointerLeave={e => { handlers.onPointerLeave(e); setHover(false); }}>
       <motion.div className="relative h-full w-full" style={{ rotateX: rx, rotateY: ry, transformStyle: "preserve-3d" }}>
-        {/* soft rarity light behind the card */}
-        <div aria-hidden="true" className="absolute -inset-[18%] rounded-full" style={{ background: `radial-gradient(closest-side, ${glow}26, transparent 70%)` }} />
         <svg viewBox={`0 0 ${w} ${h}`} className="absolute inset-0 h-full w-full overflow-visible" aria-hidden="true">
           <defs>
             <linearGradient id={`obs-face-${gid}`} x1="0" y1="0" x2="1" y2="1">
@@ -129,15 +127,14 @@ function ObsidianCard({ p, glow, w, start, sm }) {
                 <stop offset="0" stopColor="#fbf7ec" /><stop offset=".4" stopColor="#f0e6ce" />
                 <stop offset=".75" stopColor="#e7d8ae" /><stop offset="1" stopColor="#d8c083" />
               </>) : (<>
-                <stop offset="0" stopColor={glow} stopOpacity=".9" /><stop offset=".35" stopColor={glow} stopOpacity=".5" />
-                <stop offset=".7" stopColor="#1a1408" /><stop offset="1" stopColor="#0a0804" />
+                <stop offset="0" stopColor="#14171B" /><stop offset="1" stopColor="#0D0F12" />
               </>)}
             </linearGradient>
-            {sm && <filter id="obs-edge" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="3.2" /></filter>}
+            
           </defs>
           {/* SVG blur filters are a known iOS Safari crash/perf risk (forces software rendering);
               phones get a plain, unfiltered wider stroke instead of the blurred glow edge. */}
-          <path d={path} fill="none" stroke={glow} strokeWidth={sm ? 3 : 1.5} opacity={sm ? ".55" : ".7"} filter={sm ? "url(#obs-edge)" : undefined} />
+          <path d={path} fill="none" stroke={glow} strokeWidth="1" opacity=".7" />
           <path d={path} fill={`url(#obs-face-${gid})`} />
           <path d={path} fill={isIcon ? "#fff" : "#000"} opacity={isIcon ? ".1" : ".28"} />
           <path d={path} fill="none" stroke={glow} strokeWidth="1" />
@@ -146,7 +143,7 @@ function ObsidianCard({ p, glow, w, start, sm }) {
         <div className="absolute inset-0 overflow-hidden" style={{ clipPath: `path("${path}")` }}>
           {/* studio glint crossing the surface, then following the pointer */}
           <motion.div aria-hidden="true" className="absolute -inset-y-10 w-[45%] -skew-x-[18deg]"
-            style={{ background: "linear-gradient(90deg, transparent, rgba(255,255,255,.13), transparent)" }}
+            style={{ background: "rgba(255,255,255,.1)" }}
             initial={{ x: -w }} animate={{ x: w * 1.6 }} transition={{ delay: start - 0.7, duration: 1.6, ease: EASE }} />
           <motion.div aria-hidden="true" className="absolute inset-0 transition-opacity duration-500" style={{ backgroundImage: glint, opacity: hover ? 1 : 0 }} />
 
@@ -155,8 +152,8 @@ function ObsidianCard({ p, glow, w, start, sm }) {
             {...show(4, { from: { y: 14 * s, scale: 0.97 } })}>
             <div style={{ maskImage: "linear-gradient(180deg,#000 45%,transparent 80%)", WebkitMaskImage: "linear-gradient(180deg,#000 45%,transparent 80%)" }}>
               {p.cutout
-                ? <img src={p.cutout} alt="" draggable={false} className="w-full" style={{ filter: isIcon ? `brightness(.95) contrast(1.05) drop-shadow(0 0 1px ${glow}) drop-shadow(0 0 8px ${glow}66)` : `brightness(.55) contrast(1.1) drop-shadow(0 0 1px ${glow}) drop-shadow(0 0 8px ${glow}66)` }} />
-                : <PlayerSilhouette {...looksFor(p, clubOf(p.club))} rim={glow} className="w-full" style={{ filter: `brightness(.62) saturate(.5) drop-shadow(0 0 1px ${glow}) drop-shadow(0 0 8px ${glow}66)` }} />}
+                ? <img src={p.cutout} alt="" draggable={false} className="w-full" style={{ filter: isIcon ? `brightness(.95) contrast(1.05)` : `brightness(.55) contrast(1.1)` }} />
+                : <PlayerSilhouette {...looksFor(p, clubOf(p.club))} rim={glow} className="w-full" style={{ filter: `brightness(.62) saturate(.5)` }} />}
             </div>
           </motion.div>
 
@@ -169,7 +166,7 @@ function ObsidianCard({ p, glow, w, start, sm }) {
               <Flag id={p.nation} label={p.nationName} className="w-full rounded-[2px]" />
             </motion.div>
             <motion.div className="mt-3" style={{ width: 28 * s }} {...show(1, { from: { scale: 1.3 } })}>
-              <Crest id={p.club} src={p.badge} className="w-full" style={{ filter: "drop-shadow(0 2px 4px rgba(0,0,0,.5))" }} />
+              <Crest id={p.club} src={p.badge} className="w-full"  />
             </motion.div>
           </div>
 
@@ -177,7 +174,7 @@ function ObsidianCard({ p, glow, w, start, sm }) {
           <div className="absolute inset-x-0 flex flex-col items-center" style={{ top: 234 * s }}>
             <motion.div className="text-center font-sans uppercase" style={{ fontSize: 9.5 * s, letterSpacing: ".42em", color: inkSoft }} {...show(3, { from: { y: 6 } })}>{p.first}</motion.div>
             <motion.div className="mt-1 max-w-[88%] overflow-hidden text-ellipsis whitespace-nowrap text-center font-sans font-medium uppercase" style={{ fontSize: 19 * s, letterSpacing: ".22em", color: ink }} {...show(3, { from: { y: 6 } })}>{p.name}</motion.div>
-            <motion.div className="my-2.5 h-px" style={{ width: 150 * s, background: `linear-gradient(90deg, transparent, ${glow}, transparent)` }}
+            <motion.div className="my-2.5 h-px" style={{ width: 150 * s, background: glow }}
               initial={{ scaleX: 0, opacity: 0 }} animate={{ scaleX: 1, opacity: 1 }} transition={{ ...at(3), duration: 0.9, ease: EASE }} />
             <motion.div className="grid grid-flow-col grid-rows-3 gap-y-1" style={{ columnGap: 40 * s, color: ink }} {...show(3, { from: { y: 8 } })}>
               {stats.map(([k, v]) => (
@@ -202,40 +199,14 @@ function ObsidianCard({ p, glow, w, start, sm }) {
 // the tab on a real iPhone. The breathing glow and the two drifting orbs are what reads from a
 // phone's distance anyway.
 function Backdrop({ glow, lit, phone }) {
+  // Flat studio: plain dark ground, a single 1px rarity-coloured horizon line. No light effects.
   return (
     <motion.div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden"
-      initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 1.2, ease: EASE }}>
-      {/* main glow, brighter once the card is out */}
-      <motion.div className="obs-breathe absolute left-1/2 top-1/2 h-[120vmin] w-[120vmin] -translate-x-1/2 -translate-y-1/2 rounded-full"
-        animate={{ opacity: lit ? 1 : 0.7 }} transition={{ duration: 1.2, ease: EASE }}
-        style={{ background: `radial-gradient(closest-side, ${glow}55, ${glow}1c 45%, transparent 72%)` }} />
-      {!phone && (
-        <>
-          {/* slow light rays turning behind the centre */}
-          <div className="absolute left-1/2 top-1/2 h-[170vmax] w-[170vmax] -translate-x-1/2 -translate-y-1/2 opacity-60"
-            style={{ maskImage: "radial-gradient(closest-side, #000 10%, transparent 62%)", WebkitMaskImage: "radial-gradient(closest-side, #000 10%, transparent 62%)" }}>
-            <div className="obs-rays h-full w-full" style={{ background: `repeating-conic-gradient(from 0deg, ${glow}24 0deg 5deg, transparent 5deg 22deg)` }} />
-          </div>
-          {/* studio beams sweeping from the top */}
-          <div className="obs-beam-a absolute -top-[10%] left-[18%] h-[130%] w-[34vmin] origin-top" style={{ background: `linear-gradient(90deg, transparent, ${glow}30 50%, transparent)`, clipPath: "polygon(44% 0, 56% 0, 100% 100%, 0 100%)", maskImage: "linear-gradient(180deg,#000,transparent 78%)", WebkitMaskImage: "linear-gradient(180deg,#000,transparent 78%)" }} />
-          <div className="obs-beam-b absolute -top-[10%] right-[18%] h-[130%] w-[28vmin] origin-top" style={{ background: "linear-gradient(90deg, transparent, rgba(248,250,252,.14) 50%, transparent)", clipPath: "polygon(44% 0, 56% 0, 100% 100%, 0 100%)", maskImage: "linear-gradient(180deg,#000,transparent 72%)", WebkitMaskImage: "linear-gradient(180deg,#000,transparent 72%)" }} />
-          {/* reflective floor grid in perspective, slowly flowing toward the viewer */}
-          <div className="absolute inset-x-0 bottom-0 h-[42%] [perspective:500px]" style={{ maskImage: "linear-gradient(0deg, #000 10%, transparent 95%)", WebkitMaskImage: "linear-gradient(0deg, #000 10%, transparent 95%)" }}>
-            <div className="obs-floor absolute -inset-x-[50%] bottom-0 h-[200%] origin-bottom [transform:rotateX(68deg)]"
-              style={{ backgroundImage: `linear-gradient(${glow}40 1px, transparent 1px), linear-gradient(90deg, ${glow}40 1px, transparent 1px)`, backgroundSize: "64px 64px" }} />
-          </div>
-          {/* dust in the light */}
-          {DUST.map((d, i) => <span key={i} className="obs-dust absolute rounded-full bg-white" style={{ left: `${d.x}%`, top: `${d.y}%`, width: d.s, height: d.s, opacity: d.o, animationDuration: `${d.t}s`, animationDelay: `${-d.t * d.p}s` }} />)}
-        </>
-      )}
-      {/* two coloured orbs drifting */}
-      <div className="obs-orb-a absolute left-[8%] top-[12%] h-[55vmin] w-[55vmin] rounded-full" style={{ background: `radial-gradient(closest-side, ${glow}33, transparent 70%)` }} />
-      <div className="obs-orb-b absolute bottom-[4%] right-[6%] h-[60vmin] w-[60vmin] rounded-full" style={{ background: `radial-gradient(closest-side, ${glow}22, transparent 70%)` }} />
-      <div className="absolute inset-0" style={{ background: "radial-gradient(120% 90% at 50% 50%, transparent 55%, rgba(0,0,0,.65))" }} />
+      initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.6, ease: EASE }}>
+      <motion.div className="absolute inset-x-0 top-1/2 h-px" animate={{ opacity: lit ? 0.5 : 0.2 }} transition={{ duration: 0.6, ease: EASE }} style={{ background: glow }} />
     </motion.div>
   );
 }
-const DUST = Array.from({ length: 26 }, () => ({ x: Math.random() * 100, y: 30 + Math.random() * 70, s: 1 + Math.random() * 2.2, o: 0.15 + Math.random() * 0.45, t: 9 + Math.random() * 10, p: Math.random() }));
 
 export default function PackOpening({ pack, players, clubKeys, onFinish, preview = null }) {
   // Cards that get their own walkout: up to two big pulls, else the best card.
@@ -318,12 +289,8 @@ export default function PackOpening({ pack, players, clubKeys, onFinish, preview
             </motion.div>
             {phase === "project" && (
               <div className="absolute flex flex-col items-center" style={{ top: "50%", transform: `translateY(${sm ? -10 : -20}px)` }}>
-                {/* the beam */}
-                <motion.div className="absolute -top-[120px] h-[360px] w-[220px] origin-top"
-                  style={{ background: `linear-gradient(180deg, ${glow}00, ${glow}22 40%, transparent 90%)`, clipPath: "polygon(42% 0, 58% 0, 100% 100%, 0 100%)" }}
-                  initial={{ scaleY: 0, opacity: 0 }} animate={{ scaleY: 1, opacity: 1 }} transition={{ duration: 0.8, ease: EASE }} />
                 <motion.div className="relative w-[74px] sm:w-[90px]" initial={{ opacity: 0, y: 14, scale: 0.94 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ delay: 0.15, duration: 0.9, ease: EASE }}>
-                  <Crest id={best.club} src={best.badge} className="w-full" style={{ filter: "drop-shadow(0 3px 6px rgba(0,0,0,.55))" }} />
+                  <Crest id={best.club} src={best.badge} className="w-full"  />
                 </motion.div>
                 <motion.div className="relative mt-5 font-sans font-extralight uppercase text-white" style={{ fontSize: sm ? 56 : 42, letterSpacing: "0.3em", paddingLeft: "0.3em" }}
                   initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.35, duration: 0.9, ease: EASE }}>{best.pos}</motion.div>

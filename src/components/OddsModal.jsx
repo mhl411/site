@@ -73,14 +73,14 @@ export default function OddsModal({ pack, onClose }) {
                 <li key={k} className="rounded-card border border-line bg-bg-2/50 px-4 py-3">
                   <div className="flex items-baseline justify-between gap-3">
                     <span className="flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-0.5 font-semibold text-fg-1">
-                      <span aria-hidden="true" className="h-2.5 w-2.5 shrink-0 rounded-[3px]" style={{ background: c.color, boxShadow: `0 0 10px ${c.color}` }} />
+                      <span aria-hidden="true" className="h-2.5 w-2.5 shrink-0 rounded-[3px]" style={{ background: c.color }} />
                       {c.label}
                       {c.note && <span className="text-small font-normal text-fg-3">{c.note}</span>}
                     </span>
                     <b className="num shrink-0 font-display text-[1.5rem] leading-none" style={{ color: c.color }}>{fmtPct(v)}</b>
                   </div>
-                  <div className="mt-2.5 h-1.5 overflow-hidden rounded-full bg-white/[.08]" role="presentation">
-                    <motion.div className="h-full origin-left rounded-full" style={{ background: c.color, width: `${Math.max(1.2, v)}%` }}
+                  <div className="mt-2.5 h-1.5 overflow-hidden rounded-sm bg-bg-3" role="presentation">
+                    <motion.div className="h-full origin-left rounded-sm" style={{ background: c.color, width: `${Math.max(1.2, v)}%` }}
                       initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ delay: 0.12 + staggerDelay(i), duration: 0.7, ease: ease.out }} />
                   </div>
                 </li>

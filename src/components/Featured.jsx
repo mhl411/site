@@ -34,23 +34,18 @@ export default function Featured({ pack, coins, points, buys, previews, now, onB
       initial={{ opacity: 0, y: 24 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.6, ease: ease.out }}
-      className="hero-frame relative isolate grid min-w-0 overflow-hidden rounded-panel bg-bg-1/80 shadow-e3 md:grid-cols-[1.1fr_.9fr]"
+      className="hero-frame relative isolate grid min-w-0 overflow-hidden rounded-panel border border-line bg-bg-1 md:grid-cols-[1.1fr_.9fr]"
       style={{ "--n1": t.a, "--n2": t.b }}
     >
       {/* light: dark wash on the copy side, the pack's colour behind the pack, a faint hex pattern */}
-      <div aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(180deg,rgb(5_7_15/.2),rgb(5_7_15/.9)_55%)] md:bg-[linear-gradient(100deg,rgb(5_7_15/.95)_35%,rgb(5_7_15/.35))]" />
-      <div aria-hidden="true" className="absolute left-1/2 top-[22%] h-[120%] w-[140%] -translate-x-1/2 -translate-y-1/2 md:left-auto md:right-[-10%] md:top-1/2 md:h-[140%] md:w-[70%] md:translate-x-0"
-        style={{ background: `radial-gradient(closest-side, ${t.b}50, ${t.a}1f 50%, transparent)` }} />
-      <div aria-hidden="true" className="hex-bg absolute inset-0 opacity-40 [mask-image:linear-gradient(180deg,#000,transparent_60%)] md:[mask-image:linear-gradient(90deg,transparent,#000)]" />
 
       {/* copy */}
       <div className="relative z-10 order-2 flex min-w-0 flex-col justify-center gap-4 p-5 pt-0 sm:p-8 md:order-1 md:p-9">
         <div className="flex flex-wrap items-center gap-2.5">
           <span className="inline-flex h-6 items-center gap-1.5 rounded-md px-2 text-label font-semibold uppercase tracking-label ring-1 ring-inset"
-            style={{ background: `${t.a}1a`, color: t.a, "--tw-ring-color": `${t.a}55` }}>
+            style={{ background: `${t.a}14`, color: t.a, "--tw-ring-color": `${t.a}40` }}>
             <span className="relative inline-flex h-1.5 w-1.5">
-              <span className="decor-loop absolute inset-0 animate-glow rounded-full opacity-60" style={{ background: t.a }} />
-              <span className="relative h-1.5 w-1.5 rounded-full" style={{ background: t.a }} />
+                            <span className="relative h-1.5 w-1.5 rounded-full" style={{ background: t.a }} />
             </span>
             Live promo
           </span>
@@ -58,12 +53,12 @@ export default function Featured({ pack, coins, points, buys, previews, now, onB
           {pack.clubOnly && <Badge tone="neutral" icon={<ShieldCheck />}>Club only</Badge>}
         </div>
 
-        <h1 id="featured-title" className="font-display text-[clamp(2.4rem,5vw,4.25rem)] font-black uppercase italic leading-[.88] tracking-[-.01em] text-fg-1">
+        <h1 id="featured-title" className="font-display text-[clamp(2.4rem,5vw,4.25rem)] font-bold uppercase leading-[.92] tracking-normal text-fg-1">
           {words.map((w, i) => (
             <span key={i} className="inline-block overflow-hidden pb-[.06em] pr-[.08em] align-top">
               <motion.span className="inline-block" initial={{ y: "105%" }} animate={{ y: 0 }}
                 transition={{ delay: 0.15 + i * 0.08, duration: 0.7, ease: ease.out }}
-                style={i === 1 ? { backgroundImage: `linear-gradient(90deg, ${t.a}, ${t.b})`, WebkitBackgroundClip: "text", backgroundClip: "text", color: "transparent" } : undefined}>
+                style={i === 1 ? { color: t.a } : undefined}>
                 {w}
               </motion.span>
               {i < words.length - 1 && " "}

@@ -35,8 +35,8 @@ export function Tracker({ order, now }) {
         const done = i < cur || (i === cur && i === STAGES.length - 1), active = i === cur && !done;
         return (
           <li key={st.id} className="relative flex items-start gap-3" aria-current={active ? "step" : undefined}>
-            <span className={`relative z-10 grid h-8 w-8 shrink-0 place-items-center rounded-full border-2 transition-colors duration-hover
-              ${done ? "border-emerald bg-emerald text-[#022c22]" : active ? "step-pulse border-gold bg-bg-0 text-gold" : "border-line-strong bg-bg-0 text-fg-3"}`}>
+            <span className={`relative z-10 grid h-8 w-8 shrink-0 place-items-center rounded-full border transition-colors duration-hover
+              ${done ? "border-emerald bg-emerald text-[#022c22]" : active ? "border-gold bg-bg-0 text-gold" : "border-line-strong bg-bg-0 text-fg-3"}`}>
               {done ? <Check className="h-4 w-4" strokeWidth={3} /> : active ? <Loader2 className="h-4 w-4 animate-spin" /> : <span className="text-[12px] font-bold">{i + 1}</span>}
             </span>
             <div className="min-w-0 flex-1 pt-0.5">
@@ -94,11 +94,11 @@ export function OrderModal({ draft, order, onConfirm, onClose, points }) {
             </IconButton>
             {order && (isCancelled(order)
               ? <Badge tone="danger" variant="soft" className="ml-auto">{t("om.cancelled")}</Badge>
-              : <Badge tone={finished ? "emerald" : "gold"} variant={finished ? "solid" : "soft"} className="ml-auto" dot={!finished} pulse={!finished}>{STAGES[cur].label}</Badge>)}
+              : <Badge tone={finished ? "emerald" : "gold"} variant={finished ? "solid" : "soft"} className="ml-auto" dot={!finished}>{STAGES[cur].label}</Badge>)}
           </div>
 
           {/* order recap */}
-          <div className="mt-4 grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3 rounded-card border border-gold/25 bg-[linear-gradient(100deg,rgb(var(--gold)/.10),transparent_60%)] px-3.5 py-3">
+          <div className="mt-4 grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3 rounded-card border border-gold/25 bg-bg-2 px-3.5 py-3">
             <span className="grid h-10 w-10 place-items-center rounded-field bg-bg-0/70 ring-1 ring-inset ring-line"><PlatIcon className="h-5 w-5 text-fg-1" /></span>
             <div className="min-w-0">
               <div className="truncate text-[12px] text-fg-3">{o.platform} · {o.modeLabel}</div>
@@ -163,15 +163,15 @@ export function OrderModal({ draft, order, onConfirm, onClose, points }) {
                 </div>
                 <div className="mt-5 flex gap-3">
                   <Button variant="outline" size="lg" onClick={onClose} className="flex-1 !font-sans !text-[0.9375rem] !font-semibold !tracking-normal">{t("om.cancel")}</Button>
-                  <Button variant="emerald" size="lg" magnetic sheen data-autofocus
+                  <Button variant="emerald" size="lg" magnetic data-autofocus
                     onClick={() => { if (blocked) { setTried(true); return; } onConfirm(note.trim(), { dest, gameId: gameId.trim(), gameEmail: gameEmail.trim() }); }}
                     className={`flex-[2] uppercase tracking-[.12em] ${blocked ? "opacity-60" : ""}`}>{t("om.confirm")}</Button>
                 </div>
               </motion.div>
             ) : (
               <motion.div key="track" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.25, ease: ease.out }} className="mt-5">
-                <div className="mb-5 h-2 overflow-hidden rounded-full bg-white/[.07]" role="progressbar" aria-label="Delivery progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress(order, now) * 100)}>
-                  <div className="h-full origin-left rounded-full bg-[linear-gradient(90deg,rgb(var(--gold)),rgb(var(--emerald)))] transition-transform duration-200 ease-linear"
+                <div className="mb-5 h-2 overflow-hidden rounded-sm bg-bg-3" role="progressbar" aria-label="Delivery progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress(order, now) * 100)}>
+                  <div className="h-full origin-left rounded-sm bg-emerald transition-transform duration-200 ease-linear"
                     style={{ transform: `scaleX(${progress(order, now)})` }} />
                 </div>
                 <Tracker order={order} now={now} />
@@ -180,7 +180,7 @@ export function OrderModal({ draft, order, onConfirm, onClose, points }) {
                   {finished && (
                     <motion.div role="status" initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} transition={spring.pop}
                       className="relative mt-5 flex items-center gap-3 overflow-hidden rounded-card bg-emerald/10 p-4 ring-1 ring-inset ring-emerald/40">
-                      <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-emerald shadow-glow-emerald"><Check className="h-5 w-5 text-[#022c22]" strokeWidth={3} /></span>
+                      <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-emerald"><Check className="h-5 w-5 text-[#022c22]" strokeWidth={3} /></span>
                       <div>
                         <div className="num font-display text-[1.5rem] font-black leading-none text-gold">+{fmt(order.total)}</div>
                         <div className="mt-1 text-[12px] text-fg-2">coins added to your wallet</div>
@@ -231,8 +231,8 @@ export function OrdersPanel({ orders, onOpen, onClear }) {
                     </span>
                     <span className="min-w-0">
                       <span className="flex items-baseline gap-2"><b className="num font-display text-[1.125rem] tracking-wide text-fg-1">{o.id}</b><span className="truncate text-[12px] text-fg-3">{o.platform}</span></span>
-                      <span className="mt-1 block h-1 overflow-hidden rounded-full bg-white/[.07]">
-                        <span className="block h-full origin-left rounded-full bg-[linear-gradient(90deg,rgb(var(--gold)),rgb(var(--emerald)))] transition-transform duration-300 ease-linear" style={{ transform: `scaleX(${progress(o, now)})` }} />
+                      <span className="mt-1 block h-1 overflow-hidden rounded-sm bg-bg-3">
+                        <span className="block h-full origin-left rounded-sm bg-emerald transition-transform duration-300 ease-linear" style={{ transform: `scaleX(${progress(o, now)})` }} />
                       </span>
                     </span>
                     <span className="text-right">

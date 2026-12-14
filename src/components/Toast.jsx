@@ -44,7 +44,7 @@ export default function Toast({ toast, onClose, duration = 5000, children }) {
             onDragEnd={(_, info) => { if (Math.abs(info.offset.x) > 90 || Math.abs(info.velocity.x) > 600) onClose(); }}
             onPointerEnter={() => setPaused(true)} onPointerLeave={() => setPaused(false)}
             onFocus={() => setPaused(true)} onBlur={() => setPaused(false)}
-            className="glass pointer-events-auto relative w-full max-w-[440px] cursor-grab touch-pan-y overflow-hidden rounded-card shadow-e3 active:cursor-grabbing">
+            className="glass pointer-events-auto relative w-full max-w-[440px] cursor-grab touch-pan-y overflow-hidden rounded-card active:cursor-grabbing">
             <div className="flex items-center gap-3 py-3 pl-3 pr-2">
               {children(toast)}
               <button type="button" onClick={onClose} aria-label="Dismiss"
@@ -54,7 +54,7 @@ export default function Toast({ toast, onClose, duration = 5000, children }) {
             </div>
             {/* time left: one compositor animation per toast, paused with the timer */}
             <span aria-hidden="true" key={`bar-${id}`}
-              className="absolute inset-x-0 bottom-0 h-[2px] origin-left bg-gradient-to-r from-brand/70 to-brand"
+              className="absolute inset-x-0 bottom-0 h-[2px] origin-left bg-brand"
               style={{ animation: `toast-timer ${duration}ms linear forwards`, animationPlayState: paused ? "paused" : "running" }} />
           </motion.div>
         )}

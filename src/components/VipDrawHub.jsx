@@ -101,12 +101,12 @@ function PastDraws({ history }) {
               {Array.isArray(h.winners) && h.winners.length ? (
                 <div className="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-small">
                   {h.winners.slice(0, 3).map(w => (
-                    <span key={w.rank} className="text-fg-2">{w.rank === 1 ? "🥇" : w.rank === 2 ? "🥈" : "🥉"} {w.displayName} <span className="num text-gold">+{fmt(w.amount)}</span></span>
+                    <span key={w.rank} className="text-fg-2"><span className="num mr-1 font-semibold text-fg-1">{w.rank}.</span>{w.displayName} <span className="num text-gold">+{fmt(w.amount)}</span></span>
                   ))}
                   {h.winners.length > 3 && <span className="text-fg-3">+{h.winners.length - 3} more winners</span>}
                 </div>
               ) : h.winner ? (
-                <div className="mt-1 text-small text-fg-2">🥇 {h.winner} <span className="num text-gold">+{fmt(h.pool)}</span></div>
+                <div className="mt-1 text-small text-fg-2"><span className="num mr-1 font-semibold text-fg-1">1.</span>{h.winner} <span className="num text-gold">+{fmt(h.pool)}</span></div>
               ) : null}
             </li>
           ))}
@@ -124,11 +124,9 @@ export default function VipDrawHub({ draw, active, onOpenVip }) {
     <div className="space-y-4">
       {/* Hero: the jackpot + live countdown */}
       <motion.div initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.25 }}
-        className="relative overflow-hidden rounded-field border border-gold/40 bg-gradient-to-br from-[#1a1308] via-[#121018] to-[#0b0e14] px-5 py-6 text-center">
-        <span aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-60"
-          style={{ background: "radial-gradient(60% 90% at 50% -10%, rgb(var(--gold)/.18), transparent 70%)" }} />
+        className="relative overflow-hidden rounded-card border border-gold/40 bg-bg-1 px-5 py-5 text-center">
         <div className="relative">
-          <div className="flex items-center justify-center gap-1.5 text-[11px] uppercase tracking-[.14em] text-gold/90"><Sparkles className="h-3.5 w-3.5" />Today's VIP draw</div>
+          <div className="flex items-center justify-center gap-1.5 text-[11px] uppercase tracking-[.06em] text-gold/90"><Sparkles className="h-3.5 w-3.5" />Today's VIP draw</div>
           <div className="mt-2 flex items-center justify-center gap-2 font-display text-[2.4rem] font-black leading-none text-gold sm:text-[3rem]">
             <CoinIcon className="h-8 w-8 sm:h-9 sm:w-9" />{fmt(pool)}
           </div>

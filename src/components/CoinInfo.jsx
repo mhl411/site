@@ -69,7 +69,7 @@ export default function CoinInfo({ history, players }) {
           <div className="flex items-center gap-2">
             <Activity className="h-5 w-5 text-emerald" />
             <h2 id="activity-title" className="font-display text-display-m uppercase text-fg-1">Your activity</h2>
-            <Badge tone="emerald" dot pulse className="ml-auto">Live</Badge>
+            <Badge tone="emerald" dot className="ml-auto">Live</Badge>
           </div>
           <ul className="mt-4 max-h-[340px] space-y-2 overflow-y-auto overscroll-contain pr-1" aria-live="polite">
             <AnimatePresence initial={false}>
@@ -118,7 +118,7 @@ export default function CoinInfo({ history, players }) {
                 <span className="grid h-11 w-11 place-items-center rounded-card bg-gold/15 text-gold ring-1 ring-inset ring-gold/30"><Icon className="h-5 w-5" /></span>
                 <div className="mt-3 font-semibold text-fg-1">{title}</div>
                 <p className="mt-1 text-small leading-relaxed text-fg-2">{text}</p>
-                {i < 2 && <span aria-hidden="true" className="absolute -right-3 top-1/2 z-10 hidden h-px w-6 bg-gradient-to-r from-gold to-transparent md:block" />}
+                {i < 2 && <span aria-hidden="true" className="absolute -right-3 top-1/2 z-10 hidden h-px w-6 bg-gold/40 md:block" />}
               </motion.li>
             ))}
           </motion.ol>

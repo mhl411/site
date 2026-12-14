@@ -25,7 +25,7 @@ function Field({ icon: I, label, right, children, hint, error }) {
   return (
     <label className="block">
       <span className="mb-1 flex items-center justify-between text-xs text-slate-400"><span>{label}</span>{right}</span>
-      <div className={`flex items-center gap-2 rounded-xl border bg-ink-950 px-3 transition-colors focus-within:border-neon-mint/60 ${error ? "border-rose-400/60" : "border-white/10"}`}>
+      <div className={`flex items-center gap-2 rounded-field border bg-ink-950 px-3 transition-colors focus-within:border-brand/60 ${error ? "border-rose-400/60" : "border-white/10"}`}>
         <I className="h-4 w-4 shrink-0 text-slate-500" />{children}
       </div>
       {(hint || error) && <span className={`mt-1 block text-[11px] ${error ? "text-rose-300" : "text-slate-500"}`}>{error || hint}</span>}
@@ -68,7 +68,7 @@ function CodeInput({ value, onChange, disabled, error }) {
           onKeyDown={e => { if (e.key === "Backspace" && !d && i > 0) { refs.current[i - 1]?.focus(); set(i - 1, ""); e.preventDefault(); } if (e.key === "ArrowLeft" && i > 0) refs.current[i - 1]?.focus(); if (e.key === "ArrowRight" && i < 5) refs.current[i + 1]?.focus(); }}
           onPaste={e => { e.preventDefault(); paste(i, e.clipboardData.getData("text")); }}
           onFocus={e => e.target.select()}
-          className={`h-14 w-11 rounded-xl border bg-ink-950 text-center font-display text-2xl font-bold text-white outline-none transition-colors focus:border-neon-mint sm:w-12 ${error ? "border-rose-400/70" : d ? "border-neon-mint/50" : "border-white/10"}`} />
+          className={`h-14 w-11 rounded-field border bg-ink-950 text-center font-display text-2xl font-bold text-white outline-none transition-colors focus:border-brand sm:w-12 ${error ? "border-rose-400/70" : d ? "border-brand/50" : "border-white/10"}`} />
       ))}
     </div>
   );
@@ -83,7 +83,7 @@ function IncomingCode({ msg, onPaste, onClose }) {
       {msg && (
         <motion.div key={msg.code + msg.at} role="status" aria-live="polite" initial={{ y: -90, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: -90, opacity: 0 }} transition={{ type: "spring", stiffness: 320, damping: 26 }}
           className="fixed inset-x-0 top-3 z-[200] mx-auto w-[min(26rem,calc(100vw-1.5rem))]">
-          <div className="overflow-hidden rounded-2xl border border-white/15 bg-[#0f1520]/95 shadow-[0_20px_60px_-20px_rgba(0,0,0,.9)] backdrop-blur">
+          <div className="overflow-hidden rounded-card border border-white/15 bg-[#0f1520]/95">
             <div className="flex items-start gap-3 p-3.5">
               <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full" style={{ background: tg ? "#229ED9" : "#19f5a6" }}>{tg ? <Send className="h-5 w-5 text-white" /> : <Mail className="h-5 w-5 text-black" />}</span>
               <div className="min-w-0 flex-1">
@@ -95,9 +95,9 @@ function IncomingCode({ msg, onPaste, onClose }) {
             </div>
             <div className="flex items-center justify-between gap-2 border-t border-white/10 px-3.5 py-2">
               <span className="text-[11px] text-slate-500">Never share this code with anyone.</span>
-              <button onClick={() => { onPaste(msg.code); onClose(); }} className="flex items-center gap-1.5 rounded-lg bg-neon-mint px-3 py-1.5 text-xs font-bold text-black"><ClipboardPaste className="h-3.5 w-3.5" />Paste code</button>
+              <button onClick={() => { onPaste(msg.code); onClose(); }} className="flex items-center gap-1.5 rounded-lg bg-brand px-3 py-1.5 text-xs font-bold text-black"><ClipboardPaste className="h-3.5 w-3.5" />Paste code</button>
             </div>
-            <motion.div className="h-0.5 origin-left bg-neon-mint" initial={{ scaleX: 1 }} animate={{ scaleX: 0 }} transition={{ duration: 5, ease: "linear" }} />
+            <motion.div className="h-0.5 origin-left bg-brand" initial={{ scaleX: 1 }} animate={{ scaleX: 0 }} transition={{ duration: 5, ease: "linear" }} />
           </div>
         </motion.div>
       )}
@@ -180,13 +180,13 @@ export default function AuthModal({ open, reason, onClose, onAuthed, mode }) {
       <Modal open={open} onClose={onClose} onBack={goBack} accent="#19f5a6" width={480} label="Sign in or register">
         <div className="p-6 sm:p-7">
           <div className={backTo ? "pl-9" : ""}>
-            <div className="text-[11px] font-semibold uppercase tracking-[.3em] text-neon-mint">Z1 portal account</div>
-            <h3 className="font-display text-3xl font-black uppercase italic leading-tight">{title}</h3>
+            <div className="text-[11px] font-semibold uppercase tracking-[.06em] text-brand">Z1 portal account</div>
+            <h3 className="font-display text-3xl font-black uppercase leading-tight">{title}</h3>
           </div>
           {reason && (screen === "signin" || screen === "signup") && <p className="mt-1 text-sm text-amber-200">{reason}</p>}
 
           {(screen === "signin" || screen === "signup") && (
-            <div className="mt-4 grid grid-cols-2 rounded-xl border border-white/10 bg-black/30 p-1 text-sm font-semibold">
+            <div className="mt-4 grid grid-cols-2 rounded-field border border-white/10 bg-black/30 p-1 text-sm font-semibold">
               {[["signin", "Sign in"], ["signup", "Register"]].map(([id, l]) => (
                 <button key={id} type="button" onClick={() => { setScreen(id); setErr(""); }} className={`relative rounded-lg py-2 ${tab === id ? "text-white" : "text-slate-400"}`}>
                   {tab === id && <motion.span layoutId="authTab" className="absolute inset-0 rounded-lg bg-white/10" />}<span className="relative">{l}</span>
@@ -201,7 +201,7 @@ export default function AuthModal({ open, reason, onClose, onAuthed, mode }) {
                 <Field icon={User} label="Portal nickname" right={<span className="flex items-center gap-1 rounded-md bg-amber-300/10 px-1.5 py-0.5 text-[10px] font-bold text-amber-200"><Gift className="h-3 w-3" />+{fmt(WELCOME_BONUS)} coins for a new account</span>}
                   error={nick && !nickOk ? "3–16 letters, digits, _ . -" : taken ? "This nickname is taken" : ""} hint={nickOk && !taken ? "Nickname is free" : ""}>
                   <input value={nick} onChange={e => setNick(e.target.value)} maxLength={16} placeholder="e.g. RabonaKing" className={inputCls} autoComplete="off" spellCheck={false} />
-                  {nickOk && (taken ? <X className="h-4 w-4 text-rose-400" /> : <Check className="h-4 w-4 text-neon-mint" />)}
+                  {nickOk && (taken ? <X className="h-4 w-4 text-rose-400" /> : <Check className="h-4 w-4 text-brand" />)}
                 </Field>
                 <Field icon={kind === "telegram" ? AtSign : Mail} label={REMOTE ? "Email" : "Email or Telegram"} hint={REMOTE ? "A real confirmation code is emailed to you" : kind === "telegram" ? "The code comes from @Z1Bot (simulated)" : kind === "email" ? "The code comes by email (simulated)" : "you@example.com or @username"} error={contact && !kind && contact.length > 3 ? (REMOTE ? "Enter a valid email address" : "Enter an email or a Telegram @username") : ""}>
                   <input value={contact} onChange={e => setContact(e.target.value)} placeholder={REMOTE ? "you@example.com" : "you@example.com or @username"} className={inputCls} autoComplete="off" spellCheck={false} />
@@ -212,7 +212,7 @@ export default function AuthModal({ open, reason, onClose, onAuthed, mode }) {
                 <Meter pw={pw} />
                 <Field icon={Lock} label="Repeat password" error={pw2 && !match ? "Passwords don't match" : ""}>
                   <PasswordInput value={pw2} onChange={setPw2} placeholder="Repeat the password" autoComplete="new-password" show={show} setShow={setShow} />
-                  {match && <Check className="h-4 w-4 text-neon-mint" />}
+                  {match && <Check className="h-4 w-4 text-brand" />}
                 </Field>
                 <div>
                   <button type="button" onClick={() => setRefOpen(v => !v)} aria-expanded={refOpen} className="flex items-center gap-1.5 text-[13px] font-semibold text-slate-300 hover:text-white"><Ticket className="h-4 w-4 text-amber-300" />I have a friend's code<ChevronDown className={`h-4 w-4 transition-transform ${refOpen ? "rotate-180" : ""}`} /></button>
@@ -229,7 +229,7 @@ export default function AuthModal({ open, reason, onClose, onAuthed, mode }) {
                   <span>I agree to the rules: Z1 uses demo currency only. This account is not linked to any game publisher's account.</span>
                 </label>
                 {err && <p className="rounded-lg bg-rose-500/10 px-3 py-2 text-sm text-rose-300">{err}</p>}
-                <button disabled={!signupOk || !!busy} className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-neon-mint font-display text-lg font-bold uppercase tracking-wider text-black disabled:opacity-40">
+                <button disabled={!signupOk || !!busy} className="flex h-12 w-full items-center justify-center gap-2 rounded-field bg-brand font-display text-lg font-bold uppercase tracking-wider text-black disabled:opacity-40">
                   {busy === "signup" ? <Loader2 className="h-5 w-5 animate-spin" /> : "Create account & get code"}
                 </button>
               </motion.form>
@@ -240,12 +240,12 @@ export default function AuthModal({ open, reason, onClose, onAuthed, mode }) {
                 <Field icon={User} label={REMOTE ? "Email" : "Nickname, email or @Telegram"}>
                   <input value={ident} onChange={e => setIdent(e.target.value)} placeholder={REMOTE ? "you@example.com" : "RabonaKing or you@example.com"} className={inputCls} autoComplete="off" spellCheck={false} />
                 </Field>
-                <Field icon={Lock} label="Password" right={<button type="button" onClick={() => { setScreen("forgot"); setErr(""); }} className="font-semibold text-neon-mint hover:underline">Forgot password?</button>}>
+                <Field icon={Lock} label="Password" right={<button type="button" onClick={() => { setScreen("forgot"); setErr(""); }} className="font-semibold text-brand hover:underline">Forgot password?</button>}>
                   <PasswordInput value={lpw} onChange={setLpw} placeholder="Your Z1 password" autoComplete="current-password" show={show} setShow={setShow} />
                 </Field>
                 <label className="flex cursor-pointer items-center gap-2 text-[13px] text-slate-300"><input type="checkbox" checked={remember} onChange={e => setRemember(e.target.checked)} className="h-4 w-4 accent-[#19f5a6]" />Remember me on this device</label>
                 {err && <p className="rounded-lg bg-rose-500/10 px-3 py-2 text-sm text-rose-300">{err}</p>}
-                <button disabled={!ident || !lpw || !!busy} className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-neon-mint font-display text-lg font-bold uppercase tracking-wider text-black disabled:opacity-40">
+                <button disabled={!ident || !lpw || !!busy} className="flex h-12 w-full items-center justify-center gap-2 rounded-field bg-brand font-display text-lg font-bold uppercase tracking-wider text-black disabled:opacity-40">
                   {busy === "signin" ? <Loader2 className="h-5 w-5 animate-spin" /> : "Sign in"}
                 </button>
               </motion.form>
@@ -256,7 +256,7 @@ export default function AuthModal({ open, reason, onClose, onAuthed, mode }) {
                 <p className="text-sm text-slate-400">Enter your nickname, email or Telegram. We'll send a 6-digit code to the contact on your account.</p>
                 <Field icon={User} label={REMOTE ? "Email" : "Nickname, email or @Telegram"}><input value={ident} onChange={e => setIdent(e.target.value)} placeholder={REMOTE ? "you@example.com" : ""} className={inputCls} autoComplete="off" spellCheck={false} /></Field>
                 {err && <p className="rounded-lg bg-rose-500/10 px-3 py-2 text-sm text-rose-300">{err}</p>}
-                <button disabled={!ident || !!busy} className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-neon-mint font-display text-lg font-bold uppercase tracking-wider text-black disabled:opacity-40">{busy === "forgot" ? <Loader2 className="h-5 w-5 animate-spin" /> : "Send code"}</button>
+                <button disabled={!ident || !!busy} className="flex h-12 w-full items-center justify-center gap-2 rounded-field bg-brand font-display text-lg font-bold uppercase tracking-wider text-black disabled:opacity-40">{busy === "forgot" ? <Loader2 className="h-5 w-5 animate-spin" /> : "Send code"}</button>
               </motion.form>
             )}
 
@@ -264,29 +264,29 @@ export default function AuthModal({ open, reason, onClose, onAuthed, mode }) {
               <motion.div key="code" {...slide} className="mt-4 space-y-4">
                 {REMOTE ? (
                   <>
-                    <div className="flex items-start gap-3 rounded-xl border border-white/10 bg-white/[.03] p-3">
-                      <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-neon-mint/15"><Mail className="h-4 w-4 text-neon-mint" /></span>
+                    <div className="flex items-start gap-3 rounded-field border border-white/10 bg-white/[.03] p-3">
+                      <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-brand/15"><Mail className="h-4 w-4 text-brand" /></span>
                       <p className="text-sm text-slate-300">We emailed a confirmation link to <b className="text-white">{ch.to}</b>. Open it on this device — this screen updates on its own once you do.</p>
                     </div>
                     <div className="flex items-center justify-center gap-2 py-2 text-sm text-slate-400"><Loader2 className="h-4 w-4 animate-spin" />Waiting for confirmation…</div>
                     <div className="flex items-center justify-center gap-2 text-sm">
                       {left > 0 ? <span className="text-slate-500">Resend in <b className="num text-slate-300">{left}</b> s</span>
-                        : <button onClick={resend} disabled={!!busy} className="flex items-center gap-1.5 font-semibold text-neon-mint hover:underline"><RotateCcw className="h-4 w-4" />Resend email</button>}
+                        : <button onClick={resend} disabled={!!busy} className="flex items-center gap-1.5 font-semibold text-brand hover:underline"><RotateCcw className="h-4 w-4" />Resend email</button>}
                     </div>
                     {err && <p className="rounded-lg bg-rose-500/10 px-3 py-2 text-sm text-rose-300">{err}</p>}
                     <p className="text-center text-[11px] text-slate-500">Check your inbox (and spam folder).</p>
                   </>
                 ) : (
                   <>
-                    <div className="flex items-start gap-3 rounded-xl border border-white/10 bg-white/[.03] p-3">
-                      <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-neon-mint/15"><KeyRound className="h-4 w-4 text-neon-mint" /></span>
+                    <div className="flex items-start gap-3 rounded-field border border-white/10 bg-white/[.03] p-3">
+                      <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-brand/15"><KeyRound className="h-4 w-4 text-brand" /></span>
                       <p className="text-sm text-slate-300">We sent a 6-digit code to <b className="text-white">{ch.to}</b>{ch.channel === "telegram" ? " via @Z1Bot" : ""}. It's valid for 10 minutes.</p>
                     </div>
                     <CodeInput value={code} onChange={setCode} disabled={busy === "code"} error={!!codeErr} />
                     <div className="h-5 text-center text-sm">{busy === "code" ? <span className="inline-flex items-center gap-1.5 text-slate-400"><Loader2 className="h-4 w-4 animate-spin" />Checking…</span> : codeErr ? <span className="text-rose-300">{codeErr}</span> : null}</div>
                     <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
                       {left > 0 ? <span className="text-slate-500">Resend code in <b className="num text-slate-300">{left}</b> s</span>
-                        : <button onClick={resend} disabled={!!busy} className="flex items-center gap-1.5 font-semibold text-neon-mint hover:underline"><RotateCcw className="h-4 w-4" />Resend code</button>}
+                        : <button onClick={resend} disabled={!!busy} className="flex items-center gap-1.5 font-semibold text-brand hover:underline"><RotateCcw className="h-4 w-4" />Resend code</button>}
                       {ch.purpose === "verify" &&
                         <button onClick={() => { setEditing(v => !v); setNewContact(contact); setErr(""); }} className="flex items-center gap-1.5 text-slate-400 hover:text-white"><Pencil className="h-4 w-4" />Change email/Telegram</button>}
                     </div>
@@ -295,7 +295,7 @@ export default function AuthModal({ open, reason, onClose, onAuthed, mode }) {
                         <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden">
                           <div className="flex items-end gap-2 pt-1">
                             <div className="flex-1"><Field icon={contactKind(newContact) === "telegram" ? AtSign : Mail} label="New email or Telegram"><input value={newContact} onChange={e => setNewContact(e.target.value)} className={inputCls} autoComplete="off" spellCheck={false} /></Field></div>
-                            <button onClick={saveContact} disabled={!contactKind(newContact) || !!busy} className="h-[46px] rounded-xl bg-white px-4 text-sm font-bold text-black disabled:opacity-40">{busy === "contact" ? <Loader2 className="h-4 w-4 animate-spin" /> : "Send"}</button>
+                            <button onClick={saveContact} disabled={!contactKind(newContact) || !!busy} className="h-[46px] rounded-field bg-white px-4 text-sm font-bold text-black disabled:opacity-40">{busy === "contact" ? <Loader2 className="h-4 w-4 animate-spin" /> : "Send"}</button>
                           </div>
                         </motion.div>
                       )}
@@ -313,15 +313,15 @@ export default function AuthModal({ open, reason, onClose, onAuthed, mode }) {
                 <Meter pw={pw} />
                 <Field icon={Lock} label="Repeat new password" error={pw2 && !match ? "Passwords don't match" : ""}><PasswordInput value={pw2} onChange={setPw2} placeholder="Repeat" autoComplete="new-password" show={show} setShow={setShow} /></Field>
                 {err && <p className="rounded-lg bg-rose-500/10 px-3 py-2 text-sm text-rose-300">{err}</p>}
-                <button disabled={!lvl || lvl === "weak" || !match || !!busy} className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-neon-mint font-display text-lg font-bold uppercase tracking-wider text-black disabled:opacity-40">{busy === "newpw" ? <Loader2 className="h-5 w-5 animate-spin" /> : "Save and sign in"}</button>
+                <button disabled={!lvl || lvl === "weak" || !match || !!busy} className="flex h-12 w-full items-center justify-center gap-2 rounded-field bg-brand font-display text-lg font-bold uppercase tracking-wider text-black disabled:opacity-40">{busy === "newpw" ? <Loader2 className="h-5 w-5 animate-spin" /> : "Save and sign in"}</button>
               </motion.form>
             )}
 
             {screen === "done" && done && (
               <motion.div key="done" initial={{ opacity: 0, scale: .9 }} animate={{ opacity: 1, scale: 1 }} className="mt-6 flex flex-col items-center gap-3 py-4 text-center">
-                <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: "spring", stiffness: 300, damping: 14 }} className="grid h-16 w-16 place-items-center rounded-full bg-neon-mint shadow-[0_0_40px_rgba(25,245,166,.6)]"><BadgeCheck className="h-9 w-9 text-black" /></motion.span>
+                <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: "spring", stiffness: 300, damping: 14 }} className="grid h-16 w-16 place-items-center rounded-full bg-brand"><BadgeCheck className="h-9 w-9 text-black" /></motion.span>
                 <div className="font-display text-2xl font-black uppercase">{done.user?.nickname}</div>
-                <span className="flex items-center gap-1 rounded-full bg-neon-mint/15 px-3 py-1 text-sm font-bold text-neon-mint"><Check className="h-4 w-4" />Verified</span>
+                <span className="flex items-center gap-1 rounded-full bg-brand/15 px-3 py-1 text-sm font-bold text-brand"><Check className="h-4 w-4" />Verified</span>
                 {done.label === "Account verified" && <span className="flex items-center gap-1.5 text-sm text-amber-200"><Gift className="h-4 w-4" />+{fmt(WELCOME_BONUS)} welcome coins</span>}
               </motion.div>
             )}
@@ -329,7 +329,7 @@ export default function AuthModal({ open, reason, onClose, onAuthed, mode }) {
 
           {(screen === "signin" || screen === "signup") && (
             <div className="mt-5">
-              <div className="flex items-center gap-3 text-[11px] uppercase tracking-[.2em] text-slate-500"><span className="h-px flex-1 bg-white/10" />or continue with<span className="h-px flex-1 bg-white/10" /></div>
+              <div className="flex items-center gap-3 text-[11px] uppercase tracking-[.06em] text-slate-500"><span className="h-px flex-1 bg-white/10" />or continue with<span className="h-px flex-1 bg-white/10" /></div>
               <div className="mt-3 grid grid-cols-3 gap-2">
                 {PROVIDERS.map(p => {
                   const soon = REMOTE && !p.real;
@@ -339,13 +339,13 @@ export default function AuthModal({ open, reason, onClose, onAuthed, mode }) {
                         if (REMOTE && p.real) return location.assign(oauthUrl(p.id));
                         act(p.id, async () => { const r = await backend.signInWithProvider(p.id); onAuthed?.(r); onClose(); });
                       }}
-                      className="flex h-10 items-center justify-center gap-1.5 rounded-xl text-[13px] font-semibold transition hover:brightness-110 disabled:opacity-60" style={{ background: p.bg, color: p.fg }}>
+                      className="flex h-10 items-center justify-center gap-1.5 rounded-field text-[13px] font-semibold transition hover:brightness-110 disabled:opacity-60" style={{ background: p.bg, color: p.fg }}>
                       {busy === p.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <p.icon className="h-4 w-4" />}{p.label}
                     </button>
                   );
                 })}
               </div>
-              <p className="mt-3 flex gap-1.5 text-[11px] leading-relaxed text-slate-500"><ShieldCheck className="mt-px h-3.5 w-3.5 shrink-0 text-neon-mint" />Z1 accounts are separate from PlayStation, Xbox or Steam. Never enter those passwords here. {REMOTE ? "Google and Discord sign you in for real — your password stays with them, Z1 never sees it." : "Demo: accounts live in this browser only (passwords are stored hashed)."}</p>
+              <p className="mt-3 flex gap-1.5 text-[11px] leading-relaxed text-slate-500"><ShieldCheck className="mt-px h-3.5 w-3.5 shrink-0 text-brand" />Z1 accounts are separate from PlayStation, Xbox or Steam. Never enter those passwords here. {REMOTE ? "Google and Discord sign you in for real — your password stays with them, Z1 never sees it." : "Demo: accounts live in this browser only (passwords are stored hashed)."}</p>
             </div>
           )}
         </div>

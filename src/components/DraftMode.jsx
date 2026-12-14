@@ -100,7 +100,7 @@ export default function DraftMode({ coins, tokens = 0, trophies = 0, draft, onSa
           <div className="order-2 xl:order-1"><SquadPanel st={st} d={d} onPlay={toBracket} /></div>
           <div className="order-1 min-w-0 xl:order-2">
             <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-[12px] text-fg-3">
-              <span className="font-display text-[1rem] font-bold uppercase tracking-wider text-fg-2">{d.formation}</span>
+              <span className="font-display text-[1rem] font-bold uppercase tracking-wide text-fg-2">{d.formation}</span>
               <span className="hidden sm:inline">Tap an empty slot to see 5 cards</span>
               {(FORMATIONS[d.formation].slots.some(s => !d.squad[s.id]) || BENCH.some(id => !d.bench?.[id])) && (
                 <Button size="sm" variant="ghost" icon={<Dices />} onClick={autoFillSquad}>Auto-fill squad</Button>
@@ -125,26 +125,25 @@ export default function DraftMode({ coins, tokens = 0, trophies = 0, draft, onSa
 function Entry({ coins, tokens, trophies, onStart }) {
   return (
     <div className="space-y-5">
-      <Card as="section" tone={1} pad="none" radius="panel" className="overflow-hidden" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, ease: ease.out }}>
-        <div aria-hidden="true" className="absolute inset-0 bg-[radial-gradient(60%_90%_at_100%_0%,rgb(168_85_247/.22),transparent_60%),radial-gradient(50%_70%_at_0%_120%,rgb(var(--brand)/.14),transparent_60%)]" />
+      <Card as="section" tone={1} pad="none" radius="card" className="overflow-hidden" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, ease: ease.out }}>
         <div className="relative grid grid-cols-1 gap-6 p-5 sm:p-8 lg:grid-cols-[1.2fr_1fr] lg:items-center">
           <div className="min-w-0">
             <div className="mb-3 flex flex-wrap gap-2">
               <Badge tone="neutral" icon={<Swords />}>Game mode</Badge>
               {trophies > 0 && <Badge tone="gold" icon={<Trophy />}>{trophies} Draft {trophies === 1 ? "title" : "titles"}</Badge>}
             </div>
-            <h1 className="font-display text-[clamp(2.5rem,5vw,4.25rem)] font-black uppercase italic leading-[.9] text-fg-1">Football <span className="text-gold-grad pr-1">Draft</span></h1>
+            <h1 className="font-display text-[clamp(2.5rem,5vw,4.25rem)] font-black uppercase leading-[.9] text-fg-1">Football <span className="text-gold pr-1">Draft</span></h1>
             <p className="mt-3 max-w-prose text-body text-fg-2">Draft a squad one pick at a time, then win four knockout matches in a row. The stronger and better linked your XI, the better your chances.</p>
             <ol className="mt-5 grid gap-2 text-small text-fg-2 sm:grid-cols-2">
               {[["1", "Pay the entry", `${fmtShort(DRAFT_COST)} coins or a Draft Token`], ["2", "Pick a formation", "1 of 5 tactics"], ["3", "Pick a captain", "1 of 5 cards rated 94–97"], ["4", "Fill 10 slots + 3 subs", "1 of 5 cards for each slot"], ["5", "Play the knockout", "Live radar, key decisions, subs"], ["6", "Collect rewards", "Better the further you go"]].map(([n, a, b]) => (
-                <li key={n} className="flex items-start gap-2.5 rounded-[10px] border border-line bg-bg-2/40 p-2.5">
-                  <span className="grid h-6 w-6 shrink-0 place-items-center rounded-[7px] bg-gold/15 font-display font-bold text-gold">{n}</span>
+                <li key={n} className="flex items-start gap-2.5 rounded-card border border-line bg-bg-1 p-2.5">
+                  <span className="grid h-6 w-6 shrink-0 place-items-center rounded-field bg-bg-3 font-display tabular-nums font-bold text-gold">{n}</span>
                   <span className="leading-tight"><b className="block font-semibold text-fg-1">{a}</b><span className="text-[12px] text-fg-3">{b}</span></span>
                 </li>
               ))}
             </ol>
             <div className="mt-6 flex flex-wrap gap-3">
-              <Button variant="gold" size="lg" magnetic icon={<CoinIcon />} onClick={() => onStart(false)}>
+              <Button variant="gold" size="lg" icon={<CoinIcon />} onClick={() => onStart(false)}>
                 {coins >= DRAFT_COST ? `Start draft · ${fmt(DRAFT_COST)}` : "Top up to start"}
               </Button>
               {tokens > 0 && <Button variant="emerald" size="lg" icon={<Ticket />} onClick={() => onStart(true)}>Use Draft Token · {tokens}</Button>}
@@ -161,9 +160,9 @@ function RewardTable({ wins = -1 }) {
   return (
     <div className="min-w-0 rounded-card border border-line bg-bg-0/40 p-4">
       <h2 className="mb-3 flex items-center gap-2 font-display text-[1.25rem] font-bold uppercase text-fg-1"><Trophy className="h-4 w-4 text-gold" />Rewards</h2>
-      <ul className="space-y-1.5">
+      <ul>
         {REWARDS.map((r, i) => (
-          <li key={i} className={`flex items-center gap-3 rounded-[10px] px-2.5 py-2 text-small ${i === wins ? "bg-gold/15 ring-1 ring-gold/60" : i === 4 ? "bg-gold/[.06]" : "bg-white/[.03]"}`}>
+          <li key={i} className={`flex items-center gap-3 border-b border-line px-2 py-2 text-small ${i === wins ? "bg-gold/10" : ""}`}>
             <span className={`w-14 shrink-0 font-display text-[1rem] font-bold uppercase ${i === 4 ? "text-gold" : "text-fg-2"}`}>{i === 4 ? "Champ" : `${i} win${i === 1 ? "" : "s"}`}</span>
             <span className="min-w-0 flex-1 truncate text-fg-2">{r.label}{r.trophy && " + trophy"}</span>
             <span className="num flex shrink-0 items-center gap-1 font-semibold text-fg-1"><CoinIcon className="h-3.5 w-3.5" />{fmtShort(r.coins)}</span>
@@ -180,10 +179,10 @@ const PHASES = [["formation", "Formation"], ["captain", "Captain"], ["build", "S
 function Steps({ phase }) {
   const at = PHASES.findIndex(p => p[0] === phase);
   return (
-    <ol className="flex items-center justify-center gap-1 overflow-x-auto text-[10px] font-semibold uppercase tracking-wider" aria-label="Draft progress">
+    <ol className="flex items-center justify-center gap-1 overflow-x-auto text-[10px] font-semibold uppercase tracking-wide" aria-label="Draft progress">
       {PHASES.map(([id, label], i) => (
         <li key={id} className="flex shrink-0 items-center gap-1.5">
-          <span aria-current={i === at ? "step" : undefined} className={`rounded-full px-2 py-0.5 ${i === at ? "bg-gold-fill text-[#3b2300]" : i < at ? "bg-emerald/15 text-emerald" : "bg-white/[.05] text-fg-3"}`}>{label}</span>
+          <span aria-current={i === at ? "step" : undefined} className={`rounded-field px-2 py-0.5 ${i === at ? "bg-gold text-bg-0" : i < at ? "bg-emerald/15 text-emerald" : "bg-white/[.05] text-fg-3"}`}>{label}</span>
           {i < PHASES.length - 1 && <ChevronRight className="h-3 w-3 text-fg-3" aria-hidden="true" />}
         </li>
       ))}
@@ -237,7 +236,7 @@ function Fan({ cards, onPick, w = 150 }) {
             animate={{ opacity: 1, y: flat ? 0 : hover === i ? -26 : Math.abs(k) * 10, rotate: flat ? 0 : k * 7, x: 0, scale: hover === i ? 1.06 : 1, zIndex: hover === i ? 10 : 5 - Math.abs(k) }}
             transition={{ ...spring.pop, delay: hover === null ? 0.05 + i * 0.07 : 0 }}
             style={{ transformOrigin: "50% 120%" }}
-            className="relative shrink-0 snap-center rounded-[12px] outline-none focus-visible:ring-2 focus-visible:ring-gold sm:-mx-2">
+            className="relative shrink-0 snap-center rounded-card outline-none focus-visible:ring-2 focus-visible:ring-gold sm:-mx-2">
             <PlayerCard p={p} w={w} glow={p.tier !== "gold"} />
           </motion.button>
         );
@@ -249,7 +248,6 @@ function Fan({ cards, onPick, w = 150 }) {
 function CaptainPick({ formation, list, onPick }) {
   return (
     <Card tone={1} pad="md" className="overflow-hidden">
-      <div aria-hidden="true" className="absolute inset-0 bg-[radial-gradient(60%_60%_at_50%_60%,rgb(251_191_36/.12),transparent_70%)]" />
       <div className="relative">
         <h2 className="flex items-center gap-2 font-display text-display-m uppercase text-fg-1"><Crown className="h-5 w-5 text-gold" />Pick your captain</h2>
         <p className="mt-1 text-small text-fg-3">{formation} · Legends and Season Stars rated 94–97. He takes the slot that fits his position.</p>
@@ -277,16 +275,16 @@ function PickFan({ open, slot, cards, onPick, onClose, dupeWarn, current }) {
 function Bench({ bench, onSlot }) {
   return (
     <div className="rounded-card border border-line bg-bg-1/60 p-2.5">
-      <div className="mb-2 text-[10px] font-bold uppercase tracking-[.16em] text-fg-3">Bench · 3 subs</div>
+      <div className="mb-2 text-[10px] font-bold uppercase tracking-[.06em] text-fg-3">Bench · 3 subs</div>
       <div className="flex justify-center gap-2 xl:flex-col xl:items-center">
         {BENCH.map(id => {
           const p = bench[id];
           return (
             <button key={id} type="button" onClick={() => onSlot(id)} aria-label={p ? `${id}: ${p.first} ${p.name}, ${p.rating}. Change sub` : `${id}: empty. Add a sub`}
-              className="pressable group relative w-[64px] rounded-[8px] outline-none focus-visible:ring-2 focus-visible:ring-brand">
+              className="pressable group relative w-[64px] rounded-field outline-none focus-visible:ring-2 focus-visible:ring-brand">
               {p ? <PlayerCard p={p} w={64} glow={false} /> : (
-                <div className="grid aspect-[100/140] place-items-center rounded-[8px] border border-dashed border-brand/40 bg-[rgb(2_18_13/.7)] transition-colors group-hover:border-brand">
-                  <span className="font-display text-[11px] font-bold uppercase tracking-wider text-fg-3">Sub {id.slice(1)}</span>
+                <div className="grid aspect-[100/140] place-items-center rounded-field border border-dashed border-white/20 bg-bg-1 transition-colors group-hover:border-brand">
+                  <span className="font-display text-[11px] font-bold uppercase tracking-wide text-fg-3">Sub {id.slice(1)}</span>
                 </div>
               )}
             </button>
@@ -301,7 +299,7 @@ function Bench({ bench, onSlot }) {
 function Meter({ label, value, max, tint }) {
   return (
     <div>
-      <div className="flex items-baseline justify-between"><span className="text-[10px] font-bold uppercase tracking-[.16em] text-fg-3">{label}</span><span className={`font-display text-[1.375rem] font-black leading-none ${tint}`}>{value}<span className="text-[.8rem] text-fg-3">/{max}</span></span></div>
+      <div className="flex items-baseline justify-between"><span className="text-[10px] font-bold uppercase tracking-[.06em] text-fg-3">{label}</span><span className={`font-display text-[1.375rem] font-black leading-none ${tint}`}>{value}<span className="text-[.8rem] text-fg-3">/{max}</span></span></div>
       <div className="mt-1 h-1 overflow-hidden rounded-full bg-white/[.07]"><div className="h-full origin-left rounded-full bg-current transition-transform duration-page ease-out" style={{ transform: `scaleX(${Math.min(1, value / max)})` }} /></div>
     </div>
   );
@@ -327,7 +325,7 @@ function SquadPanel({ st, d, onPlay }) {
 function Opponents({ st }) {
   return (
     <div className="rounded-card border border-line bg-bg-1/60 p-2.5">
-      <div className="mb-1.5 text-[10px] font-bold uppercase tracking-[.16em] text-fg-3">Opponents</div>
+      <div className="mb-1.5 text-[10px] font-bold uppercase tracking-[.06em] text-fg-3">Opponents</div>
       <ul className="space-y-1 text-[12px]">
         {ROUNDS.map((r, i) => (
           <li key={r.id} className="flex items-center justify-between gap-2">
@@ -378,10 +376,10 @@ function Bracket({ d, onSave, onClaim, onMatch }) {
         {ROUNDS.map((r, i) => {
           const res = d.results[i], cur = i === round && !over;
           return (
-            <li key={r.id} className={`rounded-[10px] border px-2.5 py-1.5 text-[11px] ${res ? (res.win ? "border-emerald/40 bg-emerald/[.06]" : "border-danger/40 bg-danger/[.06]") : cur ? "border-gold/60 bg-gold/[.07]" : "border-line bg-bg-1/50"}`}>
+            <li key={r.id} className={`rounded-card border px-2.5 py-1.5 text-[11px] ${res ? (res.win ? "border-emerald/40 bg-emerald/[.06]" : "border-danger/40 bg-danger/[.06]") : cur ? "border-gold/60 bg-gold/[.07]" : "border-line bg-bg-1/50"}`}>
               <div className="flex items-center justify-between gap-1">
                 <span className="font-bold uppercase tracking-[.12em] text-fg-3">{r.short}</span>
-                <span className={`font-display text-[13px] font-bold ${res ? (res.win ? "text-emerald" : "text-danger") : "text-fg-3"}`}>
+                <span className={`num font-display text-[13px] font-bold ${res ? (res.win ? "text-emerald" : "text-danger") : "text-fg-3"}`}>
                   {res ? `${res.us}–${res.them}${res.pens ? "p" : ""}` : i === 3 ? <Trophy className="h-3.5 w-3.5" /> : "—"}
                 </span>
               </div>
@@ -397,13 +395,13 @@ function Bracket({ d, onSave, onClaim, onMatch }) {
           <Summary wins={wins} onClaim={() => onClaim(wins)} />
         ) : (
           <div className="flex flex-col items-center gap-4 py-6 text-center">
-            <div className="text-[11px] font-bold uppercase tracking-[.2em] text-fg-3">{ROUNDS[round].label}</div>
+            <div className="text-[11px] font-bold uppercase tracking-[.06em] text-fg-3">{ROUNDS[round].label}</div>
             <div className="flex items-center gap-5 font-display text-[1.5rem] font-black uppercase text-fg-1 sm:text-[2rem]">
               <span>Your XI <span className="text-gold">{d.ovr}</span></span><span className="text-fg-3">vs</span><span>{d.opps[round]} <span className="text-fg-2">{ROUNDS[round].opp}</span></span>
             </div>
             <div className="text-small text-fg-3">Estimated win chance <b className="text-fg-1">{Math.round(winChance(d.ovr, d.chem, round) * 100)}%</b> · you decide the key moments</div>
             <div className="flex flex-wrap items-center justify-center gap-2.5">
-              <Button variant="emerald" size="lg" magnetic icon={<Play />} onClick={() => setLive(true)}>Kick off</Button>
+              <Button variant="emerald" size="lg" icon={<Play />} onClick={() => setLive(true)}>Kick off</Button>
               <Button variant="ghost" size="lg" icon={<FastForward />} onClick={simulateRest}>Simulate to the end</Button>
             </div>
           </div>
@@ -411,12 +409,12 @@ function Bracket({ d, onSave, onClaim, onMatch }) {
       </Card>
 
       <aside className="order-3 space-y-2 text-[11px] xl:self-start">
-        <div className="rounded-[10px] border border-line bg-bg-1/50 p-2.5">
+        <div className="rounded-card border border-line bg-bg-1/50 p-2.5">
           <div className="flex justify-between"><span className="text-fg-3">Formation</span><b className="text-fg-1">{d.formation}</b></div>
           <div className="flex justify-between"><span className="text-fg-3">Rating</span><b className="text-gold">{d.ovr}</b></div>
           <div className="flex justify-between"><span className="text-fg-3">Chemistry</span><b className="text-emerald">{d.chem}/33</b></div>
         </div>
-        <ul className="space-y-1 rounded-[10px] border border-line bg-bg-1/50 p-2.5" aria-label="Rewards">
+        <ul className="space-y-1 rounded-card border border-line bg-bg-1/50 p-2.5" aria-label="Rewards">
           {REWARDS.map((r, i) => (
             <li key={i} className={`flex items-center justify-between gap-2 rounded-[6px] px-1.5 py-0.5 ${over && i === wins ? "bg-gold/15 text-gold" : "text-fg-3"}`}>
               <span>{i === 4 ? "Champion" : `${i} win${i === 1 ? "" : "s"}`}</span><span className="num">{fmtShort(r.coins)} + {r.packs.length} pack{r.packs.length > 1 ? "s" : ""}</span>
@@ -434,14 +432,14 @@ function Summary({ wins, onClaim }) {
   const claim = () => { if (claimed.current) return; claimed.current = true; onClaim(); };
   return (
     <motion.div initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} transition={spring.pop} className="flex flex-col items-center gap-4 py-4 text-center">
-      {wins === 4 ? <Trophy className="h-12 w-12 text-gold drop-shadow-[0_0_18px_rgb(251_191_36/.7)]" /> : <Shield className="h-10 w-10 text-fg-3" />}
-      <div className="font-display text-[2rem] font-black uppercase italic text-fg-1">{wins === 4 ? "Draft champion!" : `${wins} win${wins === 1 ? "" : "s"}`}</div>
+      {wins === 4 ? <Trophy className="h-12 w-12 text-gold" /> : <Shield className="h-10 w-10 text-fg-3" />}
+      <div className="font-display text-[2rem] font-black uppercase text-fg-1">{wins === 4 ? "Draft champion!" : `${wins} win${wins === 1 ? "" : "s"}`}</div>
       <div className="flex items-end justify-center gap-3">
         {r.packs.map((id, i) => <PackVisual key={i} pack={packById[id]} w={84} particles={false} />)}
         <div className="flex items-center gap-1.5 font-display text-[1.75rem] font-black text-gold"><CoinIcon className="h-6 w-6" />{fmt(r.coins)}</div>
       </div>
       <div className="text-small text-fg-2">{r.label}{r.trophy && " + Champion trophy on your profile"}</div>
-      <Button variant="gold" size="lg" magnetic icon={<Star />} onClick={claim}>Claim rewards</Button>
+      <Button variant="gold" size="lg" icon={<Star />} onClick={claim}>Claim rewards</Button>
     </motion.div>
   );
 }

@@ -128,12 +128,12 @@ export default function DraftMatch({ d, round, onFinish }) {
           {phase === "pens" && <Penalty key="pens" pen={pen} onShoot={shoot} />}
         </AnimatePresence>
       </div>
-      <ul className="grid gap-1.5 sm:grid-cols-2" aria-live="polite">
+      <ul className="grid gap-x-6 sm:grid-cols-2" aria-live="polite">
         <AnimatePresence initial={false}>
           {log.map(e => (
             <motion.li key={e.id} layout initial={{ opacity: 0, x: -12 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.25 }}
-              className={`flex items-center gap-2 rounded-[10px] px-3 py-1.5 text-small ${e.kind === "goal-us" ? "bg-emerald/15 font-semibold text-emerald" : e.kind === "goal-them" ? "bg-danger/10 text-danger" : e.kind === "sub" ? "bg-gold/10 text-gold" : "bg-white/[.04] text-fg-2"}`}>
-              <span className="num w-8 shrink-0 font-bold text-fg-1">{Math.round(e.m)}'</span>{e.text}
+              className={`grid grid-cols-[2.25rem_1fr] items-center gap-2 border-b border-line px-1 py-1.5 text-small ${e.kind === "goal-us" ? "font-semibold text-emerald" : e.kind === "goal-them" ? "text-danger" : e.kind === "sub" ? "text-gold" : "text-fg-2"}`}>
+              <span className="num text-right font-bold text-fg-1">{Math.round(e.m)}'</span><span className="min-w-0">{e.text}</span>
             </motion.li>
           ))}
         </AnimatePresence>
@@ -145,22 +145,21 @@ export default function DraftMatch({ d, round, onFinish }) {
 // Stadium board: LED-style panel with the score, clock and stage.
 function Scoreboard({ opp, score, minute, round, phase }) {
   return (
-    <div className="relative overflow-hidden rounded-card border border-white/10 bg-[#05070b] p-3 shadow-[inset_0_0_40px_rgb(0_0_0/.8)] sm:p-4">
-      <div aria-hidden="true" className="absolute inset-0 opacity-[.18] [background:radial-gradient(circle,rgb(255_255_255/.5)_0.6px,transparent_0.8px)_0_0/4px_4px]" />
-      <div className="relative flex items-center justify-between gap-2 text-[10px] font-bold uppercase tracking-[.2em] text-fg-3">
+    <div className="relative overflow-hidden rounded-card border border-line bg-bg-1 p-3 sm:p-4">
+      <div className="relative flex items-center justify-between gap-2 text-[10px] font-bold uppercase tracking-[.06em] text-fg-3">
         <span>{ROUNDS[round].label}</span>
-        <span className="flex items-center gap-1.5 text-[#fcd34d]"><Timer className="h-3 w-3" />{phase === "half" ? "HT" : phase === "end" ? "FT" : phase === "pens" ? "PEN" : `${Math.floor(minute)}'`}</span>
+        <span className="flex items-center gap-1.5 text-gold"><Timer className="h-3 w-3" />{phase === "half" ? "HT" : phase === "end" ? "FT" : phase === "pens" ? "PEN" : `${Math.floor(minute)}'`}</span>
       </div>
       <div className="relative mt-1 grid grid-cols-[1fr_auto_1fr] items-center gap-3 font-display font-black uppercase">
         <span className="truncate text-right text-[1.25rem] text-fg-1 sm:text-[1.75rem]">Your XI</span>
-        <span className="num rounded-[8px] bg-black px-3 py-0.5 text-[2.5rem] leading-none text-[#fcd34d] [text-shadow:0_0_14px_rgb(252_211_77/.7)] sm:text-[3rem]">
+        <span className="num rounded-field bg-bg-0 px-3 py-0.5 text-[2.5rem] leading-none text-fg-1 sm:text-[3rem]">
           <motion.span key={`u${score.us}`} initial={{ scale: 1.6 }} animate={{ scale: 1 }} transition={spring.pop} className="inline-block">{score.us}</motion.span>
           <span className="mx-1.5 text-fg-3">:</span>
           <motion.span key={`t${score.them}`} initial={{ scale: 1.6 }} animate={{ scale: 1 }} transition={spring.pop} className="inline-block">{score.them}</motion.span>
         </span>
         <span className="truncate text-[1.25rem] text-fg-2 sm:text-[1.75rem]">{opp}</span>
       </div>
-      <div className="relative mt-2 h-1 overflow-hidden rounded-full bg-white/[.08]"><div className="h-full origin-left bg-[#fcd34d]" style={{ transform: `scaleX(${minute / 90})` }} /></div>
+      <div className="relative mt-2 h-1 overflow-hidden rounded-full bg-white/[.08]"><div className="h-full origin-left bg-gold" style={{ transform: `scaleX(${minute / 90})` }} /></div>
     </div>
   );
 }
@@ -169,24 +168,24 @@ function Scoreboard({ opp, score, minute, round, phase }) {
 function Radar({ ball, phase }) {
   const us = ball.side === "us";
   return (
-    <div className="relative aspect-[16/9] w-full overflow-hidden rounded-card border border-brand/25 sm:aspect-[2/1]">
-      <div aria-hidden="true" className="absolute inset-0" style={{ background: "repeating-linear-gradient(90deg,#06231a 0 10%,#072a1f 10% 20%)" }} />
+    <div className="relative aspect-[16/9] w-full overflow-hidden rounded-card border border-white/15 sm:aspect-[2/1]">
+      <div aria-hidden="true" className="absolute inset-0" style={{ background: "#12201A" }} />
       <svg viewBox="0 0 200 100" preserveAspectRatio="none" className="absolute inset-0 h-full w-full" aria-hidden="true">
-        <g fill="none" stroke="rgb(25 245 166 / .45)" strokeWidth=".6">
-          <rect x="3" y="3" width="194" height="94" rx="2" /><line x1="100" y1="3" x2="100" y2="97" /><circle cx="100" cy="50" r="12" />
+        <g fill="none" stroke="rgb(255 255 255 / .15)" strokeWidth=".4" vectorEffect="non-scaling-stroke">
+          <rect x="3" y="3" width="194" height="94" rx="0" /><line x1="100" y1="3" x2="100" y2="97" /><circle cx="100" cy="50" r="12" />
           <rect x="3" y="26" width="24" height="48" /><rect x="173" y="26" width="24" height="48" />
           <rect x="3" y="39" width="8" height="22" /><rect x="189" y="39" width="8" height="22" />
         </g>
-        <rect x="173" y="26" width="24" height="48" fill={us && ball.x > 75 ? "rgb(25 245 166 / .12)" : "transparent"} />
+        <rect x="173" y="26" width="24" height="48" fill={us && ball.x > 75 ? "rgb(var(--brand) / .12)" : "transparent"} />
         <rect x="3" y="26" width="24" height="48" fill={!us && ball.x < 25 ? "rgb(239 68 68 / .12)" : "transparent"} />
       </svg>
-      <div className="absolute left-3 top-2 text-[10px] font-bold uppercase tracking-[.18em] text-fg-3">Defend</div>
-      <div className="absolute right-3 top-2 text-[10px] font-bold uppercase tracking-[.18em] text-brand">Attack →</div>
+      <div className="absolute left-3 top-2 text-[10px] font-bold uppercase tracking-[.06em] text-fg-3">Defend</div>
+      <div className="absolute right-3 top-2 text-[10px] font-bold uppercase tracking-[.06em] text-brand">Attack →</div>
       <motion.div className="absolute" animate={{ left: `${ball.x}%`, top: `${ball.y}%` }} transition={{ duration: phase === "play" ? 0.6 : 1.1, ease: ease.out }}>
         <div className="relative -translate-x-1/2 -translate-y-1/2">
-          <span className={`absolute left-1/2 top-1/2 h-8 w-8 -translate-x-1/2 -translate-y-1/2 rounded-full ${us ? "bg-brand/25" : "bg-danger/25"} decor-loop animate-ping`} />
-          <span className="relative block h-3.5 w-3.5 rounded-full bg-white shadow-[0_0_10px_rgb(255_255_255/.9)] ring-2 ring-black/40" />
-          {ball.name && <span className={`absolute left-1/2 top-4 -translate-x-1/2 whitespace-nowrap rounded-[6px] px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider ${us ? "bg-brand text-bg-0" : "bg-danger text-white"}`}>{ball.name}</span>}
+          <span className={`absolute left-1/2 top-1/2 h-8 w-8 -translate-x-1/2 -translate-y-1/2 rounded-full ${us ? "bg-brand/25" : "bg-danger/25"}`} />
+          <span className="relative block h-3.5 w-3.5 rounded-full bg-white ring-1 ring-black/60" />
+          {ball.name && <span className={`absolute left-1/2 top-4 -translate-x-1/2 whitespace-nowrap rounded-field px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide ${us ? "bg-brand text-bg-0" : "bg-danger text-white"}`}>{ball.name}</span>}
         </div>
       </motion.div>
     </div>
@@ -197,12 +196,12 @@ function Moment({ moment, edge, onPick }) {
   const att = moment.kind === "attack", opts = att ? ATTACK_OPTS : DEFENSE_OPTS;
   return (
     <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.4 }}
-      className="absolute inset-0 grid place-items-center bg-[radial-gradient(circle,rgb(0_0_0/.45),rgb(0_0_0/.85))] p-3" role="dialog" aria-label="Key moment">
+      className="absolute inset-0 grid place-items-center bg-bg-0/85 p-3" role="dialog" aria-label="Key moment">
       <motion.div initial={{ scale: 0.85, y: 20 }} animate={{ scale: 1, y: 0 }} transition={{ ...spring.pop, delay: 0.15 }} className="w-full max-w-xl text-center">
-        <div className={`mx-auto mb-2 flex w-fit items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-black uppercase tracking-[.2em] ${att ? "bg-brand text-bg-0" : "bg-danger text-white"}`}>
+        <div className={`mx-auto mb-2 flex w-fit items-center gap-1.5 rounded-field px-2.5 py-1 text-[11px] font-black uppercase tracking-[.06em] ${att ? "bg-brand text-bg-0" : "bg-danger text-white"}`}>
           {att ? <Zap className="h-3.5 w-3.5" /> : <Shield className="h-3.5 w-3.5" />}{moment.m}' · Key moment
         </div>
-        <div className="font-display text-[1.5rem] font-black uppercase italic leading-tight text-fg-1 sm:text-[2rem]">
+        <div className="font-display text-[1.5rem] font-black uppercase leading-tight text-fg-1 sm:text-[2rem]">
           {att ? "2-on-1 in front of goal! Your call?" : "Dangerous attack by the opponent!"}
         </div>
         <div className="mx-auto mt-3 h-1.5 max-w-xs overflow-hidden rounded-full bg-white/10">
@@ -230,13 +229,13 @@ function HalfTime({ bench, onSub, onSkip }) {
     <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
       className="absolute inset-0 grid place-items-center overflow-y-auto bg-bg-0/85 p-3" role="dialog" aria-label="Half-time">
       <div className="text-center">
-        <div className="font-display text-[1.75rem] font-black uppercase italic text-fg-1">Half-time · make a sub?</div>
+        <div className="font-display text-[1.75rem] font-black uppercase text-fg-1">Half-time · make a sub?</div>
         <div className="text-small text-fg-3">The player you bring on gives +15% attack in the second half. No change after 10 s.</div>
         <div className="mt-3 flex justify-center gap-3">
           {bench.map(p => (
-            <button key={p.uid} type="button" onClick={() => onSub(p)} className="pressable group flex flex-col items-center gap-1.5 rounded-[12px] p-1 outline-none focus-visible:ring-2 focus-visible:ring-gold" aria-label={`Bring on ${p.first} ${p.name}`}>
+            <button key={p.uid} type="button" onClick={() => onSub(p)} className="pressable group flex flex-col items-center gap-1.5 rounded-card p-1 outline-none focus-visible:ring-2 focus-visible:ring-gold" aria-label={`Bring on ${p.first} ${p.name}`}>
               <div className="transition-transform group-hover:-translate-y-1"><PlayerCard p={p} w={86} glow={false} /></div>
-              <span className="flex items-center gap-1 rounded-full bg-gold/15 px-2 py-0.5 text-[11px] font-bold uppercase text-gold"><ArrowRightLeft className="h-3 w-3" />Sub on</span>
+              <span className="flex items-center gap-1 rounded-field bg-gold/15 px-2 py-0.5 text-[11px] font-bold uppercase text-gold"><ArrowRightLeft className="h-3 w-3" />Sub on</span>
             </button>
           ))}
         </div>
@@ -252,9 +251,9 @@ function Penalty({ pen, onShoot }) {
     <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
       className="absolute inset-0 grid place-items-center bg-bg-0/85 p-3" role="dialog" aria-label="Deciding penalty">
       <div className="w-full max-w-md text-center">
-        <div className="font-display text-[1.75rem] font-black uppercase italic text-fg-1">Deciding penalty!</div>
+        <div className="font-display text-[1.75rem] font-black uppercase text-fg-1">Deciding penalty!</div>
         <div className="text-small text-fg-3">Pick a corner. The keeper guesses at random: wrong side 80% goal, right side 25%.</div>
-        <div className="relative mx-auto mt-3 aspect-[3/1] w-full rounded-t-[6px] border-x-4 border-t-4 border-white/90 bg-[repeating-linear-gradient(45deg,rgb(255_255_255/.06)_0_4px,transparent_4px_10px)]">
+        <div className="relative mx-auto mt-3 aspect-[3/1] w-full border-x-2 border-t-2 border-white/70 bg-bg-1">
           {!pen && <div className="absolute inset-0 grid grid-cols-3">
             {Z.map(z => (
               <button key={z} type="button" onClick={() => onShoot(z)} className="group grid place-items-center border-white/10 transition-colors hover:bg-brand/15 [&:not(:last-child)]:border-r" aria-label={`Shoot ${z}`}>
@@ -264,8 +263,8 @@ function Penalty({ pen, onShoot }) {
           </div>}
           {pen && (
             <>
-              <motion.div className="absolute bottom-1 h-[60%] w-[18%] rounded-t-full bg-[#f97316]/80" initial={{ left: "41%" }} animate={{ left: `${X[pen.keeper] - 9}%` }} transition={{ duration: 0.45, ease: ease.out }} />
-              <motion.div className="absolute h-4 w-4 rounded-full bg-white shadow-[0_0_10px_white]" initial={{ left: "48%", top: "140%" }} animate={{ left: `${X[pen.zone] - 2}%`, top: "35%" }} transition={{ duration: 0.4, ease: ease.out }} />
+              <motion.div className="absolute bottom-1 h-[60%] w-[18%] rounded-t-full bg-gold/80" initial={{ left: "41%" }} animate={{ left: `${X[pen.keeper] - 9}%` }} transition={{ duration: 0.45, ease: ease.out }} />
+              <motion.div className="absolute h-4 w-4 rounded-full bg-white" initial={{ left: "48%", top: "140%" }} animate={{ left: `${X[pen.zone] - 2}%`, top: "35%" }} transition={{ duration: 0.4, ease: ease.out }} />
               <motion.div initial={{ opacity: 0, scale: 0.7 }} animate={{ opacity: 1, scale: 1 }} transition={{ ...spring.pop, delay: 0.5 }}
                 className={`absolute inset-x-0 -bottom-12 font-display text-[1.75rem] font-black uppercase ${pen.ok ? "text-emerald" : "text-danger"}`}>{pen.ok ? "Goal!" : "Saved!"}</motion.div>
             </>

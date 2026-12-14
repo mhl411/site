@@ -22,8 +22,8 @@ const nextLine = t => (t.next ? `${t.next.discount}% off forever` : "");
 export function RankBadge({ tier, size = "md" }) {
   const big = size === "lg";
   return (
-    <span className={`inline-flex items-center gap-1.5 rounded-md font-display font-black uppercase italic tracking-wide ${big ? "px-2.5 py-1 text-[15px]" : "px-2 py-0.5 text-[12px]"}`}
-      style={{ background: `${tier.color}22`, color: tier.color, boxShadow: `inset 0 0 0 1px ${tier.color}55` }}>
+    <span className={`inline-flex items-center gap-1.5 rounded-md font-display font-bold uppercase tracking-wide ${big ? "px-2.5 py-1 text-[15px]" : "px-2 py-0.5 text-[12px]"}`}
+      style={{ background: `${tier.color}22`, color: tier.color, border: `1px solid ${tier.color}55` }}>
       <Crown className={big ? "h-4 w-4" : "h-3.5 w-3.5"} />{tier.name}
     </span>
   );
@@ -50,9 +50,9 @@ export function VipProgress({ user, volume, adding = 0, onSignIn }) {
       </div>
       {t.next ? (
         <>
-          <div className="relative mt-2.5 h-2 overflow-hidden rounded-full bg-white/10">
-            <motion.div className="absolute inset-y-0 left-0 rounded-full opacity-40" style={{ background: t.next.color }} animate={{ width: `${Math.min(100, ((volume + adding - t.from) / (t.next.from - t.from)) * 100)}%` }} transition={{ duration: 0.4 }} />
-            <motion.div className="absolute inset-y-0 left-0 rounded-full" style={{ background: t.color }} initial={{ width: 0 }} animate={{ width: `${Math.max(3, t.progress * 100)}%` }} transition={{ duration: 0.6 }} />
+          <div className="relative mt-2.5 h-2 overflow-hidden rounded-sm bg-bg-3">
+            <motion.div className="absolute inset-y-0 left-0 rounded-sm opacity-40" style={{ background: t.next.color }} animate={{ width: `${Math.min(100, ((volume + adding - t.from) / (t.next.from - t.from)) * 100)}%` }} transition={{ duration: 0.4 }} />
+            <motion.div className="absolute inset-y-0 left-0 rounded-sm" style={{ background: t.color }} initial={{ width: 0 }} animate={{ width: `${Math.max(3, t.progress * 100)}%` }} transition={{ duration: 0.6 }} />
           </div>
           <p className="mt-2 text-[12.5px] text-fg-2">
             {ups ? <span className="font-semibold text-emerald">{`This order takes you to ${after.name} (${after.discount}% off forever).`}</span>
@@ -68,8 +68,8 @@ export function VipProgress({ user, volume, adding = 0, onSignIn }) {
 export function VipPanel({ user, volume, onSignIn }) {
   const t = tierOf(volume, user?.vipTier);
   return (
-    <section className="overflow-hidden rounded-panel border border-line bg-bg-1/80 shadow-e2" aria-labelledby="vip-title">
-      <div className="relative p-5 sm:p-6" style={{ background: `radial-gradient(80% 140% at 0% 0%, ${t.color}26, transparent 60%)` }}>
+    <section className="overflow-hidden rounded-panel border border-line bg-bg-1" aria-labelledby="vip-title">
+      <div className="relative p-5 sm:p-6" >
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <div className="text-[11px] font-bold uppercase tracking-[.24em] text-fg-3">VIP status</div>
@@ -83,7 +83,7 @@ export function VipPanel({ user, volume, onSignIn }) {
         {!user ? <p className="mt-3 text-small text-fg-2">Sign in to start collecting volume. <button type="button" onClick={onSignIn} className="font-semibold text-brand underline-offset-2 hover:underline">Sign in</button></p>
           : t.next ? (
             <div className="mt-4">
-              <div className="h-2.5 overflow-hidden rounded-full bg-white/10"><motion.div className="h-full rounded-full" style={{ background: `linear-gradient(90deg, ${t.color}, ${t.next.color})` }} initial={{ width: 0 }} animate={{ width: `${Math.max(3, t.progress * 100)}%` }} transition={{ duration: 0.8 }} /></div>
+              <div className="h-2.5 overflow-hidden rounded-sm bg-bg-3"><motion.div className="h-full rounded-sm" style={{ background: t.color }} initial={{ width: 0 }} animate={{ width: `${Math.max(3, t.progress * 100)}%` }} transition={{ duration: 0.8 }} /></div>
               <p className="mt-2 text-small text-fg-2">{`Only ${fmtShort(t.toNext)} left to ${t.next.name} (${nextLine(t)}).`}</p>
             </div>
           ) : <p className="mt-3 text-small text-gold">Top rank reached.</p>}
@@ -93,10 +93,10 @@ export function VipPanel({ user, volume, onSignIn }) {
         {TIERS.map(x => {
           const on = x.id === t.id, got = volume >= x.from || TIERS.indexOf(x) <= TIERS.findIndex(y => y.id === t.id);
           return (
-            <li key={x.id} className={`relative bg-bg-1 p-4 ${on ? "bg-[linear-gradient(180deg,rgb(255_255_255/.05),transparent)]" : ""}`}>
+            <li key={x.id} className={`relative bg-bg-1 p-4 ${on ? "bg-bg-2" : ""}`}>
               {on && <span className="absolute inset-x-0 top-0 h-0.5" style={{ background: x.color }} />}
               <div className="flex items-center justify-between gap-2">
-                <span className="font-display text-[1.15rem] font-black uppercase italic" style={{ color: x.color }}>{x.name}</span>
+                <span className="font-display text-[1.15rem] font-bold uppercase" style={{ color: x.color }}>{x.name}</span>
                 {on ? <span className="rounded-full bg-white/10 px-2 py-0.5 text-[10.5px] font-bold uppercase text-fg-1">You</span> : !got && <Lock className="h-3.5 w-3.5 text-fg-3" />}
               </div>
               <div className="mt-0.5 text-[11.5px] text-fg-3">{x.from ? `from ${fmtShort(x.from)} in orders` : "from the first order"}</div>
@@ -116,9 +116,9 @@ export function VipPanel({ user, volume, onSignIn }) {
 const LOG = { cashback: ["Cashback", ArrowDownLeft, "text-emerald"], referral: ["Friend's order", UserPlus, "text-emerald"], spent: ["Used on an order", ArrowUpRight, "text-gold"], refund: ["Returned (order cancelled)", ArrowDownLeft, "text-emerald"] };
 export function BonusWallet({ bonus = 0, log = [] }) {
   return (
-    <section className="rounded-panel border border-line bg-bg-1/80 p-5 shadow-e2" aria-labelledby="bw-title">
+    <section className="rounded-panel border border-line bg-bg-1 p-5" aria-labelledby="bw-title">
       <div className="flex items-center justify-between gap-3">
-        <h2 id="bw-title" className="flex items-center gap-2 font-display text-[1.2rem] font-black uppercase italic text-fg-1"><Wallet className="h-5 w-5 text-emerald" />Bonus balance</h2>
+        <h2 id="bw-title" className="flex items-center gap-2 font-display text-[1.2rem] font-bold uppercase text-fg-1"><Wallet className="h-5 w-5 text-emerald" />Bonus balance</h2>
         <span className="flex items-center gap-1.5 font-display text-[1.6rem] font-black text-emerald"><GoldCoinIcon className="h-6 w-6" glow={false} /><span className="num">{fmt(bonus)}</span></span>
       </div>
       <p className="mt-1 text-[12.5px] text-fg-3">Cashback from your orders and your friends' orders lands here. In the Coin Shop it can pay up to 30% of an order's coins.</p>
@@ -143,9 +143,9 @@ export function ReferralPanel({ user, onSignIn, onDemo }) {
   const [copied, setCopied] = useState(null);
   if (!user) {
     return (
-      <section className="rounded-panel border border-line bg-bg-1/80 p-8 text-center shadow-e2">
+      <section className="rounded-panel border border-line bg-bg-1 p-8 text-center">
         <UserPlus className="mx-auto h-10 w-10 text-brand" />
-        <h2 className="mt-3 font-display text-[1.6rem] font-black uppercase italic text-fg-1">Invite a friend</h2>
+        <h2 className="mt-3 font-display text-[1.6rem] font-bold uppercase text-fg-1">Invite a friend</h2>
         <p className="mx-auto mt-2 max-w-md text-small text-fg-2">{`Sign in to get your personal code. You earn ${REF_PCT}% of every order your friends complete, as bonus coins.`}</p>
         <button type="button" onClick={onSignIn} className="mt-4 rounded-[10px] bg-brand px-5 py-2.5 text-[14px] font-bold text-bg-0">Sign in</button>
       </section>
@@ -159,11 +159,10 @@ export function ReferralPanel({ user, onSignIn, onDemo }) {
   const steps = ["Share your link or code", "Your friend signs up with it", `You get ${REF_PCT}% of each of their orders`];
   return (
     <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
-      <section className="relative overflow-hidden rounded-panel border border-line bg-bg-1/80 p-5 shadow-e2 sm:p-7" aria-labelledby="ref-title">
-        <div aria-hidden="true" className="pointer-events-none absolute -right-20 -top-24 h-72 w-72 rounded-full bg-[radial-gradient(circle,rgb(var(--brand)/.18),transparent_65%)]" />
+      <section className="relative overflow-hidden rounded-panel border border-line bg-bg-1 p-5 sm:p-7" aria-labelledby="ref-title">
         <div className="relative">
           <div className="text-[11px] font-bold uppercase tracking-[.24em] text-fg-3">Partner programme</div>
-          <h2 id="ref-title" className="mt-1 font-display text-[clamp(1.6rem,4vw,2.4rem)] font-black uppercase italic leading-none text-fg-1">Invite a friend</h2>
+          <h2 id="ref-title" className="mt-1 font-display text-[clamp(1.6rem,4vw,2.4rem)] font-bold uppercase leading-none text-fg-1">Invite a friend</h2>
           <p className="mt-2 max-w-xl text-small text-fg-2">{`Every friend who signs up with your code brings you ${REF_PCT}% of the coins of each order they complete, straight to your bonus balance. No limit on friends.`}</p>
 
           <div className="mt-5 flex flex-wrap items-center gap-3">
@@ -203,11 +202,11 @@ export function ReferralPanel({ user, onSignIn, onDemo }) {
       </section>
 
       <div className="space-y-3">
-        <div className="rounded-[14px] border border-line bg-bg-1/80 p-4">
+        <div className="rounded-[14px] border border-line bg-bg-1 p-4">
           <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[.18em] text-fg-3"><UserPlus className="h-3.5 w-3.5" />Friends invited</div>
           <div className="mt-1 font-display text-[2.2rem] font-black leading-none text-fg-1">{fmt(r.invited || 0)}</div>
         </div>
-        <div className="rounded-[14px] border border-line bg-bg-1/80 p-4">
+        <div className="rounded-[14px] border border-line bg-bg-1 p-4">
           <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[.18em] text-fg-3"><Gift className="h-3.5 w-3.5" />Bonus coins earned</div>
           <div className="mt-1 flex items-center gap-2 font-display text-[2.2rem] font-black leading-none text-emerald"><GoldCoinIcon className="h-7 w-7" glow={false} /><span className="num">{fmt(r.earned || 0)}</span></div>
           {r.pending > 0 && <div className="mt-1 text-[12px] text-fg-3">{`${fmt(r.pending)} waiting to be added`}</div>}

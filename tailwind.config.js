@@ -32,7 +32,7 @@ export default {
         // Legacy names, kept so screens that are not redesigned yet keep rendering.
         // Each one now points at the matching token; they are removed screen by screen.
         ink: { 950: token("bg-0"), 900: token("bg-1"), 800: token("bg-2"), 700: token("bg-3"), 600: "#262e44" },
-        neon: { mint: token("brand"), cyan: "#22d3ee", violet: "#a855f7", pink: "#f472b6", gold: "#fcd34d" },
+        neon: { mint: token("brand"), cyan: "#6C93B5", violet: "#8C84B0", pink: "#C48C9C", gold: "#D2A441" },
       },
 
       // ------------------------------------------------------------ typography
@@ -48,19 +48,23 @@ export default {
         title: ["1.125rem", { lineHeight: "1.35", letterSpacing: "-.005em", fontWeight: "600" }],
         body: ["0.9375rem", { lineHeight: "1.6", letterSpacing: "0", fontWeight: "400" }],
         small: ["0.8125rem", { lineHeight: "1.5", letterSpacing: "0", fontWeight: "500" }],
-        label: ["0.6875rem", { lineHeight: "1", letterSpacing: ".16em", fontWeight: "600" }],
+        label: ["0.6875rem", { lineHeight: "1", letterSpacing: ".06em", fontWeight: "600" }],
       },
       letterSpacing: {
         tightish: ".04em",
-        wideish: ".12em",
-        label: ".16em",
+        wideish: ".08em",
+        label: ".06em",
       },
 
       // --------------------------------------------------------- shape & space
       borderRadius: {
-        field: "10px", // inputs, small tiles, chips
-        card: "16px", // cards
-        panel: "24px", // hero, modals
+        lg: "6px",
+        xl: "6px",
+        "2xl": "8px",
+        "3xl": "8px",
+        field: "4px", // inputs, small tiles, chips
+        card: "6px", // cards
+        panel: "8px", // hero, modals
       },
       spacing: {
         13: "3.25rem",
@@ -76,20 +80,23 @@ export default {
       // --------------------------------------------------------------- depth
       // Each elevation is 2–3 soft layers plus a 1px inner highlight on the top edge.
       boxShadow: {
-        hairline: "inset 0 1px 0 0 rgb(255 255 255 / .06)",
-        e1: "inset 0 1px 0 0 rgb(255 255 255 / .06), 0 1px 2px 0 rgb(0 0 0 / .35), 0 8px 24px -12px rgb(0 0 0 / .5)",
-        e2: "inset 0 1px 0 0 rgb(255 255 255 / .07), 0 2px 4px 0 rgb(0 0 0 / .3), 0 24px 48px -24px rgb(0 0 0 / .65)",
-        e3: "inset 0 1px 0 0 rgb(255 255 255 / .08), 0 4px 8px 0 rgb(0 0 0 / .3), 0 40px 100px -30px rgb(0 0 0 / .85)",
-        "glow-brand": "0 0 0 1px rgb(var(--brand) / .35), 0 10px 32px -8px rgb(var(--brand) / .55)",
-        "glow-gold": "0 0 0 1px rgb(var(--gold) / .4), 0 10px 32px -8px rgb(var(--gold) / .55)",
-        "glow-emerald": "0 0 0 1px rgb(var(--emerald) / .35), 0 10px 32px -8px rgb(var(--emerald) / .5)",
+        hairline: "none",
+        e1: "none",
+        e2: "none",
+        e3: "0 0 0 1px rgb(255 255 255 / .10)",
+        lg: "0 1px 0 rgb(0 0 0 / .4)",
+        xl: "0 1px 0 rgb(0 0 0 / .4)",
+        "2xl": "0 1px 0 rgb(0 0 0 / .4)",
+        "glow-brand": "none",
+        "glow-gold": "none",
+        "glow-emerald": "none",
         focus: "0 0 0 2px rgb(var(--bg-0)), 0 0 0 4px rgb(var(--brand))",
       },
       backgroundImage: {
-        "surface-1": "linear-gradient(180deg, rgb(var(--bg-2) / .55), rgb(var(--bg-1) / .9))",
-        "surface-2": "linear-gradient(180deg, rgb(var(--bg-3) / .6), rgb(var(--bg-2) / .9))",
-        "gold-fill": "linear-gradient(180deg, rgb(var(--gold-light)), rgb(var(--gold)) 55%, rgb(var(--gold-deep)))",
-        "brand-fill": "linear-gradient(180deg, rgb(var(--brand-soft)), rgb(var(--brand)) 60%, rgb(var(--brand-deep)))",
+        "surface-1": "none",
+        "surface-2": "none",
+        "gold-fill": "none",
+        "brand-fill": "none",
       },
 
       // -------------------------------------------------------------- motion

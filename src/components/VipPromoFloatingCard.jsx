@@ -62,46 +62,45 @@ export default function VipPromoFloatingCard({ activeTab, vipSub, onOpenVip }) {
 
   return (
     <>
-      <div className="mx-auto mb-5 max-w-content sm:mb-7">
+      <div className="mx-auto mb-3 max-w-content sm:mb-4">
         <AnimatePresence mode="wait" initial={false}>
           {collapsed ? (
             <motion.button key="bar" type="button" onClick={expand}
               initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.18 }}
-              className="pressable flex w-full items-center gap-2 rounded-field border border-gold/30 bg-[#151A23] px-3.5 py-2 text-left">
+              className="pressable flex w-full items-center gap-2 rounded-field border border-gold/40 bg-bg-1 px-3 py-1.5 text-left">
               <Crown className="h-4 w-4 shrink-0 text-gold" />
               <span className="min-w-0 flex-1 truncate text-[12.5px] font-semibold text-gold">FC-ZONE VIP — {offer}</span>
               <ChevronDown className="h-4 w-4 shrink-0 rotate-180 text-gold" />
             </motion.button>
           ) : (
             <motion.div key="banner" initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.22, ease: ease.out }}
-              className="relative overflow-hidden rounded-panel border border-gold/35 bg-[#0e0b06] p-4 sm:p-6">
+              className="relative overflow-hidden rounded-panel border border-gold/40 bg-bg-1 p-3 sm:p-4">
               {/* football-pitch backdrop: faint lines + a large, low-opacity ball silhouette — texture, not a mascot */}
-              <PitchLines aria-hidden="true" className="pointer-events-none absolute inset-0 h-full w-full opacity-[.07]" />
-              <span aria-hidden="true" className="pointer-events-none absolute inset-0" style={{ background: "radial-gradient(70% 120% at 0% 0%, rgb(245_158_11/.16), transparent 60%), linear-gradient(100deg, rgb(14_11_6/.2), rgb(14_11_6/.85) 55%)" }} />
-              <Ball aria-hidden="true" className="pointer-events-none absolute -right-6 -top-10 h-44 w-44 opacity-[.1] sm:-right-4 sm:-top-14 sm:h-56 sm:w-56" />
+              <PitchLines aria-hidden="true" className="pointer-events-none absolute inset-0 h-full w-full opacity-[.06]" />
+              <Ball aria-hidden="true" className="pointer-events-none absolute -right-6 -top-10 h-32 w-32 opacity-[.05] sm:-right-4 sm:-top-8 sm:h-40 sm:w-40" />
 
               <div className="relative">
                 <button type="button" aria-label="Collapse" onClick={collapse}
-                  className="pressable absolute right-0 top-0 grid h-8 w-8 place-items-center rounded-full text-fg-3 hover:bg-white/[.06] hover:text-fg-1">
+                  className="pressable absolute right-0 top-0 grid h-8 w-8 place-items-center rounded-[4px] text-fg-3 hover:bg-bg-3 hover:text-fg-1">
                   <X className="h-4 w-4" />
                 </button>
                 <div className="flex items-start gap-3 pr-9">
-                  <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-gold/15 text-gold ring-1 ring-gold/30"><Crown className="h-5.5 w-5.5" /></span>
+                  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-[4px] border border-gold/40 text-gold"><Crown className="h-5.5 w-5.5" /></span>
                   <div className="min-w-0">
-                    <div className="text-[11px] font-black uppercase tracking-[0.12em] text-gold">FC-ZONE VIP</div>
-                    <div className="mt-0.5 font-display text-[16px] font-bold uppercase italic leading-snug text-fg-1 sm:text-[19px]">{offer}</div>
+                    <div className="text-[11px] font-bold uppercase tracking-[.06em] text-gold">FC-ZONE VIP</div>
+                    <div className="mt-0.5 font-display text-[16px] font-bold uppercase leading-snug text-fg-1 sm:text-[19px]">{offer}</div>
                   </div>
                 </div>
-                <div className="mt-4 flex flex-wrap gap-1.5">
+                <div className="mt-3 flex flex-wrap gap-1.5">
                   {BENEFITS.map(b => (
                     <button key={b.title} type="button" onClick={() => setDetail(b)}
-                      className={`pressable inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11.5px] font-medium transition-colors ${b.tab === activeTab ? "border-gold/60 bg-gold/[.14] text-gold hover:bg-gold/[.2]" : "border-line bg-bg-0/70 text-fg-2 hover:border-gold/40 hover:text-fg-1"}`}>
+                      className={`pressable inline-flex items-center gap-1.5 rounded-[4px] border px-2.5 py-1 text-[11.5px] font-medium transition-colors ${b.tab === activeTab ? "border-gold/60 bg-gold/[.12] text-gold hover:bg-gold/[.2]" : "border-line bg-bg-2 text-fg-2 hover:border-gold/40 hover:text-fg-1"}`}>
                       <b.icon className="h-3 w-3" />{b.title}
                     </button>
                   ))}
                 </div>
                 <button type="button" onClick={onOpenVip}
-                  className="pressable mt-4 inline-flex items-center gap-1.5 rounded-field bg-gradient-to-r from-[#fde68a] via-gold to-[#f59e0b] px-4 py-2 text-[13px] font-black uppercase tracking-wide text-[#2b1a00] shadow-[0_6px_20px_-6px_rgb(245_158_11/.6)] hover:brightness-105">
+                  className="pressable mt-3 inline-flex items-center gap-1.5 rounded-field bg-gold px-4 py-2 text-[13px] font-bold uppercase tracking-wide text-[#1F1500] hover:bg-gold-light">
                   <Crown className="h-4 w-4" />Subscribe to FC-ZONE VIP
                 </button>
               </div>
@@ -110,14 +109,14 @@ export default function VipPromoFloatingCard({ activeTab, vipSub, onOpenVip }) {
         </AnimatePresence>
       </div>
 
-      <Modal open={!!detail} onClose={() => setDetail(null)} label={detail?.title || "FC-ZONE VIP"} accent="#F59E0B" width={420}>
+      <Modal open={!!detail} onClose={() => setDetail(null)} label={detail?.title || "FC-ZONE VIP"} accent="#D2A441" width={420}>
         {detail && (
-          <Card tone={2} pad="lg" accent spot="245 158 11" className="text-center">
-            <span className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-gradient-to-br from-gold/25 to-gold/5 text-gold ring-2 ring-gold/40">
+          <Card tone={2} pad="lg" accent spot="210 164 65" className="text-center">
+            <span className="mx-auto grid h-14 w-14 place-items-center rounded-card border border-gold/40 text-gold">
               <detail.icon className="h-8 w-8" />
             </span>
-            <div className="mt-4 text-[11px] font-black uppercase tracking-[0.14em] text-gold">FC-ZONE VIP PERK</div>
-            <h3 className="mt-1 font-display text-[20px] font-black uppercase italic leading-tight text-fg-1">{detail.title}</h3>
+            <div className="mt-4 text-[11px] font-black uppercase tracking-[.06em] text-gold">FC-ZONE VIP PERK</div>
+            <h3 className="mt-1 font-display text-[20px] font-bold uppercase leading-tight text-fg-1">{detail.title}</h3>
             <p className="mx-auto mt-3 max-w-xs text-small leading-relaxed text-fg-3">{detail.text}</p>
             <Button variant="gold" size="lg" block icon={<Crown className="h-4 w-4" />} className="mt-6" onClick={() => { setDetail(null); onOpenVip(); }}>
               Subscribe to FC-ZONE VIP

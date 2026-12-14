@@ -55,22 +55,21 @@ function BracketTeaserBanner({ onOpenBracket, onOpenVip, vipActive }) {
     { label: "4+ mistakes", value: "0", hot: false },
   ];
   return (
-    <section aria-labelledby="bracket-teaser-title" className="relative overflow-hidden rounded-panel border-2 border-gold/60 bg-[#0e0b06] p-5 shadow-[0_0_0_1px_rgb(245_158_11/.25),0_20px_60px_-20px_rgb(245_158_11/.5)] sm:p-8">
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0" style={{ background: "radial-gradient(70% 120% at 85% 0%, rgb(245 158 11 / .22), transparent 60%)" }} />
+    <section aria-labelledby="bracket-teaser-title" className="relative overflow-hidden rounded-panel border border-gold/40 bg-bg-1 p-4 sm:p-6">
       <div className="relative">
         <div className="flex flex-wrap items-center gap-2">
-          <Badge tone="gold" dot pulse className="!bg-gold/20 !text-[12px]">FC-ZONE VIP</Badge>
+          <Badge tone="gold" dot className="!bg-gold/20 !text-[12px]">FC-ZONE VIP</Badge>
           <Badge tone="gold" className="!bg-gold/25 !text-[12px]"><Crown className="mr-1 inline h-3 w-3" />ONLY VIP</Badge>
         </div>
-        <h2 id="bracket-teaser-title" className="mt-3 font-display text-[clamp(1.9rem,4.6vw,3.25rem)] font-black uppercase italic leading-[.92] text-fg-1">
-          Build the bracket, start to final —<br /><span className="text-gold-grad">take up to 1,000,000 coins</span>
+        <h2 id="bracket-teaser-title" className="mt-3 font-display text-[clamp(1.6rem,4vw,2.5rem)] font-bold uppercase leading-[.92] text-fg-1">
+          Build the bracket, start to final —<br /><span className="text-gold">take up to 1,000,000 coins</span>
         </h2>
         <p className="mt-2 max-w-2xl text-body text-fg-2">Predict every stage of a Z1 tournament, from the group tables to the champion. Your reward depends on how many mistakes you make, across the whole bracket — only FC-ZONE VIP subscribers can enter.</p>
         <div className="mt-5 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
           {rows.map(r => (
             <div key={r.label} className={`rounded-field border p-3.5 text-center ${r.hot ? "border-gold/60 bg-gold/[.12]" : "border-line bg-bg-0/50"}`}>
               <div className="text-[11px] font-semibold uppercase tracking-wider text-fg-3">{r.label}</div>
-              <div className={`mt-1 font-display text-[22px] font-black leading-none sm:text-[26px] ${r.hot ? "text-gold-grad" : "text-fg-3"}`}>{r.value}</div>
+              <div className={`mt-1 font-display text-[22px] font-black leading-none sm:text-[26px] ${r.hot ? "text-gold" : "text-fg-3"}`}>{r.value}</div>
             </div>
           ))}
         </div>
@@ -94,19 +93,18 @@ function EternalClubBanner({ carryover, onOpenVip }) {
     { icon: ShieldCheck, title: "A club that outlasts the season", text: "A game's own career mode resets. Your Z1 club, its Vault and its Hall of Fame don't — they're yours across every season." },
   ];
   return (
-    <section aria-labelledby="eternal-club-title" className="relative overflow-hidden rounded-panel border border-gold/25 bg-gradient-to-br from-[#0a0a0c] via-[#111] to-[#0a0a0c] p-5 sm:p-8">
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-60" style={{ background: "radial-gradient(60% 80% at 15% 10%, rgb(var(--gold)/.12), transparent 60%)" }} />
+    <section aria-labelledby="eternal-club-title" className="relative overflow-hidden rounded-panel border border-gold/25 bg-bg-1 p-4 sm:p-6">
       <div className="relative">
         <Badge tone="gold" icon={<Vault />}>Eternal Club</Badge>
-        <h2 id="eternal-club-title" className="mt-3 max-w-2xl font-display text-[clamp(1.5rem,3.2vw,2.25rem)] font-black uppercase italic leading-[1.05] text-fg-1">
-          A season in a game ends. <span className="text-gold-grad">Your Z1 club doesn't.</span>
+        <h2 id="eternal-club-title" className="mt-3 max-w-2xl font-display text-[clamp(1.5rem,3.2vw,2.25rem)] font-bold uppercase leading-[1.05] text-fg-1">
+          A season in a game ends. <span className="text-gold">Your Z1 club doesn't.</span>
         </h2>
         <p className="mt-2 max-w-2xl text-body text-fg-2">Your club carries over between Z1 seasons: a Vault for the coins you reserve, and a Hall of Fame that permanently remembers every legend you've pulled.</p>
         <div className="mt-6 grid gap-3 sm:grid-cols-3">
           {cards.map(c => (
             <div key={c.title} className="rounded-card border border-line bg-bg-1/70 p-4">
               <c.icon className="h-5 w-5 text-gold" />
-              <div className="mt-2 font-display text-[14px] font-bold uppercase italic tracking-wide text-fg-1">{c.title}</div>
+              <div className="mt-2 font-display text-[14px] font-bold uppercase tracking-wide text-fg-1">{c.title}</div>
               <p className="mt-1 text-[12.5px] leading-relaxed text-fg-2">{c.text}</p>
             </div>
           ))}
@@ -159,8 +157,8 @@ function Num({ v, className = "" }) {
 // compact: a vertical one-thumb tile (icon over short label) for a tight 3-up grid on phones.
 function Option({ on, onSelect, onKeyDown, tone = "gold", icon: Icon, title, meta, desc, badge, tabIndex, compact }) {
   const c = tone === "gold"
-    ? { ring: "border-gold/60 bg-gold/[.07] shadow-[inset_0_0_24px_rgb(var(--gold)/.12)]", chip: "bg-gold text-[#3b2300]", dot: "border-gold bg-gold" }
-    : { ring: "border-emerald/60 bg-emerald/[.07] shadow-[inset_0_0_24px_rgb(var(--emerald)/.12)]", chip: "bg-emerald text-[#022c22]", dot: "border-emerald bg-emerald" };
+    ? { ring: "border-gold/60 bg-gold/[.07]", chip: "bg-gold text-[#3b2300]", dot: "border-gold bg-gold" }
+    : { ring: "border-emerald/60 bg-emerald/[.07]", chip: "bg-emerald text-[#022c22]", dot: "border-emerald bg-emerald" };
   if (compact) {
     return (
       <button type="button" role="radio" aria-checked={on} tabIndex={tabIndex} onClick={onSelect} onKeyDown={onKeyDown}
@@ -169,7 +167,7 @@ function Option({ on, onSelect, onKeyDown, tone = "gold", icon: Icon, title, met
         <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-field transition-colors duration-hover ${on ? c.chip : "bg-white/[.05] text-fg-2"}`}><Icon className="h-4 w-4" /></span>
         <span className="w-full min-w-0 truncate text-[11.5px] font-semibold leading-tight text-fg-1">{title}</span>
         {meta && <span className="flex items-center gap-1 text-[10.5px] text-fg-3">{meta}</span>}
-        <span aria-hidden="true" className={`absolute right-1.5 top-1.5 grid h-4 w-4 place-items-center rounded-full border-2 transition-colors duration-hover ${on ? c.dot : "border-fg-3/50"}`}>
+        <span aria-hidden="true" className={`absolute right-1.5 top-1.5 grid h-4 w-4 place-items-center rounded-full border transition-colors duration-hover ${on ? c.dot : "border-fg-3/50"}`}>
           {on && <Check className="h-2.5 w-2.5 text-bg-0" strokeWidth={3.5} />}
         </span>
       </button>
@@ -188,7 +186,7 @@ function Option({ on, onSelect, onKeyDown, tone = "gold", icon: Icon, title, met
         {meta && <span className="mt-0.5 flex items-center gap-1 text-small text-fg-3">{meta}</span>}
         {desc && <span className="mt-0.5 block text-small text-fg-2">{desc}</span>}
       </span>
-      <span aria-hidden="true" className={`absolute right-3.5 top-3.5 grid h-5 w-5 place-items-center rounded-full border-2 transition-colors duration-hover ${on ? c.dot : "border-fg-3/50"}`}>
+      <span aria-hidden="true" className={`absolute right-3.5 top-3.5 grid h-5 w-5 place-items-center rounded-full border transition-colors duration-hover ${on ? c.dot : "border-fg-3/50"}`}>
         {on && <Check className="h-3 w-3 text-bg-0" strokeWidth={3.5} />}
       </span>
     </button>
@@ -279,7 +277,7 @@ export default function CoinShop({ points, coins = 0, onCreateOrder, onTopUp, or
   return (
     <div className="space-y-6 pb-24 lg:pb-0">
       {/* phones and tablets: fixed total bar above the bottom navigation */}
-      <div className="glass fixed inset-x-0 z-[55] border-x-0 border-b-0 px-4 py-3 lg:hidden" style={{ bottom: "var(--bottom-nav)" }}>
+      <div className="surface-2 fixed inset-x-0 z-[55] border-x-0 border-b-0 px-4 py-3 lg:hidden" style={{ bottom: "var(--bottom-nav)" }}>
         <div className="mx-auto flex max-w-xl items-center gap-2.5">
           <div className="min-w-0 flex-1 leading-tight">
             <div className="flex items-center gap-1.5 font-display text-[1.25rem] font-black text-gold"><GoldCoinIcon className="h-5 w-5 shrink-0" /><Num v={fmt(dispTotal)} /></div>
@@ -313,14 +311,13 @@ export default function CoinShop({ points, coins = 0, onCreateOrder, onTopUp, or
         <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-0 w-full opacity-45 [mask-image:linear-gradient(90deg,transparent,#000_45%)] md:w-[72%] md:opacity-100 md:[mask-image:linear-gradient(90deg,transparent,#000_30%)]">
           <CoinShopScene className="h-full w-full" />
         </div>
-        <div className="relative flex min-h-[230px] flex-col gap-6 p-5 sm:min-h-[300px] sm:p-10 md:flex-row md:items-center md:justify-between">
+        <div className="relative flex min-h-[200px] flex-col gap-4 p-4 sm:min-h-[240px] sm:p-6 md:flex-row md:items-center md:justify-between">
           <div className="min-w-0 max-w-xl">
             <div className="mb-3 flex flex-wrap gap-2">
-              <Badge tone="emerald" dot pulse>{t("cs.online")}</Badge>
               <Badge tone="neutral" icon={<ShieldCheck />}>{t("cs.demoOnly")}</Badge>
             </div>
-            <h1 id="coinshop-title" className="font-display text-[clamp(2.75rem,5.4vw,4.5rem)] font-black uppercase italic leading-[.9] text-fg-1">
-              {t("cs.title1")} <span className="text-gold-grad pr-1">{t("cs.title2")}</span>
+            <h1 id="coinshop-title" className="font-display text-[clamp(2.25rem,5vw,3.5rem)] font-bold uppercase leading-[.9] text-fg-1">
+              {t("cs.title1")} <span className="text-gold pr-1">{t("cs.title2")}</span>
             </h1>
             <p className="mt-3 max-w-prose text-body text-fg-2">{t("cs.intro")}</p>
           </div>
@@ -386,7 +383,7 @@ export default function CoinShop({ points, coins = 0, onCreateOrder, onTopUp, or
                   <motion.button key={p.k} type="button" onClick={() => setK(p.k)} aria-pressed={on}
                     {...(canHover() ? { whileHover: { y: -4 } } : {})} whileTap={{ scale: 0.97 }} transition={spring.snappy}
                     className={`relative flex min-w-0 flex-col items-center rounded-card border px-2 pb-3 pt-5 transition-[border-color,background-color,box-shadow] duration-hover ease-out
-                      ${on ? "border-gold bg-gold/[.08] shadow-glow-gold" : "border-line bg-bg-2/40 hover:border-line-strong"}`}>
+                      ${on ? "border-gold bg-gold/[.08]" : "border-line bg-bg-2/40 hover:border-line-strong"}`}>
                     {p.badge && !fromBalance && (
                       <span className={`absolute -top-2.5 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-[6px] px-1.5 py-0.5 text-[9px] font-black uppercase tracking-wider ${p.hot ? "bg-emerald text-[#022c22]" : "bg-gold text-[#3b2300]"}`}>{p.badge}</span>
                     )}
@@ -542,12 +539,12 @@ export default function CoinShop({ points, coins = 0, onCreateOrder, onTopUp, or
               )}
 
               {fromBalance ? (
-                <Button variant={enoughCoins ? "gold" : "outline"} size="lg" block magnetic={enoughCoins} sheen={enoughCoins} disabled={!enoughCoins} onClick={buy}
+                <Button variant={enoughCoins ? "gold" : "outline"} size="lg" block magnetic={enoughCoins} disabled={!enoughCoins} onClick={buy}
                   className={`mt-5 !text-[1.05rem] uppercase tracking-[.04em] ${enoughCoins ? "" : "border-dashed !border-gold/50 text-gold opacity-60"}`} icon={<Send />}>
                   {enoughCoins ? `Withdraw ${kLabel(k)} to the game` : `Not enough balance (missing ${kLabel(Math.ceil(missingCoins / 1000))})`}
                 </Button>
               ) : (
-                <Button variant={enough ? "emerald" : "outline"} size="lg" block magnetic={enough} sheen={enough} onClick={buy}
+                <Button variant={enough ? "emerald" : "outline"} size="lg" block magnetic={enough} onClick={buy}
                   className={`mt-5 uppercase tracking-[.12em] ${enough ? "" : "border-dashed !border-gold/50 text-gold"}`}>
                   {enough ? t("cs.create") : t("cs.notEnough")}
                 </Button>
@@ -579,15 +576,15 @@ export default function CoinShop({ points, coins = 0, onCreateOrder, onTopUp, or
 function WheelBar({ k, unlocked, used, free = 0, onFree, onSpin, onDemo }) {
   const pct = Math.min(1, k / wheelMin());
   return (
-    <div className="mt-4 rounded-card border border-gold/25 bg-[linear-gradient(135deg,rgb(var(--gold)/.08),transparent)] p-3">
+    <div className="mt-4 rounded-card border border-gold/25 bg-bg-2 p-3">
       <div className="flex items-center gap-2 text-small font-semibold">
         {unlocked ? <Disc3 className="decor-loop h-4 w-4 shrink-0 animate-spin-slow text-gold" /> : <Lock className="h-3.5 w-3.5 shrink-0 text-fg-3" />}
         <span className={unlocked ? "text-gold" : "text-fg-2"}>
           {unlocked ? (used ? "Bonus wheel used for this order" : "Bonus wheel unlocked!") : `Add ${fmt(wheelMin() - k)}K more coins to unlock the Bonus Wheel`}
         </span>
       </div>
-      <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-white/[.07]" role="progressbar" aria-label="Bonus wheel progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(pct * 100)}>
-        <div className="h-full origin-left rounded-full bg-gold-fill transition-transform duration-page ease-out" style={{ transform: `scaleX(${pct})` }} />
+      <div className="mt-2 h-1.5 overflow-hidden rounded-sm bg-bg-3" role="progressbar" aria-label="Bonus wheel progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(pct * 100)}>
+        <div className="h-full origin-left rounded-sm bg-gold transition-transform duration-page ease-out" style={{ transform: `scaleX(${pct})` }} />
       </div>
       <div className="mt-3 flex flex-wrap gap-2">
         {unlocked && !used && (

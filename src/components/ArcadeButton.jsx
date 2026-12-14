@@ -12,8 +12,8 @@ const HALO = { mint: "25 245 166", gold: "252 211 77", cyan: "34 211 238" };
 export const PlayButton = forwardRef(function PlayButton({ tone = "mint", icon: Icon, label, hint, amount, onClick, disabled, size = "lg", className = "", children, ...rest }, ref) {
   return (
     <button ref={ref} type="button" onClick={onClick} disabled={disabled} {...rest}
-      className={`pbtn pbtn-${tone} pbtn-${size} btn-glow ${className}`} style={{ "--halo": HALO[tone] || HALO.mint }}>
-      {!disabled && <><span aria-hidden="true" className="btn-halo decor-loop" /><span aria-hidden="true" className="btn-ring decor-loop" /><span aria-hidden="true" className="btn-sheen" /></>}
+      className={`pbtn pbtn-${tone} pbtn-${size} ${className}`} style={{ "--halo": HALO[tone] || HALO.mint }}>
+      
       <span aria-hidden="true" className="pbtn-gloss" />
       <span className="pbtn-body">
         {Icon && <span className="pbtn-medal"><Icon /></span>}

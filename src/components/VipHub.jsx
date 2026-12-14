@@ -87,7 +87,7 @@ export default function VipHub({ user, vipSub, cfg, mainBalance, onSignIn, onSub
       <div className="flex flex-col items-center gap-4 pt-1 text-center sm:pt-3">
         <div className="flex items-center gap-2">
           <Crown className="h-7 w-7 text-gold" />
-          <h1 className="font-display text-[1.75rem] font-black uppercase italic leading-tight text-fg-1 sm:text-[2.25rem]">FC-ZONE VIP</h1>
+          <h1 className="font-display text-[1.75rem] font-black uppercase leading-tight text-fg-1 sm:text-[2.25rem]">FC-ZONE VIP</h1>
         </div>
         <p className="max-w-lg text-small text-fg-3 sm:text-body">A monthly subscription inside Z1's demo economy — uncrashable coins, weekly dividends, a daily draw, a subscriber-only wheel, a Coin Shop discount, order priority, early-access packs and a 2× Turnover Race multiplier.</p>
         {active ? (
@@ -102,8 +102,8 @@ export default function VipHub({ user, vipSub, cfg, mainBalance, onSignIn, onSub
       </div>
 
       <div className="flex flex-col items-center gap-3 text-center">
-        <div className="relative mx-auto w-fit max-w-full rounded-[18px] p-px [background:linear-gradient(90deg,transparent,rgb(245_158_11/.55),rgb(16_185_129/.45),transparent)]">
-          <div className="max-w-full rounded-[17px] bg-bg-0/90 p-1.5">
+        <div className="relative mx-auto w-fit max-w-full">
+          <div className="max-w-full rounded-card border border-line bg-bg-1 p-1">
             <Segmented size="lg" label="Section" value={sub} onChange={setSub} options={SECTIONS} />
           </div>
         </div>

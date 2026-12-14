@@ -141,12 +141,12 @@ export default function PenaltyGame({ onReward, arcade }) {
     <div className="fit-penalty relative mx-auto w-full max-w-[560px]">
       {!arcade && <div className="mb-3 flex items-end justify-between gap-3 px-1 text-left">
         <div>
-          <div className="font-display text-2xl font-black uppercase italic leading-none text-white">Penalty <span className="text-neon-mint">Shoot-out</span></div>
+          <div className="font-display text-2xl font-bold uppercase leading-none text-white">Penalty <span className="text-brand">Shoot-out</span></div>
           <div className="mt-1 text-[11px] text-slate-400">Drag a shot line into the goal and release, or just click a spot. The ball follows the line exactly. +{REWARD} coins per goal, x2 from 3 in a row, x3 from 5.</div>
         </div>
         <div className="flex gap-2 text-center">
           {[["Goals", `${stats.goals}/${stats.shots}`], ["Streak", streak], ["Best", stats.best]].map(([k, v]) => (
-            <div key={k} className="rounded-lg border border-white/10 bg-black/40 px-2.5 py-1"><div className="text-[9px] font-semibold uppercase tracking-[.16em] text-slate-500">{k}</div><div className="font-display text-lg font-bold leading-none text-white">{v}</div></div>
+            <div key={k} className="rounded-md border border-white/10 bg-black/40 px-2.5 py-1"><div className="text-[10px] font-semibold uppercase tracking-[.06em] text-slate-500">{k}</div><div className="font-display text-lg font-bold leading-none text-white">{v}</div></div>
           ))}
         </div>
       </div>}
@@ -155,22 +155,21 @@ export default function PenaltyGame({ onReward, arcade }) {
         onPointerMove={e => { if (busy) return; const p = pos(e); if (drag) setDrag(p); else setAim(canShoot(p) ? p : null); }}
         onPointerUp={e => { if (busy || !drag) return; const p = pos(e); setDrag(null); canShoot(p) ? shoot(p) : setAim(null); }}
         onPointerCancel={() => setDrag(null)} onPointerLeave={() => !drag && setAim(null)}
-        className={`relative aspect-[560/430] w-full select-none overflow-hidden rounded-2xl ${busy ? "cursor-default" : "cursor-crosshair"}`} style={{ touchAction: "none" }}>
+        className={`relative aspect-[560/430] w-full select-none overflow-hidden rounded-card bg-bg-0 ${busy ? "cursor-default" : "cursor-crosshair"}`} style={{ touchAction: "none" }}>
         {/* turf */}
-        <div className="absolute inset-x-0 bottom-0 top-[64%] bg-[repeating-linear-gradient(90deg,#14532d_0_12.5%,#166534_12.5%_25%)]" />
-        <div className="absolute inset-x-0 bottom-0 top-[64%] bg-gradient-to-b from-black/50 to-transparent" />
+        <div className="absolute inset-x-0 bottom-0 top-[64%] bg-[#12201A]" />
         <svg className="absolute inset-x-0 bottom-0 top-[64%] h-[36%] w-full" viewBox="0 0 560 155" preserveAspectRatio="none">
-          <path d="M60 4 L500 4 L540 150 L20 150 Z" fill="none" stroke="#fff" strokeOpacity=".55" strokeWidth="2" />
-          <path d="M160 4 L400 4 L410 40 L150 40 Z" fill="none" stroke="#fff" strokeOpacity=".55" strokeWidth="2" />
+          <path d="M60 4 L500 4 L540 150 L20 150 Z" fill="none" stroke="#fff" strokeOpacity=".15" strokeWidth="1.5" />
+          <path d="M160 4 L400 4 L410 40 L150 40 Z" fill="none" stroke="#fff" strokeOpacity=".15" strokeWidth="1.5" />
           <ellipse cx="280" cy="105" rx="5" ry="2.5" fill="#fff" opacity=".8" />
         </svg>
         <CornerFlag className="absolute bottom-[34%] left-[0%] w-[6%]" />
-        <CornerFlag className="absolute bottom-[34%] right-[0%] w-[6%] -scale-x-100" color="#a855f7" />
+        <CornerFlag className="absolute bottom-[34%] right-[0%] w-[6%] -scale-x-100" color="#C9A24B" />
         {/* goal + net */}
         <motion.div animate={net} className="absolute left-0 top-0 w-full origin-top"><Goal className="w-full" /></motion.div>
         {/* keeper */}
         <div className="absolute left-1/2 top-[40.5%] w-[17%] -translate-x-1/2">
-          <motion.div animate={keeper} style={{ originY: 1 }}><Keeper className="w-full drop-shadow-[0_8px_10px_rgba(0,0,0,.5)]" /></motion.div>
+          <motion.div animate={keeper} style={{ originY: 1 }}><Keeper className="w-full" /></motion.div>
         </div>
         {/* arcade: scoring zones */}
         {arcade && !busy && (() => {
@@ -180,7 +179,7 @@ export default function PenaltyGame({ onReward, arcade }) {
           return (
             <>
               <svg className="pointer-events-none absolute inset-0 h-full w-full" viewBox="0 0 100 100" preserveAspectRatio="none">
-                <g stroke="#fcd34d" strokeOpacity=".45" strokeWidth="1" strokeDasharray="3 4" vectorEffect="non-scaling-stroke" fill="none">
+                <g stroke="#C9A24B" strokeOpacity=".6" strokeWidth="1" strokeDasharray="3 4" vectorEffect="non-scaling-stroke" fill="none">
                   <line x1={X(sl)} y1={G.t} x2={X(sl)} y2={G.b} vectorEffect="non-scaling-stroke" /><line x1={X(1 - sl)} y1={G.t} x2={X(1 - sl)} y2={G.b} vectorEffect="non-scaling-stroke" />
                   <line x1={G.l} y1={Y(tb)} x2={X(sl)} y2={Y(tb)} vectorEffect="non-scaling-stroke" /><line x1={X(1 - sl)} y1={Y(tb)} x2={G.r} y2={Y(tb)} vectorEffect="non-scaling-stroke" />
                 </g>
@@ -194,18 +193,18 @@ export default function PenaltyGame({ onReward, arcade }) {
         {/* aim */}
         {(() => {
           const t = drag || aim; if (!t || busy) return null;
-          const ok = inGoal(t), c = ok ? "#19f5a6" : canShoot(t) ? "#f59e0b" : "#f43f5e";
+          const ok = inGoal(t), c = ok ? "#5FA77A" : canShoot(t) ? "#C9A24B" : "#C75A5A";
           return (
             <>
               <svg className="pointer-events-none absolute inset-0 h-full w-full" viewBox="0 0 100 100" preserveAspectRatio="none">
-                <line x1={BALL.x} y1={BALL.y} x2={t.x} y2={t.y} stroke={c} strokeWidth="2.5" strokeDasharray="5 5" strokeLinecap="round" vectorEffect="non-scaling-stroke" style={{ filter: `drop-shadow(0 0 4px ${c})` }} />
+                <line x1={BALL.x} y1={BALL.y} x2={t.x} y2={t.y} stroke={c} strokeWidth="2.5" strokeDasharray="5 5" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
               </svg>
               {[.2, .4, .6, .8].map(f => (
                 <div key={f} className="pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/40 bg-white/10"
                   style={{ left: `${BALL.x + (t.x - BALL.x) * f}%`, top: `${BALL.y + (t.y - BALL.y) * f}%`, width: `${BALL.w * (1 - f * .5) * .8}%`, aspectRatio: "1" }} />
               ))}
               <div className="pointer-events-none absolute -translate-x-1/2 -translate-y-1/2" style={{ left: `${t.x}%`, top: `${t.y}%` }}>
-                <div className="h-9 w-9 rounded-full border-2" style={{ borderColor: c, boxShadow: `0 0 12px ${c}` }} />
+                <div className="h-9 w-9 rounded-full border-2" style={{ borderColor: c }} />
                 <div className="absolute left-1/2 top-1/2 h-1.5 w-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full" style={{ background: c }} />
               </div>
             </>
@@ -219,9 +218,8 @@ export default function PenaltyGame({ onReward, arcade }) {
         <AnimatePresence>
           {label && (
             <motion.div key={result} className="pointer-events-none absolute inset-x-0 top-[30%] text-center" initial={{ scale: 2.4, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ opacity: 0, y: -20 }} transition={{ type: "spring", stiffness: 380, damping: 18 }}>
-              <div className={`font-display text-[clamp(34px,8vw,64px)] font-black uppercase italic leading-none ${result === "goal" ? "text-neon-mint" : "text-white"}`}
-                style={{ textShadow: result === "goal" ? "0 0 24px #19f5a6, 3px 4px 0 #000" : "3px 4px 0 #000" }}>{label}</div>
-              {result === "goal" && !arcade && <div className="mt-1 font-display text-xl font-bold text-amber-300" style={{ textShadow: "2px 2px 0 #000" }}>+{fmt(REWARD * mult)} coins{mult > 1 ? ` · x${mult} streak` : ""}</div>}
+              <div className={`font-display text-[clamp(34px,8vw,64px)] font-bold uppercase leading-none ${result === "goal" ? "text-brand" : "text-white"}`}>{label}</div>
+              {result === "goal" && !arcade && <div className="mt-1 font-display text-xl font-bold text-amber-300" >+{fmt(REWARD * mult)} coins{mult > 1 ? ` · x${mult} streak` : ""}</div>}
             </motion.div>
           )}
         </AnimatePresence>
@@ -231,17 +229,17 @@ export default function PenaltyGame({ onReward, arcade }) {
             <motion.div key={burst} className="pointer-events-none absolute left-1/2 top-[35%]" exit={{ opacity: 0 }}>
               {Array.from({ length: 36 }, (_, i) => {
                 const a = Math.random() * Math.PI * 2, d = 80 + Math.random() * 200;
-                return <motion.span key={i} className="absolute h-2 w-1.5 rounded-sm" style={{ background: ["#19f5a6", "#fcd34d", "#fff", "#a855f7"][i % 4] }}
+                return <motion.span key={i} className="absolute h-2 w-1.5 rounded-sm" style={{ background: ["#5FA77A", "#C9A24B", "#fff", "#8A93A0"][i % 4] }}
                   initial={{ x: 0, y: 0, rotate: 0, opacity: 1 }} animate={{ x: Math.cos(a) * d, y: Math.sin(a) * d * .7 + 90, rotate: Math.random() * 720, opacity: 0 }} transition={{ duration: 1.4, ease: "easeOut" }} />;
               })}
             </motion.div>
           )}
         </AnimatePresence>
         {arcade && !arcade.active && !busy && arcade.idleText && (
-          <div className="pointer-events-none absolute inset-0 grid place-items-center bg-black/45"><div className="rounded-xl border border-white/15 bg-black/60 px-5 py-3 text-center font-display text-lg font-bold uppercase tracking-[.18em] text-white">{arcade.idleText}</div></div>
+          <div className="pointer-events-none absolute inset-0 grid place-items-center bg-black/45"><div className="rounded-md border border-white/15 bg-black/60 px-5 py-3 text-center font-display text-lg font-bold uppercase tracking-[.06em] text-white">{arcade.idleText}</div></div>
         )}
         {!arcade && !busy && !aim && stats.shots === 0 && (
-          <motion.div className="pointer-events-none absolute inset-x-0 top-[33%] text-center font-display text-lg font-bold uppercase tracking-[.2em] text-white/80" animate={{ opacity: [.4, 1, .4] }} transition={{ duration: 2, repeat: Infinity }}>Drag a line · release to shoot</motion.div>
+          <motion.div className="pointer-events-none absolute inset-x-0 top-[33%] text-center font-display text-lg font-bold uppercase tracking-[.06em] text-white/80" animate={{ opacity: [.4, 1, .4] }} transition={{ duration: 2, repeat: Infinity }}>Drag a line · release to shoot</motion.div>
         )}
       </div>
     </div>

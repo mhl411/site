@@ -11,20 +11,18 @@ import { getRankProgress, RANK_TIERS } from "../ranks.js";
 // of-threshold reward at each new rank — Bronze through Diamond. The server (supabase/ranks.sql)
 // is the only place that decides which ranks are reached and pays the reward; this component
 // only displays whatever it returns and asks it to pay out when the player presses the button.
-const TIER_ICONS = { bronze: "🥉", silver: "🥈", gold: "🥇", platinum: "💎", emerald: "💚", diamond: "💠" };
+const TIER_TINT = { bronze: "text-[#a9713f]", silver: "text-fg-2", gold: "text-gold", platinum: "text-info", emerald: "text-emerald", diamond: "text-brand" };
 
 function TierRow({ t }) {
   return (
-    <div className={`flex items-center gap-3 rounded-field border px-3 py-2.5 ${
-      t.claimed ? "border-emerald-500/30 bg-emerald-500/[.06]" : t.claimable ? "border-gold/50 bg-gold/[.08]" : "border-line bg-bg-0/50"
-    }`}>
-      <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-bg-0/70 text-[17px]">{TIER_ICONS[t.key] || <Medal className="h-4 w-4" />}</span>
+    <div className={`grid grid-cols-[20px_minmax(0,1fr)_auto_16px] items-center gap-3 border-b border-line px-2 py-2.5 last:border-b-0 ${t.claimable ? "bg-gold/[.06]" : ""} ${!t.reached && !t.claimable ? "opacity-70" : ""}`}>
+      <Medal className={`h-4 w-4 ${TIER_TINT[t.key] || "text-fg-3"}`} />
       <div className="min-w-0 flex-1">
-        <div className="truncate text-[13.5px] font-bold text-fg-1">{t.label}</div>
-        <div className="text-[11px] text-fg-3">Turnover {fmt(t.threshold)}</div>
+        <div className="truncate text-[13px] font-semibold text-fg-1">{t.label}</div>
+        <div className="num text-[11px] text-fg-3">Turnover {fmt(t.threshold)}</div>
       </div>
-      <div className="flex items-center gap-1 font-display text-[14px] font-black text-gold"><CoinIcon className="h-3.5 w-3.5" />{fmt(t.reward)}</div>
-      {t.claimed ? <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-400" /> : !t.reached ? <Lock className="h-3.5 w-3.5 shrink-0 text-fg-3" /> : null}
+      <div className="num flex items-center justify-end gap-1 font-display text-[14px] font-bold text-gold"><CoinIcon className="h-3.5 w-3.5" />{fmt(t.reward)}</div>
+      {t.claimed ? <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald" /> : !t.reached ? <Lock className="h-3.5 w-3.5 shrink-0 text-fg-3" /> : <span />}
     </div>
   );
 }
@@ -54,12 +52,12 @@ export default function RankLadder({ vipSub, onOpenVip, onClaim }) {
 
       <div className="mt-3 flex items-center justify-between rounded-field border border-line bg-bg-0/60 px-3 py-2.5">
         <div>
-          <div className="text-[11px] uppercase tracking-wider text-fg-3">Current rank</div>
-          <div className="font-display text-[17px] font-black text-fg-1">{state.currentRank}</div>
+          <div className="text-[11px] uppercase tracking-wide text-fg-3">Current rank</div>
+          <div className="font-display text-[17px] font-bold text-fg-1">{state.currentRank}</div>
         </div>
         <div className="text-right">
-          <div className="text-[11px] uppercase tracking-wider text-fg-3">Total turnover</div>
-          <div className="flex items-center justify-end gap-1 font-display text-[15px] font-black text-fg-2"><CoinIcon className="h-3.5 w-3.5" />{fmt(state.turnover)}</div>
+          <div className="text-[11px] uppercase tracking-wide text-fg-3">Total turnover</div>
+          <div className="flex items-center justify-end gap-1 num font-display text-[15px] font-bold text-fg-2"><CoinIcon className="h-3.5 w-3.5" />{fmt(state.turnover)}</div>
         </div>
       </div>
 
@@ -69,8 +67,8 @@ export default function RankLadder({ vipSub, onOpenVip, onClaim }) {
             <span>Next: {next.label}</span>
             <span>{fmt(state.remainingToNext)} to go</span>
           </div>
-          <div className="mt-1 h-2 overflow-hidden rounded-full bg-bg-0/70">
-            <motion.div className="h-full rounded-full bg-gradient-to-r from-gold/70 to-gold" initial={{ width: 0 }} animate={{ width: `${pct}%` }} transition={{ duration: 0.4 }} />
+          <div className="mt-1 h-2 overflow-hidden rounded-full bg-bg-3">
+            <motion.div className="h-full rounded-full bg-gold" initial={{ width: 0 }} animate={{ width: `${pct}%` }} transition={{ duration: 0.4 }} />
           </div>
         </div>
       )}
@@ -83,7 +81,7 @@ export default function RankLadder({ vipSub, onOpenVip, onClaim }) {
         ) : null}
       </div>
 
-      <div className="mt-3 space-y-1.5">
+      <div className="mt-3 rounded-card border border-line bg-bg-1">
         {tiers.map(t => <TierRow key={t.key} t={t} />)}
       </div>
 

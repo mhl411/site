@@ -21,7 +21,7 @@ export default function LangSwitcher({ className = "" }) {
   return (
     <div ref={ref} className={`relative ${className}`}>
       <button type="button" onClick={() => setOpen(o => !o)} aria-haspopup="listbox" aria-expanded={open} aria-label={`${t("lang.label")}: ${cur.label}`} title={t("lang.label")}
-        className="pressable flex h-7 items-center gap-1.5 rounded-[8px] border border-line bg-bg-1/70 px-1.5 text-[12px] font-semibold text-fg-2 transition-colors hover:text-fg-1 sm:h-9 sm:rounded-[10px] sm:px-2">
+        className="pressable flex h-7 items-center gap-1.5 rounded-[4px] border border-line bg-bg-1 px-1.5 text-[12px] font-semibold text-fg-2 transition-colors hover:text-fg-1 sm:h-9 sm:px-2">
         <span className="text-[15px] leading-none" aria-hidden="true">{cur.flag}</span>
         <span className="hidden sm:inline">{cur.short}</span>
         <ChevronDown className={`hidden h-3.5 w-3.5 text-fg-3 transition-transform sm:block ${open ? "rotate-180" : ""}`} aria-hidden="true" />
@@ -29,12 +29,12 @@ export default function LangSwitcher({ className = "" }) {
       <AnimatePresence>
         {open && (
           <motion.ul role="listbox" aria-label={t("lang.label")} initial={{ opacity: 0, y: -6, scale: .98 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: -4 }} transition={{ duration: .16 }}
-            className="absolute end-0 top-[calc(100%+8px)] z-50 w-48 overflow-hidden rounded-[12px] border border-line-strong bg-bg-2/95 p-1 shadow-[0_18px_40px_-12px_rgb(0_0_0/.8)] backdrop-blur">
+            className="absolute end-0 top-[calc(100%+8px)] z-50 w-48 overflow-hidden rounded-card border border-line-strong bg-bg-2 p-1">
             <li className="flex items-center gap-1.5 px-2.5 pb-1.5 pt-1 text-[10px] font-semibold uppercase tracking-[.14em] text-fg-3"><Globe className="h-3 w-3" aria-hidden="true" />{t("lang.label")}</li>
             {LANGS.map(l => (
               <li key={l.id} role="option" aria-selected={l.id === lang}>
                 <button type="button" lang={l.id} dir={l.rtl ? "rtl" : "ltr"} onClick={() => { setLang(l.id); setOpen(false); }}
-                  className={`flex w-full items-center gap-2.5 rounded-[9px] px-2.5 py-2 text-start text-[13px] transition-colors ${l.id === lang ? "bg-bg-3 text-fg-1" : "text-fg-2 hover:bg-bg-3/60 hover:text-fg-1"}`}>
+                  className={`flex w-full items-center gap-2.5 rounded-[4px] px-2.5 py-2 text-start text-[13px] transition-colors ${l.id === lang ? "bg-bg-3 text-fg-1" : "text-fg-2 hover:bg-bg-3/60 hover:text-fg-1"}`}>
                   <span className="text-[16px] leading-none" aria-hidden="true">{l.flag}</span>
                   <span className="flex-1">{l.label}</span>
                   <span className="text-[11px] font-semibold text-fg-3">{l.short}</span>

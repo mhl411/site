@@ -26,11 +26,11 @@ export default function PlayerPick({ pick, onKeep }) {
                 initial={{ opacity: 0, y: 40 }} animate={{ opacity: 1, y: sel ? -10 : 0 }} transition={{ ...spring.pop, delay: i * 0.08 }}
                 className={`relative rounded-[14px] outline-none focus-visible:ring-2 focus-visible:ring-gold ${sel ? "ring-2 ring-gold ring-offset-4 ring-offset-bg-1" : ""}`} style={{ width: w }}>
                 <motion.div animate={{ rotateY: on ? 0 : 180 }} initial={{ rotateY: 180 }} transition={{ duration: 0.7, ease: [0.2, 0.8, 0.2, 1] }} style={{ transformStyle: "preserve-3d" }} className="relative">
-                  <div style={{ backfaceVisibility: "hidden" }}><PlayerCard p={c} w={w} glow={c.tier !== "gold"} /></div>
-                  <div className="absolute inset-0 grid place-items-center rounded-[14px] border-2 border-gold/50 bg-[radial-gradient(circle_at_50%_35%,#14523f,#05140f_70%)] shadow-[inset_0_0_30px_rgb(0_0_0/.7)]"
+                  <div style={{ backfaceVisibility: "hidden" }}><PlayerCard p={c} w={w} glow={false} /></div>
+                  <div className="absolute inset-0 grid place-items-center rounded-[14px] border-2 border-gold/50 bg-[#12201A]"
                     style={{ transform: "rotateY(180deg)", backfaceVisibility: "hidden" }}>
-                    <span className="font-display text-[2.5rem] font-black italic text-gold-grad">86+</span>
-                    <span className="absolute bottom-4 text-[10px] font-bold uppercase tracking-[.2em] text-fg-3">Tap to flip</span>
+                    <span className="font-display text-[2.5rem] font-bold text-gold">86+</span>
+                    <span className="absolute bottom-4 text-[10px] font-bold uppercase tracking-[.06em] text-fg-3">Tap to flip</span>
                   </div>
                 </motion.div>
                 {sel && <span className="absolute -top-3 left-1/2 grid h-6 w-6 -translate-x-1/2 place-items-center rounded-full bg-gold text-[#3b2300]"><Check className="h-4 w-4" /></span>}

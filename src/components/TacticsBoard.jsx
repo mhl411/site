@@ -46,20 +46,20 @@ export default function TacticsBoard({ unlocked, onUnlock }) {
 
       <div ref={boardRef} onMouseMove={move} onMouseUp={end} onMouseLeave={end}
         onTouchMove={move} onTouchEnd={end}
-        className="relative aspect-[3/4] w-full select-none overflow-hidden rounded-xl border border-line bg-[#0b3d22] sm:aspect-[4/5]">
+        className="relative aspect-[3/4] w-full select-none overflow-hidden rounded-card border border-line bg-[#12201A] sm:aspect-[4/5]">
         {/* Pitch markings */}
-        <svg viewBox="0 0 100 100" className="absolute inset-0 h-full w-full opacity-70" preserveAspectRatio="none">
-          <rect x="2" y="2" width="96" height="96" fill="none" stroke="#ffffff55" strokeWidth="0.5" />
-          <line x1="2" y1="50" x2="98" y2="50" stroke="#ffffff55" strokeWidth="0.5" />
-          <circle cx="50" cy="50" r="8" fill="none" stroke="#ffffff55" strokeWidth="0.5" />
-          <rect x="22" y="2" width="56" height="16" fill="none" stroke="#ffffff55" strokeWidth="0.5" />
-          <rect x="22" y="82" width="56" height="16" fill="none" stroke="#ffffff55" strokeWidth="0.5" />
+        <svg viewBox="0 0 100 100" className="absolute inset-0 h-full w-full " preserveAspectRatio="none">
+          <rect x="2" y="2" width="96" height="96" fill="none" stroke="#ffffff26" strokeWidth="0.3" vectorEffect="non-scaling-stroke" />
+          <line x1="2" y1="50" x2="98" y2="50" stroke="#ffffff26" strokeWidth="0.3" vectorEffect="non-scaling-stroke" />
+          <circle cx="50" cy="50" r="8" fill="none" stroke="#ffffff26" strokeWidth="0.3" vectorEffect="non-scaling-stroke" />
+          <rect x="22" y="2" width="56" height="16" fill="none" stroke="#ffffff26" strokeWidth="0.3" vectorEffect="non-scaling-stroke" />
+          <rect x="22" y="82" width="56" height="16" fill="none" stroke="#ffffff26" strokeWidth="0.3" vectorEffect="non-scaling-stroke" />
         </svg>
         {tokens.map(t => (
           <button key={t.id} type="button"
             onMouseDown={e => start(t.id, e)} onTouchStart={e => start(t.id, e)}
             style={{ left: `${t.x}%`, top: `${t.y}%` }}
-            className="absolute flex h-7 w-7 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-white bg-brand text-[11px] font-bold text-black shadow-e2 active:cursor-grabbing sm:h-8 sm:w-8">
+            className="absolute flex h-7 w-7 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-white/70 bg-brand text-[11px] font-bold text-bg-0 active:cursor-grabbing sm:h-8 sm:w-8">
             {t.id === 0 ? "GK" : t.id}
           </button>
         ))}

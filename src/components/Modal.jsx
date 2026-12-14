@@ -39,7 +39,7 @@ const BackIcon = () => (
 // Props: open, onClose, label, title (optional visible heading), accent (hex),
 // width (px, desktop), dismissible (default true), className (panel), onBack (shows a
 // back arrow next to Close, for a dialog with its own earlier step to return to).
-export default function Modal({ open, onClose, children, accent = "#19f5a6", width = 560, label, title, dismissible = true, className = "", onBack }) {
+export default function Modal({ open, onClose, children, accent = "#4FB477", width = 560, label, title, dismissible = true, className = "", onBack }) {
   const phone = useMedia("(max-width: 639px)");
   const panel = useRef(null);
   const titleId = `dlg-${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
@@ -86,14 +86,13 @@ export default function Modal({ open, onClose, children, accent = "#19f5a6", wid
             } : {})}
             style={{ "--accent": rgb, ...(phone ? {} : { maxWidth: width }) }}
             className={[
-              "relative w-full overflow-hidden border border-line-strong bg-bg-1 shadow-e3 outline-none",
+              "relative w-full overflow-hidden border border-line-strong bg-bg-1 outline-none",
               phone ? "max-h-[92dvh] rounded-t-panel border-b-0 pb-safe" : "max-h-[min(90dvh,900px)] rounded-panel",
               className,
             ].join(" ")}
           >
             {/* accent: a hairline on the top edge and a soft wash of light under it */}
-            <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 z-[3] h-px bg-[linear-gradient(90deg,transparent,rgb(var(--accent)/.9),transparent)]" />
-            <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-48 bg-[radial-gradient(60%_100%_at_50%_0%,rgb(var(--accent)/.16),transparent)]" />
+            <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 z-[3] h-px bg-[rgb(var(--accent)/.7)]" />
 
             {/* grab handle: the only place a drag can start, so inner scrolling still works */}
             {phone && (
@@ -104,13 +103,13 @@ export default function Modal({ open, onClose, children, accent = "#19f5a6", wid
 
             {onBack && (
               <button type="button" onClick={onBack} aria-label="Back"
-                className="pressable absolute left-3 top-3 z-[4] grid h-10 w-10 place-items-center rounded-field text-fg-3 transition-colors duration-hover ease-out hover:bg-white/[.07] hover:text-fg-1">
+                className="pressable absolute left-3 top-3 z-[4] grid h-10 w-10 place-items-center rounded-field text-fg-3 transition-colors duration-hover ease-out hover:bg-bg-3 hover:text-fg-1">
                 <BackIcon />
               </button>
             )}
             {dismissible && (
               <button type="button" onClick={close} aria-label="Close"
-                className="pressable absolute right-3 top-3 z-[4] grid h-10 w-10 place-items-center rounded-field text-fg-3 transition-colors duration-hover ease-out hover:bg-white/[.07] hover:text-fg-1">
+                className="pressable absolute right-3 top-3 z-[4] grid h-10 w-10 place-items-center rounded-field text-fg-3 transition-colors duration-hover ease-out hover:bg-bg-3 hover:text-fg-1">
                 <CloseIcon />
               </button>
             )}

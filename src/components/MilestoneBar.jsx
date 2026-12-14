@@ -8,7 +8,7 @@ export default function MilestoneBar({ opened = 0, rewards = 0, onOpenReward }) 
   const m = milestoneOf(opened);
   const pct = m.count / m.goal;
   return (
-    <div className="flex flex-col gap-3 rounded-card border border-line bg-bg-1/70 px-4 py-3 shadow-hairline sm:flex-row sm:items-center sm:gap-5 sm:px-5">
+    <div className="flex flex-col gap-3 rounded-card border border-line bg-bg-1/70 px-4 py-3 sm:flex-row sm:items-center sm:gap-5 sm:px-5">
       <div className="flex min-w-0 flex-1 items-center gap-3">
         <span className="grid h-10 w-10 shrink-0 place-items-center rounded-field bg-emerald/15 text-emerald ring-1 ring-inset ring-emerald/30"><Trophy className="h-5 w-5" /></span>
         <div className="min-w-0 flex-1">
@@ -18,8 +18,8 @@ export default function MilestoneBar({ opened = 0, rewards = 0, onOpenReward }) 
           </div>
           <div className="mt-2 flex gap-1" role="progressbar" aria-label="Milestone progress" aria-valuemin={0} aria-valuemax={m.goal} aria-valuenow={m.count}>
             {Array.from({ length: m.goal }, (_, k) => (
-              <span key={k} className="h-1.5 flex-1 overflow-hidden rounded-full bg-white/[.08]">
-                <span className="block h-full origin-left rounded-full bg-[linear-gradient(90deg,rgb(var(--emerald)),rgb(var(--gold)))] transition-transform duration-page ease-out"
+              <span key={k} className="h-1.5 flex-1 overflow-hidden rounded-sm bg-bg-3">
+                <span className="block h-full origin-left rounded-sm bg-gold transition-transform duration-page ease-out"
                   style={{ transform: `scaleX(${k < m.count ? 1 : 0})` }} />
               </span>
             ))}
@@ -27,7 +27,7 @@ export default function MilestoneBar({ opened = 0, rewards = 0, onOpenReward }) 
         </div>
       </div>
       {rewards > 0 && (
-        <Button variant="gold" size="md" sheen icon={<Gift />} onClick={onOpenReward} className="shrink-0">
+        <Button variant="gold" size="md" icon={<Gift />} onClick={onOpenReward} className="shrink-0">
           Open reward{rewards > 1 ? ` · ${rewards}` : ""}
         </Button>
       )}

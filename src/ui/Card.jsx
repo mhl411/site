@@ -5,10 +5,10 @@ import { spotlightHandlers, spring, canHover } from "../motion.js";
 const TONES = {
   1: "surface-1", // default card on the page background
   2: "surface-2", // raised card, or a card inside another card
-  glass: "glass shadow-e2", // only where something visible sits underneath
-  flat: "border border-line bg-bg-2/50", // nested tiles: no shadow, quieter
+  glass: "glass", // only where something visible sits underneath
+  flat: "border border-line bg-bg-2", // nested tiles: no shadow, quieter
 };
-const PAD = { none: "", sm: "p-4", md: "p-5 sm:p-6", lg: "p-6 sm:p-8" };
+const PAD = { none: "", sm: "p-3", md: "p-4", lg: "p-4 sm:p-5" };
 const RADIUS = { card: "rounded-card", panel: "rounded-panel", field: "rounded-field" };
 
 // Surface container.
@@ -31,18 +31,18 @@ const Card = forwardRef(function Card(
   return (
     <Tag
       ref={ref}
-      {...(hover ? { whileHover: { y: -6 }, transition: spring.soft, ...spotlightHandlers() } : {})}
+      {...(hover ? {} : {})}
       style={{ ...(spot ? { "--spot": spot } : {}), ...style }}
       className={[
         "relative isolate", RADIUS[radius], TONES[tone], PAD[pad],
-        interactive ? "spotlight transition-[border-color,box-shadow] duration-hover ease-out hover:border-line-strong hover:shadow-e2" : "",
+        interactive ? "spotlight transition-[border-color,box-shadow] duration-hover ease-out hover:border-line-strong" : "",
         className,
       ].join(" ")}
       {...rest}
     >
       {accent && (
-        <span aria-hidden="true" className="pointer-events-none absolute inset-x-6 top-0 h-px"
-          style={{ background: `linear-gradient(90deg, transparent, rgb(${spot || "var(--brand)"} / .8), transparent)` }} />
+        <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-px"
+          style={{ background: `rgb(${spot || "var(--brand)"} / .7)` }} />
       )}
       {children}
     </Tag>
@@ -56,7 +56,7 @@ export function CardHeader({ eyebrow, title, description, action, icon, classNam
   return (
     <div className={`flex items-start justify-between gap-4 ${className}`}>
       <div className="flex min-w-0 items-start gap-3">
-        {icon && <span className="mt-0.5 grid h-10 w-10 shrink-0 place-items-center rounded-field border border-line bg-bg-2 text-fg-2 shadow-hairline [&>svg]:h-5 [&>svg]:w-5">{icon}</span>}
+        {icon && <span className="mt-0.5 grid h-10 w-10 shrink-0 place-items-center rounded-field border border-line bg-bg-2 text-fg-2 [&>svg]:h-5 [&>svg]:w-5">{icon}</span>}
         <div className="min-w-0">
           {eyebrow && <div className="mb-2 text-label uppercase text-fg-3">{eyebrow}</div>}
           {title && <h3 className="font-display text-display-m uppercase text-fg-1">{title}</h3>}

@@ -28,7 +28,7 @@ export default function TopUpModal({ open, onClose, onTopUp, coins, points }) {
                 initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * .04, type: "spring", stiffness: 300, damping: 24 }}
                 className={`relative flex flex-col items-center gap-2 overflow-hidden rounded-xl border px-3 pb-3 pt-5 ${c ? "border-amber-300/25 bg-amber-300/[.06] hover:border-amber-300/60" : "border-sky-300/25 bg-sky-300/[.06] hover:border-sky-300/60"}`}>
                 {o.tag && <span className={`absolute right-2 top-2 rounded px-1.5 text-[9px] font-bold uppercase tracking-wider ${c ? "bg-amber-300 text-black" : "bg-sky-300 text-black"}`}>{o.tag}</span>}
-                {c ? <CoinIcon className="h-10 w-10 drop-shadow-[0_0_12px_rgba(252,211,77,.6)]" /> : <PointsIcon className="h-10 w-10 drop-shadow-[0_0_12px_rgba(56,189,248,.6)]" />}
+                {c ? <CoinIcon className="h-10 w-10" /> : <PointsIcon className="h-10 w-10" />}
                 <div className={`font-display text-2xl font-bold tabular-nums ${c ? "text-amber-100" : "text-sky-100"}`}>+{fmt(o.amount)}</div>
                 <div className="w-full rounded-lg bg-white/10 py-1.5 text-xs font-bold uppercase tracking-[.2em] text-white">Free</div>
               </motion.button>

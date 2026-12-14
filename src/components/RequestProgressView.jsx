@@ -44,7 +44,7 @@ export default function RequestProgressView({ request, onClose }) {
   const copy = () => { navigator.clipboard?.writeText(request?.id || ""); setCopied(true); setTimeout(() => setCopied(false), 1200); };
 
   return (
-    <div className="mx-auto w-full max-w-[420px] rounded-[20px] border border-white/[.08] bg-[#151A23] p-5 text-[#E7EAF0] shadow-[0_20px_60px_-15px_rgba(0,0,0,.6)]" style={{ background: "#0B0E14" }}>
+    <div className="mx-auto w-full max-w-[420px] rounded-card border border-line bg-bg-1 p-4 text-fg-1" style={{ background: "#0B0E14" }}>
       <div className="flex items-center justify-between">
         <span className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[.14em] text-[#8891A1]">
           Coin Shop request

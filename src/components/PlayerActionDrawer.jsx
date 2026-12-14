@@ -32,10 +32,10 @@ export default function PlayerActionDrawer({ p, where, s, hub, lineup, bench, sb
     <AnimatePresence>
       {p && (
         <motion.div key="pad" className="fixed inset-0 z-[70]" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-          <button type="button" aria-label="Close" onClick={onClose} className="absolute inset-0 cursor-default bg-bg-0/60 backdrop-blur-[2px]" />
+          <button type="button" aria-label="Close" onClick={onClose} className="absolute inset-0 cursor-default bg-bg-0/60" />
           <motion.aside role="dialog" aria-modal="true" aria-label={`${p.first} ${p.name}`}
             initial={{ x: "100%" }} animate={{ x: 0 }} exit={{ x: "100%" }} transition={{ duration: 0.32, ease: ease.out }}
-            className="absolute inset-y-0 right-0 flex w-full max-w-[400px] flex-col border-l border-line bg-bg-1/95 shadow-e3 backdrop-blur-xl">
+            className="absolute inset-y-0 right-0 flex w-full max-w-[400px] flex-col border-l border-line bg-bg-1/95">
             <Body key={p.uid} p={p} where={where} s={s} hub={hub} lineup={lineup} bench={bench} sbcSet={sbcSet} panel={panel} setPanel={setPanel}
               armSell={armSell} setArmSell={setArmSell} onClose={onClose} onHub={onHub} onSell={onSell} onSbc={onSbc} onEvolve={onEvolve} onInspect={onInspect} onPick={onPick} />
           </motion.aside>
@@ -84,15 +84,15 @@ function Body({ p, where, s, hub, lineup, bench, sbcSet, panel, setPanel, armSel
     <>
       <div className="flex items-center justify-between gap-3 border-b border-line px-5 py-3">
         <div className="min-w-0">
-          <div className="text-[11px] font-bold uppercase tracking-[.18em] text-fg-3">{inXI ? `Starting XI · ${where.id}` : onBench ? `Substitute ${where.i + 1}` : "Club player"}</div>
-          <div className="truncate font-display text-[1.35rem] font-black uppercase italic leading-tight text-fg-1">{`${p.first} ${p.name}`}</div>
+          <div className="text-[11px] font-bold uppercase tracking-[.06em] text-fg-3">{inXI ? `Starting XI · ${where.id}` : onBench ? `Substitute ${where.i + 1}` : "Club player"}</div>
+          <div className="truncate font-display text-[1.35rem] font-black uppercase leading-tight text-fg-1">{`${p.first} ${p.name}`}</div>
         </div>
         <button type="button" onClick={onClose} aria-label="Close" className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-line text-fg-3 hover:text-fg-1"><X className="h-4 w-4" /></button>
       </div>
 
       <div className="flex-1 space-y-4 overflow-y-auto px-5 py-4">
         <div className="flex items-start gap-4">
-          <div className="shrink-0"><PlayerCard p={p} w={112} glow={t.neon} /></div>
+          <div className="shrink-0"><PlayerCard p={p} w={112} glow={false} /></div>
           <div className="min-w-0 flex-1 space-y-1.5 pt-1 text-[13px]">
             <div className="text-fg-2"><b className="text-fg-1">{p.rating}</b> {p.pos} · {t.label}{p.rare && p.tier === "gold" ? " · Rare" : ""}</div>
             <div className="truncate text-fg-3">{nationLabel(p)} · {clubLabel(p)}</div>
@@ -126,7 +126,7 @@ function Body({ p, where, s, hub, lineup, bench, sbcSet, panel, setPanel, armSel
                     const cur = lineup[x.id];
                     return (
                       <li key={x.id}>
-                        <button type="button" onClick={() => putIn(x.id)} className={`flex w-full items-center justify-between gap-2 rounded-[10px] border px-2.5 py-2 text-left text-[12.5px] hover:bg-white/5 ${fits(x.pos, p) ? "border-emerald/40" : "border-line"}`}>
+                        <button type="button" onClick={() => putIn(x.id)} className={`flex w-full items-center justify-between gap-2 rounded-card border px-2.5 py-2 text-left text-[12.5px] hover:bg-white/5 ${fits(x.pos, p) ? "border-emerald/40" : "border-line"}`}>
                           <span className="font-bold text-fg-1">{x.id}</span>
                           <span className="truncate text-fg-3">{cur ? `${cur.rating} ${cur.name}` : "Empty"}</span>
                         </button>
@@ -149,7 +149,7 @@ function Body({ p, where, s, hub, lineup, bench, sbcSet, panel, setPanel, armSel
         {/* 3. quick sell */}
         <Group title="Quick sell">
           {(
-            <div className="rounded-[12px] border border-gold/25 bg-gold/[.05] p-3">
+            <div className="rounded-card border border-gold/25 bg-gold/[.05] p-3">
               <div className="flex items-center justify-between gap-3">
                 <div>
                   <div className="text-[13px] font-semibold text-fg-1">Instant quick sell</div>
@@ -190,14 +190,14 @@ function Status({ tone, icon: I, children }) {
   return <span className={`inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] font-bold ${c}`}>{I && <I className="h-3 w-3" />}{children}</span>;
 }
 function Group({ title, children }) {
-  return <section><div className="mb-1.5 text-[10.5px] font-bold uppercase tracking-[.2em] text-fg-3">{title}</div><div className="space-y-1.5">{children}</div></section>;
+  return <section><div className="mb-1.5 text-[10.5px] font-bold uppercase tracking-[.06em] text-fg-3">{title}</div><div className="space-y-1.5">{children}</div></section>;
 }
 function Row({ icon: I, label, hint, onClick, open, disabled, tone = "fg" }) {
   const ic = { fg: "bg-white/[.06] text-fg-1", gold: "bg-gold/15 text-gold", brand: "bg-brand/15 text-brand" }[tone];
   return (
     <button type="button" onClick={onClick} disabled={disabled} aria-expanded={open}
-      className={`flex w-full items-center gap-3 rounded-[12px] border px-3 py-2.5 text-left transition-colors ${open ? "border-brand/50 bg-brand/[.06]" : "border-line hover:bg-white/[.04]"} disabled:cursor-not-allowed disabled:opacity-50`}>
-      <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-[9px] ${ic}`}><I className="h-4 w-4" /></span>
+      className={`flex w-full items-center gap-3 rounded-card border px-3 py-2.5 text-left transition-colors ${open ? "border-brand/50 bg-brand/[.06]" : "border-line hover:bg-white/[.04]"} disabled:cursor-not-allowed disabled:opacity-50`}>
+      <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-card ${ic}`}><I className="h-4 w-4" /></span>
       <span className="min-w-0 flex-1"><span className="block text-[13.5px] font-semibold text-fg-1">{label}</span>{hint && <span className="block text-[11.5px] leading-snug text-fg-3">{hint}</span>}</span>
       {open !== undefined && <ChevronRight className={`h-4 w-4 shrink-0 text-fg-3 transition-transform ${open ? "rotate-90" : ""}`} />}
     </button>
@@ -237,7 +237,7 @@ export function SbcList({ s, cards, onPick }) {
         return (
           <li key={ch.id}>
             <button type="button" disabled={!free} onClick={() => onPick(ch)}
-              className="flex w-full items-center gap-2.5 rounded-[10px] border border-line px-2.5 py-2 text-left hover:bg-white/5 disabled:opacity-50">
+              className="flex w-full items-center gap-2.5 rounded-card border border-line px-2.5 py-2 text-left hover:bg-white/5 disabled:opacity-50">
               <span className="h-8 w-1 shrink-0 rounded-full" style={{ background: ch.accent }} />
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-[13px] font-semibold text-fg-1">{ch.name}</span>
@@ -261,15 +261,15 @@ function Compare({ p, players }) {
   }, [src, q, players, p]);
   const a = Object.fromEntries(p.stats || []), b = other ? Object.fromEntries(other.stats || []) : null;
   return (
-    <div className="space-y-2.5 rounded-[12px] border border-line bg-bg-0/40 p-3">
-      <div className="flex gap-1 rounded-[9px] bg-bg-0/60 p-1">
+    <div className="space-y-2.5 rounded-card border border-line bg-bg-0/40 p-3">
+      <div className="flex gap-1 rounded-card bg-bg-0/60 p-1">
         {[["club", "My club"], ["db", "Database"]].map(([id, l]) => (
           <button key={id} type="button" onClick={() => { setSrc(id); setOther(null); }} className={`flex-1 rounded-[7px] py-1 text-[12px] font-semibold ${src === id ? "bg-white/10 text-fg-1" : "text-fg-3"}`}>{l}</button>
         ))}
       </div>
       {!other ? (
         <>
-          <label className="flex items-center gap-2 rounded-[9px] border border-line px-2.5"><Search className="h-3.5 w-3.5 text-fg-3" />
+          <label className="flex items-center gap-2 rounded-card border border-line px-2.5"><Search className="h-3.5 w-3.5 text-fg-3" />
             <input value={q} onChange={e => setQ(e.target.value)} placeholder="Search a player" className="h-8 w-full bg-transparent text-[13px] text-fg-1 outline-none placeholder:text-fg-3" /></label>
           <ul className="grid max-h-56 grid-cols-4 gap-1.5 overflow-y-auto">
             {pool.map(c => <li key={c.uid || c.pid}><button type="button" onClick={() => setOther(c)} aria-label={`Compare with ${c.first} ${c.name}`} className="pressable block w-full"><PlayerCard p={c} w={70} glow={false} /></button></li>)}
@@ -314,7 +314,7 @@ function Bio({ p, inXI, inSbc, onInspect }) {
     ["In an SBC squad", inSbc ? "Yes" : "No"],
   ];
   return (
-    <div className="space-y-2 rounded-[12px] border border-line bg-bg-0/40 p-3 text-[12.5px]">
+    <div className="space-y-2 rounded-card border border-line bg-bg-0/40 p-3 text-[12.5px]">
       <dl className="space-y-1">{rows.map(([a, b]) => <div key={a} className="flex justify-between gap-3"><dt className="text-fg-3">{a}</dt><dd className="truncate text-right font-semibold text-fg-1">{b}</dd></div>)}</dl>
       <p className="text-[11px] text-fg-3">Club cards don't play matches in Z1 yet, so there are no match or goal stats for them.</p>
       <Button size="sm" variant="outline" block onClick={onInspect}>Card details and traits</Button>

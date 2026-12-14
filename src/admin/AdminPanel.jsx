@@ -126,7 +126,7 @@ export default function AdminPanel({ s, setS, user, onExit, onSignOut, onToast, 
 
       {/* main */}
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex items-center gap-3 border-b border-line bg-bg-1/70 px-4 py-3 backdrop-blur sm:px-6">
+        <header className="flex items-center gap-3 border-b border-line bg-bg-1 px-4 py-3 sm:px-6">
           <button type="button" className="grid h-9 w-9 place-items-center rounded-lg border border-line lg:hidden" onClick={() => setNav(true)} aria-label="Open menu"><Menu className="h-4 w-4" /></button>
           <div className="min-w-0 flex-1">
             <div className="text-[10.5px] font-bold uppercase tracking-[.2em] text-fg-3">Admin panel · section {NAV.indexOf(cur) + 1} of {NAV.length}</div>
@@ -176,7 +176,7 @@ function Kpi({ icon: Icon, label, value, sub, tone = "brand", delay = 0 }) {
   const c = { brand: "text-brand bg-brand/10", gold: "text-gold bg-gold/10", emerald: "text-emerald bg-emerald/10", info: "text-info bg-info/10" }[tone];
   return (
     <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay, duration: 0.35 }}
-      className="relative overflow-hidden rounded-[16px] border border-line bg-bg-1/80 p-4 shadow-hairline">
+      className="relative overflow-hidden rounded-card border border-line bg-bg-1 p-4">
       <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[.14em] text-fg-3"><span className={`grid h-7 w-7 place-items-center rounded-[8px] ${c}`}><Icon className="h-4 w-4" /></span>{label}</div>
       <div className="num mt-3 font-display text-[2.1rem] font-black leading-none text-fg-1">{value}</div>
       <div className="mt-1.5 text-[12px] text-fg-3">{sub}</div>
@@ -212,7 +212,7 @@ function Overview({ L, save, s }) {
                 <span className="num text-[11px] font-semibold text-fg-2">{d.turnover ? fmtK(d.turnover) : ""}</span>
                 <div className="relative w-full flex-1">
                   <motion.div initial={{ scaleY: 0 }} animate={{ scaleY: Math.max(0.015, d.turnover / max) }} transition={{ delay: i * 0.05, duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-                    className={`absolute inset-x-0 bottom-0 h-full origin-bottom rounded-t-[8px] ${i === 6 ? "bg-[linear-gradient(180deg,rgb(var(--brand)),rgb(var(--brand)/.35))]" : "bg-[linear-gradient(180deg,rgb(var(--gold)/.85),rgb(var(--gold)/.2))]"}`} />
+                    className={`absolute inset-x-0 bottom-0 h-full origin-bottom rounded-t-[2px] ${i === 6 ? "bg-brand" : "bg-gold/70"}`} />
                   {d.margin > 0 && <motion.div initial={{ scaleY: 0 }} animate={{ scaleY: Math.min(1, d.margin / max) }} transition={{ delay: i * 0.05 + 0.2, duration: 0.6 }}
                     className="absolute inset-x-[30%] bottom-0 h-full origin-bottom rounded-t-[4px] bg-emerald/80" title={`Margin ${fmt(d.margin)}`} />}
                 </div>
@@ -582,7 +582,7 @@ function BankPanel() {
             <div className="mt-4">
               <div className="mb-1 flex justify-between text-[11px] font-semibold uppercase tracking-[.14em] text-fg-3"><span>Pool health</span><span className="num">{Math.round(h * 100)}%</span></div>
               <div className="h-3 overflow-hidden rounded-full bg-white/[.06]">
-                <div className="h-full origin-left rounded-full transition-transform duration-500" style={{ transform: `scaleX(${Math.max(0.02, h)})`, background: `linear-gradient(90deg, hsl(0 80% 55%), hsl(${hue} 75% 50%))` }} />
+                <div className="h-full origin-left rounded-[2px] transition-transform duration-500" style={{ transform: `scaleX(${Math.max(0.02, h)})`, background: `hsl(${hue} 55% 48%)` }} />
               </div>
               <div className="mt-1 text-[11px] text-fg-3">100% = the pool can pay the top win of any game at the top stake (250K).</div>
             </div>

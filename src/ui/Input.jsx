@@ -39,10 +39,10 @@ const Input = forwardRef(function Input(
   return (
     <div className={className}>
       <div ref={box}
-        className={`group relative flex items-center gap-2 rounded-field border bg-bg-2/70 px-3.5 shadow-hairline transition-[border-color,box-shadow] duration-hover ease-out
+        className={`group relative flex items-center gap-2 rounded-field border bg-bg-2 px-3.5 transition-[border-color,box-shadow] duration-hover ease-out
           ${h}
-          ${error ? "border-danger/60 shadow-[0_0_0_3px_rgb(var(--danger)/.15)]"
-            : focus ? "border-brand/60 shadow-[inset_0_1px_0_rgb(255_255_255/.06),0_0_0_3px_rgb(var(--brand)/.14)]"
+          ${error ? "border-danger/60"
+            : focus ? "border-brand/70"
             : "border-line hover:border-line-strong"}`}>
         {prefix && <span className="flex shrink-0 items-center text-fg-3 [&>svg]:h-5 [&>svg]:w-5">{prefix}</span>}
         <div className="relative h-full min-w-0 flex-1">

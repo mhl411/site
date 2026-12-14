@@ -13,14 +13,12 @@ export const AVATARS = [
 export default function Avatar({ i = 0, className = "h-10 w-10", ring = true }) {
   const a = AVATARS[((i % 8) + 8) % 8], id = `av${i}`;
   return (
-    <svg viewBox="0 0 64 64" className={`${className} shrink-0 rounded-full ${ring ? "ring-2 ring-white/25" : ""}`} aria-hidden="true">
+    <svg viewBox="0 0 64 64" className={`${className} shrink-0 rounded-full ${ring ? "ring-1 ring-white/20" : ""}`} aria-hidden="true">
       <defs>
-        <radialGradient id={`${id}bg`} cx=".35" cy=".25" r=".9"><stop offset="0" stopColor={a.bg[0]} /><stop offset="1" stopColor={a.bg[1]} /></radialGradient>
         <clipPath id={`${id}c`}><circle cx="32" cy="32" r="32" /></clipPath>
       </defs>
       <g clipPath={`url(#${id}c)`}>
-        <rect width="64" height="64" fill={`url(#${id}bg)`} />
-        <path d="M0 44 L64 20 L64 28 L0 52 Z" fill="#fff" opacity=".08" />
+        <rect width="64" height="64" fill={a.bg[1]} />
         {/* shoulders + kit */}
         <path d="M8 64 C10 50 20 44 32 44 C44 44 54 50 56 64 Z" fill={a.kit} />
         <path d="M26 44 L32 52 L38 44" fill="none" stroke={a.acc} strokeWidth="2.5" />
