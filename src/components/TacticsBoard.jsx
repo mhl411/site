@@ -1,3 +1,4 @@
+import { track } from "../analytics.js";
 import { useRef, useState } from "react";
 import { Lock, RotateCcw, Save, Download } from "lucide-react";
 import { Card, Segmented, Button } from "../ui/index.js";
@@ -69,7 +70,7 @@ export default function TacticsBoard({ unlocked, onUnlock }) {
         <Button variant="outline" size="sm" icon={<RotateCcw className="h-3.5 w-3.5" />} onClick={() => reset(formation)}>Reset formation</Button>
         {unlocked ? (
           <div className="flex gap-2">
-            <Button variant="outline" size="sm" icon={<Save className="h-3.5 w-3.5" />}>Save formation</Button>
+            <Button variant="outline" size="sm" icon={<Save className="h-3.5 w-3.5" />} onClick={() => track("save_tactics", { formation, tool: "tactics_board" })}>Save formation</Button>
             <Button variant="outline" size="sm" icon={<Download className="h-3.5 w-3.5" />}>Export</Button>
           </div>
         ) : (

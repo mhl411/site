@@ -9,6 +9,14 @@ import path from "node:path";
 import { LANGS, ORIGIN, COPY, NOT_FOUND, TAB_COPY } from "./seo-copy.mjs";
 import { SEO_TABS, buildPath } from "../src/seoRoutes.js";
 import { FAQ } from "../src/faq.js";
+import { loadEnv } from "vite";
+import { loadContent, analyticsHead, legalPage, blogIndexPage, articlePage } from "./pages.mjs";
+import { LEGAL_LABELS, legalPath, blogPath } from "../src/legalLinks.js";
+
+// Analytics IDs come from .env / the build environment (VITE_GA_ID, VITE_GADS_ID, VITE_GADS_LABEL_*).
+const env = { ...loadEnv("production", process.cwd(), "VITE_"), ...Object.fromEntries(Object.entries(process.env).filter(([k]) => k.startsWith("VITE_"))) };
+const analytics = analyticsHead(env);
+const content = await loadContent();
 
 const out = path.resolve(process.argv[2] || "dist");
 const src = fs.readFileSync(path.join(out, "index.html"), "utf8");
@@ -21,11 +29,12 @@ const OG_IMAGE = `${ORIGIN}/og.png`;
 const assetTags = src.match(/<(script|link)[^>]*(assets\/)[^>]*>(<\/script>)?/g) || [];
 if (!assetTags.length) throw new Error("no built asset tags found in " + out + "/index.html");
 
-function shell(c, tab) {
+function shell(c, tab, l0) {
   if (tab) return `<main class="seo-shell"><h1>${esc(c.h1)}</h1><p>${esc(c.desc)}</p></main>`;
   return `<main class="seo-shell"><h1>${esc(c.h1)}</h1><p>${esc(c.lead)}</p>` +
     `<h2>${esc(c.modesTitle)}</h2><ul>${c.modes.map(([n, d]) => `<li><h3>${esc(n)}</h3><p>${esc(d)}</p></li>`).join("")}</ul>` +
-    `<p class="seo-note">${esc(c.note)}</p></main>`;
+    `<p class="seo-note">${esc(c.note)}</p>` +
+    `<p class="seo-note"><a href="${blogPath(l0, null)}">${esc(LEGAL_LABELS[l0].blog)}</a> · <a href="${legalPath(l0, "privacy")}">${esc(LEGAL_LABELS[l0].privacy)}</a> · <a href="${legalPath(l0, "terms")}">${esc(LEGAL_LABELS[l0].terms)}</a></p></main>`;
 }
 
 function jsonLd(l, c, tab) {
@@ -92,13 +101,15 @@ function page(l, tab) {
     .seo-shell h3 { font-size: 16px; margin: 0; }
     .seo-shell p { margin: 4px 0; color: #A8AFBA; }
     .seo-shell ul { list-style: none; padding: 0; margin: 0; }
+    .seo-shell a { color: #7FD3A0; }
     .seo-shell li { padding: 8px 0; border-top: 1px solid #262B33; }
   </style>
+  ${analytics}
   ${tags.join("\n  ")}
   <script type="application/ld+json">${jsonLd(l, c, tab)}</script>
 </head>
 <body class="bg-bg-0">
-  <div id="root">${shell(c, tab)}</div>
+  <div id="root">${shell(c, tab, l)}</div>
 </body>
 </html>
 `;
@@ -110,13 +121,38 @@ for (const l of LANGS) for (const tab of [null, ...SEO_TABS]) {
   fs.writeFileSync(path.join(dir, "index.html"), page(l, tab));
 }
 
+// Legal pages (privacy, terms) in every language, and the blog (index + articles).
+const write = (rel, html) => { const f = path.join(out, rel); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, html); };
+for (const l of LANGS) {
+  for (const k of ["privacy", "terms"]) write(legalPath(l, k).slice(1), legalPage(l, k, content.legal, analytics));
+  write(blogPath(l).slice(1) + "index.html", blogIndexPage(l, content.blog, analytics));
+  for (const a of content.blog[l].articles) write(blogPath(l, a.slug).slice(1) + "index.html", articlePage(l, a, content.blog, analytics));
+}
+// The English refund page stays as written in public/; it only gets the consent/analytics layer.
+{
+  const f = path.join(out, "refund.html");
+  if (fs.existsSync(f)) {
+    let h = fs.readFileSync(f, "utf8");
+    if (!h.includes("z1-consent.js")) h = h.replace("</head>", `${analytics}\n</head>`);
+    h = h.replace(/(<footer>.*?)(<\/footer>)/s, (m, a, b) => a.includes("blog/") ? m : `${a} · <a href="./blog/">Blog</a> · <a href="#" onclick="window.z1OpenCookieSettings&&window.z1OpenCookieSettings();return false">Cookie settings</a>${b}`);
+    fs.writeFileSync(f, h);
+  }
+}
+
 // sitemap.xml: each language home with its full hreflang set, plus the legal pages.
 const homes = [null, ...SEO_TABS].map(tab => {
   const alt = LANGS.map(x => `    <xhtml:link rel="alternate" hreflang="${x}" href="${urlOf(x, tab)}"/>`).join("\n") +
     `\n    <xhtml:link rel="alternate" hreflang="x-default" href="${urlOf("en", tab)}"/>`;
   return LANGS.map(l => `  <url>\n    <loc>${urlOf(l, tab)}</loc>\n    <lastmod>${today}</lastmod>\n${alt}\n  </url>`);
 }).flat();
-const legal = ["terms", "privacy", "refund"].map(p => `  <url>\n    <loc>${ORIGIN}/${p}.html</loc>\n    <lastmod>${today}</lastmod>\n  </url>`);
+const hl = (fn) => LANGS.map(x => `    <xhtml:link rel="alternate" hreflang="${x}" href="${ORIGIN}${fn(x)}"/>`).join("\n") + `\n    <xhtml:link rel="alternate" hreflang="x-default" href="${ORIGIN}${fn("en")}"/>`;
+const entry = (loc, fn, last) => `  <url>\n    <loc>${ORIGIN}${loc}</loc>\n    <lastmod>${last || today}</lastmod>\n${fn ? hl(fn) + "\n" : ""}  </url>`;
+const legal = [
+  ...["terms", "privacy"].flatMap(k => LANGS.map(l => entry(legalPath(l, k), x => legalPath(x, k), "2026-12-17"))),
+  entry("/refund.html"),
+  ...LANGS.map(l => entry(blogPath(l), x => blogPath(x))),
+  ...content.blog.en.articles.flatMap(a => LANGS.map(l => entry(blogPath(l, a.slug), x => blogPath(x, a.slug), a.date))),
+];
 fs.writeFileSync(path.join(out, "sitemap.xml"),
   `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${[...homes, ...legal].join("\n")}\n</urlset>\n`);
 

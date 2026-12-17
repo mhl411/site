@@ -399,13 +399,401 @@
   <url>
     <loc>https://fc-zone.com/terms.html</loc>
     <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://fc-zone.com/terms.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://fc-zone.com/ru/terms.html"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://fc-zone.com/de/terms.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://fc-zone.com/es/terms.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://fc-zone.com/fr/terms.html"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://fc-zone.com/ar/terms.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://fc-zone.com/terms.html"/>
+  </url>
+  <url>
+    <loc>https://fc-zone.com/ru/terms.html</loc>
+    <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://fc-zone.com/terms.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://fc-zone.com/ru/terms.html"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://fc-zone.com/de/terms.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://fc-zone.com/es/terms.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://fc-zone.com/fr/terms.html"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://fc-zone.com/ar/terms.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://fc-zone.com/terms.html"/>
+  </url>
+  <url>
+    <loc>https://fc-zone.com/de/terms.html</loc>
+    <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://fc-zone.com/terms.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://fc-zone.com/ru/terms.html"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://fc-zone.com/de/terms.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://fc-zone.com/es/terms.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://fc-zone.com/fr/terms.html"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://fc-zone.com/ar/terms.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://fc-zone.com/terms.html"/>
+  </url>
+  <url>
+    <loc>https://fc-zone.com/es/terms.html</loc>
+    <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://fc-zone.com/terms.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://fc-zone.com/ru/terms.html"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://fc-zone.com/de/terms.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://fc-zone.com/es/terms.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://fc-zone.com/fr/terms.html"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://fc-zone.com/ar/terms.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://fc-zone.com/terms.html"/>
+  </url>
+  <url>
+    <loc>https://fc-zone.com/fr/terms.html</loc>
+    <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://fc-zone.com/terms.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://fc-zone.com/ru/terms.html"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://fc-zone.com/de/terms.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://fc-zone.com/es/terms.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://fc-zone.com/fr/terms.html"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://fc-zone.com/ar/terms.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://fc-zone.com/terms.html"/>
+  </url>
+  <url>
+    <loc>https://fc-zone.com/ar/terms.html</loc>
+    <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://fc-zone.com/terms.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://fc-zone.com/ru/terms.html"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://fc-zone.com/de/terms.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://fc-zone.com/es/terms.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://fc-zone.com/fr/terms.html"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://fc-zone.com/ar/terms.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://fc-zone.com/terms.html"/>
   </url>
   <url>
     <loc>https://fc-zone.com/privacy.html</loc>
     <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://fc-zone.com/privacy.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://fc-zone.com/ru/privacy.html"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://fc-zone.com/de/privacy.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://fc-zone.com/es/privacy.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://fc-zone.com/fr/privacy.html"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://fc-zone.com/ar/privacy.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://fc-zone.com/privacy.html"/>
+  </url>
+  <url>
+    <loc>https://fc-zone.com/ru/privacy.html</loc>
+    <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://fc-zone.com/privacy.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://fc-zone.com/ru/privacy.html"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://fc-zone.com/de/privacy.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://fc-zone.com/es/privacy.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://fc-zone.com/fr/privacy.html"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://fc-zone.com/ar/privacy.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://fc-zone.com/privacy.html"/>
+  </url>
+  <url>
+    <loc>https://fc-zone.com/de/privacy.html</loc>
+    <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://fc-zone.com/privacy.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://fc-zone.com/ru/privacy.html"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://fc-zone.com/de/privacy.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://fc-zone.com/es/privacy.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://fc-zone.com/fr/privacy.html"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://fc-zone.com/ar/privacy.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://fc-zone.com/privacy.html"/>
+  </url>
+  <url>
+    <loc>https://fc-zone.com/es/privacy.html</loc>
+    <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://fc-zone.com/privacy.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://fc-zone.com/ru/privacy.html"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://fc-zone.com/de/privacy.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://fc-zone.com/es/privacy.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://fc-zone.com/fr/privacy.html"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://fc-zone.com/ar/privacy.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://fc-zone.com/privacy.html"/>
+  </url>
+  <url>
+    <loc>https://fc-zone.com/fr/privacy.html</loc>
+    <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://fc-zone.com/privacy.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://fc-zone.com/ru/privacy.html"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://fc-zone.com/de/privacy.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://fc-zone.com/es/privacy.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://fc-zone.com/fr/privacy.html"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://fc-zone.com/ar/privacy.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://fc-zone.com/privacy.html"/>
+  </url>
+  <url>
+    <loc>https://fc-zone.com/ar/privacy.html</loc>
+    <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://fc-zone.com/privacy.html"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://fc-zone.com/ru/privacy.html"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://fc-zone.com/de/privacy.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://fc-zone.com/es/privacy.html"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://fc-zone.com/fr/privacy.html"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://fc-zone.com/ar/privacy.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://fc-zone.com/privacy.html"/>
   </url>
   <url>
     <loc>https://fc-zone.com/refund.html</loc>
     <lastmod>2026-12-17</lastmod>
+  </url>
+  <url>
+    <loc>https://fc-zone.com/blog/</loc>
+    <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://fc-zone.com/blog/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://fc-zone.com/ru/blog/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://fc-zone.com/de/blog/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://fc-zone.com/es/blog/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://fc-zone.com/fr/blog/"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://fc-zone.com/ar/blog/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://fc-zone.com/blog/"/>
+  </url>
+  <url>
+    <loc>https://fc-zone.com/ru/blog/</loc>
+    <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://fc-zone.com/blog/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://fc-zone.com/ru/blog/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://fc-zone.com/de/blog/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://fc-zone.com/es/blog/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://fc-zone.com/fr/blog/"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://fc-zone.com/ar/blog/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://fc-zone.com/blog/"/>
+  </url>
+  <url>
+    <loc>https://fc-zone.com/de/blog/</loc>
+    <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://fc-zone.com/blog/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://fc-zone.com/ru/blog/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://fc-zone.com/de/blog/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://fc-zone.com/es/blog/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://fc-zone.com/fr/blog/"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://fc-zone.com/ar/blog/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://fc-zone.com/blog/"/>
+  </url>
+  <url>
+    <loc>https://fc-zone.com/es/blog/</loc>
+    <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://fc-zone.com/blog/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://fc-zone.com/ru/blog/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://fc-zone.com/de/blog/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://fc-zone.com/es/blog/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://fc-zone.com/fr/blog/"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://fc-zone.com/ar/blog/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://fc-zone.com/blog/"/>
+  </url>
+  <url>
+    <loc>https://fc-zone.com/fr/blog/</loc>
+    <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://fc-zone.com/blog/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://fc-zone.com/ru/blog/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://fc-zone.com/de/blog/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://fc-zone.com/es/blog/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://fc-zone.com/fr/blog/"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://fc-zone.com/ar/blog/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://fc-zone.com/blog/"/>
+  </url>
+  <url>
+    <loc>https://fc-zone.com/ar/blog/</loc>
+    <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://fc-zone.com/blog/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://fc-zone.com/ru/blog/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://fc-zone.com/de/blog/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://fc-zone.com/es/blog/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://fc-zone.com/fr/blog/"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://fc-zone.com/ar/blog/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://fc-zone.com/blog/"/>
+  </url>
+  <url>
+    <loc>https://fc-zone.com/blog/how-pack-odds-work/</loc>
+    <lastmod>2026-12-15</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://fc-zone.com/blog/how-pack-odds-work/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://fc-zone.com/ru/blog/how-pack-odds-work/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://fc-zone.com/de/blog/how-pack-odds-work/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://fc-zone.com/es/blog/how-pack-odds-work/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://fc-zone.com/fr/blog/how-pack-odds-work/"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://fc-zone.com/ar/blog/how-pack-odds-work/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://fc-zone.com/blog/how-pack-odds-work/"/>
+  </url>
+  <url>
+    <loc>https://fc-zone.com/ru/blog/how-pack-odds-work/</loc>
+    <lastmod>2026-12-15</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://fc-zone.com/blog/how-pack-odds-work/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://fc-zone.com/ru/blog/how-pack-odds-work/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://fc-zone.com/de/blog/how-pack-odds-work/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://fc-zone.com/es/blog/how-pack-odds-work/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://fc-zone.com/fr/blog/how-pack-odds-work/"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://fc-zone.com/ar/blog/how-pack-odds-work/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://fc-zone.com/blog/how-pack-odds-work/"/>
+  </url>
+  <url>
+    <loc>https://fc-zone.com/de/blog/how-pack-odds-work/</loc>
+    <lastmod>2026-12-15</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://fc-zone.com/blog/how-pack-odds-work/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://fc-zone.com/ru/blog/how-pack-odds-work/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://fc-zone.com/de/blog/how-pack-odds-work/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://fc-zone.com/es/blog/how-pack-odds-work/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://fc-zone.com/fr/blog/how-pack-odds-work/"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://fc-zone.com/ar/blog/how-pack-odds-work/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://fc-zone.com/blog/how-pack-odds-work/"/>
+  </url>
+  <url>
+    <loc>https://fc-zone.com/es/blog/how-pack-odds-work/</loc>
+    <lastmod>2026-12-15</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://fc-zone.com/blog/how-pack-odds-work/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://fc-zone.com/ru/blog/how-pack-odds-work/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://fc-zone.com/de/blog/how-pack-odds-work/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://fc-zone.com/es/blog/how-pack-odds-work/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://fc-zone.com/fr/blog/how-pack-odds-work/"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://fc-zone.com/ar/blog/how-pack-odds-work/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://fc-zone.com/blog/how-pack-odds-work/"/>
+  </url>
+  <url>
+    <loc>https://fc-zone.com/fr/blog/how-pack-odds-work/</loc>
+    <lastmod>2026-12-15</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://fc-zone.com/blog/how-pack-odds-work/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://fc-zone.com/ru/blog/how-pack-odds-work/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://fc-zone.com/de/blog/how-pack-odds-work/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://fc-zone.com/es/blog/how-pack-odds-work/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://fc-zone.com/fr/blog/how-pack-odds-work/"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://fc-zone.com/ar/blog/how-pack-odds-work/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://fc-zone.com/blog/how-pack-odds-work/"/>
+  </url>
+  <url>
+    <loc>https://fc-zone.com/ar/blog/how-pack-odds-work/</loc>
+    <lastmod>2026-12-15</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://fc-zone.com/blog/how-pack-odds-work/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://fc-zone.com/ru/blog/how-pack-odds-work/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://fc-zone.com/de/blog/how-pack-odds-work/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://fc-zone.com/es/blog/how-pack-odds-work/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://fc-zone.com/fr/blog/how-pack-odds-work/"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://fc-zone.com/ar/blog/how-pack-odds-work/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://fc-zone.com/blog/how-pack-odds-work/"/>
+  </url>
+  <url>
+    <loc>https://fc-zone.com/blog/draft-squad-building-guide/</loc>
+    <lastmod>2026-12-16</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://fc-zone.com/blog/draft-squad-building-guide/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://fc-zone.com/ru/blog/draft-squad-building-guide/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://fc-zone.com/de/blog/draft-squad-building-guide/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://fc-zone.com/es/blog/draft-squad-building-guide/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://fc-zone.com/fr/blog/draft-squad-building-guide/"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://fc-zone.com/ar/blog/draft-squad-building-guide/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://fc-zone.com/blog/draft-squad-building-guide/"/>
+  </url>
+  <url>
+    <loc>https://fc-zone.com/ru/blog/draft-squad-building-guide/</loc>
+    <lastmod>2026-12-16</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://fc-zone.com/blog/draft-squad-building-guide/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://fc-zone.com/ru/blog/draft-squad-building-guide/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://fc-zone.com/de/blog/draft-squad-building-guide/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://fc-zone.com/es/blog/draft-squad-building-guide/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://fc-zone.com/fr/blog/draft-squad-building-guide/"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://fc-zone.com/ar/blog/draft-squad-building-guide/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://fc-zone.com/blog/draft-squad-building-guide/"/>
+  </url>
+  <url>
+    <loc>https://fc-zone.com/de/blog/draft-squad-building-guide/</loc>
+    <lastmod>2026-12-16</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://fc-zone.com/blog/draft-squad-building-guide/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://fc-zone.com/ru/blog/draft-squad-building-guide/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://fc-zone.com/de/blog/draft-squad-building-guide/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://fc-zone.com/es/blog/draft-squad-building-guide/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://fc-zone.com/fr/blog/draft-squad-building-guide/"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://fc-zone.com/ar/blog/draft-squad-building-guide/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://fc-zone.com/blog/draft-squad-building-guide/"/>
+  </url>
+  <url>
+    <loc>https://fc-zone.com/es/blog/draft-squad-building-guide/</loc>
+    <lastmod>2026-12-16</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://fc-zone.com/blog/draft-squad-building-guide/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://fc-zone.com/ru/blog/draft-squad-building-guide/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://fc-zone.com/de/blog/draft-squad-building-guide/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://fc-zone.com/es/blog/draft-squad-building-guide/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://fc-zone.com/fr/blog/draft-squad-building-guide/"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://fc-zone.com/ar/blog/draft-squad-building-guide/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://fc-zone.com/blog/draft-squad-building-guide/"/>
+  </url>
+  <url>
+    <loc>https://fc-zone.com/fr/blog/draft-squad-building-guide/</loc>
+    <lastmod>2026-12-16</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://fc-zone.com/blog/draft-squad-building-guide/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://fc-zone.com/ru/blog/draft-squad-building-guide/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://fc-zone.com/de/blog/draft-squad-building-guide/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://fc-zone.com/es/blog/draft-squad-building-guide/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://fc-zone.com/fr/blog/draft-squad-building-guide/"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://fc-zone.com/ar/blog/draft-squad-building-guide/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://fc-zone.com/blog/draft-squad-building-guide/"/>
+  </url>
+  <url>
+    <loc>https://fc-zone.com/ar/blog/draft-squad-building-guide/</loc>
+    <lastmod>2026-12-16</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://fc-zone.com/blog/draft-squad-building-guide/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://fc-zone.com/ru/blog/draft-squad-building-guide/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://fc-zone.com/de/blog/draft-squad-building-guide/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://fc-zone.com/es/blog/draft-squad-building-guide/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://fc-zone.com/fr/blog/draft-squad-building-guide/"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://fc-zone.com/ar/blog/draft-squad-building-guide/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://fc-zone.com/blog/draft-squad-building-guide/"/>
+  </url>
+  <url>
+    <loc>https://fc-zone.com/blog/formations-and-chemistry/</loc>
+    <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://fc-zone.com/blog/formations-and-chemistry/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://fc-zone.com/ru/blog/formations-and-chemistry/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://fc-zone.com/de/blog/formations-and-chemistry/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://fc-zone.com/es/blog/formations-and-chemistry/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://fc-zone.com/fr/blog/formations-and-chemistry/"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://fc-zone.com/ar/blog/formations-and-chemistry/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://fc-zone.com/blog/formations-and-chemistry/"/>
+  </url>
+  <url>
+    <loc>https://fc-zone.com/ru/blog/formations-and-chemistry/</loc>
+    <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://fc-zone.com/blog/formations-and-chemistry/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://fc-zone.com/ru/blog/formations-and-chemistry/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://fc-zone.com/de/blog/formations-and-chemistry/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://fc-zone.com/es/blog/formations-and-chemistry/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://fc-zone.com/fr/blog/formations-and-chemistry/"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://fc-zone.com/ar/blog/formations-and-chemistry/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://fc-zone.com/blog/formations-and-chemistry/"/>
+  </url>
+  <url>
+    <loc>https://fc-zone.com/de/blog/formations-and-chemistry/</loc>
+    <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://fc-zone.com/blog/formations-and-chemistry/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://fc-zone.com/ru/blog/formations-and-chemistry/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://fc-zone.com/de/blog/formations-and-chemistry/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://fc-zone.com/es/blog/formations-and-chemistry/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://fc-zone.com/fr/blog/formations-and-chemistry/"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://fc-zone.com/ar/blog/formations-and-chemistry/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://fc-zone.com/blog/formations-and-chemistry/"/>
+  </url>
+  <url>
+    <loc>https://fc-zone.com/es/blog/formations-and-chemistry/</loc>
+    <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://fc-zone.com/blog/formations-and-chemistry/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://fc-zone.com/ru/blog/formations-and-chemistry/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://fc-zone.com/de/blog/formations-and-chemistry/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://fc-zone.com/es/blog/formations-and-chemistry/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://fc-zone.com/fr/blog/formations-and-chemistry/"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://fc-zone.com/ar/blog/formations-and-chemistry/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://fc-zone.com/blog/formations-and-chemistry/"/>
+  </url>
+  <url>
+    <loc>https://fc-zone.com/fr/blog/formations-and-chemistry/</loc>
+    <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://fc-zone.com/blog/formations-and-chemistry/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://fc-zone.com/ru/blog/formations-and-chemistry/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://fc-zone.com/de/blog/formations-and-chemistry/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://fc-zone.com/es/blog/formations-and-chemistry/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://fc-zone.com/fr/blog/formations-and-chemistry/"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://fc-zone.com/ar/blog/formations-and-chemistry/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://fc-zone.com/blog/formations-and-chemistry/"/>
+  </url>
+  <url>
+    <loc>https://fc-zone.com/ar/blog/formations-and-chemistry/</loc>
+    <lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://fc-zone.com/blog/formations-and-chemistry/"/>
+    <xhtml:link rel="alternate" hreflang="ru" href="https://fc-zone.com/ru/blog/formations-and-chemistry/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://fc-zone.com/de/blog/formations-and-chemistry/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://fc-zone.com/es/blog/formations-and-chemistry/"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://fc-zone.com/fr/blog/formations-and-chemistry/"/>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://fc-zone.com/ar/blog/formations-and-chemistry/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://fc-zone.com/blog/formations-and-chemistry/"/>
   </url>
 </urlset>

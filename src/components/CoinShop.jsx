@@ -12,6 +12,7 @@ import { ease, spring, staggerDelay, canHover } from "../motion.js";
 import { fmt } from "../data.js";
 import { WheelModal } from "./BonusWheel.jsx";
 import { t, useLang } from "../i18n.js";
+import { LANDING_H1 } from "../landing.js";
 import { MilestoneHint } from "./Engage.jsx";
 import { EVENT_PCT } from "../engage.js";
 import { VipProgress, BONUS_SPEND_MAX } from "./Loyalty.jsx";
@@ -206,6 +207,7 @@ const radioKeys = (items, value, set) => (e, i) => {
 // Coin Shop page: steps on the left, a sticky order summary on the right (desktop), a fixed
 // total bar above the bottom navigation (phones and tablets).
 export default function CoinShop({ points, coins = 0, onCreateOrder, onTopUp, orderCount = 0, discountPct = 0, discountLabel = "VIP", defaultPlatform = null, codes = [], freeSpins = 0, onUseFreeSpin, eventOn = false, onRedeem, user = null, volume = 0, bonusBalance = 0, cashbackPct = 0, onSignIn, carryover, onOpenVip, vipSub, vipSupplierPct = 0, onOpenBracket }) {
+  const { lang } = useLang();
   const [useBonus, setUseBonus] = useState(false);
   const [toVault, setToVault] = useState(false);
   const [paySource, setPaySource] = useState("points");
@@ -316,9 +318,10 @@ export default function CoinShop({ points, coins = 0, onCreateOrder, onTopUp, or
             <div className="mb-3 flex flex-wrap gap-2">
               <Badge tone="neutral" icon={<ShieldCheck />}>{t("cs.demoOnly")}</Badge>
             </div>
-            <h1 id="coinshop-title" className="font-display text-[clamp(2.25rem,5vw,3.5rem)] font-bold uppercase leading-[.9] text-fg-1">
-              {t("cs.title1")} <span className="text-gold pr-1">{t("cs.title2")}</span>
+            <h1 id="coinshop-title" data-no-i18n className="font-display text-[clamp(1.75rem,4.2vw,2.75rem)] font-bold uppercase leading-[1] text-fg-1">
+              {LANDING_H1[lang] || LANDING_H1.en}
             </h1>
+            <h2 className="mt-3 font-display text-[1.25rem] font-bold uppercase leading-none text-gold">{t("cs.title1")} {t("cs.title2")}</h2>
             <p className="mt-3 max-w-prose text-body text-fg-2">{t("cs.intro")}</p>
           </div>
 

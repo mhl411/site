@@ -1,4 +1,5 @@
 // Localized SEO copy for the language home pages (see seo.mjs). Title <= 60, description <= 160.
+import { LANDING_H1 } from "../src/landing.js";
 export const ORIGIN = "https://fc-zone.com";
 export const LANGS = ["en", "ru", "de", "es", "fr", "ar"];
 
@@ -8,7 +9,7 @@ export const COPY = {
     title: "Z1 Football: Card Pack & Draft Simulator Online",
     desc: "Open football card packs, build your club, play Draft and Squad Challenges and arcade mini-games in your browser. Free to play with demo coins.",
     ogAlt: "Z1 Football: card pack and draft simulator",
-    h1: "Z1 Football: football card pack and draft simulator",
+    h1: LANDING_H1.en,
     lead: "Open card packs, collect real football players, build a squad and test it in Draft and Squad Challenges. It runs in your browser and uses free demo coins.",
     modesTitle: "Game modes",
     modes: [
@@ -25,7 +26,7 @@ export const COPY = {
     title: "Z1 Football: симулятор паков и драфта онлайн",
     desc: "Открывайте паки с футбольными картами, собирайте клуб, играйте в драфт, сквады-испытания и аркадные мини-игры прямо в браузере. Бесплатно, на демо-монетах.",
     ogAlt: "Z1 Football: симулятор паков и драфта",
-    h1: "Z1 Football: симулятор футбольных паков и драфта",
+    h1: LANDING_H1.ru,
     lead: "Открывайте паки, собирайте настоящих футболистов, составляйте состав и проверяйте его в драфте и сквадах-испытаниях. Всё работает в браузере на бесплатных демо-монетах.",
     modesTitle: "Режимы игры",
     modes: [
@@ -42,7 +43,7 @@ export const COPY = {
     title: "Z1 Football: Kartenpack- & Draft-Simulator online",
     desc: "Öffne Fußball-Kartenpacks, baue deinen Klub auf, spiele Draft, Squad-Challenges und Arcade-Minispiele im Browser. Kostenlos mit Demo-Münzen.",
     ogAlt: "Z1 Football: Kartenpack- und Draft-Simulator",
-    h1: "Z1 Football: Fußball-Kartenpack- und Draft-Simulator",
+    h1: LANDING_H1.de,
     lead: "Öffne Packs, sammle echte Fußballer, stelle ein Team zusammen und teste es in Draft und Squad-Challenges. Läuft im Browser mit kostenlosen Demo-Münzen.",
     modesTitle: "Spielmodi",
     modes: [
@@ -59,7 +60,7 @@ export const COPY = {
     title: "Z1 Football: simulador de sobres y draft online",
     desc: "Abre sobres de cartas de fútbol, arma tu club, juega Draft, Retos de plantilla y minijuegos arcade en tu navegador. Gratis, con monedas de demostración.",
     ogAlt: "Z1 Football: simulador de sobres y draft",
-    h1: "Z1 Football: simulador de sobres de cartas y draft de fútbol",
+    h1: LANDING_H1.es,
     lead: "Abre sobres, colecciona futbolistas reales, forma una plantilla y pruébala en el Draft y los Retos de plantilla. Funciona en el navegador con monedas de demostración gratuitas.",
     modesTitle: "Modos de juego",
     modes: [
@@ -76,7 +77,7 @@ export const COPY = {
     title: "Z1 Football : simulateur de packs et de draft en ligne",
     desc: "Ouvrez des packs de cartes de foot, bâtissez votre club, jouez au Draft, aux Défis d'équipe et aux mini-jeux d'arcade en ligne. Gratuit, en pièces démo.",
     ogAlt: "Z1 Football : simulateur de packs et de draft",
-    h1: "Z1 Football : simulateur de packs de cartes et de draft de football",
+    h1: LANDING_H1.fr,
     lead: "Ouvrez des packs, collectionnez de vrais joueurs, composez une équipe et testez-la dans le Draft et les Défis d'équipe. Tout fonctionne dans le navigateur avec des pièces démo gratuites.",
     modesTitle: "Modes de jeu",
     modes: [
@@ -93,7 +94,7 @@ export const COPY = {
     title: "Z1 Football: محاكي حزم البطاقات والدرافت أونلاين",
     desc: "افتح حزم بطاقات كرة القدم، وابنِ ناديك، والعب الدرافت وتحديات التشكيلة وألعاب الأركيد المصغّرة في متصفحك. مجاني بعملات تجريبية.",
     ogAlt: "Z1 Football: محاكي حزم البطاقات والدرافت",
-    h1: "Z1 Football: محاكي حزم بطاقات كرة القدم والدرافت",
+    h1: LANDING_H1.ar,
     lead: "افتح الحزم، واجمع لاعبين حقيقيين، وكوّن تشكيلتك واختبرها في الدرافت وتحديات التشكيلة. كل شيء يعمل في المتصفح بعملات تجريبية مجانية.",
     modesTitle: "أوضاع اللعب",
     modes: [

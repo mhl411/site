@@ -1,3 +1,4 @@
+import { track } from "../analytics.js";
 import { Fragment, useEffect, useMemo, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Pencil, Check, X, Wand2, Users, LayoutGrid, History, Settings2, Coins, Gauge, Swords, Lock, RotateCcw, Copy, LogOut, LogIn, UserPlus, Shirt, Lightbulb, Undo2, ListOrdered, Eraser, Package, Crown, AlertTriangle, SendHorizontal, Gamepad2, Monitor, Wallet, NotebookPen } from "lucide-react";
@@ -250,6 +251,7 @@ function SquadTab({ s, hub, onHub, lineup, bench, ovr, onInspect, pick, setPick,
   const [sbcWarn, setSbcWarn] = useState(null);
   const byUid = useMemo(() => Object.fromEntries(s.players.map(p => [p.uid, p])), [s.players]);
   const place = card => {
+    track("update_squad", { mode: "club", slot: pick.kind === "slot" ? pick.id : "bench" });
     const L = { ...(hub.lineup || {}) }, B = Array.from({ length: BENCH_SIZE }, (_, i) => hub.bench?.[i] || null);
     const cur = pick.kind === "slot" ? L[pick.id] : B[pick.i];
     // where the chosen card is now (it swaps with the current occupant)

@@ -12,6 +12,9 @@
   <meta property="og:description" content="Open football card packs with free demo coins." />
   <meta name="twitter:card" content="summary" />
   <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <!-- Consent Mode v2 + analytics layer. IDs come from .env (VITE_GA_ID, VITE_GADS_ID); built pages get them from scripts/seo.mjs. -->
+  <script>window.__Z1 = { ga: "%VITE_GA_ID%", ads: "%VITE_GADS_ID%", labels: {} };</script>
+  <script src="/z1-consent.js"></script>
 </head>
 <body class="bg-bg-0">
   <div id="root"></div>
