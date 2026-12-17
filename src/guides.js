@@ -90,17 +90,17 @@ export const DIGITAL_PRODUCTS = [
   {
     id: "plan-4wk", tab: "plans", format: "PDF download", title: "4-Week Training Plan",
     desc: "A structured 4-week improvement plan: sessions, drills and weekly targets.",
-    priceUsdCents: 1400, delivery: "PDF file", turnaround: "Delivered within 24h", file: "./downloads/Z1-4-Week-Training-Plan.pdf",
+    priceUsdCents: 1400, delivery: "PDF file", turnaround: "Delivered within 24h", file: "/downloads/Z1-4-Week-Training-Plan.pdf",
   },
   {
     id: "plan-8wk", tab: "plans", format: "PDF download", title: "8-Week Training Plan",
     desc: "An extended 8-week plan covering technique, fitness and tactical drills.",
-    priceUsdCents: 2200, delivery: "PDF file", turnaround: "Delivered within 24h", file: "./downloads/Z1-8-Week-Training-Plan.pdf",
+    priceUsdCents: 2200, delivery: "PDF file", turnaround: "Delivered within 24h", file: "/downloads/Z1-8-Week-Training-Plan.pdf",
   },
   {
     id: "library", tab: "library", format: "Digital library access", title: "Premium Guide Pack",
     desc: "11 extended guides on top of the 5 free guides on the site, each with steps, a common mistake and a 10-minute drill.",
-    priceUsdCents: 3900, delivery: "PDF file", turnaround: "Delivered within 24h", file: "./downloads/Z1-Premium-Guide-Pack.pdf",
+    priceUsdCents: 3900, delivery: "PDF file", turnaround: "Delivered within 24h", file: "/downloads/Z1-Premium-Guide-Pack.pdf",
   },
   {
     id: "tactics-pro", tab: "tactics", format: "Web app unlock", title: "Tactics Board Pro",

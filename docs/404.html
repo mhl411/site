@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <meta name="theme-color" content="#0D0F12" />
+  <title>404 — Z1 Football</title>
+  <style>
+    body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #0D0F12; color: #F1F5F9; font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+    main { max-width: 480px; padding: 24px; text-align: center; }
+    h1 { font-size: 28px; margin: 0 0 8px; font-variant-numeric: tabular-nums; }
+    p { color: #A8AFBA; margin: 0 0 20px; }
+    a { display: inline-block; padding: 12px 20px; background: #4FB477; color: #0D0F12; text-decoration: none; border-radius: 6px; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1 id="t">404</h1>
+    <p id="d"></p>
+    <a id="a" href="/"></a>
+  </main>
+  <script>
+    var T = {"en":["Page not found","This address does not exist or was removed.","Back to the game"],"ru":["Страница не найдена","Такого адреса нет или страница удалена.","Вернуться в игру"],"de":["Seite nicht gefunden","Diese Adresse existiert nicht oder wurde entfernt.","Zurück zum Spiel"],"es":["Página no encontrada","Esta dirección no existe o fue eliminada.","Volver al juego"],"fr":["Page introuvable","Cette adresse n'existe pas ou a été supprimée.","Retour au jeu"],"ar":["الصفحة غير موجودة","هذا العنوان غير موجود أو تمت إزالته.","العودة إلى اللعبة"]};
+    var seg = location.pathname.split("/")[1];
+    var l = T[seg] ? seg : (T[(navigator.language || "en").slice(0, 2)] ? (navigator.language || "en").slice(0, 2) : "en");
+    document.documentElement.lang = l; if (l === "ar") document.documentElement.dir = "rtl";
+    document.getElementById("t").textContent = "404 — " + T[l][0];
+    document.getElementById("d").textContent = T[l][1];
+    var a = document.getElementById("a"); a.textContent = T[l][2]; a.href = l === "en" ? "/" : "/" + l + "/";
+  </script>
+</body>
+</html>
