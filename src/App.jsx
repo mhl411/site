@@ -73,6 +73,9 @@ import { pullSubscription, subscribeDemo, claimDividend, markDividendClaimedLoca
 import { registerTurnover, claimRankRewards } from "./ranks.js";
 import { settleLocalDemo as settleBracketLocalDemo } from "./bracket.js";
 import BracketPredictions from "./components/BracketPredictions.jsx";
+import SiteFaq from "./components/SiteFaq.jsx";
+import { parsePath, buildPath, SEO_TABS } from "./seoRoutes.js";
+import { getLang } from "./i18n.js";
 import VipHub from "./components/VipHub.jsx";
 import VipPromoFloatingCard from "./components/VipPromoFloatingCard.jsx";
 import VipEdgeTab from "./components/VipEdgeTab.jsx";
@@ -354,6 +357,8 @@ export default function App() {
   const demoEconomyActive = NAV.some(n => !n.disabled && n.id !== "guides");
   const initialTab = () => {
     if (typeof window === "undefined") return "coins";
+    const pt = parsePath(window.location.pathname)?.tab;
+    if (pt && NAV_IDS.includes(pt)) return pt;
     const q = new URLSearchParams(window.location.search).get("tab");
     return q && NAV_IDS.includes(q) ? q : "coins";
   };
@@ -369,8 +374,18 @@ export default function App() {
     // switch below, so it's isolated in its own try/catch.
     try {
       const url = new URL(window.location.href);
-      url.searchParams.set("tab", v);
-      window.history.replaceState(null, "", `${url.pathname}?${url.searchParams.toString()}${url.hash}`);
+      if (parsePath(url.pathname)) {
+        // Landing-style address: keep it on the crawlable per-tab URL (/draft/, /ru/draft/ ...);
+        // the landing tab is the language home, other tabs keep the ?tab= form.
+        const seo = SEO_TABS.includes(v), home = v === "coins";
+        url.searchParams.delete("tab");
+        if (!seo && !home) url.searchParams.set("tab", v);
+        const qs = url.searchParams.toString();
+        window.history.replaceState(null, "", `${buildPath(getLang(), seo ? v : null)}${qs ? "?" + qs : ""}${url.hash}`);
+      } else {
+        url.searchParams.set("tab", v);
+        window.history.replaceState(null, "", `${url.pathname}?${url.searchParams.toString()}${url.hash}`);
+      }
     } catch { /* URL didn't update; the tab still switches */ }
     startSwitch(() => setViewNow(v));
   }, []);
@@ -1111,6 +1126,7 @@ export default function App() {
       {L.maintenance && !isAdmin(user) && <Maintenance />}
       <TopUpModal open={topUp} onClose={() => setTopUp(false)} onTopUp={doTopUp} coins={s.coins} points={s.points} />
 
+      <SiteFaq />
       <footer className="relative mt-section-sm border-t border-line sm:mt-section">
         <div className="mx-auto flex max-w-content flex-col items-center gap-5 px-4 py-10 text-center sm:px-8 lg:flex-row lg:justify-between lg:text-left">
           <div className="max-w-prose">

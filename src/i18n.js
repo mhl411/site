@@ -7,6 +7,7 @@ import { useEffect, useState } from "react";
 import { TR, PACK_NAMES } from "./translations.js";
 import { PACKS } from "./data.js";
 import { setPageLang } from "./domI18n.js";
+import { parsePath, buildPath } from "./seoRoutes.js";
 
 export const LANGS = [
   { id: "en", label: "English", short: "EN", flag: "🇬🇧" },
@@ -20,7 +21,7 @@ const KEY = "pp_lang";
 const valid = id => LANGS.some(l => l.id === id);
 // A language prefix in the address (/ru/, /de/ ...) wins over the saved choice: those are the
 // per-language landing URLs listed in sitemap.xml / hreflang.
-const pathLang = () => { try { const m = location.pathname.match(/^\/([a-z]{2})(?:\/|$)/); return m && m[1] !== "en" && valid(m[1]) ? m[1] : null; } catch { return null; } };
+const pathLang = () => { try { const p = parsePath(location.pathname); return p && p.lang !== "en" ? p.lang : null; } catch { return null; } };
 let lang = (() => { try { const v = pathLang() || localStorage.getItem(KEY); return valid(v) ? v : "en"; } catch { return "en"; } })();
 const subs = new Set();
 
@@ -44,15 +45,13 @@ export function localizePacks() {
   }
 }
 
-// Keep the address on the matching language URL (best effort: embeds may forbid replaceState).
+// Keep the address on the matching language URL, keeping the tab (best effort: embeds may
+// forbid replaceState). Only landing/tab paths are touched; /admin.html etc. are left alone.
 function syncUrl() {
   try {
-    const m = location.pathname.match(/^\/([a-z]{2})(\/|$)/);
-    const hasPrefix = !!(m && valid(m[1]) && m[1] !== "en");
-    // Only the landing page lives under language prefixes; leave other paths (e.g. /admin.html) alone.
-    const rest = hasPrefix ? location.pathname.slice(m[1].length + 1) : location.pathname;
-    if (rest !== "/" && rest !== "/index.html" && rest !== "") return;
-    history.replaceState(history.state, "", `${lang === "en" ? "/" : `/${lang}/`}${location.search}${location.hash}`);
+    const p = parsePath(location.pathname);
+    if (!p) return;
+    history.replaceState(history.state, "", `${buildPath(lang, p.tab)}${location.search}${location.hash}`);
   } catch { /* URL stays as is */ }
 }
 

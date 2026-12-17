@@ -116,3 +116,47 @@ export const NOT_FOUND = {
   fr: ["Page introuvable", "Cette adresse n'existe pas ou a été supprimée.", "Retour au jeu"],
   ar: ["الصفحة غير موجودة", "هذا العنوان غير موجود أو تمت إزالته.", "العودة إلى اللعبة"],
 };
+
+// Per-tab pages: [title (<=60), description (<=160), h1]. The landing tab (Coin Shop) is the language home.
+export const TAB_COPY = {
+  store: {
+    en: ["Football Card Packs: Open Packs With Odds | Z1 Football", "Open football card packs in your browser. Every pack shows its drop odds before you open it. Free to play with demo coins, no real money needed.", "Football card packs with visible odds"],
+    ru: ["Паки с футбольными картами и шансы | Z1 Football", "Открывайте паки с футбольными картами в браузере. Перед открытием у каждого пака видны шансы выпадения. Бесплатно, на демо-монетах.", "Паки с футбольными картами и видимыми шансами"],
+    de: ["Fußball-Kartenpacks mit Chancen öffnen | Z1 Football", "Öffne Fußball-Kartenpacks im Browser. Jedes Pack zeigt vor dem Öffnen seine Drop-Chancen. Kostenlos mit Demo-Münzen, kein echtes Geld nötig.", "Fußball-Kartenpacks mit sichtbaren Chancen"],
+    es: ["Sobres de cartas de fútbol con probabilidades | Z1 Football", "Abre sobres de cartas de fútbol en tu navegador. Cada sobre muestra sus probabilidades antes de abrirlo. Gratis con monedas de demostración.", "Sobres de cartas de fútbol con probabilidades visibles"],
+    fr: ["Packs de cartes de foot avec probabilités | Z1 Football", "Ouvrez des packs de cartes de foot dans votre navigateur. Chaque pack affiche ses probabilités avant l'ouverture. Gratuit, en pièces démo.", "Packs de cartes de foot aux probabilités visibles"],
+    ar: ["حزم بطاقات كرة القدم بنسب معلنة | Z1 Football", "افتح حزم بطاقات كرة القدم في متصفحك. تعرض كل حزمة نسب الحصول على البطاقات قبل الفتح. مجاني بعملات تجريبية دون مال حقيقي.", "حزم بطاقات كرة القدم بنسب ظاهرة"],
+  },
+  arcade: {
+    en: ["Football Arcade Mini-Games Online | Z1 Football", "Play short football arcade mini-games and the Card Upgrader with visible chances. Runs in your browser on free demo coins.", "Football arcade mini-games"],
+    ru: ["Футбольные аркадные мини-игры онлайн | Z1 Football", "Короткие футбольные мини-игры и Card Upgrader с видимыми шансами. Работает в браузере на бесплатных демо-монетах.", "Футбольные аркадные мини-игры"],
+    de: ["Fußball-Arcade-Minispiele online | Z1 Football", "Spiele kurze Fußball-Arcade-Minispiele und den Card Upgrader mit sichtbaren Chancen. Läuft im Browser mit kostenlosen Demo-Münzen.", "Fußball-Arcade-Minispiele"],
+    es: ["Minijuegos arcade de fútbol online | Z1 Football", "Juega minijuegos arcade de fútbol y el Card Upgrader con probabilidades visibles. Funciona en el navegador con monedas gratuitas de demostración.", "Minijuegos arcade de fútbol"],
+    fr: ["Mini-jeux d'arcade de football en ligne | Z1 Football", "Jouez à de courts mini-jeux d'arcade de foot et au Card Upgrader aux chances visibles. Dans le navigateur, avec des pièces démo gratuites.", "Mini-jeux d'arcade de football"],
+    ar: ["ألعاب أركيد كرة القدم المصغّرة أونلاين | Z1 Football", "العب ألعاب أركيد قصيرة عن كرة القدم وأداة Card Upgrader بنسب ظاهرة. تعمل في المتصفح بعملات تجريبية مجانية.", "ألعاب أركيد كرة القدم المصغّرة"],
+  },
+  sbc: {
+    en: ["Squad Challenges: Swap Cards for Rewards | Z1 Football", "Hand in football cards that meet each challenge's requirements and earn rewards. Squad Challenges in your browser, free with demo coins.", "Squad Challenges"],
+    ru: ["Сквады-испытания: карты в обмен на награды | Z1 Football", "Сдавайте футбольные карты по условиям каждого испытания и получайте награды. Сквады-испытания в браузере, бесплатно, на демо-монетах.", "Сквады-испытания"],
+    de: ["Squad-Challenges: Karten gegen Belohnungen | Z1 Football", "Gib Fußballkarten nach den Vorgaben jeder Challenge ab und erhalte Belohnungen. Squad-Challenges im Browser, kostenlos mit Demo-Münzen.", "Squad-Challenges"],
+    es: ["Retos de plantilla: cartas por recompensas | Z1 Football", "Entrega cartas de fútbol que cumplan los requisitos de cada reto y gana recompensas. Retos de plantilla en el navegador, gratis.", "Retos de plantilla"],
+    fr: ["Défis d'équipe : cartes contre récompenses | Z1 Football", "Rendez des cartes de foot selon les conditions de chaque défi et gagnez des récompenses. Défis d'équipe dans le navigateur, gratuits.", "Défis d'équipe"],
+    ar: ["تحديات التشكيلة: بطاقات مقابل مكافآت | Z1 Football", "سلّم بطاقات كرة قدم تحقق شروط كل تحدٍّ واحصل على مكافآت. تحديات التشكيلة في المتصفح مجانًا بعملات تجريبية.", "تحديات التشكيلة"],
+  },
+  draft: {
+    en: ["Football Draft Simulator: Build a Squad | Z1 Football", "Build a football squad from random offers and play through the draft. A free draft simulator in your browser, no download needed.", "Football draft simulator"],
+    ru: ["Симулятор футбольного драфта: соберите состав | Z1 Football", "Соберите футбольный состав из случайных предложений и пройдите драфт. Бесплатный симулятор драфта в браузере, без загрузки.", "Симулятор футбольного драфта"],
+    de: ["Fußball-Draft-Simulator: Team zusammenstellen | Z1 Football", "Stelle aus zufälligen Angeboten ein Fußballteam zusammen und spiele den Draft durch. Kostenloser Draft-Simulator im Browser, ohne Download.", "Fußball-Draft-Simulator"],
+    es: ["Simulador de draft de fútbol | Z1 Football", "Forma una plantilla de fútbol con ofertas aleatorias y completa el draft. Simulador de draft gratuito en el navegador, sin descargas.", "Simulador de draft de fútbol"],
+    fr: ["Simulateur de draft de foot | Z1 Football", "Composez une équipe de foot à partir d'offres aléatoires et jouez le draft. Simulateur de draft gratuit dans le navigateur, sans téléchargement.", "Simulateur de draft de football"],
+    ar: ["محاكي درافت كرة القدم: كوّن تشكيلتك | Z1 Football", "كوّن تشكيلة كرة قدم من عروض عشوائية وأكمل الدرافت. محاكي درافت مجاني في المتصفح دون تحميل.", "محاكي درافت كرة القدم"],
+  },
+  race: {
+    en: ["Weekly Turnover Race and Leaderboard | Z1 Football", "Earn XP in every mode and climb the weekly Turnover Race leaderboard. Free football card game in your browser with demo coins.", "Weekly Turnover Race"],
+    ru: ["Еженедельная гонка оборота и рейтинг | Z1 Football", "Получайте XP во всех режимах и поднимайтесь в рейтинге еженедельной гонки оборота. Бесплатная игра с футбольными картами в браузере.", "Еженедельная гонка оборота"],
+    de: ["Wöchentliches Umsatzrennen und Rangliste | Z1 Football", "Sammle in jedem Modus XP und steige in der Rangliste des wöchentlichen Rennens auf. Kostenloses Fußballkartenspiel im Browser.", "Wöchentliches Umsatzrennen"],
+    es: ["Carrera semanal de volumen y clasificación | Z1 Football", "Gana XP en cada modo y sube en la clasificación de la carrera semanal. Juego gratuito de cartas de fútbol en tu navegador.", "Carrera semanal de volumen"],
+    fr: ["Course hebdomadaire et classement | Z1 Football", "Gagnez de l'XP dans chaque mode et grimpez au classement de la course hebdomadaire. Jeu de cartes de foot gratuit dans le navigateur.", "Course hebdomadaire"],
+    ar: ["سباق الحجم الأسبوعي والترتيب | Z1 Football", "اكسب نقاط خبرة في كل وضع وتقدّم في ترتيب السباق الأسبوعي. لعبة بطاقات كرة قدم مجانية في المتصفح.", "سباق الحجم الأسبوعي"],
+  },
+};

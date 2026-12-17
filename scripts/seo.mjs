@@ -6,32 +6,36 @@
 //   that React replaces on mount; /sitemap.xml; /robots.txt; /404.html (served with HTTP 404).
 import fs from "node:fs";
 import path from "node:path";
-import { LANGS, ORIGIN, COPY, NOT_FOUND } from "./seo-copy.mjs";
+import { LANGS, ORIGIN, COPY, NOT_FOUND, TAB_COPY } from "./seo-copy.mjs";
+import { SEO_TABS, buildPath } from "../src/seoRoutes.js";
+import { FAQ } from "../src/faq.js";
 
 const out = path.resolve(process.argv[2] || "dist");
 const src = fs.readFileSync(path.join(out, "index.html"), "utf8");
 const today = new Date().toISOString().slice(0, 10);
 const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-const urlOf = l => (l === "en" ? `${ORIGIN}/` : `${ORIGIN}/${l}/`);
+const urlOf = (l, tab) => ORIGIN + buildPath(l, tab);
 const OG_IMAGE = `${ORIGIN}/og.png`;
 
 // Take only the build's own tags (module script, preloads, stylesheet) out of Vite's html.
 const assetTags = src.match(/<(script|link)[^>]*(assets\/)[^>]*>(<\/script>)?/g) || [];
 if (!assetTags.length) throw new Error("no built asset tags found in " + out + "/index.html");
 
-function shell(c) {
+function shell(c, tab) {
+  if (tab) return `<main class="seo-shell"><h1>${esc(c.h1)}</h1><p>${esc(c.desc)}</p></main>`;
   return `<main class="seo-shell"><h1>${esc(c.h1)}</h1><p>${esc(c.lead)}</p>` +
     `<h2>${esc(c.modesTitle)}</h2><ul>${c.modes.map(([n, d]) => `<li><h3>${esc(n)}</h3><p>${esc(d)}</p></li>`).join("")}</ul>` +
     `<p class="seo-note">${esc(c.note)}</p></main>`;
 }
 
-function jsonLd(l, c) {
-  const url = urlOf(l);
+function jsonLd(l, c, tab) {
+  const url = urlOf(l, tab);
   return JSON.stringify({
     "@context": "https://schema.org",
     "@graph": [
       { "@type": "Organization", "@id": `${ORIGIN}/#org`, name: "Z1 Football", url: `${ORIGIN}/`, logo: `${ORIGIN}/favicon.svg` },
       { "@type": "WebSite", "@id": `${ORIGIN}/#site`, name: "Z1 Football", url: `${ORIGIN}/`, inLanguage: LANGS, publisher: { "@id": `${ORIGIN}/#org` } },
+      ...(tab ? [] : [{ "@type": "FAQPage", "@id": `${url}#faq`, inLanguage: l, mainEntity: FAQ[l].map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) }]),
       {
         "@type": "WebApplication", "@id": `${url}#app`, name: "Z1 Football", url, description: c.desc,
         applicationCategory: "GameApplication", genre: ["Sports", "Simulation", "Football"],
@@ -43,12 +47,14 @@ function jsonLd(l, c) {
   }).replace(/</g, "\\u003c");
 }
 
-function page(l, depth) {
-  const c = COPY[l], url = urlOf(l), up = depth ? "../" : "./";
+function page(l, tab) {
+  const base = COPY[l], tc = tab && TAB_COPY[tab][l];
+  const c = tab ? { ...base, title: tc[0], desc: tc[1], h1: tc[2] } : base;
+  const url = urlOf(l, tab), depth = buildPath(l, tab).split("/").filter(Boolean).length, up = depth ? "../".repeat(depth) : "./";
   const rtl = l === "ar";
   const tags = assetTags.map(t => t.replace(/(["'])\.\/assets\//g, `$1${up}assets/`));
-  const alternates = LANGS.map(x => `<link rel="alternate" hreflang="${x}" href="${urlOf(x)}" />`).join("\n  ") +
-    `\n  <link rel="alternate" hreflang="x-default" href="${urlOf("en")}" />`;
+  const alternates = LANGS.map(x => `<link rel="alternate" hreflang="${x}" href="${urlOf(x, tab)}" />`).join("\n  ") +
+    `\n  <link rel="alternate" hreflang="x-default" href="${urlOf("en", tab)}" />`;
   const og = c.ogLocale, ogAlt = LANGS.filter(x => x !== l).map(x => `<meta property="og:locale:alternate" content="${COPY[x].ogLocale}" />`).join("\n  ");
   return `<!DOCTYPE html>
 <html lang="${l}" dir="${rtl ? "rtl" : "ltr"}">
@@ -89,25 +95,27 @@ function page(l, depth) {
     .seo-shell li { padding: 8px 0; border-top: 1px solid #262B33; }
   </style>
   ${tags.join("\n  ")}
-  <script type="application/ld+json">${jsonLd(l, c)}</script>
+  <script type="application/ld+json">${jsonLd(l, c, tab)}</script>
 </head>
 <body class="bg-bg-0">
-  <div id="root">${shell(c)}</div>
+  <div id="root">${shell(c, tab)}</div>
 </body>
 </html>
 `;
 }
 
-for (const l of LANGS) {
-  const dir = l === "en" ? out : path.join(out, l);
+for (const l of LANGS) for (const tab of [null, ...SEO_TABS]) {
+  const dir = path.join(out, buildPath(l, tab));
   fs.mkdirSync(dir, { recursive: true });
-  fs.writeFileSync(path.join(dir, "index.html"), page(l, l !== "en"));
+  fs.writeFileSync(path.join(dir, "index.html"), page(l, tab));
 }
 
 // sitemap.xml: each language home with its full hreflang set, plus the legal pages.
-const alt = LANGS.map(x => `    <xhtml:link rel="alternate" hreflang="${x}" href="${urlOf(x)}"/>`).join("\n") +
-  `\n    <xhtml:link rel="alternate" hreflang="x-default" href="${urlOf("en")}"/>`;
-const homes = LANGS.map(l => `  <url>\n    <loc>${urlOf(l)}</loc>\n    <lastmod>${today}</lastmod>\n${alt}\n  </url>`);
+const homes = [null, ...SEO_TABS].map(tab => {
+  const alt = LANGS.map(x => `    <xhtml:link rel="alternate" hreflang="${x}" href="${urlOf(x, tab)}"/>`).join("\n") +
+    `\n    <xhtml:link rel="alternate" hreflang="x-default" href="${urlOf("en", tab)}"/>`;
+  return LANGS.map(l => `  <url>\n    <loc>${urlOf(l, tab)}</loc>\n    <lastmod>${today}</lastmod>\n${alt}\n  </url>`);
+}).flat();
 const legal = ["terms", "privacy", "refund"].map(p => `  <url>\n    <loc>${ORIGIN}/${p}.html</loc>\n    <lastmod>${today}</lastmod>\n  </url>`);
 fs.writeFileSync(path.join(out, "sitemap.xml"),
   `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${[...homes, ...legal].join("\n")}\n</urlset>\n`);
