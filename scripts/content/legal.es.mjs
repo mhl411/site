@@ -1,0 +1,65 @@
+// Legal pages, Spanish translation of legal.en.mjs. Same shape as the English source.
+export default {
+  privacy: {
+    title: "Política de privacidad — Z1 Football",
+    desc: "Qué datos recoge Z1 Football, cómo se usan las cookies y Google Analytics solo con tu consentimiento, y tus derechos según el RGPD.",
+    h1: "Política de privacidad",
+    updated: "Última actualización: 17 de diciembre de 2026",
+    sections: [
+      { h: "Quiénes somos", p: ["Z1 Football (fc-zone.com) es un juego de fútbol gratuito para navegador: sobres de cartas, Draft, Squad Challenges y minijuegos arcade. Esta política explica qué datos personales trata el sitio. Para cualquier consulta sobre privacidad: support@fc-zone.com."] },
+      { h: "Qué datos tratamos", ul: [
+        "Datos de la cuenta: apodo, dirección de correo electrónico (o usuario de Telegram) y los códigos utilizados para verificar tu inicio de sesión.",
+        "Datos de juego: tus saldos de monedas demo y puntos, club, plantilla, pedidos, progreso y ajustes.",
+        "Solicitudes de compra: si pides un producto digital (por ejemplo, un PDF con un plan de entrenamiento), la dirección de correo electrónico que nos facilitas para poder entregártelo. En el sitio no se recogen datos de tarjetas de pago.",
+        "Mensajes de soporte que nos envías a través del chat de ayuda o por correo electrónico.",
+        "Datos técnicos: dirección IP, tipo de navegador y registros de peticiones, tratados por nuestros proveedores de alojamiento y backend para prestar el servicio y mantenerlo seguro.",
+        "Estadísticas de uso (visualizaciones de páginas, eventos del juego, conversiones publicitarias): solo si aceptas las cookies de analítica y publicidad en el banner de cookies.",
+      ] },
+      { h: "Para qué los usamos y con qué base legal", ul: [
+        "Para gestionar tu cuenta y el juego, y para entregar lo que has solicitado: ejecución de un contrato.",
+        "Para mantener el sitio seguro y prevenir abusos: nuestro interés legítimo.",
+        "Para medir cómo se usa el sitio y los resultados de nuestra publicidad con Google Analytics y Google Ads: tu consentimiento, que puedes denegar o retirar en cualquier momento.",
+      ] },
+      { h: "Cookies y almacenamiento local", p: ["El almacenamiento estrictamente necesario mantiene el sitio en funcionamiento: tu idioma, los ajustes de sonido y gráficos, tu sesión de inicio, tu progreso en el juego y tu elección de cookies. No requiere consentimiento."],
+        ul: [
+          "Analítica (Google Analytics 4): desactivada por defecto. Solo después de elegir «Aceptar todo» almacena cookies y mide las visitas.",
+          "Publicidad (Google Ads): desactivada por defecto. Solo después de elegir «Aceptar todo» puede medir las conversiones publicitarias y personalizar los anuncios.",
+          "Usamos Google Consent Mode v2: hasta que aceptes, todas las señales de almacenamiento y de compartición de datos de Google (ad_storage, analytics_storage, ad_user_data, ad_personalization) permanecen denegadas.",
+        ] },
+      { h: "Cambiar tu elección de cookies", p: ["Usa «Configuración de cookies» en el pie de cualquier página para volver a aceptar o rechazar las cookies de analítica y publicidad. Tu elección se guarda en tu navegador (localStorage) y puedes modificarla en cualquier momento."] },
+      { h: "Quién recibe los datos", ul: [
+        "Supabase: base de datos e inicio de sesión de cuentas, monederos, pedidos y datos de club.",
+        "Resend: envío de correos de verificación y de pedidos.",
+        "GitHub Pages y una CDN: alojamiento de los archivos del sitio web.",
+        "TheSportsDB: los nombres y fotos de los jugadores se cargan desde sus servidores, que por tanto ven tu dirección IP.",
+        "Google (Analytics, Ads): solo con tu consentimiento.",
+      ], p: ["No vendemos tus datos personales. Algunos proveedores pueden tratar datos fuera del Espacio Económico Europeo; cuando lo hacen, se basan en garantías como las Cláusulas Contractuales Tipo de la UE."] },
+      { h: "Cuánto tiempo los conservamos", p: ["Los datos de la cuenta y del juego se conservan mientras exista tu cuenta. Las solicitudes de compra y los mensajes de soporte se conservan durante el tiempo necesario para gestionarlos y cumplir las obligaciones legales. Google conserva los datos de analítica durante el periodo de retención configurado en nuestra cuenta de analítica (por defecto, como máximo 14 meses)."] },
+      { h: "Tus derechos", p: ["Si el RGPD te es aplicable, tienes derecho a acceder a tus datos, rectificarlos, suprimirlos, limitar u oponerte a su tratamiento, recibirlos en un formato portable y retirar tu consentimiento en cualquier momento. Para ejercer estos derechos, escribe a support@fc-zone.com; responderemos en el plazo de un mes. También puedes presentar una reclamación ante la autoridad de protección de datos de tu país, por ejemplo la Agencia Española de Protección de Datos (AEPD) si resides en España."] },
+      { h: "Menores", p: ["El sitio no está dirigido a menores de 16 años. Si crees que un menor nos ha facilitado datos personales, ponte en contacto con nosotros y los eliminaremos."] },
+      { h: "Cambios", p: ["Podemos actualizar esta política; la fecha indicada arriba corresponde a la versión más reciente. Consulta también nuestros Términos de servicio y la Política de reembolsos."] },
+    ],
+  },
+  terms: {
+    title: "Términos de servicio — Z1 Football",
+    desc: "Normas del simulador de fútbol Z1 Football para navegador: moneda demo, sin garantía de resultados reales, propiedad intelectual y uso aceptable.",
+    h1: "Términos de servicio",
+    updated: "Última actualización: 17 de diciembre de 2026",
+    sections: [
+      { h: "Aceptación", p: ["Al usar Z1 Football (fc-zone.com) aceptas estos términos. Si no estás de acuerdo, no utilices el sitio."] },
+      { h: "Qué es el sitio", p: ["Z1 Football es un simulador de fútbol que se juega en el navegador: sobres de cartas, Draft, Squad Challenges, minijuegos arcade y un centro de club. Se ofrece con fines de entretenimiento. Los partidos y resultados dentro del juego son simulados."] },
+      { h: "Moneda demo", p: ["Las monedas, puntos, fichas y cartas del juego son artículos de demostración. No tienen valor monetario, no pueden comprarse ni canjearse por dinero real, y no pueden retirarse ni transferirse fuera del sitio. Las probabilidades de obtención se muestran en el juego antes de abrir un sobre."] },
+      { h: "Sin garantía de resultados reales", p: ["El simulador, sus valoraciones, probabilidades de victoria y resultados son solo para divertirse. Son propios de Z1, no predicen el resultado de ningún evento deportivo real y no deben utilizarse con ese fin. El sitio no ofrece asesoramiento sobre apuestas, juegos de azar ni inversiones."] },
+      { h: "Cuentas", p: ["La cuenta es gratuita. Mantén a salvo tus datos de acceso; eres responsable de la actividad realizada con tu cuenta. Podemos suspender las cuentas que incumplan estos términos."] },
+      { h: "Uso aceptable", ul: [
+        "No utilices bots, scripts ni exploits para obtener una ventaja injusta o perjudicar el funcionamiento del sitio.",
+        "No intentes acceder a las cuentas o datos de otras personas, ni al área de administración.",
+        "No copies, revendas ni apliques ingeniería inversa al sitio, salvo en los casos que permita la ley.",
+      ] },
+      { h: "Productos digitales", p: ["Algunas guías son gratuitas. Los productos digitales de pago (PDF de planes de entrenamiento, Premium Guide Pack, análisis de grabaciones de partidos, Tactics Board Pro) se solicitan a través del sitio con tu dirección de correo electrónico; los precios y la forma de entrega de cada producto se muestran antes de solicitarlo. Consulta la Política de reembolsos para las devoluciones."] },
+      { h: "Propiedad intelectual", p: ["El diseño, el código, los textos, las valoraciones y el material gráfico del sitio pertenecen a Z1 o a sus licenciantes. Los nombres y fotos de los jugadores y los escudos de los clubes proceden de TheSportsDB y pertenecen a sus respectivos titulares. Z1 es independiente y no está afiliada a ninguna liga, club, jugador o editor de videojuegos de fútbol, ni respaldada por ellos."] },
+      { h: "Disponibilidad y responsabilidad", p: ["El sitio se ofrece «tal cual». Podemos modificar, pausar o eliminar funciones en cualquier momento. En la medida que permita la ley, no nos hacemos responsables de los daños indirectos ni de la pérdida de artículos demo. Nada de lo dispuesto en estos términos limita los derechos que la ley te reconoce como consumidor."] },
+      { h: "Cambios y contacto", p: ["Podemos actualizar estos términos; la fecha indicada arriba corresponde a la versión más reciente, y el uso continuado implica su aceptación. Consultas: support@fc-zone.com. Consulta también la Política de privacidad y la Política de reembolsos."] },
+    ],
+  },
+};

@@ -7,6 +7,7 @@ import { useEffect, useState } from "react";
 import { TR, PACK_NAMES } from "./translations.js";
 import { PACKS } from "./data.js";
 import { setPageLang } from "./domI18n.js";
+import { parsePath, buildPath } from "./seoRoutes.js";
 
 export const LANGS = [
   { id: "en", label: "English", short: "EN", flag: "🇬🇧" },
@@ -18,7 +19,10 @@ export const LANGS = [
 ];
 const KEY = "pp_lang";
 const valid = id => LANGS.some(l => l.id === id);
-let lang = (() => { try { const v = localStorage.getItem(KEY); return valid(v) ? v : "en"; } catch { return "en"; } })();
+// A language prefix in the address (/ru/, /de/ ...) wins over the saved choice: those are the
+// per-language landing URLs listed in sitemap.xml / hreflang.
+const pathLang = () => { try { const p = parsePath(location.pathname); return p && p.lang !== "en" ? p.lang : null; } catch { return null; } };
+let lang = (() => { try { const v = pathLang() || localStorage.getItem(KEY); return valid(v) ? v : "en"; } catch { return "en"; } })();
 const subs = new Set();
 
 export const getLang = () => lang;
@@ -41,10 +45,21 @@ export function localizePacks() {
   }
 }
 
+// Keep the address on the matching language URL, keeping the tab (best effort: embeds may
+// forbid replaceState). Only landing/tab paths are touched; /admin.html etc. are left alone.
+function syncUrl() {
+  try {
+    const p = parsePath(location.pathname);
+    if (!p) return;
+    history.replaceState(history.state, "", `${buildPath(lang, p.tab)}${location.search}${location.hash}`);
+  } catch { /* URL stays as is */ }
+}
+
 export function setLang(id) {
   if (!valid(id) || id === lang) return;
   lang = id;
   try { localStorage.setItem(KEY, id); } catch {}
+  syncUrl();
   applyDocument();
   localizePacks();
   subs.forEach(f => f(id));

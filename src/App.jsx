@@ -1,3 +1,4 @@
+import { LEGAL_LABELS, legalPath, blogPath } from "./legalLinks.js";
 import { settle } from "./bank.js";
 import { RARITY } from "./players.js";
 import { recordLegacy, legacyDiscountPct } from "./legacy.js";
@@ -73,6 +74,9 @@ import { pullSubscription, subscribeDemo, claimDividend, markDividendClaimedLoca
 import { registerTurnover, claimRankRewards } from "./ranks.js";
 import { settleLocalDemo as settleBracketLocalDemo } from "./bracket.js";
 import BracketPredictions from "./components/BracketPredictions.jsx";
+import SiteFaq from "./components/SiteFaq.jsx";
+import { parsePath, buildPath, SEO_TABS } from "./seoRoutes.js";
+import { getLang } from "./i18n.js";
 import VipHub from "./components/VipHub.jsx";
 import VipPromoFloatingCard from "./components/VipPromoFloatingCard.jsx";
 import VipEdgeTab from "./components/VipEdgeTab.jsx";
@@ -131,7 +135,7 @@ export default function App() {
   // initializer below can safely read `user` on the very first render — reading it before its
   // declaration would be a TDZ crash, not just a logic bug.
   const auth = useAuth(), user = auth.user;
-  const { t } = useLang(); // interface language; the whole site re-renders on change   // LiveOps config from the Admin panel; re-renders the site on every change
+  const { t, lang } = useLang(); const FL = LEGAL_LABELS[lang] || LEGAL_LABELS.en; // interface language; the whole site re-renders on change   // LiveOps config from the Admin panel; re-renders the site on every change
   const [scope, setScope] = useState(() => user?.id || "guest");
   // Captured once, synchronously, during the very first render — before any effect (including
   // the save effect just below) can write anything — so it truthfully answers "did this account
@@ -354,6 +358,8 @@ export default function App() {
   const demoEconomyActive = NAV.some(n => !n.disabled && n.id !== "guides");
   const initialTab = () => {
     if (typeof window === "undefined") return "coins";
+    const pt = parsePath(window.location.pathname)?.tab;
+    if (pt && NAV_IDS.includes(pt)) return pt;
     const q = new URLSearchParams(window.location.search).get("tab");
     return q && NAV_IDS.includes(q) ? q : "coins";
   };
@@ -369,8 +375,18 @@ export default function App() {
     // switch below, so it's isolated in its own try/catch.
     try {
       const url = new URL(window.location.href);
-      url.searchParams.set("tab", v);
-      window.history.replaceState(null, "", `${url.pathname}?${url.searchParams.toString()}${url.hash}`);
+      if (parsePath(url.pathname)) {
+        // Landing-style address: keep it on the crawlable per-tab URL (/draft/, /ru/draft/ ...);
+        // the landing tab is the language home, other tabs keep the ?tab= form.
+        const seo = SEO_TABS.includes(v), home = v === "coins";
+        url.searchParams.delete("tab");
+        if (!seo && !home) url.searchParams.set("tab", v);
+        const qs = url.searchParams.toString();
+        window.history.replaceState(null, "", `${buildPath(getLang(), seo ? v : null)}${qs ? "?" + qs : ""}${url.hash}`);
+      } else {
+        url.searchParams.set("tab", v);
+        window.history.replaceState(null, "", `${url.pathname}?${url.searchParams.toString()}${url.hash}`);
+      }
     } catch { /* URL didn't update; the tab still switches */ }
     startSwitch(() => setViewNow(v));
   }, []);
@@ -1111,6 +1127,7 @@ export default function App() {
       {L.maintenance && !isAdmin(user) && <Maintenance />}
       <TopUpModal open={topUp} onClose={() => setTopUp(false)} onTopUp={doTopUp} coins={s.coins} points={s.points} />
 
+      <SiteFaq />
       <footer className="relative mt-section-sm border-t border-line sm:mt-section">
         <div className="mx-auto flex max-w-content flex-col items-center gap-5 px-4 py-10 text-center sm:px-8 lg:flex-row lg:justify-between lg:text-left">
           <div className="max-w-prose">
@@ -1119,6 +1136,13 @@ export default function App() {
             <p className="mt-2 text-[12px] text-fg-3">{playerSource === "thesportsdb"
               ? <>Real player names, photos and club badges from <a href="https://www.thesportsdb.com" target="_blank" rel="noreferrer" className="link-underline hover:text-fg-2">TheSportsDB</a>. Ratings are Z1's own.</>
               : "Real players; names and ratings are Z1's own (offline database)."}</p>
+            <nav aria-label="Legal" data-no-i18n className="mt-3 flex flex-wrap justify-center gap-x-4 gap-y-1 lg:justify-start">
+              <a href={blogPath(lang, null)} className="link-underline text-small text-fg-3 hover:text-fg-2">{FL.blog}</a>
+              <a href={legalPath(lang, "privacy")} className="link-underline text-small text-fg-3 hover:text-fg-2">{FL.privacy}</a>
+              <a href={legalPath(lang, "terms")} className="link-underline text-small text-fg-3 hover:text-fg-2">{FL.terms}</a>
+              <a href={legalPath(lang, "refund")} className="link-underline text-small text-fg-3 hover:text-fg-2">{FL.refund}</a>
+              <button type="button" onClick={() => window.z1OpenCookieSettings?.()} className="link-underline text-small text-fg-3 hover:text-fg-2">{FL.cookies}</button>
+            </nav>
             <span className="mt-3 flex flex-wrap gap-x-4 gap-y-1">
               <a href="#ui" className="link-underline text-small text-fg-3 hover:text-fg-2">Design system (UI kit)</a>
             </span>

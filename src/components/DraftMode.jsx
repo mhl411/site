@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Swords, Crown, Trophy, Ticket, Play, Flag, Goal, Shield, ChevronRight, X, Zap, Users, Star, Dices, FastForward } from "lucide-react";
+import { track } from "../analytics.js";
+import { Swords, Crown, Trophy, Ticket, Play, Flag, Goal, Shield, ChevronRight, X, Zap, Users, Star, Dices, FastForward, Share2 } from "lucide-react";
 import Pitch from "./Pitch.jsx";
 import DraftMatch from "./DraftMatch.jsx";
 import PlayerCard from "./PlayerCard.jsx";
@@ -39,9 +40,10 @@ export default function DraftMode({ coins, tokens = 0, trophies = 0, draft, onSa
   const start = withToken => {
     if (!withToken && coins < DRAFT_COST) return onTopUp();
     onPay(withToken ? "token" : "coins");
+    track("start_simulation", { mode: "draft" });
     onSave({ phase: "formation", formations: formationChoices(), squad: {}, results: [], round: 0, started: Date.now() });
   };
-  const chooseFormation = f => onSave({ ...d, phase: "captain", formation: f, captains: captainChoices(f) });
+  const chooseFormation = f => { track("save_tactics", { formation: f }); onSave({ ...d, phase: "captain", formation: f, captains: captainChoices(f) }); };
   const chooseCaptain = p => { const slot = captainSlot(d.formation, p); onSave({ ...d, phase: "build", captain: p.uid, squad: { [slot]: { ...p, captain: true } }, offers: {} }); };
   // Tapping an empty slot deals 5 cards as before; tapping an already-filled slot deals a
   // fresh 5-card fan too, so a drafted player can be swapped out at any time before the
@@ -63,6 +65,7 @@ export default function DraftMode({ coins, tokens = 0, trophies = 0, draft, onSa
     // current occupant is allowed (exceptId leaves him out of this check).
     if (p.pid && draftedPids(d, id).has(p.pid)) { setDupeWarn(p); return; }
     setPicker(null); setDupeWarn(null);
+    track("update_squad", { mode: "draft", slot: id });
     const offers = { ...d.offers }; delete offers[id];
     if (BENCH.includes(id)) onSave({ ...d, bench: { ...(d.bench || {}), [id]: p }, offers });
     else onSave({ ...d, squad: { ...d.squad, [id]: p }, offers });
@@ -349,6 +352,7 @@ function Bracket({ d, onSave, onClaim, onMatch }) {
     const done = !r.win || results.length === 4;
     if (r.win) sfx.fanfare(results.length === 4); else sfx.lose();
     onMatch?.(r);
+    track("play_match", { mode: "draft", round: results.length, win: !!r.win });
     onSave({ ...d, results, phase: done ? "done" : "bracket" });
     setLive(false);
   };
@@ -356,6 +360,7 @@ function Bracket({ d, onSave, onClaim, onMatch }) {
   // remaining round at once with the same model behind the pre-match win%, straight to
   // either elimination or the champion screen.
   const simulateRest = () => {
+    track("play_match", { mode: "draft", simulated: true });
     let results = [...d.results], r = round, eliminated = false;
     while (r < 4) {
       const res = simulateMatch(d.ovr, d.chem, r);
@@ -430,6 +435,16 @@ function Summary({ wins, onClaim }) {
   const r = REWARDS[wins];
   const claimed = useRef(false);
   const claim = () => { if (claimed.current) return; claimed.current = true; onClaim(); };
+  const [shared, setShared] = useState(false);
+  const share = async () => {
+    const url = `${location.origin}/draft/`;
+    const text = wins === 4 ? "I won the Z1 Football Draft!" : `I won ${wins} of 4 matches in the Z1 Football Draft.`;
+    try {
+      if (navigator.share) await navigator.share({ title: "Z1 Football", text, url });
+      else { await navigator.clipboard.writeText(`${text} ${url}`); setShared(true); setTimeout(() => setShared(false), 2000); }
+      track("share_result", { mode: "draft", wins });
+    } catch { /* share sheet dismissed */ }
+  };
   return (
     <motion.div initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} transition={spring.pop} className="flex flex-col items-center gap-4 py-4 text-center">
       {wins === 4 ? <Trophy className="h-12 w-12 text-gold" /> : <Shield className="h-10 w-10 text-fg-3" />}
@@ -439,7 +454,10 @@ function Summary({ wins, onClaim }) {
         <div className="flex items-center gap-1.5 font-display text-[1.75rem] font-black text-gold"><CoinIcon className="h-6 w-6" />{fmt(r.coins)}</div>
       </div>
       <div className="text-small text-fg-2">{r.label}{r.trophy && " + Champion trophy on your profile"}</div>
-      <Button variant="gold" size="lg" icon={<Star />} onClick={claim}>Claim rewards</Button>
+      <div className="flex flex-wrap justify-center gap-2.5">
+        <Button variant="gold" size="lg" icon={<Star />} onClick={claim}>Claim rewards</Button>
+        <Button variant="ghost" size="lg" icon={<Share2 />} onClick={share}>{shared ? "Link copied" : "Share result"}</Button>
+      </div>
     </motion.div>
   );
 }

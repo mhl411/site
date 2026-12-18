@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#0D0F12" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <title>How pack odds work in a football card simulator — Z1 Football</title>
+  <meta name="description" content="What drop probabilities mean, why a rare card can still take many packs, and how to read the odds window before you open a pack in Z1 Football." />
+  <meta name="robots" content="index, follow, max-image-preview:large" />
+  <link rel="canonical" href="https://fc-zone.com/blog/how-pack-odds-work/" />
+  <link rel="alternate" hreflang="en" href="https://fc-zone.com/blog/how-pack-odds-work/" />
+  <link rel="alternate" hreflang="ru" href="https://fc-zone.com/ru/blog/how-pack-odds-work/" />
+  <link rel="alternate" hreflang="de" href="https://fc-zone.com/de/blog/how-pack-odds-work/" />
+  <link rel="alternate" hreflang="es" href="https://fc-zone.com/es/blog/how-pack-odds-work/" />
+  <link rel="alternate" hreflang="fr" href="https://fc-zone.com/fr/blog/how-pack-odds-work/" />
+  <link rel="alternate" hreflang="ar" href="https://fc-zone.com/ar/blog/how-pack-odds-work/" />
+  <link rel="alternate" hreflang="x-default" href="https://fc-zone.com/blog/how-pack-odds-work/" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="Z1 Football" />
+  <meta property="og:title" content="How pack odds work in a football card simulator — Z1 Football" />
+  <meta property="og:description" content="What drop probabilities mean, why a rare card can still take many packs, and how to read the odds window before you open a pack in Z1 Football." />
+  <meta property="og:url" content="https://fc-zone.com/blog/how-pack-odds-work/" />
+  <meta property="og:locale" content="en_US" />
+  <meta property="og:image" content="https://fc-zone.com/og.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="How pack odds work in a football card simulator — Z1 Football" />
+  <meta name="twitter:description" content="What drop probabilities mean, why a rare card can still take many packs, and how to read the odds window before you open a pack in Z1 Football." />
+  <meta name="twitter:image" content="https://fc-zone.com/og.png" />
+  <meta property="article:published_time" content="2026-12-15" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"How pack odds work in a football card simulator","description":"What drop probabilities mean, why a rare card can still take many packs, and how to read the odds window before you open a pack in Z1 Football.","inLanguage":"en","datePublished":"2026-12-15","dateModified":"2026-12-15","image":["https://fc-zone.com/og.png"],"author":{"@type":"Organization","name":"Z1 Football","url":"https://fc-zone.com/"},"publisher":{"@type":"Organization","name":"Z1 Football","url":"https://fc-zone.com/","logo":{"@type":"ImageObject","url":"https://fc-zone.com/favicon.svg"}},"mainEntityOfPage":{"@type":"WebPage","@id":"https://fc-zone.com/blog/how-pack-odds-work/"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Z1 Football","item":"https://fc-zone.com/"},{"@type":"ListItem","position":2,"name":"Blog","item":"https://fc-zone.com/blog/"},{"@type":"ListItem","position":3,"name":"How pack odds work in a football card simulator","item":"https://fc-zone.com/blog/how-pack-odds-work/"}]}</script>
+  <script>window.__Z1={"ga":"","ads":"","labels":{}};</script>
+  <script src="/z1-consent.js"></script>
+  <style>
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:#0D0F12;color:#E6EAF0;font:16px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-variant-numeric:tabular-nums;overflow-x:hidden}
+a{color:#7FD3A0}
+.top{border-bottom:1px solid #262B33}
+.top div{max-width:760px;margin:0 auto;padding:12px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.logo{font:700 20px/1 system-ui,sans-serif;letter-spacing:.1em;color:#F1F5F9;text-decoration:none}.logo b{color:#4FB477}
+.top nav{display:flex;gap:16px;flex-wrap:wrap}.top nav a{color:#A8AFBA;text-decoration:none;font-size:15px}.top nav a:hover{color:#F1F5F9}
+.wrap{max-width:760px;margin:0 auto;padding:32px 20px 56px}
+h1{font-size:clamp(26px,5vw,36px);line-height:1.2;margin:0 0 8px;color:#F1F5F9}
+h2{font-size:21px;line-height:1.3;margin:32px 0 8px;color:#F1F5F9}
+h3{font-size:17px;margin:20px 0 4px;color:#F1F5F9}
+p,li{color:#CBD2DB}ul{padding-inline-start:22px}li{margin:4px 0}
+.meta{color:#8A929E;font-size:14px;margin:0 0 24px}
+.cta{margin-top:40px;padding:20px;border:1px solid #2F353F;border-radius:8px;background:#161A20}
+.cta h2{margin:0 0 6px;font-size:19px}
+.btn{display:inline-block;margin-top:8px;padding:12px 20px;min-height:44px;background:#4FB477;color:#0D0F12;font-weight:600;text-decoration:none;border-radius:6px}
+.btn.o{background:transparent;color:#F1F5F9;border:1px solid #3A414D;margin-inline-start:8px}
+.list{list-style:none;padding:0;margin:24px 0 0}.list li{border-top:1px solid #262B33;padding:16px 0}
+.list h2{margin:0 0 4px;font-size:20px}.list a{text-decoration:none;color:#F1F5F9}.list a:hover{color:#7FD3A0}
+footer{border-top:1px solid #262B33;margin-top:24px}
+footer div{max-width:760px;margin:0 auto;padding:20px;display:flex;flex-wrap:wrap;gap:8px 18px;font-size:14px}
+footer a,footer button{color:#A8AFBA;text-decoration:none;background:none;border:0;padding:0;font:inherit;cursor:pointer}footer a:hover,footer button:hover{color:#F1F5F9}
+</style>
+</head>
+<body>
+<header class="top"><div><a class="logo" href="/">Z<b>1</b></a>
+  <nav aria-label="Main"><a href="/">Play</a><a href="/blog/">Blog</a></nav></div></header>
+<main class="wrap"><article>
+<header><h1>How pack odds work in a football card simulator</h1>
+<p class="meta"><time datetime="2026-12-15">December 15, 2026</time> · 4 min read</p></header>
+<section><h2>What a drop probability is</h2>
+<p>Every pack has a table of chances: for example 2% for a top-rated card and 60% for a common one. Each card you pull is a separate random draw from that table. The previous packs do not change the next one.</p>
+<p>Z1 Football shows these numbers in the Pack probabilities window before you open anything, and the odds shown are the odds the game uses.</p></section>
+<section><h2>Why rare cards feel unpredictable</h2>
+<p>A 2% chance means about 2 draws in 100 on average, not “one in every 50 packs”. You can open 100 packs without a hit and then see two in a row. Both outcomes are normal for random draws.</p>
+<h3>Expected value, not promises</h3>
+<p>Think of odds as an average over many packs. They tell you what to expect over time, never what the next pack will contain.</p></section>
+<section><h2>How to compare packs</h2>
+<ul><li>Look at the chance of the rating you care about, not only the headline rating.</li><li>Compare the cost of a pack with the share of valuable cards inside it.</li><li>Check whether the pack guarantees a minimum rating or rarity.</li></ul></section>
+<section><h2>A simple habit</h2>
+<p>Set a coin budget before you open packs and stop when you reach it. In Z1 Football coins are demo currency with no cash value, so it is a safe place to learn how probabilities behave.</p></section>
+<aside class="cta" aria-label="Try it in the simulator"><h2>Try it in the simulator</h2><p>Put this into practice in your browser — it is free and uses demo coins.</p>
+<a class="btn" href="/store/" data-cta>Open the simulator</a><a class="btn o" href="/blog/">More guides</a></aside>
+</article></main>
+<script>window.z1Track&&window.z1Track("view_blog_article",{article_slug:"how-pack-odds-work",language:"en"});</script>
+<footer><div>
+  <a href="/privacy.html">Privacy Policy</a>
+  <a href="/terms.html">Terms of Service</a>
+  <a href="/refund.html">Refund Policy</a>
+  <a href="/blog/">Blog</a>
+  <button type="button" onclick="window.z1OpenCookieSettings&&window.z1OpenCookieSettings()">Cookie settings</button>
+</div></footer>
+</body>
+</html>
