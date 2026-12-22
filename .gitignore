@@ -3,3 +3,11 @@ dist
 .env
 .env.*
 !.env.example
+
+# design-setup
+.claude/settings.local.json
+.claude/skills/design-taste-frontend/
+.impeccable/config.local.json
+.impeccable/hook.*
+.playwright-mcp/
+.taste-skill/
