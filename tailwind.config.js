@@ -29,6 +29,10 @@ export default {
         emerald: { DEFAULT: token("emerald"), light: token("emerald-light"), deep: token("emerald-deep") },
         danger: { DEFAULT: token("danger"), deep: token("danger-deep") },
         info: token("info"),
+        violet: token("violet"),
+        coral: token("coral"),
+        pink: token("pink"),
+        accent: token("accent"),
         // Legacy names, kept so screens that are not redesigned yet keep rendering.
         // Each one now points at the matching token; they are removed screen by screen.
         ink: { 950: token("bg-0"), 900: token("bg-1"), 800: token("bg-2"), 700: token("bg-3"), 600: "#262e44" },

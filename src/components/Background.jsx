@@ -6,7 +6,10 @@ import { PitchLines } from "./FootballArt.jsx";
 function Background() {
   return (
     <div aria-hidden="true" className="pointer-events-none fixed inset-0 -z-10 overflow-hidden bg-bg-0">
-      <PitchLines className="absolute inset-x-0 top-[6vh] h-[100vh] w-full opacity-[.035]" />
+      <div className="absolute -left-40 -top-40 h-[520px] w-[520px] rounded-full opacity-100 blur-3xl" style={{ background: "rgb(var(--violet) / .45)" }} />
+      <div className="absolute -right-32 top-1/4 h-[460px] w-[460px] rounded-full opacity-90 blur-3xl" style={{ background: "rgb(var(--accent) / .35)" }} />
+      <div className="absolute bottom-[-180px] left-1/3 h-[420px] w-[420px] rounded-full opacity-90 blur-3xl" style={{ background: "rgb(var(--pink) / .30)" }} />
+      <PitchLines className="absolute inset-x-0 top-[6vh] h-[100vh] w-full opacity-[.07]" />
     </div>
   );
 }

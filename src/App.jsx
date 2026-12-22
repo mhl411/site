@@ -365,6 +365,7 @@ export default function App() {
   const [view, setViewNow] = useState(initialTab), [tab, setTabNow] = useState("promo");
   const [flash, setFlash] = useState(0);
   const viewRef = useRef(initialTab());
+  useEffect(() => { document.documentElement.dataset.tab = view; }, [view]);
   const setView = useCallback(v => {
     if (v !== viewRef.current) { setFlash(f => f + 1); sfx.tap(); logUserAction(currentUserId(), "nav", `${viewRef.current} → ${v}`, { from: viewRef.current, to: v }); }   // brand flash + tick on every section switch
     viewRef.current = v;

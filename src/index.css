@@ -36,34 +36,39 @@
 @layer base {
   :root {
     /* Surfaces */
-    --bg-0: 13 15 18;       /* #0D0F12 page */
-    --bg-1: 20 23 27;      /* #14171B cards, header */
-    --bg-2: 26 30 35;      /* #1A1E23 fields, nested tiles */
-    --bg-3: 34 39 45;      /* #22272D hover, active tabs */
+    --bg-0: 11 10 38;       /* #0B0A26 night indigo page */
+    --bg-1: 22 20 64;      /* #161440 cards, header */
+    --bg-2: 32 29 88;      /* #201D58 fields, nested tiles */
+    --bg-3: 46 42 117;     /* #2E2A75 hover, active tabs */
 
     /* Text. Contrast on bg-1: fg-1 17.5:1, fg-2 8.6:1, fg-3 6.0:1 (AA on every surface). */
-    --fg-1: 241 245 249;   /* #F1F5F9 */
-    --fg-2: 168 175 186;   /* #A8AFBA */
-    --fg-3: 136 143 154;   /* #888F9A */
+    --fg-1: 247 246 255;   /* #F7F6FF */
+    --fg-2: 192 189 232;   /* #C0BDE8 */
+    --fg-3: 153 150 204;   /* #9996CC */
 
     /* Hairlines */
     --line-rgb: 255 255 255;
-    --line-a: .10;
-    --line-strong-a: .18;
+    --line-a: .16;
+    --line-strong-a: .30;
 
     /* Roles */
-    --brand: 79 180 119;       /* #4FB477 pitch green */
-    --brand-soft: 112 200 146; /* #70C892 */
-    --brand-deep: 52 140 90;   /* #348C5A */
-    --gold: 210 164 65;        /* #D2A441 matte gold */
-    --gold-light: 226 189 100; /* #E2BD64 */
-    --gold-deep: 168 128 44;   /* #A8802C */
+    --brand: 46 229 140;      /* #2EE58C electric pitch green */
+    --brand-soft: 134 247 187; /* #86F7BB */
+    --brand-deep: 18 160 96;   /* #12A060 */
+    --gold: 255 200 61;        /* #FFC83D sunny gold */
+    --gold-light: 255 224 130; /* #FFE082 */
+    --gold-deep: 214 150 14;   /* #D6960E */
     --emerald: 96 184 140;     /* #60B88C points */
     --emerald-light: 160 215 187; /* #A0D7BB */
     --emerald-deep: 30 90 62;   /* #1E5A3E */
-    --danger: 217 96 95;      /* #D9605F */
+    --danger: 255 92 110;      /* #FF5C6E */
     --danger-deep: 160 48 52;  /* #A03034 */
-    --info: 108 147 181;       /* #6C93B5 */
+    --info: 56 200 255;        /* #38C8FF cyan */
+    --violet: 150 110 255;     /* #966EFF */
+    --coral: 255 120 84;       /* #FF7854 */
+    --pink: 255 92 176;        /* #FF5CB0 */
+    --accent: var(--brand);    /* per-tab accent, set by html[data-tab] */
+    --accent-2: var(--violet);
 
     /* Motion: the same values as src/motion.js */
     --ease-out: cubic-bezier(.16, 1, .3, 1);
@@ -82,6 +87,13 @@
     color-scheme: dark;
   }
 
+  html[data-tab="coins"] { --accent: var(--gold); --accent-2: var(--coral); }
+  html[data-tab="store"] { --accent: var(--violet); --accent-2: var(--pink); }
+  html[data-tab="arcade"] { --accent: var(--pink); --accent-2: var(--violet); }
+  html[data-tab="challenges"] { --accent: var(--coral); --accent-2: var(--gold); }
+  html[data-tab="draft"] { --accent: var(--info); --accent-2: var(--brand); }
+  html[data-tab="race"] { --accent: var(--coral); --accent-2: var(--pink); }
+  html[data-tab="club"] { --accent: var(--brand); --accent-2: var(--info); }
   html {
     background: rgb(var(--bg-0));
     -webkit-text-size-adjust: 100%;
@@ -139,13 +151,13 @@
   /* Surfaces: background, 1px hairline and elevation in one class. */
   .surface-1 {
     background-color: rgb(var(--bg-1));
-    background-image: none;
+    background-image: linear-gradient(135deg, rgb(var(--accent) / .10), transparent 45%), linear-gradient(315deg, rgb(var(--accent-2) / .08), transparent 50%);
     border: 1px solid rgb(var(--line-rgb) / var(--line-a));
     box-shadow: none;
   }
   .surface-2 {
     background-color: rgb(var(--bg-2));
-    background-image: none;
+    background-image: linear-gradient(135deg, rgb(var(--accent-2) / .12), transparent 55%);
     border: 1px solid rgb(var(--line-rgb) / var(--line-a));
     box-shadow: none;
   }
@@ -164,8 +176,8 @@
   .edge-light { box-shadow: none; }
 
   /* Solid colours instead of gradient text (class names kept for JSX). */
-  .text-gold-grad { color: rgb(var(--gold)); }
-  .text-brand-grad { color: rgb(var(--brand)); }
+  .text-gold-grad { background: linear-gradient(90deg, rgb(var(--gold-light)), rgb(var(--coral))); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .text-brand-grad { background: linear-gradient(90deg, rgb(var(--brand)), rgb(var(--info))); -webkit-background-clip: text; background-clip: text; color: transparent; }
 
   /* Decorative effects disabled. */
   .sheen-on-hover, .spotlight { position: relative; }
@@ -199,9 +211,21 @@
   html[data-perf="low"] .card-blend, html[data-perf="low"] .card-edge-glow { display: none !important; }
 }
 
+/* Hero panels: saturated colour block that follows the tab accent. */
+.hero-pop.surface-1, .hero-pop {
+  background-image:
+    radial-gradient(ellipse at 85% 0%, rgb(var(--accent) / .55), transparent 55%),
+    radial-gradient(ellipse at 0% 100%, rgb(var(--accent-2) / .55), transparent 55%),
+    linear-gradient(135deg, rgb(var(--bg-3)), rgb(var(--bg-1)));
+  border-color: rgb(var(--accent) / .55);
+  box-shadow: 0 10px 40px -12px rgb(var(--accent) / .45);
+}
+/* Active top tab: accent underline. */
+html[data-tab] header [aria-current="page"], html[data-tab] header [aria-selected="true"] { color: rgb(var(--accent)); }
+
 /* ------------------------------------------------------------- background */
 /* Background.jsx: flat page with a faint pitch line-art. Blobs are hidden. */
-.bg-blob { display: none; }
+.bg-blob { display: block; }
 .bg-parallax { animation: none; }
 
 /* --------------------------------------------------------- reduced motion */

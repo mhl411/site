@@ -308,7 +308,7 @@ export default function CoinShop({ points, coins = 0, onCreateOrder, onTopUp, or
       </div>
 
       {/* hero */}
-      <Card as="section" tone={1} pad="none" radius="panel" className="overflow-hidden" aria-labelledby="coinshop-title"
+      <Card as="section" tone={1} pad="none" radius="panel" className="hero-pop overflow-hidden" aria-labelledby="coinshop-title"
         initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, ease: ease.out }}>
         <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-0 w-full opacity-25 [mask-image:linear-gradient(90deg,transparent,#000_45%)] md:w-[72%] md:opacity-100 md:[mask-image:linear-gradient(90deg,transparent,#000_30%)]">
           <CoinShopScene className="h-full w-full" />
@@ -321,7 +321,7 @@ export default function CoinShop({ points, coins = 0, onCreateOrder, onTopUp, or
             <h1 id="coinshop-title" data-no-i18n className="font-display text-[clamp(1.75rem,4.2vw,2.75rem)] font-bold uppercase leading-[1] text-fg-1">
               {LANDING_H1[lang] || LANDING_H1.en}
             </h1>
-            <h2 className="mt-3 font-display text-[1.25rem] font-bold uppercase leading-none text-gold">{t("cs.title1")} {t("cs.title2")}</h2>
+            <h2 className="mt-3 font-display text-[1.25rem] font-bold uppercase leading-none text-gold-light">{t("cs.title1")} {t("cs.title2")}</h2>
             <p className="mt-3 max-w-prose text-body text-fg-2">{t("cs.intro")}</p>
           </div>
 

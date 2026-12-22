@@ -89,7 +89,7 @@ export default function TurnoverRace({ cup, actions = 0, onEndSeason, onArcade, 
   return (
     <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_380px] lg:items-start">
       {/* hero */}
-      <Card as="section" tone={1} pad="none" radius="card" className="overflow-hidden" aria-labelledby="race-title">
+      <Card as="section" tone={1} pad="none" radius="card" className="hero-pop overflow-hidden" aria-labelledby="race-title">
         <div className="relative flex flex-wrap items-end justify-between gap-4 p-5 sm:px-7 sm:py-5 xl:flex-nowrap">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-1.5">
