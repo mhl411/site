@@ -46,7 +46,7 @@ export function Disclaimer() {
   useLang();
   return (
     <p className="flex min-w-0 items-center gap-2 text-[11px] leading-none text-fg-3 sm:text-[12px]">
-      <span className="shrink-0 font-semibold uppercase tracking-[.06em] text-gold">Simulation</span>
+      <span className="shrink-0 font-semibold uppercase tracking-[.06em] text-gold">{t("disc.label")}</span>
       <span aria-hidden="true" className="h-3 w-px shrink-0 bg-line-strong" />
       <span className="truncate lg:hidden">{t("disc.short")}</span>
       <span className="hidden truncate lg:inline">{t("disc.long")}</span>
@@ -117,13 +117,13 @@ function DesktopNav({ view, setView, badges = {} }) {
         return (
           <button key={id} type="button" onClick={() => !disabled && setView(id)} disabled={disabled} aria-current={on ? "page" : undefined}
             title={disabled ? `${label} — temporarily closed` : label} aria-label={disabled ? `${label}, temporarily closed` : b ? `${label}, ${b} waiting` : label}
-            className={`group relative flex h-[46px] items-center gap-1.5 whitespace-nowrap px-2 text-[12.5px] font-medium transition-colors duration-hover ease-out xl:px-2
+            className={`group relative flex h-[46px] items-center gap-1.5 whitespace-nowrap px-1.5 text-[12.5px] font-medium transition-colors duration-hover ease-out min-[1560px]:px-2
               ${disabled ? "cursor-not-allowed opacity-40" : on ? "text-fg-1" : "text-fg-3 hover:text-fg-1"}`}>
             {highlight && <span aria-hidden="true" className="absolute right-1 top-2 h-1.5 w-1.5 rounded-full bg-gold" />}
             {on && <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-[2px] bg-brand" />}
             <span className={`relative inline-flex [&>svg]:h-4 [&>svg]:w-4 ${on ? "text-brand" : ""}`}><Icon className="h-4 w-4" /></span>
-            <span className="relative hidden min-[1360px]:inline">{label}</span>
-            {b > 0 && <span className="num absolute -right-0.5 top-1 min-w-[16px] rounded-[3px] bg-gold px-1 text-center text-[10px] font-bold leading-[16px] text-[#1F1500] min-[1360px]:relative min-[1360px]:right-auto min-[1360px]:top-auto">{b > 99 ? "99+" : b}</span>}
+            <span className="relative hidden min-[1560px]:inline">{label}</span>
+            {b > 0 && <span className="num absolute -right-0.5 top-1 min-w-[16px] rounded-[3px] bg-gold px-1 text-center text-[10px] font-bold leading-[16px] text-[#1F1500] min-[1560px]:relative min-[1560px]:right-auto min-[1560px]:top-auto">{b > 99 ? "99+" : b}</span>}
           </button>
         );
       })}
@@ -169,13 +169,13 @@ function Header({ view, setView, coins, points, badges, onTopUp, account, top = 
       {top}
       <div className="relative">
       <div aria-hidden="true" className="glass absolute inset-0 border-x-0 border-t-0" />
-      <div className="relative mx-auto grid h-12 max-w-content grid-cols-[auto_1fr_auto] items-center gap-2 px-3 sm:h-[46px] sm:gap-3 sm:px-6">
+      <div className="relative mx-auto grid h-12 max-w-[1600px] grid-cols-[auto_1fr_auto] items-center gap-2 px-3 sm:h-[46px] sm:gap-3 sm:px-6">
         <Logo onHome={() => setView("coins")} />
         <div className="flex justify-center"><DesktopNav view={view} setView={setView} badges={badges} /></div>
         <div className="flex items-center gap-1.5 sm:gap-2">
           {user && issueOrders.length > 0 && <IssueBell orders={issueOrders} onClick={onOpenIssue} />}
           <LangSwitcher />
-          <div className="hidden lg:block"><SoundToggle /></div>
+          <div className="hidden min-[1560px]:block"><SoundToggle /></div>
           {demoEconomy && !user && <ClaimBonusButton onClick={onClaimBonus} />}
           {demoEconomy && <Balance coins={coins} points={points} onTopUp={onTopUp} />}
           {account}

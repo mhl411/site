@@ -34,52 +34,47 @@ export default function VipSavingsBanner({
   const saving = numeric ? Math.round(regularPrice - vipPrice) : 0;
   const pct = numeric && regularPrice > 0 ? Math.round((saving / regularPrice) * 100) : 0;
 
+  const cta = expiring ? "Renew FC-ZONE VIP" : "Subscribe & save";
   return (
-    <div id={id} role="note" className={`relative overflow-hidden rounded-card border border-gold/40 bg-bg-1 p-3 sm:p-3.5 ${className}`}>
+    <div id={id} role="note" className={`relative rounded-card border border-line bg-bg-1 py-2.5 ps-3 pe-10 sm:ps-4 ${numeric ? "" : "hidden sm:block"} ${className}`}>
       <button type="button" aria-label="Dismiss" onClick={() => setDismissed(true)}
-        className="pressable absolute right-1.5 top-1.5 grid h-7 w-7 place-items-center rounded-[4px] text-fg-3 hover:bg-bg-3 hover:text-fg-1">
+        className="pressable absolute end-1 top-1 grid h-8 w-8 place-items-center rounded-[4px] text-fg-3 hover:bg-bg-3 hover:text-fg-1">
         <X className="h-3.5 w-3.5" />
       </button>
-      <div className="relative flex items-start gap-2.5 pr-7">
-        <span className="grid h-7 w-7 shrink-0 place-items-center rounded-[4px] border border-gold/40 text-gold"><Crown className="h-4 w-4" /></span>
-        <div className="min-w-0 flex-1">
-          <div className="text-[11px] font-bold uppercase tracking-[.06em] text-gold">{expiring ? "VIP expiring soon" : "FC-ZONE VIP"}</div>
-
-          {numeric ? (
-            <>
-              <div className="mt-0.5 text-[13.5px] font-semibold leading-snug text-fg-1">
-                {headline || "Savings with VIP on this order"}:{" "}
-                <span className="num text-emerald">−{fmt(saving)} {unitLabel} ({pct}%)</span>
-              </div>
-              <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[11.5px] text-fg-3">
-                <span className="line-through">{fmt(regularPrice)} {unitLabel}</span>
-                <span className="text-fg-1">→ {fmt(vipPrice)} {unitLabel} with VIP</span>
-              </div>
-              {note && <p className="mt-1 text-[11.5px] leading-snug text-fg-3">{note}</p>}
-            </>
-          ) : (
-            <>
-              {headline && <div className="mt-0.5 text-[13.5px] font-semibold leading-snug text-fg-1">{headline}</div>}
-              {compare?.length > 0 && (
-                <div className="mt-1.5 space-y-1">
-                  {compare.map((row, i) => (
-                    <div key={i} className="flex items-center gap-2 text-[12px] leading-snug">
-                      <span className="min-w-0 flex-1 truncate text-fg-3">{row.without}</span>
-                      <ArrowRight className="h-3 w-3 shrink-0 text-fg-3" />
-                      <span className="min-w-0 flex-1 truncate font-semibold text-emerald">{row.withVip}</span>
-                    </div>
-                  ))}
-                </div>
-              )}
-              {note && <p className="mt-1.5 text-[11.5px] leading-snug text-fg-3">{note}</p>}
-            </>
-          )}
-
-          <button type="button" onClick={onOpenVip}
-            className="pressable mt-2 inline-flex items-center gap-1.5 rounded-field bg-gold px-3 py-1.5 text-[11.5px] font-bold uppercase tracking-wide text-[#1F1500] hover:bg-gold-light">
-            <Crown className="h-3.5 w-3.5" />{expiring ? "Renew FC-ZONE VIP" : "Subscribe & save"}
-          </button>
+      <div className="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:gap-4">
+        <div className="flex min-w-0 flex-1 items-start gap-2.5">
+          <Crown className="mt-0.5 h-4 w-4 shrink-0 text-gold" aria-hidden="true" />
+          <div className="min-w-0 flex-1 text-[13px] leading-snug">
+            {numeric ? (
+              <>
+                <span className="font-semibold text-fg-1">{headline || "Savings with VIP on this order"}: </span>
+                <span className="num font-semibold text-emerald">−{fmt(saving)} {unitLabel} ({pct}%)</span>
+                <span className="text-fg-3"> · <span className="line-through">{fmt(regularPrice)}</span> → <span className="text-fg-1">{fmt(vipPrice)} {unitLabel}</span></span>
+                {note && <p className="mt-0.5 text-[12px] text-fg-3">{note}</p>}
+              </>
+            ) : (
+              <>
+                {headline && <span className="font-semibold text-fg-1">{headline}</span>}
+                {compare?.length > 0 && (
+                  <ul className="mt-0.5 space-y-0.5">
+                    {compare.map((row, i) => (
+                      <li key={i} className="flex flex-wrap items-center gap-x-2 text-[12px]">
+                        <span className="text-fg-3">{row.without}</span>
+                        <ArrowRight className="h-3 w-3 shrink-0 text-fg-3 rtl:rotate-180" aria-hidden="true" />
+                        <span className="font-medium text-emerald">{row.withVip}</span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                {note && <p className="mt-0.5 text-[12px] text-fg-3">{note}</p>}
+              </>
+            )}
+          </div>
         </div>
+        <button type="button" onClick={onOpenVip}
+          className="pressable ms-6 inline-flex h-8 shrink-0 items-center gap-1 self-start rounded-field px-2 text-[12.5px] font-semibold text-gold hover:bg-gold/10 sm:ms-0 sm:self-auto">
+          {cta}<ArrowRight className="h-3.5 w-3.5 rtl:rotate-180" aria-hidden="true" />
+        </button>
       </div>
     </div>
   );

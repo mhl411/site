@@ -878,22 +878,6 @@ export default function App() {
         <AnimatePresence mode="wait">
           {view === "store" ? (
             <motion.div key="store" variants={page} initial="hidden" animate="show" exit="exit" className="space-y-4 sm:space-y-6">
-              {/* Eternal Club headline: the site's main takeaway — coins never just expire, they
-                  carry over between seasons (src/legacy.js, CoinShop's EternalClubBanner, Club's
-                  Season Vault/Legacy Hall). Shown first, above everything else. */}
-              <motion.button type="button" onClick={() => setView("coins")}
-                initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, ease: ease.out }}
-                className="group relative mx-auto flex w-full max-w-4xl items-center gap-3 overflow-hidden rounded-card border border-gold/40 bg-bg-1 px-3 py-2.5 text-left transition-colors hover:bg-bg-2 sm:px-4 sm:py-3">
-                <Vault className="relative h-6 w-6 shrink-0 text-gold sm:h-7 sm:w-7" />
-                <span className="relative min-w-0 flex-1">
-                  <span className="block font-display text-[15px] font-bold uppercase leading-tight text-fg-1 sm:text-[19px]">
-                    Your coins never just expire. <span className="text-gold-grad">They carry over between seasons.</span>
-                  </span>
-                  <span className="mt-0.5 hidden text-[12.5px] text-fg-3 sm:block">Season Vault + Legacy Hall of Fame — what makes Z1 different from a game's own career mode.</span>
-                </span>
-                <span className="relative shrink-0 whitespace-nowrap rounded-[4px] border border-gold/40 px-2.5 py-1.5 text-[11px] font-bold uppercase tracking-wide text-gold sm:text-[12px]">See how →</span>
-              </motion.button>
-
               {/* store tabs: centred, in a lit frame so they read as the page's main switch */}
               <div className="flex flex-col items-center gap-3 text-center">
                 <div className="relative mx-auto w-fit max-w-full rounded-card border border-line">
@@ -935,6 +919,22 @@ export default function App() {
                   </div>
                 </motion.div>
               </AnimatePresence>
+
+              {/* Eternal Club headline: the site's main takeaway — coins never just expire, they
+                  carry over between seasons (src/legacy.js, CoinShop's EternalClubBanner, Club's
+                  Season Vault/Legacy Hall). Sits below the packs (the first screen is for the packs themselves). */}
+              <motion.button type="button" onClick={() => setView("coins")}
+                initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, ease: ease.out }}
+                className="group relative mx-auto flex w-full max-w-4xl items-center gap-3 overflow-hidden rounded-card border border-gold/40 bg-bg-1 px-3 py-2.5 text-left transition-colors hover:bg-bg-2 sm:px-4 sm:py-3">
+                <Vault className="relative h-6 w-6 shrink-0 text-gold sm:h-7 sm:w-7" />
+                <span className="relative min-w-0 flex-1">
+                  <span className="block font-display text-[15px] font-bold uppercase leading-tight text-fg-1 sm:text-[19px]">
+                    Your coins never just expire. <span className="text-gold-grad">They carry over between seasons.</span>
+                  </span>
+                  <span className="mt-0.5 hidden text-[12.5px] text-fg-3 sm:block">Season Vault + Legacy Hall of Fame — what makes Z1 different from a game's own career mode.</span>
+                </span>
+                <span className="relative shrink-0 whitespace-nowrap rounded-[4px] border border-gold/40 px-2.5 py-1.5 text-[11px] font-bold uppercase tracking-wide text-gold sm:text-[12px]">See how →</span>
+              </motion.button>
             </motion.div>
           ) : view === "coins" ? (
             <motion.div key="coins" variants={page} initial="hidden" animate="show" exit="exit">
