@@ -225,7 +225,7 @@ export default function BracketPredictions({ user, vipSub, onSignIn, onOpenVip, 
   return (
     <motion.div variants={page} initial="hidden" animate="show" exit="exit" className="space-y-6 sm:space-y-8">
       {/* Hero */}
-      <Card tone={1} pad="none" radius="card" className="relative overflow-hidden">
+      <Card tone={1} pad="none" radius="card" className="hero-pop relative overflow-hidden">
         <div className="relative p-5 sm:p-8">
           <div className="flex flex-wrap items-center gap-2">
             <Badge tone="gold" dot>{t.competitionLabel}</Badge>

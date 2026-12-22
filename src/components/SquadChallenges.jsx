@@ -48,7 +48,7 @@ export default function SquadChallenges({ players, storage = [], protectedIds = 
   const status = c => ({ left: leftFor(c, done, now), rep: repeatOf(c), started: Object.values(drafts[c.id] || {}).some(Boolean) });
   return (
     <div className="space-y-3">
-      <Card as="section" tone={1} pad="none" radius="card" className="overflow-hidden" aria-labelledby="sbc-title">
+      <Card as="section" tone={1} pad="none" radius="card" className="hero-pop overflow-hidden" aria-labelledby="sbc-title">
         <div className="relative flex flex-wrap items-center justify-between gap-4 p-4 sm:px-6 sm:py-3">
           <div className="min-w-0 max-w-4xl">
             <span className="xl:hidden"><Badge tone="brand" icon={<Puzzle />}>{tx("sbc.badge")}</Badge></span>

@@ -133,7 +133,7 @@ function Banner({ hub, onHub, value, ovr, rec, xi }) {
   const save = () => { const n = name.trim().replace(/\s+/g, " ").slice(0, 24); if (n) onHub({ name: n.toUpperCase() }); setEdit(false); };
   return (
     <section className="relative overflow-hidden rounded-card border border-line-strong" aria-labelledby="hub-name">
-      <div aria-hidden="true" className="absolute inset-0 bg-bg-1" />
+      <div aria-hidden="true" className="absolute inset-0 bg-bg-1" style={{ backgroundImage: `radial-gradient(ellipse at 12% 20%, ${hub.crest.c1}66, transparent 55%), radial-gradient(ellipse at 95% 90%, rgb(var(--violet) / .45), transparent 55%)` }} />
       <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-0.5" style={{ background: hub.crest.c1 }} />
 
       <div className="relative grid gap-4 p-4 sm:px-6 sm:py-5 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">

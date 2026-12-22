@@ -63,11 +63,11 @@ function UpgradeArt({ className = "" }) {
 }
 
 const GAMES = [
-  { id: "upgrade", name: "Card Upgrader", desc: "Fuse a card or coins into a better one", art: <UpgradeArt className="w-full" />, accent: "#5FA77A", ready: true, isNew: true },
-  { id: "evolution", get name() { return t("ar.g.evolution"); }, get desc() { return t("ar.d.evolution"); }, art: <EvoArt className="w-full" />, accent: "#5FA77A", ready: true },
-  { id: "penalty", get name() { return t("ar.g.penalty"); }, get desc() { return t("ar.d.penalty"); }, art: <div className="relative w-full"><Goal className="w-full" /><Ball className="absolute bottom-[-6%] left-1/2 w-[22%] -translate-x-1/2" /></div>, accent: "#5FA77A", ready: true },
-  { id: "crossbar", get name() { return t("ar.g.crossbar"); }, get desc() { return t("ar.d.crossbar"); }, art: <CrossbarArt className="w-full" />, accent: "#5FA77A", ready: true },
-  { id: "plinko", get name() { return t("ar.g.plinko"); }, get desc() { return t("ar.d.plinko"); }, art: <PlinkoArt className="w-full" />, accent: "#5FA77A", ready: true },
+  { id: "upgrade", name: "Card Upgrader", desc: "Fuse a card or coins into a better one", art: <UpgradeArt className="w-full" />, accent: "#2EE58C", ready: true, isNew: true },
+  { id: "evolution", get name() { return t("ar.g.evolution"); }, get desc() { return t("ar.d.evolution"); }, art: <EvoArt className="w-full" />, accent: "#B28CFF", ready: true },
+  { id: "penalty", get name() { return t("ar.g.penalty"); }, get desc() { return t("ar.d.penalty"); }, art: <div className="relative w-full"><Goal className="w-full" /><Ball className="absolute bottom-[-6%] left-1/2 w-[22%] -translate-x-1/2" /></div>, accent: "#38C8FF", ready: true },
+  { id: "crossbar", get name() { return t("ar.g.crossbar"); }, get desc() { return t("ar.d.crossbar"); }, art: <CrossbarArt className="w-full" />, accent: "#FFC83D", ready: true },
+  { id: "plinko", get name() { return t("ar.g.plinko"); }, get desc() { return t("ar.d.plinko"); }, art: <PlinkoArt className="w-full" />, accent: "#FF5CB0", ready: true },
 ];
 
 const PZ = ARCADE_ECONOMY_CONFIG.penalty.zones;
@@ -185,7 +185,7 @@ export default function ArcadeHub({ coins, history = [], players = [], protected
       {!G ? (
         <>
       {/* top bar: balance + stake */}
-      <section className="relative overflow-hidden rounded-card border border-white/10 bg-bg-1 p-4 sm:p-5">
+      <section className="hero-pop relative overflow-hidden rounded-card border border-white/10 bg-bg-1 p-4 sm:p-5">
         <div className="relative flex flex-wrap items-end justify-between gap-4">
           <div>
             <div className="text-[11px] font-semibold uppercase tracking-[.06em] text-brand">{t("ar.hub")}</div>
@@ -220,8 +220,8 @@ export default function ArcadeHub({ coins, history = [], players = [], protected
           const on = game === g.id;
           return (
             <motion.button key={g.id} layoutId={`game-${g.id}`} onClick={() => openGame(g.id)} 
-              className={`group relative overflow-hidden rounded-card border p-3 text-left transition disabled:opacity-50 ${on ? "bg-white/[.07]" : "border-white/10 bg-bg-1 hover:border-white/20"}`}
-              style={on ? { borderColor: g.accent } : undefined}>
+              className={`group relative overflow-hidden rounded-card border p-3 text-left transition duration-200 hover:-translate-y-0.5 disabled:opacity-50`}
+              style={{ borderColor: `${g.accent}${on ? "ff" : "66"}`, backgroundImage: `radial-gradient(circle at 50% 28%, ${g.accent}55, transparent 62%), linear-gradient(160deg, ${g.accent}22, rgb(var(--bg-1)) 70%)`, boxShadow: `0 8px 28px -14px ${g.accent}` }}>
               <div className="relative mx-auto grid h-24 w-28 place-items-center">
                                 <motion.div layoutId={`art-${g.id}`} className="relative w-24">{g.art}</motion.div>
               </div>

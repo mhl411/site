@@ -128,7 +128,7 @@ export default function DraftMode({ coins, tokens = 0, trophies = 0, draft, onSa
 function Entry({ coins, tokens, trophies, onStart }) {
   return (
     <div className="space-y-5">
-      <Card as="section" tone={1} pad="none" radius="card" className="overflow-hidden" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, ease: ease.out }}>
+      <Card as="section" tone={1} pad="none" radius="card" className="hero-pop overflow-hidden" initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, ease: ease.out }}>
         <div className="relative grid grid-cols-1 gap-6 p-5 sm:p-8 lg:grid-cols-[1.2fr_1fr] lg:items-center">
           <div className="min-w-0">
             <div className="mb-3 flex flex-wrap gap-2">

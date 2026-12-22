@@ -34,7 +34,7 @@ export default function Featured({ pack, coins, points, buys, previews, now, onB
       initial={{ opacity: 0, y: 24 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.6, ease: ease.out }}
-      className="hero-frame relative isolate grid min-w-0 overflow-hidden rounded-panel border border-line bg-bg-1 md:grid-cols-[1.1fr_.9fr]"
+      className="hero-pop hero-frame relative isolate grid min-w-0 overflow-hidden rounded-panel border border-line bg-bg-1 md:grid-cols-[1.1fr_.9fr]"
       style={{ "--n1": t.a, "--n2": t.b }}
     >
       {/* light: dark wash on the copy side, the pack's colour behind the pack, a faint hex pattern */}

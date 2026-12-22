@@ -90,10 +90,12 @@
   html[data-tab="coins"] { --accent: var(--gold); --accent-2: var(--coral); }
   html[data-tab="store"] { --accent: var(--violet); --accent-2: var(--pink); }
   html[data-tab="arcade"] { --accent: var(--pink); --accent-2: var(--violet); }
-  html[data-tab="challenges"] { --accent: var(--coral); --accent-2: var(--gold); }
+  html[data-tab="sbc"] { --accent: var(--coral); --accent-2: var(--gold); }
   html[data-tab="draft"] { --accent: var(--info); --accent-2: var(--brand); }
   html[data-tab="race"] { --accent: var(--coral); --accent-2: var(--pink); }
   html[data-tab="club"] { --accent: var(--brand); --accent-2: var(--info); }
+  html[data-tab="bracket"] { --accent: var(--violet); --accent-2: var(--info); }
+  html[data-tab="guides"] { --accent: var(--info); --accent-2: var(--violet); }
   html {
     background: rgb(var(--bg-0));
     -webkit-text-size-adjust: 100%;

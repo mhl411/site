@@ -17,21 +17,21 @@ import LangSwitcher from "./LangSwitcher.jsx";
 export const NAV = [
   // 2026-12-10: reopened (user's own request) — the 2026-12-09 payment-processor closure
   // is reversed; nothing underneath any of these was ever touched or removed.
-  { id: "store", get label() { return t("nav.store"); }, Icon: StoreIcon, main: true, accent: "#4FB477" },
+  { id: "store", get label() { return t("nav.store"); }, Icon: StoreIcon, main: true, accent: "#966EFF" },
   // 2026-12-10: landing tab is now Coin Shop (user's request); the static dot moved here too.
-  { id: "coins", get label() { return t("nav.coins"); }, get short() { return t("nav.coinsShort"); }, Icon: p => <CoinIcon {...p} />, main: true, accent: "#D2A441", highlight: true },
-  { id: "arcade", get label() { return t("nav.arcade"); }, Icon: Gamepad2, accent: "#4FB477" },
-  { id: "sbc", get label() { return t("nav.sbc"); }, get short() { return t("nav.sbcShort"); }, Icon: Puzzle, accent: "#4FB477" },
-  { id: "draft", get label() { return t("nav.draft"); }, Icon: Swords, main: true, accent: "#4FB477" },
-  { id: "race", get label() { return t("nav.race"); }, Icon: Trophy, accent: "#4FB477" },
+  { id: "coins", get label() { return t("nav.coins"); }, get short() { return t("nav.coinsShort"); }, Icon: p => <CoinIcon {...p} />, main: true, accent: "#FFC83D", highlight: true },
+  { id: "arcade", get label() { return t("nav.arcade"); }, Icon: Gamepad2, accent: "#FF5CB0" },
+  { id: "sbc", get label() { return t("nav.sbc"); }, get short() { return t("nav.sbcShort"); }, Icon: Puzzle, accent: "#FF7854" },
+  { id: "draft", get label() { return t("nav.draft"); }, Icon: Swords, main: true, accent: "#38C8FF" },
+  { id: "race", get label() { return t("nav.race"); }, Icon: Trophy, accent: "#FF7854" },
   // 2026-12-10: VIP moved out of the top nav (user's request) — it now lives in a pulsing
   // floating edge tab on the right side of the screen instead (VipEdgeTab.jsx). The view id
   // "vip" and every bit of its own logic (VipHub.jsx, subscribe sheet, etc.) are unchanged.
-  { id: "bracket", label: "Bracket", Icon: GitBranch, accent: "#4FB477" },
-  { id: "club", get label() { return t("nav.club"); }, Icon: ClubIcon, main: true, accent: "#4FB477" },
+  { id: "bracket", label: "Bracket", Icon: GitBranch, accent: "#966EFF" },
+  { id: "club", get label() { return t("nav.club"); }, Icon: ClubIcon, main: true, accent: "#2EE58C" },
   // 2026-12-10: moved from first to last position (user's request); no longer the landing
   // tab either (see App.jsx's initialTab()) — that moved to Coin Shop the same day.
-  { id: "guides", label: "Guides", Icon: GraduationCap, main: true, accent: "#4FB477" },
+  { id: "guides", label: "Guides", Icon: GraduationCap, main: true, accent: "#38C8FF" },
 ];
 // "#rrggbb" -> "r g b", for rgb(var(--acc)/alpha) in the styles below.
 export function accentRgb(hex) {

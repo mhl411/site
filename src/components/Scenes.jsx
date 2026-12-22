@@ -8,7 +8,7 @@ function PitchArt({ w, h, children }) {
   const cx = w / 2, cy = h / 2;
   return (
     <>
-      <rect width={w} height={h} fill={PITCH} />
+      <rect width={w} height={h} fill="none" />
       <g fill="none" stroke={LINE} strokeWidth="1" vectorEffect="non-scaling-stroke">
         <rect x="16" y="16" width={w - 32} height={h - 32} />
         <path d={`M${cx} 16 V${h - 16}`} />
