@@ -147,7 +147,7 @@ export default function PackVisual({ pack, w = 240, rx, ry, gx, gy, hovered = fa
             <div className="font-display text-[11px] font-bold uppercase tracking-[.5em]" style={{ color: look.neon }}>{look.kicker}</div>
             <div className="mt-0.5 flex flex-col items-center" >
               {look.title.map(t => (
-                <span key={t} className="block bg-clip-text pr-1 font-display font-bold uppercase leading-[.9] tracking-tight text-transparent" style={{ fontSize: fs, backgroundImage: look.text, WebkitBackgroundClip: "text" }}>{t}</span>
+                <span key={t} className="block pr-1 font-display font-bold uppercase leading-[.9] tracking-tight" style={{ fontSize: fs, color: look.text, textShadow: "0 1px 0 rgba(0,0,0,.55), 0 0 10px rgba(0,0,0,.45)" }}>{t}</span>
               ))}
             </div>
           </div>
