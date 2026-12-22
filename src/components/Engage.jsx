@@ -15,56 +15,42 @@ export function useClock(on) {
   return now;
 }
 
-// Live status pills: both are true for this site (it runs in the browser, credit is instant).
-function StatusPills() {
+// Top strip, one row: `lead` (the simulation notice) on the left, the live bonus event with its
+// real countdown on the right. Owns its own 1 Hz tick (useClock) so the second-by-second
+// re-render stays local to this component instead of propagating up through the App tree.
+// Not sticky: it scrolls away and only the header stays pinned.
+export function EventBar({ lead = null, event, onActivate, happy = false }) {
+  const now = useClock(!happy && !!event && eventLive(event, Date.now()));
+  const live = !happy && !!event && eventLive(event, now);
+  if (!lead && !live && !happy) return null;
   return (
-    <span className="hidden items-center gap-2 lg:flex">
-      <span className="flex items-center gap-1.5 rounded-[4px] border border-emerald/30 px-2 py-0.5 text-[11px] font-semibold text-emerald">
-        <span className="h-1.5 w-1.5 rounded-full bg-emerald" />
-        Credit: instant
-      </span>
-    </span>
-  );
-}
-
-// Top strip of the sticky header: the event bonus with its real countdown, plus live status.
-// Owns its own 1Hz countdown tick (useClock) so the second-by-second re-render stays local to
-// this small component instead of propagating up through the whole App tree.
-export function EventBar({ event, onActivate, happy = false }) {
-  const now = useClock(!happy && eventLive(event, Date.now()));
-  const live = !happy && eventLive(event, now);
-  return (
-    <div className="relative border-b border-line bg-bg-1">
-      <div className="mx-auto flex h-7 max-w-content items-center justify-between gap-3 px-3 sm:px-8">
-        <StatusPills />
+    <div className="relative z-30 border-b border-line bg-bg-1">
+      <div className="mx-auto flex h-8 max-w-content items-center justify-between gap-4 px-3 sm:px-8">
+        <div className="min-w-0 flex-1">{lead}</div>
         <AnimatePresence initial={false}>
           {live ? (
-            <motion.div key="ev" initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.3, ease: ease.out }}
-              className="flex min-w-0 flex-1 items-center justify-center gap-1.5 text-[10px] sm:gap-3 sm:text-[12px]">
-              <Sparkles className="hidden h-3.5 w-3.5 shrink-0 text-gold sm:block" aria-hidden="true" />
-              <span className="min-w-0 truncate text-fg-2">
-                <span className="hidden md:inline">Game event: </span><b className="font-bold uppercase text-gold">+{EVENT_PCT}% bonus coins</b><span className="hidden sm:inline"> on your next Coin Shop order</span>
+            <motion.div key="ev" initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4 }} transition={{ duration: 0.2, ease: ease.out }}
+              className="flex shrink-0 items-center gap-2 text-[11px] sm:text-[12px]">
+              <span className="text-fg-2">
+                <b className="font-semibold text-gold">+{EVENT_PCT}%<span className="hidden sm:inline"> bonus coins</span></b><span className="hidden md:inline"> on your next Coin Shop order</span>
               </span>
-              <span className="num flex shrink-0 items-center gap-1 rounded-[4px] bg-bg-2 px-1.5 py-0.5 font-bold text-fg-1" aria-label={`Ends in ${mmss(event.endsAt - now)}`}>
+              <span className="num hidden items-center gap-1 font-semibold text-fg-1 sm:flex" aria-label={`Ends in ${mmss(event.endsAt - now)}`}>
                 <Timer className="h-3 w-3 text-gold" aria-hidden="true" />{mmss(event.endsAt - now)}
               </span>
               {event.activated ? (
-                <span className="shrink-0 rounded-[4px] border border-emerald/30 px-1.5 text-[10px] font-bold uppercase tracking-wide text-emerald">Active</span>
+                <span className="rounded-[4px] border border-emerald/30 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-emerald">Active</span>
               ) : (
                 <button type="button" onClick={onActivate}
-                  className="pressable shrink-0 rounded-[4px] bg-gold px-2 text-[10px] font-bold uppercase tracking-wide text-[#1F1500] sm:text-[11px]">Activate</button>
+                  className="pressable rounded-[4px] bg-gold px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-[#1F1500] sm:text-[11px]">Activate</button>
               )}
             </motion.div>
           ) : happy ? (
-            <motion.div key="happy" initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.3, ease: ease.out }}
-              className="flex min-w-0 flex-1 items-center justify-center gap-1.5 text-[10px] sm:text-[12px]">
-              <Sparkles className="h-3.5 w-3.5 shrink-0 text-gold" aria-hidden="true" />
-              <span className="min-w-0 truncate text-fg-2"><b className="font-bold uppercase text-gold">Happy hour</b> · +{EVENT_PCT}% bonus coins on every Coin Shop order</span>
-              <span className="shrink-0 rounded-[4px] border border-emerald/30 px-1.5 text-[10px] font-bold uppercase tracking-wide text-emerald">Live</span>
+            <motion.div key="happy" initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4 }} transition={{ duration: 0.2, ease: ease.out }}
+              className="flex shrink-0 items-center gap-2 text-[11px] sm:text-[12px]">
+              <span className="text-fg-2"><b className="font-semibold text-gold">Happy hour</b> · +{EVENT_PCT}% bonus coins on every order</span>
             </motion.div>
-          ) : <span className="flex-1" />}
+          ) : null}
         </AnimatePresence>
-        <span className="hidden w-[214px] lg:block" aria-hidden="true" />
       </div>
     </div>
   );

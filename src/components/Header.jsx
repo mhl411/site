@@ -40,17 +40,17 @@ export function accentRgb(hex) {
   return `${(n >> 16) & 255} ${(n >> 8) & 255} ${n & 255}`;
 }
 
-// Slim disclaimer line above the header. Same message as before, quieter styling.
+// Simulation notice: the left half of the top strip (see EventBar). One line, always visible
+// while the demo economy is on. "Simulation" is the label, the sentence says what it means.
 export function Disclaimer() {
   useLang();
   return (
-    <div className="border-b border-line bg-bg-1">
-      <p className="mx-auto flex h-7 max-w-content items-center justify-center gap-2 px-3 text-center text-[10px] leading-snug text-fg-3 sm:h-auto sm:px-8 sm:py-1.5 sm:text-[12px]">
-        <ShieldCheck className="hidden h-3.5 w-3.5 shrink-0 text-fg-3 sm:block" aria-hidden="true" />
-        <span className="lg:hidden">{t("disc.short")}</span>
-        <span className="hidden lg:inline">{t("disc.long")}</span>
-      </p>
-    </div>
+    <p className="flex min-w-0 items-center gap-2 text-[11px] leading-none text-fg-3 sm:text-[12px]">
+      <span className="shrink-0 font-semibold uppercase tracking-[.06em] text-gold">Simulation</span>
+      <span aria-hidden="true" className="h-3 w-px shrink-0 bg-line-strong" />
+      <span className="truncate lg:hidden">{t("disc.short")}</span>
+      <span className="hidden truncate lg:inline">{t("disc.long")}</span>
+    </p>
   );
 }
 
@@ -154,7 +154,7 @@ function SoundToggle() {
 function ClaimBonusButton({ onClick }) {
   return (
     <button type="button" onClick={onClick}
-      className="pressable relative hidden shrink-0 items-center gap-1.5 whitespace-nowrap rounded-[4px] bg-brand px-2.5 text-[11.5px] font-bold uppercase tracking-wide text-bg-0 hover:bg-brand-soft sm:flex sm:h-9 sm:px-3 sm:text-[12.5px]">
+      className="pressable relative hidden shrink-0 items-center gap-1.5 whitespace-nowrap rounded-[4px] bg-brand px-2.5 text-[11.5px] font-bold uppercase tracking-wide text-bg-0 hover:bg-brand-soft lg:flex sm:h-9 sm:px-3 sm:text-[12.5px]">
       <Gift className="relative h-3.5 w-3.5 sm:h-4 sm:w-4" />
       <span className="relative">Claim 50K <span className="hidden 2xl:inline">coins</span></span>
     </button>
@@ -175,7 +175,7 @@ function Header({ view, setView, coins, points, badges, onTopUp, account, top = 
         <div className="flex items-center gap-1.5 sm:gap-2">
           {user && issueOrders.length > 0 && <IssueBell orders={issueOrders} onClick={onOpenIssue} />}
           <LangSwitcher />
-          <div className="hidden md:block"><SoundToggle /></div>
+          <div className="hidden lg:block"><SoundToggle /></div>
           {demoEconomy && !user && <ClaimBonusButton onClick={onClaimBonus} />}
           {demoEconomy && <Balance coins={coins} points={points} onTopUp={onTopUp} />}
           {account}

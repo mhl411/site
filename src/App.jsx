@@ -13,7 +13,6 @@ import { motion, AnimatePresence } from "framer-motion";
 import Background from "./components/Background.jsx";
 import { useLang } from "./i18n.js";
 import Header, { Disclaimer, NAV } from "./components/Header.jsx";
-import SimulationBadge from "./components/SimulationBadge.jsx";
 import MobileNav from "./components/MobileNav.jsx";
 import Toast, { ToastBody } from "./components/Toast.jsx";
 import { Button, Segmented } from "./ui/index.js";
@@ -834,10 +833,10 @@ export default function App() {
   // Each pack tab gets its own colour and icon too, so the row reads as a row of
   // different things waiting (a hot promo, a steady classic pick, a free gift, a flash sale).
   const tabs = [
-    { id: "promo", icon: <Flame />, accent: "#f472b6", label: <><span className="sm:hidden">{t("tab.promoShort")}</span><span className="hidden sm:inline">{t("tab.promo")}</span></> },
-    { id: "classic", icon: <ShieldCheck />, accent: "#60a5fa", label: <><span className="sm:hidden">{t("tab.classicShort")}</span><span className="hidden sm:inline">{t("tab.classic")}</span></> },
-    { id: "foryou", icon: <Gift />, accent: "#34d399", label: <><span className="sm:hidden">{t("tab.foryouShort")}</span><span className="hidden sm:inline">{t("tab.foryou")}</span></> },
-    { id: "lightning", icon: <Zap />, accent: "#facc15", label: <><span className="sm:hidden">{t("tab.lightningShort")}</span><span className="hidden sm:inline">{t("tab.lightning")}</span></> },
+    { id: "promo", icon: <Flame />, accent: "#4FB477", label: <><span className="sm:hidden">{t("tab.promoShort")}</span><span className="hidden sm:inline">{t("tab.promo")}</span></> },
+    { id: "classic", icon: <ShieldCheck />, accent: "#4FB477", label: <><span className="sm:hidden">{t("tab.classicShort")}</span><span className="hidden sm:inline">{t("tab.classic")}</span></> },
+    { id: "foryou", icon: <Gift />, accent: "#4FB477", label: <><span className="sm:hidden">{t("tab.foryouShort")}</span><span className="hidden sm:inline">{t("tab.foryou")}</span></> },
+    { id: "lightning", icon: <Zap />, accent: "#4FB477", label: <><span className="sm:hidden">{t("tab.lightningShort")}</span><span className="hidden sm:inline">{t("tab.lightning")}</span></> },
   ];
   const list = PACKS.filter(p => p.tab === tab && !p.hidden);
   const dailyReady = leftFor(byId["daily-free"], buys, storeNow) > 0;
@@ -854,9 +853,10 @@ export default function App() {
           only" / "nothing here is real") — while every tab but Guides & Coaching is closed,
           showing them on the one real, paid product would be misleading, so they're hidden
           until a disabled tab is reopened (demoEconomyActive below). */}
-      {demoEconomyActive && <Disclaimer />}
-      {demoEconomyActive && <SimulationBadge />}
-      <Header top={view === "guides" ? null : <EventBar event={event} onActivate={activateEvent} happy={L.happyHour} />} demoEconomy={demoEconomyActive} view={view} setView={setView} coins={viewCoins} points={viewPoints} badges={badges} user={user}
+      {/* One slim strip instead of three stacked ones: the simulation notice (left) and the
+          live bonus event (right). It scrolls away; only the header stays pinned. */}
+      <EventBar lead={demoEconomyActive ? <Disclaimer /> : null} event={view === "guides" ? null : event} onActivate={activateEvent} happy={view !== "guides" && L.happyHour} />
+      <Header top={null} demoEconomy={demoEconomyActive} view={view} setView={setView} coins={viewCoins} points={viewPoints} badges={badges} user={user}
         onTopUp={() => requireAccount(() => setTopUp(true))}
         onClaimBonus={() => setAuthAsk({ reason: null })}
         issueOrders={myIssues} onOpenIssue={() => { ackIssues(); openDash("orders"); }}

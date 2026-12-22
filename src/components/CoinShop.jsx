@@ -310,10 +310,10 @@ export default function CoinShop({ points, coins = 0, onCreateOrder, onTopUp, or
       {/* hero */}
       <Card as="section" tone={1} pad="none" radius="panel" className="overflow-hidden" aria-labelledby="coinshop-title"
         initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, ease: ease.out }}>
-        <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-0 w-full opacity-45 [mask-image:linear-gradient(90deg,transparent,#000_45%)] md:w-[72%] md:opacity-100 md:[mask-image:linear-gradient(90deg,transparent,#000_30%)]">
+        <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-0 w-full opacity-25 [mask-image:linear-gradient(90deg,transparent,#000_45%)] md:w-[72%] md:opacity-100 md:[mask-image:linear-gradient(90deg,transparent,#000_30%)]">
           <CoinShopScene className="h-full w-full" />
         </div>
-        <div className="relative flex min-h-[200px] flex-col gap-4 p-4 sm:min-h-[240px] sm:p-6 md:flex-row md:items-center md:justify-between">
+        <div className="relative flex min-h-[160px] flex-col gap-4 p-4 sm:min-h-[200px] sm:p-6 md:flex-row md:items-center md:justify-between">
           <div className="min-w-0 max-w-xl">
             <div className="mb-3 flex flex-wrap gap-2">
               <Badge tone="neutral" icon={<ShieldCheck />}>{t("cs.demoOnly")}</Badge>
@@ -327,10 +327,6 @@ export default function CoinShop({ points, coins = 0, onCreateOrder, onTopUp, or
 
         </div>
       </Card>
-
-      <BracketTeaserBanner onOpenBracket={onOpenBracket} onOpenVip={onOpenVip} vipActive={vipSub?.active} />
-
-      <EternalClubBanner carryover={carryover} onOpenVip={onOpenVip} />
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
         <div className="min-w-0 space-y-6">
@@ -568,6 +564,13 @@ export default function CoinShop({ points, coins = 0, onCreateOrder, onTopUp, or
           </Card>
         </motion.aside>
       </div>
+
+      {/* Promos sit after the order flow: the visitor came to order, so nothing but the hero
+          comes before it (DESIGN.md: one promo block before the main content, and that slot
+          belongs to the global VIP bar). */}
+      <BracketTeaserBanner onOpenBracket={onOpenBracket} onOpenVip={onOpenVip} vipActive={vipSub?.active} />
+
+      <EternalClubBanner carryover={carryover} onOpenVip={onOpenVip} />
 
       <WheelModal open={!!wheel} demo={wheel === "demo"} onClose={() => setWheel(null)}
         onSpun={() => { if (wheel === "real") setSpinUsed(true); if (wheel === "free") onUseFreeSpin?.(); }} onApply={applyPrize} />

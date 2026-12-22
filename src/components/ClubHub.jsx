@@ -67,7 +67,7 @@ export default function ClubHub(props) {
       {/* console tab bar */}
       <div className="flex items-center gap-2 rounded-card border border-line bg-bg-0/85 p-1.5">
         <kbd className="hidden h-7 min-w-9 place-items-center rounded-md border border-line-strong bg-bg-2 px-1.5 font-sans text-[12px] font-bold text-fg-2 sm:grid" title="Previous tab (Q)">Q</kbd>
-        <div role="tablist" aria-label="My Club" className="no-scrollbar flex flex-1 gap-0.5 overflow-x-auto lg:justify-center"
+        <div role="tablist" aria-label="My Club" className="no-scrollbar flex min-w-0 flex-1 gap-0.5 overflow-x-auto lg:justify-center"
           style={{ maskImage: "linear-gradient(90deg, transparent 0, #000 10px, #000 calc(100% - 10px), transparent 100%)", WebkitMaskImage: "linear-gradient(90deg, transparent 0, #000 10px, #000 calc(100% - 10px), transparent 100%)" }}>
           {TABS.map(x => {
             const on = x.id === tab;
@@ -277,7 +277,7 @@ function SquadTab({ s, hub, onHub, lineup, bench, ovr, onInspect, pick, setPick,
   const target = pick?.kind === "slot" ? FORMATIONS[FORMATION].slots.find(x => x.id === pick.id) : null;
 
   return (
-    <div className="mx-auto grid max-w-[1040px] gap-5 xl:grid-cols-[minmax(0,1fr)_340px]">
+    <div className="mx-auto grid max-w-[1040px] grid-cols-[minmax(0,1fr)] gap-5 xl:grid-cols-[minmax(0,1fr)_340px]">
       <section className="mx-auto w-full max-w-[560px] space-y-4" aria-labelledby="xi-title">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>

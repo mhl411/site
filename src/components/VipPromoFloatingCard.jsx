@@ -2,7 +2,7 @@ import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Crown, X, ChevronDown, ShieldCheck, TrendingUp, Flame, Users, Dices, Zap, Gift, Trophy, Medal } from "lucide-react";
 import { Button, Card, Modal } from "../ui/index.js";
-import { Ball, PitchLines } from "./FootballArt.jsx";
+import { PitchLines } from "./FootballArt.jsx";
 import { ease } from "../motion.js";
 
 // Per-tab teaser line — only the sentence changes, the banner around it stays the same.
@@ -48,6 +48,7 @@ const DAY = 86400000;
 export default function VipPromoFloatingCard({ activeTab, vipSub, onOpenVip }) {
   const [collapsed, setCollapsed] = useState(() => { try { return sessionStorage.getItem(COLLAPSE_KEY) === "1"; } catch { return false; } });
   const [detail, setDetail] = useState(null);
+  const [perksOpen, setPerksOpen] = useState(false);
 
   const active = !!vipSub?.active;
   const daysLeft = active && vipSub.expiresAt ? (vipSub.expiresAt - Date.now()) / DAY : Infinity;
@@ -74,36 +75,46 @@ export default function VipPromoFloatingCard({ activeTab, vipSub, onOpenVip }) {
             </motion.button>
           ) : (
             <motion.div key="banner" initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.22, ease: ease.out }}
-              className="relative overflow-hidden rounded-panel border border-gold/40 bg-bg-1 p-3 sm:p-4">
-              {/* football-pitch backdrop: faint lines + a large, low-opacity ball silhouette — texture, not a mascot */}
-              <PitchLines aria-hidden="true" className="pointer-events-none absolute inset-0 h-full w-full opacity-[.06]" />
-              <Ball aria-hidden="true" className="pointer-events-none absolute -right-6 -top-10 h-32 w-32 opacity-[.05] sm:-right-4 sm:-top-8 sm:h-40 sm:w-40" />
-
-              <div className="relative">
-                <button type="button" aria-label="Collapse" onClick={collapse}
-                  className="pressable absolute right-0 top-0 grid h-8 w-8 place-items-center rounded-[4px] text-fg-3 hover:bg-bg-3 hover:text-fg-1">
-                  <X className="h-4 w-4" />
-                </button>
-                <div className="flex items-start gap-3 pr-9">
-                  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-[4px] border border-gold/40 text-gold"><Crown className="h-5.5 w-5.5" /></span>
+              className="relative overflow-hidden rounded-panel border border-gold/40 bg-bg-1 px-3 py-3 sm:px-4">
+              {/* faint pitch lines: texture behind the text, not a mascot */}
+              <PitchLines aria-hidden="true" className="pointer-events-none absolute inset-0 h-full w-full opacity-[.05]" />
+              <div className="relative flex flex-col gap-3 sm:flex-row sm:items-center">
+                <div className="flex min-w-0 flex-1 items-center gap-3 pe-9 sm:pe-0">
+                  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-[4px] border border-gold/40 text-gold"><Crown className="h-5 w-5" /></span>
                   <div className="min-w-0">
-                    <div className="text-[11px] font-bold uppercase tracking-[.06em] text-gold">FC-ZONE VIP</div>
-                    <div className="mt-0.5 font-display text-[16px] font-bold uppercase leading-snug text-fg-1 sm:text-[19px]">{offer}</div>
+                    <div className="text-[11px] font-semibold uppercase tracking-[.06em] text-gold">FC-ZONE VIP</div>
+                    <div className="mt-0.5 text-[14px] font-semibold leading-snug text-fg-1 sm:text-[15px]">{offer}</div>
                   </div>
                 </div>
-                <div className="mt-3 flex flex-wrap gap-1.5">
-                  {BENEFITS.map(b => (
-                    <button key={b.title} type="button" onClick={() => setDetail(b)}
-                      className={`pressable inline-flex items-center gap-1.5 rounded-[4px] border px-2.5 py-1 text-[11.5px] font-medium transition-colors ${b.tab === activeTab ? "border-gold/60 bg-gold/[.12] text-gold hover:bg-gold/[.2]" : "border-line bg-bg-2 text-fg-2 hover:border-gold/40 hover:text-fg-1"}`}>
-                      <b.icon className="h-3 w-3" />{b.title}
-                    </button>
-                  ))}
+                <div className="flex items-center gap-2">
+                  <button type="button" aria-expanded={perksOpen} onClick={() => setPerksOpen(o => !o)}
+                    className="pressable inline-flex h-9 items-center gap-1 rounded-field px-2.5 text-[12.5px] font-medium text-fg-2 hover:bg-bg-3 hover:text-fg-1">
+                    All perks · {BENEFITS.length}<ChevronDown className={`h-4 w-4 transition-transform duration-hover ease-out ${perksOpen ? "rotate-180" : ""}`} />
+                  </button>
+                  <button type="button" onClick={onOpenVip}
+                    className="pressable inline-flex h-9 items-center gap-1.5 rounded-field bg-gold px-3.5 text-[13px] font-bold text-[#1F1500] hover:bg-gold-light">
+                    <Crown className="h-4 w-4" />Subscribe
+                  </button>
                 </div>
-                <button type="button" onClick={onOpenVip}
-                  className="pressable mt-3 inline-flex items-center gap-1.5 rounded-field bg-gold px-4 py-2 text-[13px] font-bold uppercase tracking-wide text-[#1F1500] hover:bg-gold-light">
-                  <Crown className="h-4 w-4" />Subscribe to FC-ZONE VIP
+                <button type="button" aria-label="Collapse" onClick={collapse}
+                  className="pressable absolute end-0 top-0 grid h-9 w-9 place-items-center rounded-[4px] text-fg-3 hover:bg-bg-3 hover:text-fg-1 sm:static">
+                  <X className="h-4 w-4" />
                 </button>
               </div>
+              <AnimatePresence initial={false}>
+                {perksOpen && (
+                  <motion.div key="perks" initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.2, ease: ease.out }} className="relative overflow-hidden">
+                    <div className="flex flex-wrap gap-1.5 pt-3">
+                      {BENEFITS.map(b => (
+                        <button key={b.title} type="button" onClick={() => setDetail(b)}
+                          className={`pressable inline-flex items-center gap-1.5 rounded-[4px] border px-2.5 py-1.5 text-[12px] font-medium transition-colors ${b.tab === activeTab ? "border-gold/60 bg-gold/[.12] text-gold hover:bg-gold/[.2]" : "border-line bg-bg-2 text-fg-2 hover:border-gold/40 hover:text-fg-1"}`}>
+                          <b.icon className="h-3.5 w-3.5" />{b.title}
+                        </button>
+                      ))}
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
             </motion.div>
           )}
         </AnimatePresence>
