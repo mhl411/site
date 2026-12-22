@@ -61,6 +61,28 @@ export const sfx = {
   // UI: soft tick for tab switches and taps
   tap() { tone({ type: "triangle", f: 1500, f2: 900, peak: .12, decay: .06 }); },
   // pack opening: rising sweep with a shimmer on top
+  // ---- pack-opening walkout ----
+  whoosh() { noise({ freq: 250, f2: 4200, q: .8, a: .3, peak: .22, decay: .5 }); tone({ f: 70, f2: 38, peak: .8, a: .01, decay: .5 }); },
+  tick(i = 0) { tone({ type: "triangle", f: 620 + i * 38, peak: .1, a: .002, decay: .05 }); },
+  // the rating locks on: sub boom + a bright shimmer that grows with the rarity level (0..2)
+  hit(level = 0) {
+    tone({ f: 85, f2: 34, peak: .95, a: .005, decay: .6 }); noise({ filter: "lowpass", freq: 900, f2: 120, peak: .45, decay: .4 });
+    if (level > 0) [1046, 1318, 1568, 2093].forEach((f, i) => tone({ f, at: .03 + i * .05, peak: .1, decay: .8 }));
+    if (level > 1) noise({ filter: "highpass", freq: 3000, peak: .22, a: .01, decay: .9 });
+  },
+  step() { tone({ f: 95, f2: 48, peak: .4, a: .003, decay: .14 }); noise({ filter: "lowpass", freq: 500, peak: .12, decay: .09 }); },
+  // heroic brass motif, then a held chord, timpani and the stadium roar
+  walkFanfare(level = 1) {
+    const c = ac(); if (!c) return;
+    const lp = c.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 2200; lp.connect(master);
+    const brass = (f, at, d, peak = .085) => { tone({ type: "sawtooth", f, at, a: .035, peak, decay: d, dest: lp }); tone({ type: "sawtooth", f: f * 1.004, at, a: .035, peak: peak * .7, decay: d, dest: lp }); };
+    [[392, 0], [392, .16], [523, .32], [659, .48]].forEach(([f, at]) => brass(f, at, .22));
+    [523, 659, 784, 1046].forEach(f => brass(f, .72, 1.5 + level * .4, .075));
+    if (level > 1) { [131, 196].forEach(f => brass(f, .72, 1.8, .1)); [0, .16, .32, .48, .72].forEach(at => tone({ f: 90, f2: 48, at, peak: .7, decay: .3 })); }
+    noise({ filter: "bandpass", freq: 1400, q: .4, a: .6, at: .5, peak: .15 + level * .06, decay: 2 });
+    this.crowd();
+  },
+  sparkle() { [1568, 2093, 2637, 3136].forEach((f, i) => tone({ f, at: i * .07, peak: .07, decay: .5 })); },
   packOpen() { noise({ freq: 400, f2: 3200, q: .9, a: .25, peak: .18, decay: .35 }); tone({ type: "sine", f: 220, f2: 880, a: .3, peak: .12, decay: .3 }); [1568, 2093, 2637].forEach((f, i) => tone({ type: "sine", f, at: .45 + i * .06, peak: .08, decay: .4 })); },
   // coins credited: two bright chimes
   coin() { tone({ type: "triangle", f: 1975, peak: .16, decay: .12 }); tone({ type: "triangle", f: 2637, at: .07, peak: .16, decay: .3 }); },

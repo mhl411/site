@@ -1,256 +1,60 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
-import { motion, AnimatePresence, useMotionTemplate } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 import PlayerCard from "../components/PlayerCard.jsx";
-import { Flag, Crest } from "../components/Emblems.jsx";
-import PlayerSilhouette from "../components/PlayerSilhouette.jsx";
-import { looksFor } from "../components/PlayerAvatar.jsx";
-import useTilt from "../components/useTilt.js";
 import { Button, Badge, useFocusTrap, useScrollLock, useMedia } from "../ui/index.js";
-import { usePrefersReducedMotion } from "../motion.js";
+import { usePrefersReducedMotion, ease, spring } from "../motion.js";
+import { useMuted } from "../sfx.js";
+import { sfx } from "../sfx.js";
+import { Stadium, Rail, Fx, Burst, NationScene, PositionScene, ClubScene, RatingScene, WalkScene } from "./Walkout.jsx";
 import { RARITY, clubOf, nationOf, nationLabel, clubLabel } from "../players.js";
 import { cardKey, isWalkout, sellValue } from "../odds.js";
 import BuyButtons from "../components/BuyButtons.jsx";
 import { CoinIcon } from "../components/Icons.jsx";
 import { fmt } from "../data.js";
-import { Shirt, Archive, Crown } from "lucide-react";
-
-// Pack opening, "obsidian" edition: black space, LED light, studio light, typography.
-//
-// Timeline (seconds from the moment the overlay opens):
-//   0.0–1.0  the screen fades to black; a 16×10 LED dot matrix lights up in a wave from
-//            left to right and draws the player's national flag
-//   1.2–2.2  the LED flag drifts up and dims to 50%; a light beam projects the club crest
-//            (monochrome) and the position in thin, widely spaced type
-//   2.4–3.4  the light goes out; a matt black shield card comes forward out of the dark,
-//            edged with a 1px line of light in the rarity colour, a studio glint crossing it
-//   3.5–5.0  inside the card the details light up 0.35 s apart: flag, crest, position and
-//            rating, name and six stats, and last the rim-lit portrait
-// Then the card tilts toward the pointer, "To club →" fades in at the bottom, and
-// "Skip animation" sits top right the whole time. Two big pulls play a double walkout.
-// Background colour, glow and curves: #050507, rarity glow (gold / neon / platinum),
-// ease [0.16, 1, 0.3, 1]. Everything animated is opacity or transform.
-export const EASE = [0.16, 1, 0.3, 1];
-const T = { led: 0, project: 1.2, card: 2.4, fill: 3.5, step: 0.35, done: 5.3 };
-const GLOW = { gold: "#B8893A", weekly: "#B8893A", bronze: "#B07A4A", star: "#C9A24B", legend: "#D8C48A", silver: "#B9C0CA" };
-const COLS = 16, ROWS = 10;
-const COLS_SM = 10, ROWS_SM = 6; // phones: a quarter of the dots, still reads as the flag
+import { Shirt, Archive, Volume2, VolumeX } from "lucide-react";
+// Pack opening: a night-stadium walkout. Scenes (see DURS for timing): light burst → nation → position →
+// club → rolling rating → the player walks out of the tunnel → the shield card. Skip jumps to the card.
 const SPRING = { type: "spring", stiffness: 260, damping: 20 };
-
-// Colour of the flag at (x, y) in its 60×40 design space (same rules as Emblems.Flag).
-function flagColorAt(f, x, y) {
-  if (!f) return null;
-  if (f.v) return f.v[Math.min(f.v.length - 1, Math.floor((x / 60) * f.v.length))];
-  if (f.h) {
-    if (f.sun && Math.hypot(x - 30, y - 20) < 4.6) return f.sun;
-    const w = f.w || f.h.map(() => 1), tot = w.reduce((a, b) => a + b, 0); let acc = 0;
-    for (let i = 0; i < f.h.length; i++) { acc += (40 * w[i]) / tot; if (y < acc) return f.h[i]; }
-    return f.h[f.h.length - 1];
-  }
-  if (f.cross) {
-    if (f.cross[2] && ((x >= 19 && x < 23) || (y >= 18 && y < 22))) return f.cross[2];
-    if ((x >= 17 && x < 25) || (y >= 16 && y < 24)) return f.cross[1];
-    return f.cross[0];
-  }
-  if (f.gcross) return (x >= 26 && x < 34) || (y >= 16 && y < 24) ? f.gcross[1] : f.gcross[0];
-  if (f.disc) return Math.hypot(x - 30, y - 20) < 11 ? f.disc[1] : f.disc[0];
-  if (f.brazil) return Math.hypot(x - 30, y - 20) < 8.5 ? "#002776" : Math.abs(x - 30) / 25 + Math.abs(y - 20) / 15 <= 1 ? "#ffdf00" : "#009c3b";
-  return null;
-}
-// Real-player nations without a flag design: the three-letter code drawn in LEDs.
-function codeGrid(code, color, cols, rows) {
-  const c = document.createElement("canvas"); c.width = cols; c.height = rows;
-  const g = c.getContext("2d"); g.fillStyle = "#000"; g.fillRect(0, 0, cols, rows);
-  g.fillStyle = "#fff"; g.font = "bold 8px sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(code, cols / 2, rows / 2 + 0.5);
-  const d = g.getImageData(0, 0, cols, rows).data;
-  return Array.from({ length: cols * rows }, (_, k) => (d[k * 4] > 90 ? color : null));
-}
-const lum = hex => { const n = parseInt(hex.slice(1, 7), 16); return (0.3 * ((n >> 16) & 255) + 0.59 * ((n >> 8) & 255) + 0.11 * (n & 255)) / 255; };
-function ledsFor(p, glow, cols, rows) {
-  const f = nationOf(p.nation)?.f;
-  if (!f) return codeGrid((p.nationName || String(p.nation || "").slice(2) || "???").replace(/[^a-z]/gi, "").slice(0, 3).toUpperCase(), glow, cols, rows);
-  return Array.from({ length: cols * rows }, (_, k) => {
-    const cx = k % cols, cy = Math.floor(k / cols);
-    return flagColorAt(f, ((cx + 0.5) * 60) / cols, ((cy + 0.5) * 40) / rows);
-  });
-}
-
-// The LED matrix: round diodes, each with a soft halo (one shadow layer only — phones don't
-// need the second, bigger glow layer, which is the expensive part at ~100+ diodes); dark flag
-// colours stay as unlit diodes.
-function LedFlag({ leds, size, cols, big }) {
-  const flicker = useMemo(() => new Set(Array.from({ length: 9 }, () => Math.floor(Math.random() * leds.length))), [leds.length]);
-  return (
-    <motion.div className="grid" style={{ gridTemplateColumns: `repeat(${cols}, ${size}px)`, gap: size * 0.42 }}
-      initial="off" animate="on" variants={{ on: { transition: { staggerChildren: 0 } } }}>
-      {leds.map((c, k) => {
-        const col = k % cols, row = Math.floor(k / cols), lit = c && lum(c) > 0.09;
-        return (
-          <motion.span key={k} className={`block rounded-full ${flicker.has(k) && lit ? "led-flicker" : ""}`}
-            style={{ width: size, height: size, background: lit ? c : "#141418",
-              boxShadow: lit ? "none" : "inset 0 0 0 1px rgba(255,255,255,.04)" }}
-            variants={{ off: { opacity: 0, scale: 0.4 }, on: { opacity: lit ? 1 : 0.55, scale: 1, transition: { delay: 0.18 + col * 0.042 + row * 0.006, duration: 0.42, ease: EASE } } }} />
-        );
-      })}
-    </motion.div>
-  );
-}
-
-// Shield outline in a w×h box (top corners rounded, pointed base).
-const shieldPath = (w, h) => {
-  const r = w * 0.08, b = h * 0.86, tip = h;
-  return `M${r} 0 H${w - r} Q${w} 0 ${w} ${r} V${b - w * 0.1} Q${w} ${b} ${w * 0.88} ${b + h * 0.035} L${w / 2} ${tip} L${w * 0.12} ${b + h * 0.035} Q0 ${b} 0 ${b - w * 0.1} V${r} Q0 0 ${r} 0 Z`;
-};
-
-// The black monolith card and its contents.
-function ObsidianCard({ p, glow, w, start, sm }) {
-  const gid = useId().replace(/:/g, "");
-  const h = Math.round(w * 1.48), path = shieldPath(w, h);
-  const { rx, ry, gx, gy, handlers } = useTilt({ baseY: 0, baseX: 0, max: 9 });
-  const [hover, setHover] = useState(false);
-  const glint = useMotionTemplate`radial-gradient(60% 45% at ${gx}% ${gy}%, rgba(255,255,255,.05), transparent 70%)`;
-  const s = w / 300; // type scales with the card
-  const at = n => ({ delay: start + n * T.step });
-  const show = (n, extra = {}) => ({ initial: { opacity: 0, ...extra.from }, animate: { opacity: 1, x: 0, y: 0, scale: 1 }, transition: { ...at(n), duration: 0.9, ease: EASE } });
-  const stats = p.stats || [];
-  // Icons get a pale pearl-and-gold face instead of the dark obsidian one, with dark ink text.
-  const isIcon = p.icon === true;
-  const ink = isIcon ? "#4a3414" : "#ffffff";
-  const inkSoft = isIcon ? "rgba(74,52,20,.55)" : "rgba(255,255,255,.55)";
-  return (
-    <motion.div className="relative" style={{ width: w, height: h, perspective: 1200 }} {...handlers}
-      onPointerEnter={e => e.pointerType !== "touch" && setHover(true)} onPointerLeave={e => { handlers.onPointerLeave(e); setHover(false); }}>
-      <motion.div className="relative h-full w-full" style={{ rotateX: rx, rotateY: ry, transformStyle: "preserve-3d" }}>
-        <svg viewBox={`0 0 ${w} ${h}`} className="absolute inset-0 h-full w-full overflow-visible" aria-hidden="true">
-          <defs>
-            <linearGradient id={`obs-face-${gid}`} x1="0" y1="0" x2="1" y2="1">
-              {isIcon ? (<>
-                <stop offset="0" stopColor="#fbf7ec" /><stop offset=".4" stopColor="#f0e6ce" />
-                <stop offset=".75" stopColor="#e7d8ae" /><stop offset="1" stopColor="#d8c083" />
-              </>) : (<>
-                <stop offset="0" stopColor="#14171B" /><stop offset="1" stopColor="#0D0F12" />
-              </>)}
-            </linearGradient>
-            
-          </defs>
-          {/* SVG blur filters are a known iOS Safari crash/perf risk (forces software rendering);
-              phones get a plain, unfiltered wider stroke instead of the blurred glow edge. */}
-          <path d={path} fill="none" stroke={glow} strokeWidth="1" opacity=".7" />
-          <path d={path} fill={`url(#obs-face-${gid})`} />
-          <path d={path} fill={isIcon ? "#fff" : "#000"} opacity={isIcon ? ".1" : ".28"} />
-          <path d={path} fill="none" stroke={glow} strokeWidth="1" />
-          <path d={`M${w * 0.08} 1 H${w * 0.92}`} stroke={isIcon ? "#4a3414" : "#fff"} strokeOpacity=".22" strokeWidth="1" />
-        </svg>
-        <div className="absolute inset-0 overflow-hidden" style={{ clipPath: `path("${path}")` }}>
-          {/* studio glint crossing the surface, then following the pointer */}
-          <motion.div aria-hidden="true" className="absolute -inset-y-10 w-[45%] -skew-x-[18deg]"
-            style={{ background: "rgba(255,255,255,.1)" }}
-            initial={{ x: -w }} animate={{ x: w * 1.6 }} transition={{ delay: start - 0.7, duration: 1.6, ease: EASE }} />
-          <motion.div aria-hidden="true" className="absolute inset-0 transition-opacity duration-500" style={{ backgroundImage: glint, opacity: hover ? 1 : 0 }} />
-
-          {/* 5. portrait out of the shadow, rim lit */}
-          <motion.div className="absolute" style={{ right: -10 * s, top: 18 * s, width: 210 * s }}
-            {...show(4, { from: { y: 14 * s, scale: 0.97 } })}>
-            <div style={{ maskImage: "linear-gradient(180deg,#000 45%,transparent 80%)", WebkitMaskImage: "linear-gradient(180deg,#000 45%,transparent 80%)" }}>
-              {p.cutout
-                ? <img src={p.cutout} alt="" draggable={false} className="w-full" style={{ filter: isIcon ? `brightness(.95) contrast(1.05)` : `brightness(.55) contrast(1.1)` }} />
-                : <PlayerSilhouette {...looksFor(p, clubOf(p.club))} rim={glow} className="w-full" style={{ filter: `brightness(.62) saturate(.5)` }} />}
-            </div>
-          </motion.div>
-
-          {/* left column: 3. rating + position, 1. flag, 2. crest */}
-          <div className="absolute flex flex-col items-start" style={{ left: 26 * s, top: 30 * s }}>
-            <motion.div className="font-sans font-extralight leading-[.85]" style={{ fontSize: 66 * s, letterSpacing: "-.02em", color: ink }} {...show(2, { from: { y: 6 } })}>{p.rating}</motion.div>
-            <motion.div className="mt-1 font-sans font-medium uppercase" style={{ fontSize: 13 * s, letterSpacing: ".3em", color: isIcon ? "#9c7a34" : glow }} {...show(2, { from: { y: 6 } })}>{p.pos}</motion.div>
-            {isIcon && <motion.div className="mt-2" {...show(2, { from: { y: 6 } })}><Crown style={{ width: 20 * s, height: 20 * s, color: "#b38a3f" }} strokeWidth={2.5} /></motion.div>}
-            <motion.div className="mt-4" style={{ width: 30 * s }} {...show(0, { from: { scale: 1.3 } })}>
-              <Flag id={p.nation} label={p.nationName} className="w-full rounded-[2px]" />
-            </motion.div>
-            <motion.div className="mt-3" style={{ width: 28 * s }} {...show(1, { from: { scale: 1.3 } })}>
-              <Crest id={p.club} src={p.badge} className="w-full"  />
-            </motion.div>
-          </div>
-
-          {/* 4. name and stats */}
-          <div className="absolute inset-x-0 flex flex-col items-center" style={{ top: 234 * s }}>
-            <motion.div className="text-center font-sans uppercase" style={{ fontSize: 9.5 * s, letterSpacing: ".42em", color: inkSoft }} {...show(3, { from: { y: 6 } })}>{p.first}</motion.div>
-            <motion.div className="mt-1 max-w-[88%] overflow-hidden text-ellipsis whitespace-nowrap text-center font-sans font-medium uppercase" style={{ fontSize: 19 * s, letterSpacing: ".22em", color: ink }} {...show(3, { from: { y: 6 } })}>{p.name}</motion.div>
-            <motion.div className="my-2.5 h-px" style={{ width: 150 * s, background: glow }}
-              initial={{ scaleX: 0, opacity: 0 }} animate={{ scaleX: 1, opacity: 1 }} transition={{ ...at(3), duration: 0.9, ease: EASE }} />
-            <motion.div className="grid grid-flow-col grid-rows-3 gap-y-1" style={{ columnGap: 40 * s, color: ink }} {...show(3, { from: { y: 8 } })}>
-              {stats.map(([k, v]) => (
-                <div key={k} className="flex items-baseline justify-between gap-3" style={{ width: 66 * s }}>
-                  <span className="font-sans font-medium" style={{ fontSize: 9.5 * s, letterSpacing: ".22em", color: inkSoft }}>{k}</span>
-                  <span className="num font-sans font-light" style={{ fontSize: 15 * s, color: ink }}>{v}</span>
-                </div>
-              ))}
-            </motion.div>
-          </div>
-        </div>
-      </motion.div>
-    </motion.div>
-  );
-}
-
-// Background: still black, but alive. Everything moves by transform/opacity (CSS loops in
-// index.css, .obs-*), so the compositor runs it without repaints.
-// Phones skip the heaviest layers outright (the spinning full-screen conic-gradient rays, both
-// studio beams, the 3D floor grid and the 26 dust particles): each is cheap alone but iOS Safari
-// struggles to keep all of them composited at once on a phone GPU, which is what was crashing
-// the tab on a real iPhone. The breathing glow and the two drifting orbs are what reads from a
-// phone's distance anyway.
-function Backdrop({ glow, lit, phone }) {
-  // Flat studio: plain dark ground, a single 1px rarity-coloured horizon line. No light effects.
-  return (
-    <motion.div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden"
-      initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.6, ease: EASE }}>
-      <motion.div className="absolute inset-x-0 top-1/2 h-px" animate={{ opacity: lit ? 0.5 : 0.2 }} transition={{ duration: 0.6, ease: EASE }} style={{ background: glow }} />
-    </motion.div>
-  );
-}
+export const EASE = ease.out;
+const ORDER = ["burst", "nation", "pos", "club", "rating", "walk", "card"];
+// seconds per scene (burst … walk) by rarity level: 0 common, 1 rare, 2 big pull
+const DURS = [[0.9, 1.0, 0.9, 1.0, 1.7, 2.6], [1.1, 1.3, 1.2, 1.3, 2.0, 3.0], [1.3, 1.6, 1.5, 1.6, 2.3, 3.6]];
 
 export default function PackOpening({ pack, players, clubKeys, onFinish, preview = null }) {
   // Cards that get their own walkout: up to two big pulls, else the best card.
   const walkouts = useMemo(() => { const w = players.filter(isWalkout).slice(0, 2); return w.length ? w : [players[0]]; }, [players]);
   const [ri, setRi] = useState(0);
-  const best = walkouts[ri], rt = RARITY[best.tier];
-  const glow = GLOW[best.tier] || "#F8FAFC";
+  const base = walkouts[ri], rt = base.icon ? RARITY.icon : RARITY[base.tier];
+  const best = useMemo(() => ({ ...base, tierLabel: rt.label, isNeon: !!rt.neon }), [base, rt]);
+  const level = isWalkout(base) ? 2 : (base.rare || base.rating >= 80) ? 1 : 0;
+  const accent = rt.light, palette = useMemo(() => [rt.light, rt.glow, "#ffffff"], [rt]);
   const reduced = usePrefersReducedMotion();
-  const [phase, setPhase] = useState(reduced ? "card" : "led"); // led → project → card → items
-  const [skipped, setSkipped] = useState(reduced);
+  const [phase, setPhase] = useState(reduced ? "card" : "burst");
   const [canGo, setCanGo] = useState(reduced);
-  const timers = useRef([]);
+  const [muted, setMuted] = useMuted();
+  const timers = useRef([]), fx = useRef(null), fanfared = useRef(false);
   const root = useRef(null), contRef = useRef(null);
   const sm = useMedia("(min-width: 640px)");
-  const cardW = sm ? 300 : 248;
-  const ledCols = sm ? COLS : COLS_SM, ledRows = sm ? ROWS : ROWS_SM;
-  const leds = useMemo(() => ledsFor(best, glow, ledCols, ledRows), [best, glow, ledCols, ledRows]);
+  const double = walkouts.length > 1;
+  const step = ORDER.indexOf(phase) - 1; // 0 before the nation scene
 
   useScrollLock(true);
   useFocusTrap(root, true);
 
-  const later = (ms, fn) => timers.current.push(setTimeout(fn, ms));
+  const clear = () => { timers.current.forEach(clearTimeout); timers.current = []; };
   const run = () => {
-    timers.current.forEach(clearTimeout); timers.current = [];
-    later(T.project * 1000, () => setPhase("project"));
-    later(T.card * 1000, () => setPhase("card"));
-    later(T.done * 1000, () => setCanGo(true));
+    clear(); fanfared.current = false;
+    let t = 0; const d = DURS[level];
+    ORDER.slice(1).forEach((ph, i) => { t += d[i] * 1000; timers.current.push(setTimeout(() => setPhase(ph), t)); });
+    timers.current.push(setTimeout(() => setCanGo(true), t + 1600));
   };
-  useEffect(() => { if (!reduced) run(); return () => timers.current.forEach(clearTimeout); }, []);
+  useEffect(() => { if (!reduced) run(); return clear; }, [ri]);
 
-  const skip = useCallback(() => {
-    timers.current.forEach(clearTimeout);
-    setSkipped(true); setPhase("card");
-    later(500, () => setCanGo(true));
-  }, []);
-
-  const double = walkouts.length > 1;
-  // "To club →": the second walkout of a double first, then the pack summary.
+  const skip = useCallback(() => { clear(); setPhase("card"); timers.current.push(setTimeout(() => setCanGo(true), 600)); }, []);
   const next = useCallback(() => {
-    if (ri < walkouts.length - 1) {
-      setRi(r => r + 1); setCanGo(false); setSkipped(false); setPhase("led");
-      later(30, () => { timers.current.forEach(clearTimeout); timers.current = []; run(); });
-    } else setPhase("items");
-  }, [ri, walkouts.length]);
+    if (ri < walkouts.length - 1) { setCanGo(reduced); setPhase(reduced ? "card" : "burst"); setRi(r => r + 1); }
+    else { clear(); setPhase("items"); }
+  }, [ri, walkouts.length, reduced]);
 
   useEffect(() => {
     const onKey = e => {
@@ -264,83 +68,76 @@ export default function PackOpening({ pack, players, clubKeys, onFinish, preview
   }, [phase, canGo, skip, next]);
   useEffect(() => { if (canGo && phase === "card") contRef.current?.focus({ preventScroll: true }); }, [canGo, phase, ri]);
 
+  // the card scene: fanfare (if the walk was skipped) and celebration
+  useEffect(() => {
+    if (phase !== "card") return;
+    if (!fanfared.current) { fanfared.current = true; sfx.walkFanfare(level); if (!reduced) fx.current?.confetti(level); }
+    if (level > 0 && !reduced) { const id = setTimeout(() => fx.current?.firework(), 500); return () => clearTimeout(id); }
+  }, [phase, ri]);
+  useEffect(() => { if (phase === "walk") fanfared.current = true; }, [phase]);
+
   const bestLabel = `${best.rating} ${best.pos} ${best.first ? best.first + " " : ""}${best.name}, ${rt.label}${best.rare && !rt.neon ? ", rare" : ""}`;
-  const ledSize = sm ? 13 : 9;
-  // the card's contents start lighting up at 3.5 s, or almost at once after a skip
-  const fillAt = skipped ? 0.25 : T.fill - T.card;
+  const cardW = sm ? 300 : 244;
+  const showStage = phase !== "items";
 
   return (
     <motion.div ref={root} role="dialog" aria-modal="true" aria-label={`${preview ? "Previewing" : "Opening"} ${pack.name}`} tabIndex={-1}
-      className="fixed inset-0 z-[100] select-none overflow-hidden bg-[#050507] outline-none"
-      initial={{ opacity: 0 }} animate={{ opacity: 1, transition: { duration: 0.5, ease: EASE } }} exit={{ opacity: 0, transition: { duration: 0.4 } }}>
+      className="fixed inset-0 z-[100] select-none overflow-hidden bg-[#05070b] outline-none"
+      initial={{ opacity: 0 }} animate={{ opacity: 1, transition: { duration: 0.4, ease: ease.out } }} exit={{ opacity: 0, transition: { duration: 0.3 } }}>
       <p className="sr-only" aria-live="polite">{phase === "card" && canGo ? `Best pull: ${bestLabel}.` : `Opening ${pack.name}.`}</p>
 
-      {/* the room: rarity-coloured light that breathes, slow rays, drifting orbs, a lit floor */}
-      {phase !== "items" && <Backdrop glow={glow} lit={phase === "card"} phone={!sm} />}
+      {showStage && <Stadium accent={accent} phase={phase} lit={phase === "walk" || phase === "card"} phone={!sm} />}
+      {showStage && <Fx fxRef={fx} colors={palette} phone={!sm} />}
+      {showStage && phase !== "burst" && <Rail p={best} step={phase === "card" ? 5 : step} accent={accent} />}
 
-      <AnimatePresence mode="wait">
-        {/* 0.0–2.2 s: LED flag, then the projected crest and position */}
-        {(phase === "led" || phase === "project") && (
-          <motion.div key={`intro${ri}`} aria-hidden="true" className="absolute inset-0 flex flex-col items-center justify-center"
-            exit={{ opacity: 0, transition: { duration: 0.5, ease: EASE } }}>
-            <motion.div animate={phase === "project" ? { y: sm ? -110 : -80, opacity: 0.5, scale: 0.82 } : { y: 0, opacity: 1, scale: 1 }}
-              transition={{ duration: 1, ease: EASE }}>
-              <LedFlag leds={leds} size={ledSize} cols={ledCols} big={sm} />
-            </motion.div>
-            {phase === "project" && (
-              <div className="absolute flex flex-col items-center" style={{ top: "50%", transform: `translateY(${sm ? -10 : -20}px)` }}>
-                <motion.div className="relative w-[74px] sm:w-[90px]" initial={{ opacity: 0, y: 14, scale: 0.94 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ delay: 0.15, duration: 0.9, ease: EASE }}>
-                  <Crest id={best.club} src={best.badge} className="w-full"  />
-                </motion.div>
-                <motion.div className="relative mt-5 font-sans font-extralight uppercase text-white" style={{ fontSize: sm ? 56 : 42, letterSpacing: "0.3em", paddingLeft: "0.3em" }}
-                  initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.35, duration: 0.9, ease: EASE }}>{best.pos}</motion.div>
-                <motion.div className="relative mt-2 font-sans text-[11px] font-medium uppercase tracking-[.5em] text-white/45"
-                  initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.55, duration: 0.9, ease: EASE }}>{clubLabel(best)}</motion.div>
-              </div>
-            )}
-          </motion.div>
-        )}
+      <AnimatePresence>
+        {phase === "burst" && <Burst key={`b${ri}`} accent={accent} level={level} packName={pack.name} />}
+        {phase === "nation" && <NationScene key={`n${ri}`} p={best} accent={accent} />}
+        {phase === "pos" && <PositionScene key={`p${ri}`} p={best} accent={accent} />}
+        {phase === "club" && <ClubScene key={`c${ri}`} p={best} accent={accent} />}
+        {phase === "rating" && <RatingScene key={`r${ri}`} p={best} accent={accent} level={level} />}
+        {phase === "walk" && <WalkScene key={`w${ri}`} p={best} accent={accent} level={level} dur={DURS[level][5]} phone={!sm} fx={fx} />}
 
-        {/* 2.4 s on: the black monolith */}
         {phase === "card" && (
-          <motion.div key={`card${ri}`} className="absolute inset-0 flex flex-col items-center justify-center px-4"
-            exit={{ opacity: 0, scale: 0.96, transition: { duration: 0.45, ease: EASE } }}>
-            {double && (
-              <motion.div className="mb-4 font-sans text-[11px] font-medium uppercase tracking-[.45em] text-white/50"
-                initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.4, duration: 0.8 }}>Double walkout · {ri + 1} / 2</motion.div>
-            )}
-            <motion.div initial={skipped ? { opacity: 0, scale: 0.94 } : { opacity: 0, scale: 0.55, y: 40 }} animate={{ opacity: 1, scale: 1, y: 0 }}
-              transition={{ duration: skipped ? 0.6 : 1.0, ease: EASE }}>
-              <ObsidianCard p={best} glow={glow} w={cardW} start={fillAt} sm={sm} />
-            </motion.div>
-            <motion.div className="mt-5 font-sans text-[11px] font-medium uppercase tracking-[.5em]" style={{ color: glow }}
-              initial={{ opacity: 0 }} animate={{ opacity: canGo ? 0.85 : 0 }} transition={{ duration: 0.8, ease: EASE }}>
+          <motion.div key={`k${ri}`} className="absolute inset-0 z-10 flex flex-col items-center justify-center px-4" exit={{ opacity: 0, scale: 0.96, transition: { duration: 0.35 } }}>
+            {double && <div className="mb-3 font-display text-[12px] font-bold uppercase tracking-[.4em] text-white/60">Double walkout · {ri + 1} / 2</div>}
+            <div className="relative">
+              <motion.div aria-hidden="true" className="absolute left-1/2 top-1/2 h-[150vmax] w-[150vmax] -translate-x-1/2 -translate-y-1/2 animate-spin-slower"
+                style={{ background: `repeating-conic-gradient(from 0deg, ${accent}30 0 5deg, transparent 5deg 16deg)`, maskImage: "radial-gradient(closest-side, #000 8%, transparent 60%)", WebkitMaskImage: "radial-gradient(closest-side, #000 8%, transparent 60%)" }}
+                initial={{ opacity: 0 }} animate={{ opacity: level > 0 ? 1 : 0.5 }} transition={{ duration: 1 }} />
+              <motion.div className="relative" initial={{ rotateY: 100, scale: 0.55, y: 60, opacity: 0 }} animate={{ rotateY: 0, scale: 1, y: 0, opacity: 1 }} transition={{ ...spring.soft, stiffness: 120, damping: 15 }} style={{ perspective: 1200 }}>
+                <PlayerCard p={best} w={cardW} interactive glow />
+              </motion.div>
+            </div>
+            <motion.div className="relative mt-5 font-display text-[15px] font-extrabold uppercase tracking-[.4em]" style={{ color: accent }}
+              initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.7, duration: 0.6, ease: ease.out }}>
               {rt.label}{best.rare && !rt.neon ? " · Rare" : ""}
             </motion.div>
           </motion.div>
         )}
       </AnimatePresence>
 
-      {/* bottom: one quiet button */}
       {phase === "card" && (
         <motion.div className="absolute inset-x-0 bottom-[max(1.75rem,var(--safe-bottom))] z-30 flex justify-center"
-          initial={{ opacity: 0, y: 10 }} animate={{ opacity: canGo ? 1 : 0, y: canGo ? 0 : 10 }} transition={{ duration: 0.7, ease: EASE }}>
+          initial={{ opacity: 0, y: 10 }} animate={{ opacity: canGo ? 1 : 0, y: canGo ? 0 : 10 }} transition={{ duration: 0.5, ease: ease.out }}>
           <button ref={contRef} type="button" disabled={!canGo} onClick={next}
-            className="rounded-full border border-white/15 bg-white/[.06] px-7 py-3 font-sans text-[12px] font-medium uppercase tracking-[.32em] text-white/85 transition-colors duration-300 hover:border-white/35 hover:bg-white/[.1] hover:text-white focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-4 focus-visible:outline-white/60">
+            className="rounded-field px-8 py-3 font-display text-[15px] font-extrabold uppercase tracking-[.25em] text-black transition-transform duration-150 active:scale-[.97] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
+            style={{ background: accent }}>
             {double && ri === 0 ? "Next walkout →" : "To club →"}
           </button>
         </motion.div>
       )}
 
-      {/* skip, top right */}
-      {phase !== "items" && !canGo && (
-        <motion.button type="button" onClick={skip} className="absolute right-4 top-[max(1rem,var(--safe-top,0px))] z-40 font-sans text-[11px] font-medium uppercase tracking-[.3em] text-white/40 transition-colors hover:text-white/80 sm:right-7 sm:top-6"
-          initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.6, duration: 0.6 }}>
-          Skip animation
-        </motion.button>
+      {showStage && (
+        <div className="absolute right-3 top-[max(0.75rem,var(--safe-top,0px))] z-40 flex items-center gap-3 sm:right-6 sm:top-5">
+          <button type="button" onClick={() => setMuted(!muted)} aria-label={muted ? "Turn sound on" : "Turn sound off"} aria-pressed={muted}
+            className="flex h-9 w-9 items-center justify-center rounded-field border border-white/15 bg-black/40 text-white/70 transition-colors hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-white">
+            {muted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
+          </button>
+          {!canGo && <button type="button" onClick={skip} className="font-display text-[12px] font-bold uppercase tracking-[.3em] text-white/50 transition-colors hover:text-white">Skip</button>}
+        </div>
       )}
 
-      {/* everything in the pack */}
       {phase === "items" && <Summary players={players} pack={pack} clubKeys={clubKeys} onFinish={onFinish} preview={preview} />}
     </motion.div>
   );
