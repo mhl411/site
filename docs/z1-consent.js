@@ -75,7 +75,7 @@
     box.setAttribute("dir", l === "ar" ? "rtl" : "ltr"); box.setAttribute("data-no-i18n", "");
     box.id = "z1-consent";
     box.innerHTML =
-      '<style>#z1-consent{position:fixed;z-index:60;left:12px;right:12px;bottom:12px;max-width:720px;margin:0 auto;background:#161A20;color:#F1F5F9;border:1px solid #2F353F;border-radius:8px;padding:12px 14px;font:14px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;box-shadow:0 4px 16px rgba(0,0,0,.4)}' +
+      '<style>#z1-consent{position:fixed;z-index:60;left:12px;right:12px;bottom:calc(var(--bottom-nav,0px) + 12px);max-width:720px;margin:0 auto;background:#161A20;color:#F1F5F9;border:1px solid #2F353F;border-radius:8px;padding:12px 14px;font:13px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;}' +
       '#z1-consent p{margin:0;flex:1 1 260px;color:#CBD2DB}#z1-consent a{color:#7FD3A0;white-space:nowrap}' +
       '#z1-consent .b{display:flex;gap:8px;flex:0 0 auto;flex-wrap:wrap}' +
       '#z1-consent button{font:600 14px system-ui,sans-serif;min-height:40px;padding:0 14px;border-radius:6px;border:1px solid #3A414D;background:transparent;color:#F1F5F9;cursor:pointer}' +
