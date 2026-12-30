@@ -6,7 +6,8 @@ import { createRoot } from "react-dom/client";
 import { MotionConfig } from "framer-motion";
 import { initPerfMode } from "../motion.js";
 import { initLive } from "../live.js";
-import { ensureAdmin, useAdminAuth, isAdmin, signInAdminLocal, signOutAdmin } from "../auth.js";
+import { ensureAdmin, useAdminAuth, isAdmin, signInAdminWithKey, signOutAdmin } from "../auth.js";
+import { stillAdmin } from "../security.js";
 import { setPageLang } from "../domI18n.js";
 import { GLOBAL_ORDERS_KEY, loadOrders, saveOrders, pullAllOrdersAdmin } from "../orders.js";
 import AdminPanel from "./AdminPanel.jsx";
@@ -50,7 +51,10 @@ function AdminApp() {
   useEffect(() => { let on = true; const tick = () => pullAllOrdersAdmin().then(() => { if (on) setOrdersRaw(loadOrders()); }); tick(); const t = setInterval(tick, 5000); return () => { on = false; clearInterval(t); }; }, []);
   useEffect(() => { if (!note) return undefined; const t = setTimeout(() => setNote(null), 2600); return () => clearTimeout(t); }, [note]);
 
-  if (!isAdmin(user)) return <Login user={user} />;
+  // A saved session is re-checked against the server on load: a rotated or missing operator key signs the console out.
+  const [verified, setVerified] = useState(false);
+  useEffect(() => { let on = true; if (!isAdmin(user)) { setVerified(false); return undefined; } stillAdmin().then(ok => { if (!on) return; if (ok) setVerified(true); else { signOutAdmin(); setVerified(false); } }); return () => { on = false; }; }, [user?.id]);
+  if (!isAdmin(user) || !verified) return <Login user={isAdmin(user) ? null : user} />;
   return (
     <>
       <AdminPanel s={s} setS={setS} user={user} onExit={() => { location.href = SITE; }} onSignOut={signOutAdmin} onToast={setNote} />
@@ -60,13 +64,10 @@ function AdminApp() {
 }
 
 function Login({ user }) {
-  const [ident, setIdent] = useState(""), [pw, setPw] = useState(""), [err, setErr] = useState(""), [busy, setBusy] = useState(false);
+  const [key, setKey] = useState(""), [err, setErr] = useState(""), [busy, setBusy] = useState(false);
   const submit = async e => {
     e.preventDefault(); setErr(""); setBusy(true);
-    try {
-      const r = await signInAdminLocal({ ident: ident.trim(), password: pw });
-      if (!isAdmin(r.user)) { signOutAdmin(); setErr("This account has no admin rights."); }
-    } catch (x) { setErr(x.message); }
+    try { await signInAdminWithKey({ key }); setKey(""); } catch (x) { setErr(x.message); }
     setBusy(false);
   };
   const field = "h-11 w-full rounded-[10px] border border-line bg-bg-2/60 px-3 text-[14px] text-fg-1 outline-none transition-colors focus:border-brand/60";
@@ -82,14 +83,12 @@ function Login({ user }) {
         </div>
         <h1 className="text-[18px] font-semibold">Admin sign-in</h1>
         {user && <p className="mt-1 text-[12.5px] text-fg-3">Signed in as {user.nickname}, which is not an admin account.</p>}
-        <label className="mt-4 block text-[12px] font-semibold uppercase tracking-[.12em] text-fg-3">Nickname or email
-          <input className={`${field} mt-1.5`} autoComplete="username" value={ident} onChange={e => setIdent(e.target.value)} autoFocus />
+        <label className="mt-4 block text-[12px] font-semibold uppercase tracking-[.12em] text-fg-3">Operator key
+          <input className={`${field} mt-1.5`} type="password" autoComplete="off" spellCheck={false} maxLength={128} value={key} onChange={e => setKey(e.target.value)} autoFocus />
         </label>
-        <label className="mt-3 block text-[12px] font-semibold uppercase tracking-[.12em] text-fg-3">Password
-          <input className={`${field} mt-1.5`} type="password" autoComplete="current-password" value={pw} onChange={e => setPw(e.target.value)} />
-        </label>
+        <p className="mt-2 text-[11.5px] leading-snug text-fg-3">Supabase → SQL Editor: <code>select admin_key from support_config;</code>. Checked on the server; wrong attempts are logged and temporarily locked.</p>
         {err && <p role="alert" className="mt-3 text-[13px] text-danger">{err}</p>}
-        <button type="submit" disabled={busy || !ident || !pw} className="mt-5 h-11 w-full rounded-[10px] bg-brand font-semibold text-bg-0 transition-opacity disabled:opacity-50">{busy ? "Signing in…" : "Sign in"}</button>
+        <button type="submit" disabled={busy || key.length < 8} className="mt-5 h-11 w-full rounded-[10px] bg-brand font-semibold text-bg-0 transition-opacity disabled:opacity-50">{busy ? "Checking…" : "Sign in"}</button>
         <a href={SITE} className="mt-4 block text-center text-[12.5px] text-fg-3 hover:text-fg-2">← Back to the site</a>
       </form>
     </div>

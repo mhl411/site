@@ -15,6 +15,7 @@
 // Challenge = { id, purpose: "verify" | "login" | "reset", userId, codeHash, expires, sentAt, tries, to }
 import { useEffect, useState } from "react";
 import { SUPPORT_SUPABASE } from "./config.js";
+import { logSecurityEvent, verifyAdminKey } from "./security.js";
 
 // ---- Supabase (REMOTE): when config.js's SUPPORT_SUPABASE is filled, sign-up/sign-in/reset and
 // password/email changes go through real Supabase Auth, and each account gets one row in
@@ -244,7 +245,24 @@ export async function sha256(text) {
   const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
   return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("");
 }
-const hashPw = (pw, salt) => sha256(salt ? `${salt}:${pw}` : pw);
+// Local-fallback accounts only (with the Supabase backend on, passwords never reach this code: Supabase Auth
+// stores them as bcrypt hashes). PBKDF2-SHA256, 210k iterations, per-user salt; hashes written by the old
+// plain salted SHA-256 are still accepted and upgraded to PBKDF2 the next time that user sets a password.
+// Identifiers go to the audit log masked (ab***@domain), never in full.
+const maskIdent = v => { const t = String(v || "").trim(); const at = t.indexOf("@"); return at > 0 ? t.slice(0, Math.min(2, at)) + "***" + t.slice(at) : t.slice(0, 2) + "***"; };
+const PBKDF2_ITER = 210000;
+async function hashPw(pw, salt) {
+  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(pw), "PBKDF2", false, ["deriveBits"]);
+  const bits = await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt: new TextEncoder().encode(salt || "z1"), iterations: PBKDF2_ITER }, key, 256);
+  return "p2:" + [...new Uint8Array(bits)].map(b => b.toString(16).padStart(2, "0")).join("");
+}
+async function verifyPw(pw, salt, stored) {
+  if (!stored) return false;
+  const calc = stored.startsWith("p2:") ? await hashPw(pw, salt) : await sha256(salt ? `${salt}:${pw}` : pw);
+  if (calc.length !== stored.length) return false;
+  let d = 0; for (let i = 0; i < calc.length; i++) d |= calc.charCodeAt(i) ^ stored.charCodeAt(i);
+  return d === 0;
+}
 const newSalt = () => [...crypto.getRandomValues(new Uint8Array(12))].map(b => b.toString(16).padStart(2, "0")).join("");
 
 export function passwordStrength(pw = "") {
@@ -395,6 +413,7 @@ export const backend = {
       try { j = await sbAuth("/token?grant_type=password", { email, password }); }
       catch (e) {
         if (/confirm/i.test(e.message)) { await sbAuth("/resend", { type: "signup", email }).catch(() => {}); return { needCode: true, challengeId: email, to: email, channel: "email", purpose: "verify" }; }
+        logSecurityEvent("login_failed", maskIdent(email));
         throw new Error("Wrong email or password.");
       }
       const sess = toSession(j); writeSb(sess);
@@ -405,7 +424,7 @@ export const backend = {
     }
     await wait(550);
     const db = read(), user = findUser(db, ident);
-    if (!user || !user.passwordHash || user.passwordHash !== await hashPw(password, user.salt)) throw new Error("Wrong nickname/email or password.");
+    if (!user || !user.passwordHash || !(await verifyPw(password, user.salt, user.passwordHash))) { logSecurityEvent("login_failed", maskIdent(ident)); throw new Error("Wrong nickname/email or password."); }
     if (user.banned) throw new Error("This account is blocked. Contact support.");
     if (!user.verified) return { needCode: true, ...(await sendCode(db, "verify", user)) };
     if (user.twoFA) return { needCode: true, ...(await sendCode(db, "login", user)) };
@@ -416,6 +435,7 @@ export const backend = {
     if (REMOTE) {
       const email = ident.trim();
       if (!EMAIL_RE.test(email)) throw new Error("Enter the email on your account.");
+      logSecurityEvent("reset_requested", maskIdent(email));
       await sbAuth(`/recover?redirect_to=${encodeURIComponent(location.origin + location.pathname)}`, { email });
       return { challengeId: email, to: email, channel: "email", purpose: "reset" };
     }
@@ -448,7 +468,7 @@ export const backend = {
     }
     await wait(400);
     const db = read(), u = db.session && db.users[db.session.userId]; if (!u) throw new Error("Sign in first.");
-    if (u.passwordHash && u.passwordHash !== await hashPw(current, u.salt)) throw new Error("The current password is wrong.");
+    if (u.passwordHash && !(await verifyPw(current, u.salt, u.passwordHash))) throw new Error("The current password is wrong.");
     const salt = newSalt(); db.users[u.id] = { ...u, salt, passwordHash: await hashPw(next, salt) }; write(db);
   },
   // Change the email of an already signed-in, verified account (demo: no new confirmation code; a real backend would send one).
@@ -462,7 +482,7 @@ export const backend = {
     }
     await wait(400);
     const db = read(), u = db.session && db.users[db.session.userId]; if (!u) throw new Error("Sign in first.");
-    if (u.passwordHash && u.passwordHash !== await hashPw(current, u.salt)) throw new Error("The current password is wrong.");
+    if (u.passwordHash && !(await verifyPw(current, u.salt, u.passwordHash))) throw new Error("The current password is wrong.");
     const c = next.trim();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c)) throw new Error("Enter a valid email address.");
     if (Object.values(db.users).some(x => x.id !== u.id && lc(x.email) === lc(c))) throw new Error("This email is already used by another account.");
@@ -562,25 +582,27 @@ export const backend = {
   },
 };
 
-// Demo admin account (nickname "admin"). Created once in this browser's portal database.
+// The admin console's local profile. It has NO password: signing in is done with the operator key, which is
+// verified on the server (see signInAdminWithKey and supabase/security.sql). Any admin profile left over from
+// the old hard-coded admin/admin123 login has its password hash wiped here.
 export async function ensureAdmin() {
-  const db = read();
-  if (Object.values(db.users).some(u => u.role === "admin")) return;
-  const salt = newSalt(), u = newProfile({ nickname: "admin", email: "admin@z1-fut.local", provider: "email", passwordHash: await hashPw("admin123", salt), salt, verified: true });
-  db.users[u.id] = { ...u, role: "admin", onboarded: true, avatar: 3 }; write(db);
+  const db = read(); let dirty = false;
+  for (const id of Object.keys(db.users)) { const u = db.users[id]; if (u.role === "admin" && (u.passwordHash || u.salt)) { db.users[id] = { ...u, passwordHash: "", salt: "" }; dirty = true; } }
+  if (!Object.values(db.users).some(u => u.role === "admin")) {
+    const u = newProfile({ nickname: "admin", email: "admin@z1-fut.local", provider: "email", passwordHash: "", salt: "", verified: true });
+    db.users[u.id] = { ...u, role: "admin", onboarded: true, avatar: 3 }; dirty = true;
+  }
+  if (dirty) write(db);
 }
 export const isAdmin = u => u?.role === "admin";
 
-// The admin panel always checks this browser's local demo roster, never Supabase (REMOTE) — a real
-// visitor's Supabase account is never an admin, and the demo admin/admin123 account only ever lived
-// here, so routing it through backend.signIn (which requires an email once REMOTE is on) would lock
-// the admin panel out as soon as real accounts are enabled.
-export async function signInAdminLocal({ ident, password, remember = true }) {
-  await wait(300);
-  const db = read(), user = findUser(db, ident);
-  if (!user || !user.passwordHash || user.passwordHash !== await hashPw(password, user.salt)) throw new Error("Wrong nickname/email or password.");
-  if (user.banned) throw new Error("This account is blocked. Contact support.");
-  // Its own session key (see ADMIN_KEY above) — never the site's `db.session`.
+// Admin sign-in: the only credential is the operator key, checked by the server (security.sql admin_verify).
+// There is no admin password in the code or the repo. Lockout/throttle lives in the database function.
+export async function signInAdminWithKey({ key, remember = true }) {
+  await verifyAdminKey(key);
+  await ensureAdmin();
+  const db = read(), user = Object.values(db.users).find(u => u.role === "admin");
+  if (!user) throw new Error("No admin profile.");
   writeAdminSession({ userId: user.id, at: Date.now(), remember });
   return { user, isNew: false };
 }

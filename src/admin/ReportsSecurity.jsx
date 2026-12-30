@@ -1,12 +1,17 @@
 // Reports & Security: admin audit log, a simple anomaly radar, and a JSON backup/restore of
 // the whole LiveOps config (packs, odds, players, economy settings).
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { ShieldAlert, FileJson, Download, Upload, AlertTriangle, History } from "lucide-react";
 import { Panel, Btn, Table, Pill } from "./kit.jsx";
 import { backend } from "../auth.js";
 import { getAuditLog } from "../auditLog.js";
 import { getUserLog } from "../activityLog.js";
 import { live, setLive, DEFAULTS } from "../live.js";
+import { listSecurityEvents } from "../security.js";
+
+const MAX_IMPORT_BYTES = 1024 * 1024; // 1 MB is far above a real config export
+const EVENT_LABEL = { login_failed: "Failed sign-in", admin_key_failed: "Wrong admin key", reset_requested: "Password reset requested", admin_login: "Admin sign-in", order_rejected: "Order rejected by server", signup: "Sign-up", login_ok_new_device: "New device" };
+const EVENT_TONE = { login_failed: "gold", admin_key_failed: "danger", order_rejected: "danger", reset_requested: "info", admin_login: "neutral" };
 
 // Win streak: scan this account's own "game" category entries (Arcade + Card Upgrader rounds),
 // most recent first, and count consecutive wins from the top. Flags a streak over 5.
@@ -46,24 +51,32 @@ export default function ReportsSecurity({ onToast }) {
   const audit = useMemo(() => getAuditLog(), [tick]);
   const anomalies = useAnomalies();
   const fileRef = useRef(null);
+  const [events, setEvents] = useState({ rows: null, error: "" });
+  useEffect(() => { let on = true; listSecurityEvents().then(rows => on && setEvents({ rows: Array.isArray(rows) ? rows : [], error: "" })).catch(e => on && setEvents({ rows: null, error: e.message })); return () => { on = false; }; }, [tick]);
 
   const downloadConfig = () => {
     const blob = new Blob([JSON.stringify(live(), null, 2)], { type: "application/json" });
     const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `z1-liveops-config-${new Date().toISOString().slice(0, 10)}.json`; a.click(); URL.revokeObjectURL(a.href);
   };
   const importConfig = e => {
-    const file = e.target.files?.[0]; if (!file) return;
+    const file = e.target.files?.[0]; e.target.value = "";
+    if (!file) return;
+    if (!/\.json$/i.test(file.name) || (file.type && file.type !== "application/json")) { onToast?.("Only .json files are accepted — nothing was changed."); return; }
+    if (file.size > MAX_IMPORT_BYTES) { onToast?.("That file is over 1 MB — nothing was changed."); return; }
     const reader = new FileReader();
     reader.onload = () => {
       try {
         const parsed = JSON.parse(reader.result);
         if (!parsed || typeof parsed !== "object") throw new Error("not an object");
-        setLive({ ...DEFAULTS, ...parsed });
+        if (Array.isArray(parsed)) throw new Error("not an object");
+        // Only keys the config actually has are applied (blocks "__proto__"/"constructor" and stray fields).
+        const clean = {}; for (const k of Object.keys(DEFAULTS)) if (Object.prototype.hasOwnProperty.call(parsed, k)) clean[k] = parsed[k];
+        if (!Object.keys(clean).length) throw new Error("no known fields");
+        setLive({ ...DEFAULTS, ...clean });
         onToast?.("Config imported and applied live.");
       } catch { onToast?.("That file isn't a valid Z1 LiveOps config — nothing was changed."); }
     };
     reader.readAsText(file);
-    e.target.value = "";
   };
 
   return (
@@ -75,6 +88,15 @@ export default function ReportsSecurity({ onToast }) {
             {anomalies.map(a => (
               <tr key={a.id}><td><b className="text-fg-1">{a.nickname}</b></td><td><Pill tone="danger">{a.kind}</Pill></td><td className="text-fg-2">{a.detail}</td></tr>
             ))}
+          </Table>
+        )}
+      </Panel>
+
+      <Panel title="Security events (server)" icon={ShieldAlert} desc="Failed sign-ins, wrong admin keys, password-reset requests and orders the server rejected. Identifiers are masked. Needs supabase/security.sql."
+        right={<Btn size="sm" onClick={() => setTick(t => t + 1)}>Refresh</Btn>}>
+        {events.error ? <div className="rounded-[12px] border border-dashed border-line-strong px-4 py-6 text-center text-[13px] text-fg-3">Not available: {events.error}</div> : (
+          <Table head={["When", "Event", "Detail", "Browser"]} min={620} empty={events.rows && !events.rows.length ? "No events yet." : events.rows ? null : "Loading…"}>
+            {(events.rows || []).map(ev => <tr key={ev.id}><td className="whitespace-nowrap text-fg-3">{new Date(ev.at).toLocaleString()}</td><td><Pill tone={EVENT_TONE[ev.kind] || "neutral"}>{EVENT_LABEL[ev.kind] || ev.kind}</Pill></td><td className="text-fg-2">{ev.detail}</td><td className="max-w-[220px] truncate text-fg-3">{ev.ua}</td></tr>)}
           </Table>
         )}
       </Panel>
