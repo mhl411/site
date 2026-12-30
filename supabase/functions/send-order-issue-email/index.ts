@@ -58,7 +58,15 @@ async function isOperator(key: string): Promise<boolean> {
     headers: { apikey: SERVICE_KEY, Authorization: `Bearer ${SERVICE_KEY}`, "Content-Type": "application/json" },
     body: JSON.stringify({ p_key: key }),
   });
-  return r.ok && (await r.json().catch(() => false)) === true;
+  if (r.ok) return (await r.json().catch(() => false)) === true;
+  if (r.status !== 404) return false;
+  // security.sql not run yet: fall back to the older operator check from support.sql
+  const r2 = await fetch(`${SUPABASE_URL}/rest/v1/rpc/support_op_list`, {
+    method: "POST",
+    headers: { apikey: SERVICE_KEY, Authorization: `Bearer ${SERVICE_KEY}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ p_key: key }),
+  });
+  return r2.ok;
 }
 
 async function isRegisteredEmail(email: string): Promise<boolean> {
