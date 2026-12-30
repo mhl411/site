@@ -453,7 +453,7 @@ export default function App() {
     setAllOrders(v => v.map(o => (ids.has(o.id) ? { ...o, credited: true } : o)));
     if (gain) setToast({ kind: "exchange", currency: "coins", gain });
     else if (toVault) setToast({ kind: "topup", currency: "coins", gain: toVault, label: "Added to your Season Vault" });
-    else if (toGame) setToast({ kind: "topup", currency: "coins", gain: toGame, label: "Order recorded for the game account" });
+    else if (toGame) setToast({ kind: "topup", currency: "coins", gain: toGame, plain: true, label: "Order recorded for the game account" });
     if (cbSum) setTimeout(() => setToast({ kind: "topup", currency: "coins", gain: cbSum, label: "Cashback to your bonus balance" }), 2600);
     track("credit", { turnover: all });
     due.forEach(o => emitActivity({ kind: "order", text: o.dest === "game" ? `Your order of ${fmt(o.total)} coins is recorded for game account ${o.gameId}.` : o.dest === "vault" ? `Your order of ${fmt(o.total)} coins went to the Season Vault.` : `Your order of ${fmt(o.total)} coins was credited (${o.eta}).` }));
@@ -1073,7 +1073,7 @@ export default function App() {
         ) : (
           <ToastBody icon={t.currency === "points" ? <PointsIcon /> : <CoinIcon />}
             title={t.kind === "sell" ? `Sold ${t.n} card${t.n > 1 ? "s" : ""}` : t.kind === "exchange" ? "Order completed" : t.label || "Balance topped up"}
-            detail={`${t.gain < 0 ? "−" : "+"}${fmt(Math.abs(t.gain))} ${t.currency === "points" ? "points" : "coins"}`} detailClass={t.currency === "points" ? "text-emerald" : "text-gold"} />
+            detail={`${t.plain ? "" : t.gain < 0 ? "−" : "+"}${fmt(Math.abs(t.gain))} ${t.currency === "points" ? "points" : "coins"}`} detailClass={t.currency === "points" ? "text-emerald" : "text-gold"} />
         )}
       </Toast>
 

@@ -118,8 +118,8 @@ export function OrderModal({ draft, order, onConfirm, onClose, points }) {
                   ))}
                   <div className="!my-3 h-px bg-line" />
                   <div className="flex items-center justify-between gap-3"><dt className="text-fg-3">You get</dt><dd className="num flex items-center gap-1.5 font-display text-[1.5rem] font-black text-gold"><GoldCoinIcon className="h-6 w-6" />{fmt(o.total)}</dd></div>
-                  <div className="flex items-center justify-between gap-3"><dt className="text-fg-3">{t("cs.youPay")}</dt><dd className="num flex items-center gap-1.5 font-display text-[1.5rem] font-black text-fg-1"><PointsIcon className="h-5 w-5" />{fmt(o.price)}</dd></div>
-                  <div className="flex flex-wrap justify-between gap-x-3 text-[12px] text-fg-3"><span>Estimated delivery {o.eta}</span><span className="num">Balance after {fmt(points - o.price)} pts</span></div>
+                  <div className="flex items-center justify-between gap-3"><dt className="text-fg-3">{t("cs.youPay")}</dt><dd className="num flex items-center gap-1.5 font-display text-[1.5rem] font-black text-fg-1">{o.paySource === "balance" ? <><GoldCoinIcon className="h-5 w-5" />{fmt(o.total)}</> : <><PointsIcon className="h-5 w-5" />{fmt(o.price)}</>}</dd></div>
+                  <div className="flex flex-wrap justify-between gap-x-3 text-[12px] text-fg-3"><span>Estimated delivery {o.eta}</span>{o.paySource !== "balance" && <span className="num">Balance after {fmt(points - o.price)} pts</span>}</div>
                 </dl>
                 <fieldset className="mt-4">
                   <legend className="mb-2 text-[12px] font-semibold text-fg-2">Where should the coins go?</legend>
