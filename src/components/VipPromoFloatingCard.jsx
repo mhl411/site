@@ -63,7 +63,7 @@ export default function VipPromoFloatingCard({ activeTab, vipSub, onOpenVip }) {
 
   return (
     <>
-      <div className="mx-auto mb-3 max-w-content sm:mb-4">
+      <div data-no-i18n className="mx-auto mb-3 max-w-content sm:mb-4">
         <AnimatePresence mode="wait" initial={false}>
           {collapsed ? (
             <motion.button key="bar" type="button" onClick={expand}
