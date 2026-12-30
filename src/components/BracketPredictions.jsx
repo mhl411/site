@@ -234,7 +234,7 @@ export default function BracketPredictions({ user, vipSub, onSignIn, onOpenVip, 
           <h1 className="mt-3 font-display text-[clamp(1.9rem,4.4vw,3rem)] font-black uppercase leading-[.95] text-fg-1">
             Build the bracket, start to final —<br /><span className="text-gold">win up to 1,000,000 coins</span>
           </h1>
-          <p className="mt-2 max-w-xl text-small text-fg-2">Predict every match of {t.title}, from the round of 16 all the way to the champion. Your reward depends on how many of the {stages.length} matches you get right — the fewer mistakes, the bigger the payout.</p>
+          <p className="mt-2 max-w-xl text-small text-fg-2">{`Predict every match of ${t.title}, from the round of 16 all the way to the champion. Your reward depends on how many of the ${stages.length} matches you get right — the fewer mistakes, the bigger the payout.`}</p>
 
           <div className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-4">
             {LADDER.map(r => (
@@ -247,7 +247,7 @@ export default function BracketPredictions({ user, vipSub, onSignIn, onOpenVip, 
 
           <div className="mt-5 flex flex-wrap items-center gap-3 text-small">
             <span className="flex items-center gap-1.5 rounded-field border border-line bg-bg-0/50 px-3 py-1.5"><Clock3 className="h-4 w-4 text-gold" />{locked ? "Predictions closed" : `Locks in ${fmtLeft(new Date(t.lockAt).getTime() - now)}`}</span>
-            <span className="flex items-center gap-1.5 rounded-field border border-line bg-bg-0/50 px-3 py-1.5"><Sparkles className="h-4 w-4 text-gold" />{filledCount}/{stages.length} stages filled</span>
+            <span className="flex items-center gap-1.5 rounded-field border border-line bg-bg-0/50 px-3 py-1.5"><Sparkles className="h-4 w-4 text-gold" />{`${filledCount}/${stages.length} stages filled`}</span>
           </div>
         </div>
       </Card>
@@ -308,7 +308,7 @@ export default function BracketPredictions({ user, vipSub, onSignIn, onOpenVip, 
 
       <AnimatePresence>
         {pred && !pred.isSettled && !data?.local && (
-          <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex items-center gap-1.5 text-small text-fg-3"><CheckCircle2 className="h-4 w-4 text-emerald" />Bracket locked in — results are posted once {t.title} finishes.</motion.p>
+          <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex items-center gap-1.5 text-small text-fg-3"><CheckCircle2 className="h-4 w-4 text-emerald" />{`Bracket locked in — results are posted once ${t.title} finishes.`}</motion.p>
         )}
       </AnimatePresence>
     </motion.div>

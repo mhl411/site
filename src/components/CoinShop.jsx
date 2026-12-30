@@ -112,7 +112,7 @@ function EternalClubBanner({ carryover, onOpenVip }) {
         </div>
         {carryover && <p className="mt-4 text-[11.5px] text-fg-3">{`This season's Vault bonus: +${carryover.vaultBonus}% · recalculation rate ${Math.round(carryover.rate * 100)}% · Legacy discount up to ${carryover.legendDiscountMax}%.`}</p>}
         {onOpenVip && (
-          <button type="button" onClick={onOpenVip}
+          <button data-no-i18n type="button" onClick={onOpenVip}
             className="pressable group mt-5 flex w-full items-center gap-3 rounded-card border border-gold/40 bg-gold/[.08] px-4 py-3 text-left transition-colors hover:bg-gold/[.14] sm:w-auto">
             <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-gold/20 text-gold"><Crown className="h-4.5 w-4.5" /></span>
             <span className="min-w-0 flex-1">

@@ -36,7 +36,7 @@ export default function VipSavingsBanner({
 
   const cta = expiring ? "Renew FC-ZONE VIP" : "Subscribe & save";
   return (
-    <div id={id} role="note" className={`relative rounded-card border border-line bg-bg-1 py-2.5 ps-3 pe-10 sm:ps-4 ${numeric ? "" : "hidden sm:block"} ${className}`}>
+    <div data-no-i18n id={id} role="note" className={`relative rounded-card border border-line bg-bg-1 py-2.5 ps-3 pe-10 sm:ps-4 ${numeric ? "" : "hidden sm:block"} ${className}`}>
       <button type="button" aria-label="Dismiss" onClick={() => setDismissed(true)}
         className="pressable absolute end-1 top-1 grid h-8 w-8 place-items-center rounded-[4px] text-fg-3 hover:bg-bg-3 hover:text-fg-1">
         <X className="h-3.5 w-3.5" />
