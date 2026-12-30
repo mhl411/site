@@ -480,12 +480,13 @@ export default function CoinShop({ points, coins = 0, onCreateOrder, onTopUp, or
                     <span className="flex items-center gap-1.5 text-fg-3"><Wallet className="h-4 w-4 text-gold" />Available on balance</span>
                     <span className="flex items-center gap-1.5 font-semibold text-fg-1"><GoldCoinIcon className="h-4 w-4" />{fmt(coins)} coins</span>
                   </div>
-                  <button type="button" onClick={selectAllBalance} className="w-full rounded-field border border-line py-1.5 text-[12px] font-semibold text-fg-2 hover:bg-white/5">Select all</button>
+                  <button type="button" onClick={selectAllBalance} disabled={coins < MIN * 1000} className="w-full rounded-field border border-line py-1.5 text-[12px] font-semibold text-fg-2 hover:bg-white/5 disabled:cursor-not-allowed disabled:opacity-50">Select all</button>
+                  {coins < MIN * 1000 && <p className="text-[11.5px] text-fg-3">The minimum order is {kLabel(MIN)} coins, more than your balance. Top up first or pay with points.</p>}
                   {!enoughCoins && (
                     <div className="space-y-2 rounded-field border border-rose-400/40 bg-rose-400/[.08] p-2.5">
                       <div className="flex items-start gap-1.5 text-[12px] font-semibold text-rose-300"><TriangleAlert className="mt-px h-3.5 w-3.5 shrink-0" />Not enough balance (missing {kLabel(Math.ceil(missingCoins / 1000))})</div>
                       <div className="flex gap-2">
-                        <button type="button" onClick={selectAllBalance} className="flex-1 rounded-field border border-line py-1.5 text-[11.5px] font-semibold text-fg-2 hover:bg-white/5">Fit to my balance</button>
+                        {coins >= MIN * 1000 && <button type="button" onClick={selectAllBalance} className="flex-1 rounded-field border border-line py-1.5 text-[11.5px] font-semibold text-fg-2 hover:bg-white/5">Fit to my balance</button>}
                         <button type="button" onClick={() => setPaySource("points")} className="flex-1 rounded-field border border-line py-1.5 text-[11.5px] font-semibold text-fg-2 hover:bg-white/5">Pay with points instead</button>
                       </div>
                     </div>
