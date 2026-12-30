@@ -18,11 +18,9 @@
 //   - The recipient must be the email of a real, already-registered Supabase Auth user (looked up
 //     server-side with the service role key) — the caller cannot send this template to an
 //     arbitrary address off the internet, only to one of this project's own registered accounts.
-//   - This does not stop a caller who already has the public anon key (visible in this site's own
-//     JS bundle, like any client-side key) from sending this one fixed template to another
-//     registered user; it only narrows the blast radius from "anyone on the internet" to "this
-//     project's own users". Closing that fully needs real server-side admin auth, which this demo
-//     does not have yet.
+//   - The caller must also send the operator key (adminKey), which is verified here through the
+//     database function admin_verify (supabase/security.sql). The public anon key alone can no
+//     longer trigger an email.
 
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
 const SUPABASE_URL = (Deno.env.get("SUPABASE_URL") || "").replace(/\/$/, "");
@@ -53,6 +51,16 @@ function escapeHtml(s: string) {
   return s.replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c] as string));
 }
 
+async function isOperator(key: string): Promise<boolean> {
+  if (!SUPABASE_URL || !SERVICE_KEY || !key) return false;
+  const r = await fetch(`${SUPABASE_URL}/rest/v1/rpc/admin_verify`, {
+    method: "POST",
+    headers: { apikey: SERVICE_KEY, Authorization: `Bearer ${SERVICE_KEY}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ p_key: key }),
+  });
+  return r.ok && (await r.json().catch(() => false)) === true;
+}
+
 async function isRegisteredEmail(email: string): Promise<boolean> {
   if (!SUPABASE_URL || !SERVICE_KEY) return false;
   const r = await fetch(`${SUPABASE_URL}/auth/v1/admin/users?email=${encodeURIComponent(email)}`, {
@@ -71,9 +79,10 @@ Deno.serve(async req => {
   if (req.method !== "POST") return new Response("Method not allowed", { status: 405, headers: cors });
   if (!RESEND_API_KEY) return new Response(JSON.stringify({ ok: false, error: "RESEND_API_KEY is not set" }), { status: 500, headers: { ...cors, "Content-Type": "application/json" } });
 
-  let body: { userEmail?: string; orderId?: string; errorMessage?: string };
+  let body: { adminKey?: string; userEmail?: string; orderId?: string; errorMessage?: string };
   try { body = await req.json(); } catch { return new Response(JSON.stringify({ ok: false, error: "Invalid JSON" }), { status: 400, headers: { ...cors, "Content-Type": "application/json" } }); }
 
+  if (!(await isOperator(String(body.adminKey || "").slice(0, 128)))) return new Response(JSON.stringify({ ok: false, error: "Not authorised" }), { status: 401, headers: { ...cors, "Content-Type": "application/json" } });
   const userEmail = (body.userEmail || "").trim();
   const orderId = (body.orderId || "").trim().slice(0, 40);
   const errorMessage = (body.errorMessage || "").trim().slice(0, 2000);

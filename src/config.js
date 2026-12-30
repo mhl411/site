@@ -418,8 +418,8 @@ export const ICON_ROSTER = [
 ];
 
 // Live support chat across devices (Supabase). Leave both empty to keep chats in this browser only.
-// 1) Run supabase/support.sql in the Supabase SQL Editor.  2) Paste Project URL and the "anon public"
-// key from Settings → API below. The anon key is public by design: the database only lets it call
+// 1) Run supabase/support.sql in the Supabase SQL Editor.  2) Put the Project URL and the "anon public"
+// key from Settings → API into .env (VITE_SUPABASE_URL, VITE_SUPABASE_ANON_KEY); they are read at build time. The anon key is public by design: the database only lets it call
 // the support functions, and each visitor only sees their own chats. The operator key
 // (select admin_key from support_config;) is NOT put here: it is entered once in admin.html → Support.
-export const SUPPORT_SUPABASE = { url: "https://goxtfirblqqsiaeoiznt.supabase.co", anonKey: "sb_publishable_HEBm7krn79WbT_wS8JpBbA_c4gzp0pr" };
+export const SUPPORT_SUPABASE = { url: import.meta.env.VITE_SUPABASE_URL || "", anonKey: import.meta.env.VITE_SUPABASE_ANON_KEY || "" };

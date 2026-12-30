@@ -138,7 +138,7 @@ export function sendOrderIssueEmail({ userEmail, orderId, errorMessage }) {
   return fetch(`${SUPPORT_SUPABASE.url}/functions/v1/send-order-issue-email`, {
     method: "POST",
     headers: { "Content-Type": "application/json", apikey: SUPPORT_SUPABASE.anonKey, Authorization: `Bearer ${SUPPORT_SUPABASE.anonKey}` },
-    body: JSON.stringify({ userEmail, orderId, errorMessage }),
+    body: JSON.stringify({ userEmail, orderId, errorMessage, adminKey: getOpKey() }),
   }).then(async r => {
     const data = await r.json().catch(() => null);
     if (!r.ok || !data?.ok) { console.warn("[email] send-order-issue-email failed, falling back to the local stub:", data?.error || r.status); return stub(); }
