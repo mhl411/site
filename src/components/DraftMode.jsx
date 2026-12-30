@@ -229,7 +229,7 @@ function Fan({ cards, onPick, w = 150 }) {
   const [hover, setHover] = useState(null);
   const [flat] = useState(() => window.matchMedia("(max-width: 639px)").matches);
   return (
-    <div className="flex snap-x gap-3 overflow-x-auto px-1 pb-10 pt-8 sm:justify-center sm:gap-0 sm:overflow-visible">
+    <div className="flex snap-x gap-3 overflow-x-auto px-1 pb-10 pt-8 sm:pt-20 sm:justify-center sm:gap-0 sm:overflow-visible">
       {cards.map((p, i) => {
         const k = i - (cards.length - 1) / 2;
         return (
