@@ -28,8 +28,9 @@ const BASE_REWARD_COINS = REWARDS.map(r => r.coins);
 let WIN_MOD = 1;
 // Admin panel's Draft Control tab (live.js's applyLive calls this on every save).
 export function applyDraftConfig(cfg = {}) {
-  DRAFT_COST = Math.max(0, +cfg.cost || BASE_COST);
-  REWARDS.forEach((r, i) => { r.coins = Math.max(0, +cfg.rewards?.[i] ?? BASE_REWARD_COINS[i]); });
+  const num = (v, d) => { const n = v == null || v === "" ? NaN : +v; return Number.isFinite(n) ? Math.max(0, n) : d; };
+  DRAFT_COST = num(cfg.cost, BASE_COST);
+  REWARDS.forEach((r, i) => { r.coins = num(cfg.rewards?.[i], BASE_REWARD_COINS[i]); });
   WIN_MOD = Math.min(1.1, Math.max(0.7, (+cfg.winMod || 100) / 100));
 }
 export const DRAFT_DEFAULTS = { cost: BASE_COST, rewards: BASE_REWARD_COINS, winMod: 100 };
